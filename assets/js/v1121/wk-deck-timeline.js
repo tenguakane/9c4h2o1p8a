@@ -3918,6 +3918,7 @@ document.addEventListener('change',function(e) {
   }
   /* ======== Верфь: отрисовка корабля (SVG) ======== */
   var SHP_PAINT = { hull: '#7a4a2a', trim: '#2e1d12', wale: '#c9a24a', bottom: '#8e3b2c', sail: '#efe5cc', flag: '#b8322a', sail2: '#b8322a', windowframe: '#c9a24a', rigrope: '#bfa27a', rigmetal: '#9ca3ad', figmount: '#c9a24a' };
+  var SHP_DUEL_MIN_T = 2; // Бриг, первый корабль с орудиями.
   var SHP_T = [
     { id: 'boat', n: 'Лодка', L: 190, H: 24, D: 18, sr: 6, br: 9, masts: [{ x: .03, h: 118 }], rig: 'lug', ports: 0, rows: 0 },
     { id: 'sloop', n: 'Шлюп', L: 260, H: 28, D: 17, sr: 18, br: 18, masts: [{ x: .10, h: 150 }], rig: 'sloop', ports: 0, rows: 0 },
@@ -8518,7 +8519,7 @@ document.addEventListener('change',function(e) {
   function shpMi(ch) { if (ch === '🛠') return '<span class="wk-ei" aria-hidden="true"><svg class="wk-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3.8 17.2a1.8 1.8 0 0 0 2.6 2.6l5.7-5.7a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.4-.2-.2-2.4z"/></svg></span>'; var n = { '⚓': 'anchor', '🧭': 'compass', '🏆': 'trophy', '🎨': 'palette', '🔒': 'lock' }[ch]; if (n === 'trophy') return '<span class="wk-ei" aria-hidden="true"><svg class="wk-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 15v6M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v1a4 4 0 0 0 3.5 4M17 6h3v1a4 4 0 0 1-3.5 4"/></svg></span>'; return (n && window.__wkEdIcon && window.__wkEdIcon(n)) || ch; }
   function shpSubTabs(st, sh, v) {
     var due = shpTabDue(sh);
-    var T2 = [['build', 'Постройка', v.job ? '<small class="wk-shp-tm" data-shp-end="' + v.job.t1 + '" data-shp-c="1">' + shpDurC(v.job.t1 - Date.now()) + '</small>' : (v.fin || v.up) ? '<i class="wk-shp-tdot"></i>' : ''], ['voy', 'Ближние рейсы', shpBdg(due.voy, 'Ждут разгрузки')], ['gl', 'Гранд Лайн', v.lv >= 5 ? shpBdg(due.gl, 'Ждут разгрузки') : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['nw', 'Новый Свет', shpNwOpen(sh) ? shpBdg(due.nw, 'Экспедиции вернулись') : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['duel', 'Дуэли', v.lv >= 5 ? '' : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['bh', 'Боссы', ''], ['crew', 'Экипаж', ''], ['gaz', 'Газета', ''], ['shop', 'Магазин', ''], ['bty', 'Награда', ''], ['nt', 'Записки', !SHP_ADM && SHP_ST !== 'nt' ? shpBdg(shpNtUnread(sh), 'Непрочитанные записки') : ''], ['dz', 'Оформление', ''], ['port', 'Гавань', ''], ['aw', 'Награды', shpAchNew(st)]];
+    var T2 = [['build', 'Постройка', v.job ? '<small class="wk-shp-tm" data-shp-end="' + v.job.t1 + '" data-shp-c="1">' + shpDurC(v.job.t1 - Date.now()) + '</small>' : (v.fin || v.up) ? '<i class="wk-shp-tdot"></i>' : ''], ['voy', 'Ближние рейсы', shpBdg(due.voy, 'Ждут разгрузки')], ['gl', 'Гранд Лайн', v.lv >= 5 ? shpBdg(due.gl, 'Ждут разгрузки') : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['nw', 'Новый Свет', shpNwOpen(sh) ? shpBdg(due.nw, 'Экспедиции вернулись') : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['duel', 'Дуэли', v.lv > SHP_DUEL_MIN_T ? '' : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['bh', 'Боссы', ''], ['crew', 'Экипаж', ''], ['gaz', 'Газета', ''], ['shop', 'Магазин', ''], ['bty', 'Награда', ''], ['nt', 'Записки', !SHP_ADM && SHP_ST !== 'nt' ? shpBdg(shpNtUnread(sh), 'Непрочитанные записки') : ''], ['dz', 'Оформление', ''], ['port', 'Гавань', ''], ['aw', 'Награды', shpAchNew(st)]];
     T2.unshift(['quest', 'Задания', '']); if (isDima()) T2.push(['adm', 'Инструменты Димы', '']); var VIS = shpTabVis(sh, v, st);
     if (SHP_ST === 'map') SHP_ST = 'voy';
     if (VIS) { T2 = T2.filter(function (q) { return VIS[q[0]]; }); if (!VIS[SHP_ST]) SHP_ST = 'quest'; }
@@ -11978,12 +11979,12 @@ document.addEventListener('change',function(e) {
   function shpTabVis(sh, v, st) {
     if (SHP_ADM) return null;
     var l1 = v.lv >= 1, l5 = v.lv >= 5, bt = shpBty(sh).pts > 0;
-    return { quest: 1, build: 1, shop: 1, aw: 1, adm: isDima(), voy: l1, crew: l1, dz: l1, port: l1, nt: shpCntV(sh, 'voy') >= 1 || shpNoteCount(sh) > 0, gl: l5, duel: l5, bh: l1, nw: l5 && shpNwOpen(sh), bty: bt, gaz: bt };
+    return { quest: 1, build: 1, shop: 1, aw: 1, adm: isDima(), voy: l1, crew: l1, dz: l1, port: l1, nt: shpCntV(sh, 'voy') >= 1 || shpNoteCount(sh) > 0, gl: l5, duel: v.lv > SHP_DUEL_MIN_T, bh: l1, nw: l5 && shpNwOpen(sh), bty: bt, gaz: bt };
   }
   var SHP_LAD = [
     { id: 'ship1', t: 'Построй первый корабль', d: 'Во вкладке «Постройка» выбери деталь и запусти работу. Когда готовы все детали, корабль спустят на воду.', rw: 'Откроются ближние рейсы, экипаж, оформление, Гавань и Карта участников', go: 'build', p: function (sh, v) { return [Math.min(v.lv, 1), 1]; } },
     { id: 'voy1', t: 'Отправь первое плавание', d: 'Во вкладке «Ближние рейсы» выбери «Прибрежные воды», отправь корабль и забери добычу, когда он вернётся.', rw: 'Белли и материалы, откроется вкладка «Записки»', go: 'voy', p: function (sh) { return [Math.min(shpCntV(sh, 'voy'), 1), 1]; } },
-    { id: 'fleet5', t: 'Дострой флот до галеона', d: 'Каждый следующий корабль больше и сильнее. Пятым станет галеон.', rw: 'Откроются Гранд Лайн и Дуэли', go: 'build', p: function (sh, v) { return [Math.min(v.lv, 5), 5]; } },
+    { id: 'fleet5', t: 'Дострой флот до галеона', d: 'Каждый следующий корабль больше и сильнее. С третьего корабля (брига) доступны дуэли. Пятым станет галеон.', rw: 'Откроется Гранд Лайн', go: 'build', p: function (sh, v) { return [Math.min(v.lv, 5), 5]; } },
     { id: 'gl1', t: 'Победи Мистера Три', d: 'Во вкладке «Боссы» отправь корабль на охоту на Мистера Три, хозяина Литл Гардена. Первая победа открывает остров для базы.', rw: 'Откроется постройка первой базы', go: 'bh', p: function (sh) { return [shpBossDead(sh, 'grand') ? 1 : 0, 1]; } },
     { id: 'base1', t: 'Доведи первую базу до 5 уровня', d: 'База на острове приносит доход каждый час. Строй и улучшай её материалами и белли во вкладке «Гранд Лайн».', rw: 'Автоплавание: малые корабли сами ходят по выбранному маршруту', go: 'gl', p: function (sh) { return [shpBaseLv(sh, 'grand'), 5]; } },
     { id: 'base2', t: 'Построй вторую базу', d: 'Новая база открывается после победы над боссом острова, например Острова Драм. Плавай туда, пока босс не падёт.', rw: 'Откроется Галеон II, вырастет доход с баз', go: 'gl', p: function (sh) { return [Math.min(shpBasesBuilt(sh), 2), 2]; } },
@@ -14778,24 +14779,33 @@ document.addEventListener('change',function(e) {
       var t = document.querySelector('[data-bs-tot]'); if (t) { var tt = shpBaseTotal(sh); shpLiveB(t, tt); var cb = document.querySelector('[data-tx="shipbcol"][data-i="*"]'); if (cb) cb.disabled = !tt; }
     } catch (e) {}
   }, 1000);
-  /* ======== Дуэли галеонов ======== */
+  /* ======== Морские дуэли (с брига) ======== */
   var SHP_DMAX = 5;
   function shpCrewBOf(ship, owned, role, t) {
     var best = 0, one = function (c) { var m = c && c[role]; if (!m || !m.k) return 0; if (owned && typeof owned === 'object' && Object.keys(owned).length && !(owned[m.k] > 0)) return 0; return (SHP_CT[m.t] || SHP_CT.common).b; };
     if (t != null) return one(shpCrewOf(ship, t)) + (role === 'gun' ? shpCapFlag(ship, owned, t, true) : 0);
     shpCrewShips(ship).forEach(function (c) { best = Math.max(best, one(c)); }); return best;
   }
-  /* v763: в дуэли участвует один галеон и его экипаж. t — номер галеона, 'best' — самый сильный галеон (за соперника); без t — лучший во флоте (Новый Свет). */
+  /* v1126: в дуэли участвует один вооружённый корабль (с брига) и его экипаж. 'best' — сильнейший допустимый корабль; без t — прежний расчёт для Нового Света. */
   function shpDuelPow(ship, owned, t) {
-    if (t === 'best') { var bp = null, nf = shpFleetN(ship, shpView(ship)); for (var i = 4; i < nf; i++) { var q = shpDuelPow(ship, owned, i); if (!bp || q.t > bp.t) bp = q; } return bp || shpDuelPow(ship, owned, 4); }
+    if (t === 'best') return shpDuelBest1126(ship, shpView(ship), owned);
     var g = shpCrewBOf(ship, owned, 'gun', t), o = shpCrewBOf(ship, owned, 'nav', t) + shpCrewBOf(ship, owned, 'cook', t) + shpCrewBOf(ship, owned, 'bos', t);
     var r = { s: t, g: Math.round(g * 100), o: Math.round(o * 35), e: Math.round(Math.min(shpCntV(ship, 'voy'), 60) * .5), b: Object.keys(SHP_BOSS).filter(function (id) { return shpBossReal(ship, id); }).length * 4 };
     r.c = shpCapDuel(ship, owned, t); r.t = r.g + r.o + r.e + r.b + r.c; return r;
   }
   var SHP_DUELT = null;
+  function shpDuelBest1126(sh, v, owned) {
+    var n = shpFleetN(sh, v), best = null;
+    for (var i = SHP_DUEL_MIN_T; i < n; i++) {
+      var p = shpDuelPow(sh, owned, i);
+      // Preserve the former galleon preference when battle strength is tied.
+      if (!best || p.t > best.t || (p.t === best.t && i >= 4 && best.s < 4)) best = p;
+    }
+    return best;
+  }
   function shpDuelShip(sh, v, owned) {
-    var n = shpFleetN(sh, v); if (SHP_DUELT != null && SHP_DUELT >= 4 && SHP_DUELT < n) return SHP_DUELT;
-    var bt = 4, bp = -1; for (var i = 4; i < n; i++) { var p = shpDuelPow(sh, owned, i).t; if (p > bp) { bp = p; bt = i; } } return bt;
+    var n = shpFleetN(sh, v); if (Number.isInteger(SHP_DUELT) && SHP_DUELT >= SHP_DUEL_MIN_T && SHP_DUELT < n) return SHP_DUELT;
+    var best = shpDuelBest1126(sh, v, owned); return best ? best.s : null;
   }
   function shpDuelProb(a, b) { return Math.max(.3, Math.min(.7, .5 + (a.t - b.t) / 250)); }
   function shpDuelDay(sh) { var day = shpDay(); return sh.dday && sh.dday.d === day ? +sh.dday.n || 0 : 0; }
@@ -14838,18 +14848,18 @@ document.addEventListener('change',function(e) {
   function shpDuelTestHTML1105() {
     if (!isDima()) return '';
     var buttons=[['random','Случайный бой'],['win','Тест победы'],['loss','Тест поражения']];
-    var options='<option value="">Учебный галеон</option>';
-    Object.keys(DK.frData||{}).forEach(function(lg){var fs=lg!==myLogin()&&shpFriendShip(lg);if(fs&&shpView(fs).lv>=5)options+='<option value="'+esc(lg)+'">'+esc(accName(lg))+'</option>';});
-    return '<section class="wk-shp-adm-g wk-du-test1105"><h3 class="wk-dk-h">Тестовая дуэль</h3><p class="wk-sh-hint">Проверка выстрелов, попаданий, промахов и боевого здоровья. Без рейтинга, наград, ремонта и дневных ограничений. Если галеон ещё не построен, используется учебный.</p><label>Соперник <select class="wk-du-test-foe1105" aria-label="Соперник в тестовой дуэли">'+options+'</select></label><div class="wk-shp-adm-r">'+buttons.map(function(q){return '<button type="button" class="wk-tx-btn'+(q[0]==='random'?' pri':'')+'" data-tx="shipdueltest1105" data-a="'+q[0]+'">'+q[1]+'</button>';}).join('')+'</div></section>';
+    var options='<option value="">Учебный корабль</option>';
+    Object.keys(DK.frData||{}).forEach(function(lg){var fs=lg!==myLogin()&&shpFriendShip(lg);if(fs&&shpView(fs).lv>SHP_DUEL_MIN_T)options+='<option value="'+esc(lg)+'">'+esc(accName(lg))+'</option>';});
+    return '<section class="wk-shp-adm-g wk-du-test1105"><h3 class="wk-dk-h">Тестовая дуэль</h3><p class="wk-sh-hint">Проверка выстрелов, попаданий, промахов и боевого здоровья. Без рейтинга, наград, ремонта и дневных ограничений. Если бриг ещё не построен, используется учебный бриг.</p><label>Соперник <select class="wk-du-test-foe1105" aria-label="Соперник в тестовой дуэли">'+options+'</select></label><div class="wk-shp-adm-r">'+buttons.map(function(q){return '<button type="button" class="wk-tx-btn'+(q[0]==='random'?' pri':'')+'" data-tx="shipdueltest1105" data-a="'+q[0]+'">'+q[1]+'</button>';}).join('')+'</div></section>';
   }
   function shpDuelTest1105(b) {
     if(!isDima()||document.getElementById('wkDuel1104'))return;
     try {
       var st=SHP_ADM?SHP_ADM.st:load(), sh=JSON.parse(JSON.stringify(shpGet(st))), v=shpView(sh), me=myLogin(), names=[accName(me)||'Ты','Учебный соперник'];
-      if(v.lv<5){sh={lv:5,c:{4:{name:'Учебный флагман',paint:{sail:'#e8dfc9',flag:'#245f9c'}}}};v=shpView(sh);}
-      var t=shpDuelShip(sh,v,st.owned), ft=4, fs={lv:5,c:{4:{name:'Учебный противник',paint:{hull:'#59352b',sail:'#a9423b',flag:'#a9423b'}}}};
+      if(v.lv<=SHP_DUEL_MIN_T){sh={lv:SHP_DUEL_MIN_T+1,c:{2:{name:'Учебный бриг',paint:{sail:'#e8dfc9',flag:'#245f9c'}}}};v=shpView(sh);}
+      var t=shpDuelShip(sh,v,st.owned), ft=t, fs={lv:Math.min(5,ft+1),gx:Math.max(0,ft-4),c:{}};fs.c[ft]={name:'Учебный противник',paint:{hull:'#59352b',sail:'#a9423b',flag:'#a9423b'}};
       var box=b.closest('.wk-du-test1105'), select=box&&box.querySelector('.wk-du-test-foe1105'), lg=select&&select.value;
-      if(lg){var friend=lg!==me&&shpFriendShip(lg);if(!friend||shpView(friend).lv<5){txToast('Галеон соперника недоступен. Выбери учебный.');return;}fs=JSON.parse(JSON.stringify(friend));ft=shpDuelPow(fs,DK.frData[lg].deck.owned,'best').s;names[1]=accName(lg);}
+      if(lg){var friend=lg!==me&&shpFriendShip(lg);if(!friend||shpView(friend).lv<=SHP_DUEL_MIN_T){txToast('Боевой корабль соперника недоступен. Выбери учебный.');return;}fs=JSON.parse(JSON.stringify(friend));ft=shpDuelPow(fs,DK.frData[lg].deck.owned,'best').s;names[1]=accName(lg);}
       var mode=b.getAttribute('data-a'), pat=mode==='win'?[1,0,1]:mode==='loss'?[0,1,0]:Array.from({length:3},function(){return Math.random()<.5?1:0;});
       var win=pat.reduce(function(a,x){return a+x;},0)>=2;
       var result={test1105:true,w:win?1:0,pts:0,b:0,t:pat.map(function(x){return x?'✓ Точный залп по противнику':'✗ Соперник ответил точным залпом';})};
@@ -14860,7 +14870,7 @@ document.addEventListener('change',function(e) {
     if(document.getElementById('wkDuel1104'))return;
     var why = shpCanSocial(); if (why) { txToast(why); return; }
     var me = myLogin(), fs = shpFriendShip(login); if (login === me || !fs) { txToast('Соперник не найден'); return; }
-    if (v.lv < 5 || shpView(fs).lv < 5) { txToast('Дуэли только между галеонами'); return; }
+    if (v.lv <= SHP_DUEL_MIN_T || shpView(fs).lv <= SHP_DUEL_MIN_T) { txToast('Для дуэли обоим игрокам нужен бриг или корабль более высокого класса'); return; }
     var day = shpDay(), dl = sh.dl = sh.dl && typeof sh.dl === 'object' ? sh.dl : {}, cur = dl[login] || { d: '', n: 0, w: 0, l: 0 };
     if (cur.d === day) { txToast('С этим мореходом ты уже дрался сегодня. Завтра можно снова'); return; }
     if (shpDuelDay(sh) >= SHP_DMAX) { txToast('Сегодня достаточно дуэлей: не больше ' + SHP_DMAX + ' в день'); return; }
@@ -14884,7 +14894,7 @@ document.addEventListener('change',function(e) {
   }
   function shpDuelHTML(st, sh, v) {
     var me = myLogin();
-    if (v.lv < 5) return '<p class="wk-sh-hint wk-shp-intro">Дуэли открываются вместе с галеоном: на них выходят только корабли пятого уровня. Дострой его во вкладке «Постройка».</p>';
+    if (v.lv <= SHP_DUEL_MIN_T) return '<p class="wk-sh-hint wk-shp-intro">Дуэли открываются с брига (третий уровень флота). Дострой его во вкладке «Постройка».</p>';
     if (!me) return '<p class="wk-sh-hint wk-shp-intro">Дуэли работают через облако: войди под своим именем, чтобы бросать вызов другим мореходам.</p>';
     shpFrEnsure(); var by = DK.frData, day = shpDay(), dt = shpDuelShip(sh, v, st.owned), mine = shpDuelPow(sh, st.owned, dt), dd = shpDuelDay(sh), W = shpCntV(sh, 'dw'), L = shpCntV(sh, 'dls');
     var stats = '<div class="wk-mp-stats"><div class="wk-mp-st"><small>Очки дуэлей</small><b>' + (+sh.dp || 0) + '</b></div><div class="wk-mp-st"><small>Победы / поражения</small><b>' + W + ' / ' + L + '</b></div><div class="wk-mp-st"><small>Серия побед</small><b>' + (+sh.dst || 0) + '</b></div><div class="wk-mp-st"><small>Дуэлей сегодня</small><b>' + dd + ' из ' + SHP_DMAX + '</b></div></div>';
@@ -14893,12 +14903,12 @@ document.addEventListener('change',function(e) {
     var list = '', recv = '', board = '';
     if (!by) list = '<p class="wk-dk-fnote">Загружаю корабли участников…</p>';
     else {
-      var ls = Object.keys(by).filter(function (lg) { var fs = lg !== me && shpFriendShip(lg); return fs && shpView(fs).lv >= 5; }).map(function (lg) { var fs = shpFriendShip(lg); return { lg: lg, fs: fs, pw: shpDuelPow(fs, by[lg].deck && by[lg].deck.owned, 'best') }; });
+      var ls = Object.keys(by).filter(function (lg) { var fs = lg !== me && shpFriendShip(lg); return fs && shpView(fs).lv > SHP_DUEL_MIN_T; }).map(function (lg) { var fs = shpFriendShip(lg); return { lg: lg, fs: fs, pw: shpDuelPow(fs, by[lg].deck && by[lg].deck.owned, 'best') }; });
       ls.sort(function (a, b) { return b.pw.t - a.pw.t; });
       list = ls.length ? '<div class="wk-du-g">' + ls.map(function (x) {
         var cd = sh.dl && sh.dl[x.lg], done = cd && cd.d === day, p = shpDuelProb(mine, x.pw), off = done || dd >= SHP_DMAX;
         return '<article class="wk-du"><div><b>' + esc(accName(x.lg)) + '</b><small>сила ' + x.pw.t + ' · очки ' + (+x.fs.dp || 0) + (cd ? ' · между вами ' + (+cd.w || 0) + ':' + (+cd.l || 0) : '') + '</small><small>шансы на победу: <b>' + Math.round(p * 100) + '%</b></small></div><button type="button" class="wk-tx-btn' + (off ? '' : ' pri') + '" data-tx="shipduel" data-l="' + esc(x.lg) + '"' + (off ? ' disabled' : '') + '>' + (done ? 'Уже дрались' : 'Вызвать') + '</button></article>';
-      }).join('') + '</div>' : '<p class="wk-dk-fnote">Пока ни у кого из участников нет галеона. Бросать вызов некому.</p>';
+      }).join('') + '</div>' : '<p class="wk-dk-fnote">Пока ни у кого из участников нет брига или корабля более высокого класса. Бросать вызов некому.</p>';
       var rv = []; Object.keys(by).forEach(function (lg) { var fs = lg !== me && shpFriendShip(lg), x = fs && fs.dl && fs.dl[me]; if (x && x.at && Date.now() - x.at < 3 * 86400000) rv.push({ lg: lg, x: x }); });
       rv.sort(function (a, b) { return b.x.at - a.x.at; });
       if (rv.length) recv = '<h3 class="wk-dk-h">Вызовы тебе за последние дни</h3><div class="wk-du-rv">' + rv.slice(0, 6).map(function (r) { return '<small>' + esc(accName(r.lg)) + ' вызвал(а) тебя на дуэль, и ' + (r.x.lw ? 'победил(а)' : 'проиграл(а)') + '.</small>'; }).join('') + '</div>';
@@ -14907,9 +14917,9 @@ document.addEventListener('change',function(e) {
       if (pl.length) board = '<h3 class="wk-dk-h">Рейтинг дуэлянтов</h3><table class="wk-mp-tb"><thead><tr><th>#</th><th>Мореход</th><th>Очки</th><th>Победы</th><th>Поражения</th><th>Доля побед</th></tr></thead><tbody>' + pl.slice(0, 15).map(function (x, i) { var w = shpCntV(x.s, 'dw'), l = shpCntV(x.s, 'dls'); return '<tr' + (x.mine ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + (x.mine ? 'ты' : esc(accName(x.lg))) + '</td><td>' + (+x.s.dp || 0) + '</td><td>' + w + '</td><td>' + l + '</td><td>' + Math.round(w / Math.max(1, w + l) * 100) + '%</td></tr>'; }).join('') + '</tbody></table>';
     }
     var galN = shpFleetN(sh, v), galC = '';
-    for (var gi = 4; gi < galN; gi++) { var gp = shpDuelPow(sh, st.owned, gi); galC += '<button type="button" class="wk-shp-fl' + (gi === dt ? ' on' : '') + '" data-tx="shipduelsel" data-t="' + gi + '" aria-pressed="' + (gi === dt) + '">' + esc(shpGShipN(sh, gi)) + ' <small>сила ' + gp.t + '</small></button>'; }
-    var duelPick = '<div class="wk-shp-fleet" role="group" aria-label="Галеон для дуэли"><span class="wk-shp-fl-t">В дуэли:</span>' + galC + '</div><p class="wk-sh-hint">В дуэли участвует выбранный галеон и его экипаж. Соперник выставляет свой самый сильный галеон.</p>';
-    return '<p class="wk-sh-hint wk-shp-intro">Дуэли галеонов: бросай вызов другим мореходам и поднимайся в рейтинге.</p>' + stats + duelPick + how + last + '<h3 class="wk-dk-h">Соперники</h3>' + list + recv + board;
+    for (var gi = SHP_DUEL_MIN_T; gi < galN; gi++) { var gp = shpDuelPow(sh, st.owned, gi); galC += '<button type="button" class="wk-shp-fl' + (gi === dt ? ' on' : '') + '" data-tx="shipduelsel" data-t="' + gi + '" aria-pressed="' + (gi === dt) + '">' + esc(shpGShipN(sh, gi)) + ' <small>сила ' + gp.t + '</small></button>'; }
+    var duelPick = '<div class="wk-shp-fleet" role="group" aria-label="Корабль для дуэли"><span class="wk-shp-fl-t">В дуэли:</span>' + galC + '</div><p class="wk-sh-hint">В дуэли участвует выбранный корабль (с брига) и его экипаж. Соперник выставляет свой самый сильный допустимый корабль.</p>';
+    return '<p class="wk-sh-hint wk-shp-intro">Морские дуэли: бросай вызов другим мореходам и поднимайся в рейтинге.</p>' + stats + duelPick + how + last + '<h3 class="wk-dk-h">Соперники</h3>' + list + recv + board;
   }
   function shpGlHTML(st, sh, v) {
     var isl = SHP_ROUTES.filter(function (q) { return q.gl; });

@@ -11,8 +11,7 @@
 (function () {
   'use strict'; var num = __wkU.num; var canEdit = __wkU.canEdit; var raw = __wkU.rawOf; var arr = __wkU.gArr; var esc = __wkU.esc;
   var MAP_KEY = 'onePieceWikiMedalArtV1', STORAGE_KEY = 'onePieceWikiLocalContentV1';
-  var TPL = './assets/webp/ui/wanted_template.webp';
-  document.documentElement.style.setProperty('--wk-wp-tpl', 'url("' + TPL + '")');
+  // The poster template is resolved by wk-v22.css; the portable exporter rebases its URL.
 
   
   
