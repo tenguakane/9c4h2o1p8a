@@ -10985,6 +10985,7 @@ document.addEventListener('change',function(e) {
     var c = shpC(sh, t); sh.vlog = (sh.vlog || []).concat([{ at: Date.now(), s: c.name ? '«' + c.name + '»' : shpTT(t).n, r: 'Охота вдвоём на «' + nm + '»', b: belli, m: mats, p: pack, ev: ev, d: dmg }]).slice(-12);
     delete vs[t]; shpBtyCheck(sh); sv(st); repaint(); ba(pane, b0);
     txToast(win ? 'Победа вдвоём над «' + esc(nm) + '»: +' + fmtB(belli) + ', материалы и +3 очка розыска' + (pack ? ', набор карточек' : '') + '. Корпус потерял ' + dmg + '.' : 'Поражение: «' + esc(nm) + '» оказался сильнее. Корпус потерял ' + dmg + ', добычи нет');
+    try { shpBossChest1128({win:win,nm:nm,dmg:dmg,mats:mats,pack:pack,belli:belli,notes:vy.fl||[],points:win?3:0,partner:accName(vy.with)}); } catch(e) { console.warn('team boss chest v1128',e); }
   }
   function shpTbImg(b) {
     var c = shpBhChar(b), cd = c && typeof window.__wkCharCard === 'function' ? window.__wkCharCard(c.id) : null;
@@ -12800,13 +12801,14 @@ document.addEventListener('change',function(e) {
     }
     Object.keys(mats).forEach(function (m) { inv[m] = (inv[m] || 0) + mats[m]; });
     shpFactBatch(sh, vy, Infinity); var bhFl = (vy.fl || []).length; (vy.fl || []).forEach(function (x) { ev.push({ g: true, t: x }); });
-    var first = '';
+    var first = '', trophyRows1128 = [], island1128 = false, points1128 = 0;
     if (win && b.base) {
       sh.boss = sh.boss && typeof sh.boss === 'object' ? sh.boss : {}; var bq = sh.boss[b.base];
       if (!bq || !bq.dead) {
-        sh.boss[b.base] = vy.dz ? { d: 1, dead: Date.now(), dz: 1 } : { d: 1, dead: Date.now() }; var gr = shpBossGrant(sh, b.base); if (!vy.dz) shpCnt(sh, 'boss', 1);
+        sh.boss[b.base] = vy.dz ? { d: 1, dead: Date.now(), dz: 1 } : { d: 1, dead: Date.now() }; var owned1128 = Object.assign({}, sh.own || {}); var gr = shpBossGrant(sh, b.base); island1128 = true; if (!vy.dz) { shpCnt(sh, 'boss', 1); points1128 = 2; }
+        try { trophyRows1128 = shpBossTrophies1128(sh, b.base, owned1128); } catch(e) { console.warn('boss trophy receipt v1128',e); }
         first = ' Остров открыт: теперь там можно строить базу' + (gr.length ? '. Трофей: ' + gr.join(', ') : '') + '.'; ev.push({ g: true, t: (vy.dz ? 'Дозор разбит' : 'Первая победа над «' + nm + '»') + ': остров открыт для базы.' + (gr.length ? ' Трофей: ' + gr.join(', ') + '.' : '') });
-      } else if (!vy.dz && bq.dz) { delete bq.dz; shpCnt(sh, 'boss', 1); first = ' Босс острова побеждён по-настоящему: засчитано достижение.'; ev.push({ g: true, t: 'Босс острова побеждён: засчитано достижение.' }); }
+      } else if (!vy.dz && bq.dz) { delete bq.dz; shpCnt(sh, 'boss', 1); points1128 = 2; first = ' Босс острова побеждён по-настоящему: засчитано достижение.'; ev.push({ g: true, t: 'Босс острова побеждён: засчитано достижение.' }); }
     }
     if (belli) { st.belli = b0 + belli; income(st, 'boss', belli); } if (pack) st.packs = (st.packs || 0) + pack;
     sh.hp = sh.hp || {}; shpBattleMark1091(sh,t,dmg); sh.hp[t] = Math.max(0, shpHp(sh, t) - dmg);
@@ -12817,6 +12819,7 @@ document.addEventListener('change',function(e) {
     if (bhFl) setTimeout(function () { txToast('Бутылок с записками за охоту: ' + bhFl + '. Загляни во вкладку «Записки»'); }, 2800);
     if (insP) setTimeout(function () { txToast('Страховка: +' + fmtB(insP) + ', корпус цел вдвое, попытка на сегодня вернулась'); }, 1400);
     txToast(win ? 'Победа над «' + esc(nm) + '»: +' + fmtB(belli) + (pack ? ' и набор карточек' : '') + '. Корпус потерял ' + dmg + ' прочности.' + first : 'Поражение: «' + esc(nm) + '» оказался сильнее. Корпус потерял ' + dmg + ' прочности, добычи нет');
+    try { shpBossChest1128({win:win,nm:nm,dmg:dmg,mats:mats,pack:pack,belli:belli,ins:insP,notes:vy.fl||[],trophies:trophyRows1128,island:island1128,points:points1128}); } catch(e) { console.warn('boss chest v1128',e); }
   }
   function shpBhHTML(st, sh, v) {
     var now = Date.now(), vs = shpVoys(sh), nw = shpNwOpen(sh), act = '', fleet = shpFleetN(sh, v), any = false;
@@ -12904,6 +12907,29 @@ document.addEventListener('change',function(e) {
     return (gl ? shpFruitHTML(st, sh) : '') + shpEncHTML(st, sh) + glHint + (gl || !shpAuOn(sh) ? '' : shpAutoPanel(st, sh, v)) + crewNote + shpVoySw(vtabs, shpVoySel(vtabs, gl), gl) + '<div class="wk-shp-vys">' + (cardA[shpVoySel(vtabs, gl)] || '') + '</div>' + shpVoyMapW(st, sh, v, gl) + logH;
   }
   /* v1103: receipt only; no reward rolls, storage writes or currency operations in the presentation. */
+  /* v1128: receipts for completed boss hunts; no mutations or extra reward rolls. */
+  function shpBossTrophies1128(sh, id, before) {
+    var drop = shpBossDrop(id), out = [], keys = [];
+    if (drop.dec) keys.push(['dec',drop.dec,shpBkName('dec',drop.dec)]);
+    if (drop.bdc) { var bd = SHP_BDEC.filter(function(q){return q.id===drop.bdc;})[0]; keys.push(['bdc',drop.bdc,bd?bd.n:drop.bdc]); }
+    (drop.ex||[]).forEach(function(x){keys.push(x);});
+    var seen = new Set();
+    keys.forEach(function(x){var key=x[0]+':'+x[1]; if(seen.has(key)||before[key]||!(sh.own&&sh.own[key]))return;seen.add(key);
+      var icon='★';try{icon=x[0]==='bdc'?shpBaseMini('dec',x[1],id):shpMini(x[0],x[1]);}catch(e){};
+      out.push({kind:x[0]==='bdc'?'Украшение базы':'Трофей босса',name:x[2],qty:'×1',icon:icon||'★',rarity:'',color:'#ffc76b',detail:''});
+    });return out;
+  }
+  function shpBossChest1128(o) {
+    var rows=shpChestRewards1103({mats:o.mats,pack:o.pack},null,null,[],null,null,o.notes,Math.max(0,o.belli-(o.ins||0)));
+    function add(kind,name,qty,icon,color){rows.push({kind:kind,name:name,qty:qty,icon:icon,color:color,rarity:'',detail:''});}
+    if(o.ins) add('Страховка','Страховая выплата',fmtB(o.ins),'🛡','#73b8ff');
+    (o.trophies||[]).forEach(function(r){rows.push(r);});
+    if(o.island) add('Остров','Открыто строительство базы','Открыто','⚓','#73b8ff');
+    if(o.points) add('Розыск','Очки розыска','+'+o.points,'★','#ffc76b');
+    var result=o.win?'Победа!':'Поражение';
+    var info='Корпус потерял '+o.dmg+' прочности.'+(o.ins?' Страховка уменьшила повреждения вдвое и вернула попытку на сегодня.':'')+(!o.win?' Награды за победу не начислены.':'');
+    shpChestShow1103(rows,(o.partner?'Охота вдвоём на «':'Охота на «')+o.nm+'»'+(o.partner?' · '+o.partner:''),info,{title:'Итог охоты на босса',result:result,win:o.win});
+  }
   function shpChestRewards1103(res, bp, pt, lt, fru, nt, fcl, total) {
     var rows = [], colors = {c:'#bdc5d3',r:'#73b8ff',e:'#c29aff',l:'#ffc76b'};
     function ico(name, fallback) { return (window.__wkEdIcon && window.__wkEdIcon(name)) || fallback; }
@@ -12920,23 +12946,24 @@ document.addEventListener('change',function(e) {
     (fcl||[]).forEach(function(txt){var match=/^Записка «([^»]+)»/.exec(txt);add('Записка из бутылки',match?match[1]:txt,'×1',ico('book','📜'),'','',match?String(txt).slice(match[0].length).replace(/^:\s*/, ''):'');});
     return rows;
   }
-  function shpChestShow1103(rows, route, info) {
+  function shpChestShow1103(rows, route, info, battle) {
     var old=document.getElementById('wkVoyChest1103');if(old) return;
     var d=document.createElement('dialog');d.id='wkVoyChest1103';d.setAttribute('aria-labelledby','wkVoyChestTitle1103');
     var base='./assets/webp/ships/voyage1103/';
-    d.innerHTML='<div class="vc-inner"><div class="vc-head"><h2 id="wkVoyChestTitle1103">Добыча из плавания</h2><button type="button" class="vc-skip">Пропустить »</button></div><p class="vc-route">'+esc(route)+'</p><div class="vc-stage" aria-hidden="true"><div class="vc-halo"></div><div class="vc-chest"><img class="vc-closed" src="'+base+'chest_closed.webp" alt=""><img class="vc-open" src="'+base+'chest_open.webp" alt=""><i class="vc-seam"></i></div></div><p class="vc-status" role="status" aria-live="polite">Сундук поднимают из трюма…</p><div class="vc-grid" aria-label="Полученная добыча"></div><p class="vc-info">'+esc(info)+'</p><div class="vc-foot"><button type="button" class="vc-close" disabled>Готово</button></div></div>';
+    d.innerHTML='<div class="vc-inner"><div class="vc-head"><h2 id="wkVoyChestTitle1103">'+esc(battle?battle.title:'Добыча из плавания')+'</h2><button type="button" class="vc-skip">Пропустить »</button></div><p class="vc-route">'+esc(route)+'</p><div class="vc-stage" aria-hidden="true"><div class="vc-halo"></div><div class="vc-chest"><img class="vc-closed" src="'+base+'chest_closed.webp" alt=""><img class="vc-open" src="'+base+'chest_open.webp" alt=""><i class="vc-seam"></i></div></div><p class="vc-status" role="status" aria-live="polite">Сундук поднимают из трюма…</p><div class="vc-grid" aria-label="Полученная добыча"></div><p class="vc-info">'+esc(info)+'</p><div class="vc-foot"><button type="button" class="vc-close" disabled>Готово</button></div></div>';
     var grid=d.querySelector('.vc-grid'), stage=d.querySelector('.vc-stage'), status=d.querySelector('.vc-status'), skip=d.querySelector('.vc-skip'), done=d.querySelector('.vc-close'), timers=[], ended=false, prev=document.activeElement;
+    var summary=d.querySelector('.vc-info');if(battle)summary.hidden=true;
     rows.forEach(function(r){var el=document.createElement('article');el.className='vc-card';el.hidden=true;el.style.setProperty('--rc',r.color);el.innerHTML='<span class="vc-kind">'+esc(r.kind)+'</span><div class="vc-icon">'+r.icon+'</div><b class="vc-name">'+esc(r.name)+'</b><b class="vc-qty">'+esc(r.qty)+'</b>'+(r.rarity?'<small class="vc-rarity">'+esc(r.rarity)+'</small>':'')+(r.detail?'<details class="vc-detail"><summary>Читать</summary><p>'+esc(r.detail)+'</p></details>':'');grid.appendChild(el);});
     for(var i=0;i<24;i++){var p=document.createElement('i'),a=i*2.39996,rad=65+(i%7)*15;p.className='vc-particle';p.style.cssText='--x:'+Math.round(Math.cos(a)*rad)+'px;--y:'+Math.round(Math.sin(a)*rad-42)+'px;--s:'+(2+i%4)+'px;--d:'+((i%6)*.045)+'s';stage.appendChild(p);}
     function clear(){timers.forEach(clearTimeout);timers=[];}
     function later(fn,ms){timers.push(setTimeout(fn,ms));}
-    function finish(instant){if(ended)return;ended=true;clear();if(instant)d.classList.add('is-skipped');d.classList.add('is-open','is-done');Array.prototype.forEach.call(grid.children,function(el){el.hidden=false;});status.textContent=rows.length?'Вся добыча показана. Награды уже начислены.':'В трюме нет новых наград.';skip.disabled=true;done.disabled=false;}
+    function finish(instant){if(ended)return;ended=true;clear();if(instant)d.classList.add('is-skipped');d.classList.add('is-open','is-done');Array.prototype.forEach.call(grid.children,function(el){el.hidden=false;});if(battle){summary.hidden=false;status.textContent=battle.result+' '+(rows.length?'Все результаты показаны.':'Новых наград нет.');}else status.textContent=rows.length?'Вся добыча показана. Награды уже начислены.':'В трюме нет новых наград.';skip.disabled=true;done.disabled=false;}
     function close(){clear();if(d.open&&typeof d.close==='function')d.close();d.remove();if(prev&&prev.isConnected&&typeof prev.focus==='function')prev.focus({preventScroll:true});}
     skip.addEventListener('click',function(){finish(true);done.focus();});done.addEventListener('click',close);d.addEventListener('cancel',function(e){e.preventDefault();if(!ended){finish(true);done.focus();}else close();});d.addEventListener('close',function(){clear();d.remove();});
     document.body.appendChild(d);try{d.showModal();}catch(e){d.setAttribute('open','');d.style.position='fixed';d.style.inset='0';}
     skip.focus({preventScroll:true});
     if((window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.classList.contains('wk-mobile-no-motion')){finish(true);done.focus();return;}
-    later(function(){d.classList.add('is-open');status.textContent='Сундук открыт!';},1200);
+    later(function(){d.classList.add('is-open');if(battle){summary.hidden=false;status.textContent=battle.result;}else status.textContent='Сундук открыт!';},1200);
     var step=Math.min(250,Math.max(65,Math.floor(2500/Math.max(1,rows.length))));
     rows.forEach(function(r,j){later(function(){grid.children[j].hidden=false;},1550+j*step);});
     later(function(){finish(false);},Math.max(2350,1750+rows.length*step));
