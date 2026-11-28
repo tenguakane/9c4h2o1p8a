@@ -12930,12 +12930,20 @@ document.addEventListener('change',function(e) {
     var info='Корпус потерял '+o.dmg+' прочности.'+(o.ins?' Страховка уменьшила повреждения вдвое и вернула попытку на сегодня.':'')+(!o.win?' Награды за победу не начислены.':'');
     shpChestShow1103(rows,(o.partner?'Охота вдвоём на «':'Охота на «')+o.nm+'»'+(o.partner?' · '+o.partner:''),info,{title:'Итог охоты на босса',result:result,win:o.win});
   }
+  /* v1129: use the shared canonical currency glyph, not the coin pictogram. */
+  function shpChestBerry1129() {
+    return typeof window.berrySymbolHTML === 'function' ? window.berrySymbolHTML() : '<span class="berry-symbol" aria-hidden="true" title="Белли"></span>';
+  }
+  function shpChestQty1129(qty) {
+    var t=String(qty);
+    return /\s*฿$/.test(t) ? shpChestBerry1129()+esc(t.replace(/\s*฿$/, '')) : esc(qty);
+  }
   function shpChestRewards1103(res, bp, pt, lt, fru, nt, fcl, total) {
     var rows = [], colors = {c:'#bdc5d3',r:'#73b8ff',e:'#c29aff',l:'#ffc76b'};
     function ico(name, fallback) { return (window.__wkEdIcon && window.__wkEdIcon(name)) || fallback; }
     function art(fn, fallback) { try { return fn() || fallback; } catch(e) { return fallback; } }
     function add(kind, name, qty, icon, rarity, color, detail) { rows.push({kind:kind,name:name,qty:qty,icon:icon,rarity:rarity||'',color:color||'#c6a66c',detail:detail||''}); }
-    if(total>0) add('Валюта','Белли',fmtB(total),ico('coins','฿'),'','#ffc76b');
+    if(total>0) add('Валюта','Белли',fmtB(total),shpChestBerry1129(),'','#ffc76b');
     Object.keys(res.mats||{}).forEach(function(m){if(res.mats[m]>0&&SHP_MAT[m])add('Материалы',SHP_MAT[m].n,'×'+res.mats[m],shpIco(m,65),SHP_MAT_BASE.indexOf(m)<0?'Редкий материал':'',SHP_MAT_BASE.indexOf(m)<0?colors.r:colors.c);});
     if(res.pack) add('Карты','Набор карточек','×'+res.pack,'<img src="./assets/webp/packs/free_body.webp" alt="">');
     if(pt) add('Питомец',pt.n,'×1',art(function(){return shpPetMini(pt);},ico('paw','🐾')),SHP_PETR[pt.r].n,pt.r==='e'?colors.l:colors[pt.r]);
@@ -12953,7 +12961,7 @@ document.addEventListener('change',function(e) {
     d.innerHTML='<div class="vc-inner"><div class="vc-head"><h2 id="wkVoyChestTitle1103">'+esc(battle?battle.title:'Добыча из плавания')+'</h2><button type="button" class="vc-skip">Пропустить »</button></div><p class="vc-route">'+esc(route)+'</p><div class="vc-stage" aria-hidden="true"><div class="vc-halo"></div><div class="vc-chest"><img class="vc-closed" src="'+base+'chest_closed.webp" alt=""><img class="vc-open" src="'+base+'chest_open.webp" alt=""><i class="vc-seam"></i></div></div><p class="vc-status" role="status" aria-live="polite">Сундук поднимают из трюма…</p><div class="vc-grid" aria-label="Полученная добыча"></div><p class="vc-info">'+esc(info)+'</p><div class="vc-foot"><button type="button" class="vc-close" disabled>Готово</button></div></div>';
     var grid=d.querySelector('.vc-grid'), stage=d.querySelector('.vc-stage'), status=d.querySelector('.vc-status'), skip=d.querySelector('.vc-skip'), done=d.querySelector('.vc-close'), timers=[], ended=false, prev=document.activeElement;
     var summary=d.querySelector('.vc-info');if(battle)summary.hidden=true;
-    rows.forEach(function(r){var el=document.createElement('article');el.className='vc-card';el.hidden=true;el.style.setProperty('--rc',r.color);el.innerHTML='<span class="vc-kind">'+esc(r.kind)+'</span><div class="vc-icon">'+r.icon+'</div><b class="vc-name">'+esc(r.name)+'</b><b class="vc-qty">'+esc(r.qty)+'</b>'+(r.rarity?'<small class="vc-rarity">'+esc(r.rarity)+'</small>':'')+(r.detail?'<details class="vc-detail"><summary>Читать</summary><p>'+esc(r.detail)+'</p></details>':'');grid.appendChild(el);});
+    rows.forEach(function(r){var el=document.createElement('article');el.className='vc-card';el.hidden=true;el.style.setProperty('--rc',r.color);el.innerHTML='<span class="vc-kind">'+esc(r.kind)+'</span><div class="vc-icon">'+r.icon+'</div><b class="vc-name">'+esc(r.name)+'</b><b class="vc-qty">'+shpChestQty1129(r.qty)+'</b>'+(r.rarity?'<small class="vc-rarity">'+esc(r.rarity)+'</small>':'')+(r.detail?'<details class="vc-detail"><summary>Читать</summary><p>'+esc(r.detail)+'</p></details>':'');grid.appendChild(el);});
     for(var i=0;i<24;i++){var p=document.createElement('i'),a=i*2.39996,rad=65+(i%7)*15;p.className='vc-particle';p.style.cssText='--x:'+Math.round(Math.cos(a)*rad)+'px;--y:'+Math.round(Math.sin(a)*rad-42)+'px;--s:'+(2+i%4)+'px;--d:'+((i%6)*.045)+'s';stage.appendChild(p);}
     function clear(){timers.forEach(clearTimeout);timers=[];}
     function later(fn,ms){timers.push(setTimeout(fn,ms));}
