@@ -7776,7 +7776,7 @@ document.addEventListener('change',function(e) {
       { id: 'guns', n: 'Две пушечные палубы', m: { iron: 36, bronze: 12 }, h: 30, req: ['deck'] },
       { id: 'lamps', n: 'Кормовые фонари', m: { iron: 4, bronze: 4 }, h: 8, req: ['cabin'] } ]
   ];
-  var SHP_FAST = 1200, SHP_ROLL = 4500, SHP_ROLL_MAX = 3, SHP_LOTS = 5, SHP_SLOT = 21600;
+  var SHP_FAST = 1200, SHP_ROLL = 4500, SHP_ROLL_MAX = 3, SHP_LOTS = 5, SHP_SLOT = 21600, SHP_LOT_MAX1142 = 15;
   function shpGet(st) { var s = st && st.ship; return s && typeof s === 'object' ? s : {}; }
   function shpPart(t, id) { return (SHP_PARTS[t] || []).filter(function (p) { return p.id === id; })[0] || null; }
   /* Состояние «как есть сейчас»: если таймер детали истёк, она считается готовой. */
@@ -8105,7 +8105,7 @@ document.addEventListener('change',function(e) {
     var lots = [], cnt = {}, scale = [3, 5, 7, 10, 13][t];
     var add = function (m, q) {
       var fs = [.8, .9, 1, 1, 1, 1.1, 1.2], f = fs[Math.floor(rnd() * fs.length)];
-      q = Math.max(1, Math.min(60, Math.round(q)));
+      q = Math.max(1, Math.min(SHP_LOT_MAX1142, Math.round(q)));
       lots.push({ m: m, q: q, f: f, pr: Math.max(10, Math.round(q * SHP_MAT[m].p * f / 10) * 10) }); cnt[m] = (cnt[m] || 0) + 1;
     };
     for (var i = 0; i < 2 && needL.length; i++) {
@@ -8121,11 +8121,25 @@ document.addEventListener('change',function(e) {
     }
     return { k: key, r: r || 0, l: lots, b: [] };
   }
+  /* v1142: cap unbought legacy offers without rerolling the delivery or touching purchased slots. */
+  function shpLimitMarket1142(mk) {
+    if (!mk || !Array.isArray(mk.l)) return mk;
+    var bought = Array.isArray(mk.b) ? mk.b : [], changed = false;
+    var lots = mk.l.map(function (l, i) {
+      if (!l || bought.indexOf(i) >= 0 || !(l.q > SHP_LOT_MAX1142)) return l;
+      var q = SHP_LOT_MAX1142, f = Number(l.f), mat = SHP_MAT[l.m];
+      var unit = mat && Number.isFinite(f) && f > 0 ? mat.p * f : Number(l.pr) / l.q;
+      if (!Number.isFinite(unit) || unit <= 0) return l;
+      changed = true;
+      return Object.assign({}, l, {q: q, pr: Math.max(10, Math.round(q * unit / 10) * 10)});
+    });
+    return changed ? Object.assign({}, mk, {l: lots}) : mk;
+  }
   var SHP_MK = null;
   function shpMarket(sh) {
     var sl = shpSlot(), mk = sh.mk;
-    if (mk && mk.k === sl.k && Array.isArray(mk.l)) return mk;
-    if (SHP_MK && SHP_MK.k === sl.k && SHP_MK.u === myLogin()) return SHP_MK.mk;
+    if (mk && mk.k === sl.k && Array.isArray(mk.l)) return shpLimitMarket1142(mk);
+    if (SHP_MK && SHP_MK.k === sl.k && SHP_MK.u === myLogin()) return shpLimitMarket1142(SHP_MK.mk);
     var gen = shpGen(sh, sl.k, 0);
     if (SHP_ADM) { sh.mk = gen; return gen; }
     SHP_MK = { k: sl.k, u: myLogin(), mk: gen };
@@ -8494,7 +8508,7 @@ document.addEventListener('change',function(e) {
     var store = function () { return '<h3 class="wk-dk-h">Склад</h3><p class="wk-sh-hint">Адамово дерево, морской камень, шёлк и диалы добывают только в плаваниях по Гранд Лайн: Литл Гарден, Остров Драм, Рейнбейс, Алабаста и Скайпия. Их нельзя продать или подарить. Они идут на Галеон II и III, базы 4 и 5 уровня, Обсерваторию, башню и эпические украшения.</p><div class="wk-shp-inv">' + SHP_MAT_ORDER.map(function (m) { return '<span class="wk-shp-iv' + (inv[m] ? '' : ' zero') + '">' + shpIco(m, 56) + '<span><b>' + inv[m] + '</b><small>' + SHP_MAT[m].n + '</small></span></span>'; }).join('') + '</div>';
     };
     var mk = shpMarket(sh), sl = shpSlot(), bought = mk.b || [], rp = FREE() ? 0 : SHP_ROLL * ((mk.r || 0) + 1), rl = SHP_ROLL_MAX - (mk.r || 0);
-    var market = function () { var need = shpNeed(v, inv); return '<h3 class="wk-dk-h">Поставки материалов</h3><p class="wk-sh-hint">Купцы привозят случайный товар. Новая поставка через <span data-shp-end="' + (now + sl.left) + '" data-shp-mk="1">' + shpDur(sl.left) + '</span>. Нужное для текущих этапов попадается чаще.</p>' +
+    var market = function () { var need = shpNeed(v, inv); return '<h3 class="wk-dk-h">Поставки материалов</h3><p class="wk-sh-hint">Купцы привозят случайный товар. Новая поставка через <span data-shp-end="' + (now + sl.left) + '" data-shp-mk="1">' + shpDur(sl.left) + '</span>. Нужное для текущих этапов попадается чаще. В одном лоте — до ' + SHP_LOT_MAX1142 + ' ед.</p>' +
       '<div class="wk-shp-lots">' + mk.l.map(function (l, i) {
         var got = bought.indexOf(i) >= 0, pr = shpPrice(l), can = !got && bel >= pr;
         var tag = l.f < 1 ? '<em class="wk-shp-tag sale">−' + Math.round((1 - l.f) * 100) + '%</em>' : l.f > 1 ? '<em class="wk-shp-tag hi">+' + Math.round((l.f - 1) * 100) + '%</em>' : '';
@@ -12895,12 +12909,28 @@ document.addEventListener('change',function(e) {
       return '<button type="button" role="tab" aria-selected="' + (q[0] === sel) + '" class="wk-shp-vsb s-' + q[1] + (q[0] === sel ? ' on' : '') + '" data-tx="shipvsw" data-gl="' + (gl ? 1 : '') + '" data-t="' + q[0] + '" title="' + LB[q[1]] + '"><i></i>' + esc(shpTT(q[0]).n) + '</button>';
     }).join('') + '</div>';
   }
+  /* v1143: repair quote uses the same inventory chips and real merchant lots as construction. */
+  function shpRepairHTML1143(st, sh, t, hp, now) {
+    var rc = shpRepCost(sh, t, shpCrewB(st, 'carp', t)), inv = shpInv(sh), bel = st.belli || 0;
+    var req = {wood: rc.wood, tar: rc.tar}, keys = Object.keys(req);
+    var lack = keys.filter(function(m){return inv[m] < req[m];}), moneyLack = Math.max(0, rc.belli - bel), can = !lack.length && !moneyLack;
+    var mats = keys.map(function(m){
+      var d = Math.max(0, req[m] - inv[m]);
+      return '<div class="wk-shp-repm1143"><span>' + esc(SHP_MAT[m].n) + '</span>' + shpMatChip(m, inv[m], req[m]) + '<small class="' + (d ? 'no' : 'ok') + '">' + (d ? 'Не хватает: ' + d : 'Достаточно') + '</small></div>';
+    }).join('');
+    var buy = '';
+    if (lack.length) {
+      var qb = shpQuickBuy(sh, inv, req, bel), sl = shpSlot(), no = {};
+      qb.no.forEach(function(m){no[m] = 1;});
+      buy = qb.h + '<p class="wk-sh-hint wk-shp-qbn">' + shpQbNo(no) + 'Покупка целыми лотами. Новая поставка через <span data-shp-end="' + (now + sl.left) + '" data-shp-mk="1">' + shpDur(sl.left) + '</span></p>' + shpShopLink('buy', 'Купить материалы в Магазине');
+    }
+    return '<section class="wk-shp-repair1143" aria-label="Ремонт корабля"><b>Ремонт корабля</b><small>Материалы: на складе / требуется</small><div class="wk-shp-repmats1143">' + mats + '</div><small>Стоимость ремонта: ' + fmtB(rc.belli) + ' · время: ' + shpDur(Math.max(60000, rc.ms)) + '</small>' + (moneyLack ? '<small class="no">Не хватает белли: ' + fmtB(moneyLack) + '</small>' : '') + buy + '<button type="button" class="wk-tx-btn' + (can && hp < SHP_HPMIN ? ' pri' : '') + '" data-tx="shiprepair" data-t="' + t + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Починить · ' + fmtB(rc.belli) : lack.length ? 'Не хватает материалов' : 'Не хватает белли') + '</button></section>';
+  }
   function shpVoyHTML(st, sh, v, gl) {
     if (v.lv < 1) return '<p class="wk-sh-hint wk-shp-intro">Отправиться в плавание можно, когда на воду спущен хотя бы один корабль. Начни с лодки во вкладке «Постройка».</p>';
     var vs = shpVoys(sh), now = Date.now(), nav = shpCrewB(st, 'nav'), cook = shpCrewB(st, 'cook');
     var cards = '', cardA = {}, vtabs = []; for (var t = gl ? 4 : 0; t < shpFleetN(sh, v); t++) (function (t) {
       var c = shpC(sh, t), vy = vs[t], nm = c.name ? '«' + esc(c.name) + '»' : 'Без имени', status, hp = shpHp(sh, t), repBtn = '';
-      if (hp < 100 && !vy && !(sh.rep && sh.rep[t] && +sh.rep[t].t1 > now)) { var rc = shpRepCost(sh, t, shpCrewB(st, 'carp', t)), inv0 = shpInv(sh), canR = inv0.wood >= rc.wood && inv0.tar >= rc.tar && (st.belli || 0) >= rc.belli; repBtn = '<button type="button" class="wk-tx-btn' + (canR && hp < SHP_HPMIN ? ' pri' : '') + '" data-tx="shiprepair" data-t="' + t + '"' + (canR ? '' : ' disabled') + '>Починить · ' + fmtB(rc.belli) + ', доски ×' + rc.wood + ', смола ×' + rc.tar + ', ' + shpDur(rc.ms) + '</button>'; }
       var mini = '<div class="wk-shp-vy-sc">' + shpSavedScene1082(sh,t,{still:true,name:'',label:shpTT(t).n}) + '</div>';
       if (shpPqS(sh)[t]) { var pq0 = shpPqS(sh)[t]; status = '<div class="wk-shp-vy-s"><b>' + (pq0.op ? 'Плывёт к Лафтелю' : 'Ищет Рио-понеглиф') + '</b><small>' + (+pq0.t1 > now ? 'Вернётся через <span data-shp-end="' + pq0.t1 + '">' + shpDur(pq0.t1 - now) + '</span>' : 'Вернулся: осмотри находки во вкладке «Новый Свет»') + '</small></div>'; }
       else if (vy && +vy.t1 > now) {
@@ -12913,11 +12943,12 @@ document.addEventListener('change',function(e) {
         var rp = sh.rep[t], pc2 = Math.max(0, Math.min(100, (now - rp.t0) / Math.max(1, rp.t1 - rp.t0) * 100));
         status = '<div class="wk-shp-vy-s"><b>В доке на ремонте</b><small>Будет готов через <span data-shp-end="' + rp.t1 + '">' + shpDur(rp.t1 - now) + '</span></small><div class="wk-shp-bar"><i data-shp-pb="' + rp.t0 + ':' + rp.t1 + '" style="width:' + pc2.toFixed(1) + '%"></i></div></div>';
       } else {
+        if (hp < 100) repBtn = shpRepairHTML1143(st, sh, t, hp, now);
         var av = SHP_ROUTES.filter(function (q) { return t >= q.min && !!q.gl === !!gl && shpDrOk(q); }), rk = gl ? t + 'g' : t, sel = SHP_RSEL[rk] && av.some(function (q) { return q.id === SHP_RSEL[rk]; }) ? SHP_RSEL[rk] : shpAvDef(av, gl).id;
         status = '<div class="wk-shp-vy-s"><b>В порту</b><div class="wk-shp-rt">' + SHP_ROUTES.filter(function (q) { return !!q.gl === !!gl && shpDrOk(q); }).map(function (q) {
           var ok = t >= q.min, on = q.id === sel, rg = shpVoyRange(t, q, shpCrewB(st, 'cook', t));
           return '<button type="button" class="wk-shp-rtb' + (on ? ' on' : '') + '" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><b>' + q.n + (q.dr ? ' <em class="wk-shp-dr">на сегодня</em>' : '') + '</b>' + (gl ? shpBossTag(sh, q.id) : '') + '<small>' + (ok ? (q.dr ? shpDrTimes(q, shpCrewB(st, 'nav', t)) : shpDur(shpVoyH(q, shpCrewB(st, 'nav', t)) * 3600000)) + ' · ' + SHP_RISKN(q.risk) + ' · ≈ ' + fmtB(rg[0]) + '–' + fmtB(rg[1]) + (q.pack ? ' · шанс набора ' + Math.round(q.pack * 100) + '%' : '') + (q.dr ? ' · материалов ×' + String(q.mm).replace('.', ',') : '') + ' · чертёж ' + Math.round(SHP_BPCH[q.id] * 100) + '%' + ' · трофеи ' + Math.round((SHP_LOOTCH[q.id] || [0])[0] * 100) + '%' : 'нужен корабль побольше: ' + SHP_T[q.min].n.toLowerCase()) + '</small></button>';
-        }).join('') + '</div>' + (hp < SHP_HPMIN ? '<p class="wk-shp-warn">Корпус слишком потрёпан, в море не выпустят. Нужен ремонт.</p>' : '') + '' + (hp >= SHP_HPMIN ? shpInsRow(sh, t, gl, sel) : '') + '<div class="wk-shp-vy-a"><button type="button" class="wk-tx-btn' + (hp >= SHP_HPMIN ? ' pri' : '') + '" data-tx="shipvgo" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '"' + (hp >= SHP_HPMIN ? '' : ' disabled') + '>Отплыть</button>' + repBtn + '</div></div>';
+        }).join('') + '</div>' + (hp < SHP_HPMIN ? '<p class="wk-shp-warn">Корпус слишком потрёпан, в море не выпустят. Нужен ремонт.</p>' : '') + '' + (hp >= SHP_HPMIN ? shpInsRow(sh, t, gl, sel) : '') + '<div class="wk-shp-vy-a"><button type="button" class="wk-tx-btn' + (hp >= SHP_HPMIN ? ' pri' : '') + '" data-tx="shipvgo" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '"' + (hp >= SHP_HPMIN ? '' : ' disabled') + '>Отплыть</button></div>' + repBtn + '</div>';
       }
       var sk = /vy-s back/.test(status) ? 'back' : (vy && +vy.t1 > now) || shpPqS(sh)[t] ? 'sail' : (sh.rep && sh.rep[t] && +sh.rep[t].t1 > now) ? 'rep' : 'idle'; vtabs.push([t, sk]);
       cardA[t] = '<article class="wk-shp-vy">' + mini + '<div class="wk-shp-vy-b"><div class="wk-shp-vy-h"><b>' + nm + '</b><small>' + shpTT(t).n + '</small></div>' + shpHpBar(hp) + '<small class="wk-shp-vy-cw">' + shpCrewLine(st, t) + '</small>' + status + shpAutoCard(st, sh, t, gl, vy, hp) + '</div></article>';
@@ -13356,13 +13387,62 @@ document.addEventListener('change',function(e) {
     if (DK.frData) Object.keys(DK.frData).forEach(function (lg) { if (lg === me) return; var fs = shpFriendShip(lg); if (fs) add(fs, lg, false); });
     return out;
   }
-  function shpMapBase() {
+  /* v1144: static near-map labels use collision-free SVG-space layout, independent of viewport scale. */
+  function shpMapHit1144(a,b){return a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;}
+  var SHP_MAPFONT1144=null;
+  function shpMapWidth1144(t,size){
+    try{if(!SHP_MAPFONT1144)SHP_MAPFONT1144=document.createElement('canvas').getContext('2d');var c=SHP_MAPFONT1144,w=0;
+      ['Georgia','Arial','system-ui'].forEach(function(f){c.font='700 '+size+'px '+f;w=Math.max(w,c.measureText(t).width);});if(w>0)return Math.ceil(w+5);
+    }catch(e){}return Math.ceil(t.length*size*.8+5);
+  }
+  function shpMapIconBox1144(kind,x,y,k,daily){
+    var a=(daily?SHP_DAILY922_SIZE:SHP_MAP921_SIZE)[kind]||[84,68], sc=Math.min((daily?70:84)/a[0],(daily?59:68)/a[1]), w=a[0]*sc*k,h=a[1]*sc*k;
+    return {x0:x-w/2-2,x1:x+w/2+2,y0:y+17*k-h-2,y1:y+17*k+3};
+  }
+  function shpMapStatic1144(items,icons,measure){
+    measure=measure||shpMapWidth1144;
+    var bounds={x0:5,y0:194,x1:583,y1:515}, occupied=icons.slice(), placed=[];
+    occupied.push({x0:254,x1:346,y0:207,y1:225},{x0:12,x1:114,y0:484,y1:506});
+    items.forEach(function(q){
+      var chosen=null, home=q.box;
+      for(var size=q.size;size>=9&&!chosen;size--){
+        var w=measure(q.n,size), h=size*1.35+3, minX=bounds.x0+w/2,maxX=bounds.x1-w/2;
+        var base=q.labelY, candidates=[], add=function(x,y,pen){x=Math.max(minX,Math.min(maxX,x));candidates.push({x:x,y:y,score:Math.abs(x-q.x)*.85+Math.abs(y-base)+pen});};
+        // Prefer the original position, then staggered rows and short side offsets.
+        [0,16,32,48,64,-16,-32].forEach(function(dy){[0,-20,20,-40,40,-64,64].forEach(function(dx){add(q.x+dx,base+dy,dy<0?6:0);});});
+        add(q.x,home.y0-4,12);add(home.x0-w/2-5,q.y+4,14);add(home.x1+w/2+5,q.y+4,14);
+        // Dense daily combinations can use any free nearby chart area, without hiding the name.
+        for(var yy=bounds.y0+h;yy<=bounds.y1-4;yy+=8)for(var xx=minX;xx<=maxX;xx+=12)add(xx,yy,32);
+        candidates.sort(function(a,b){return a.score-b.score;});
+        for(var i=0;i<candidates.length;i++){var v=candidates[i],b={x0:v.x-w/2,x1:v.x+w/2,y0:v.y-h+3,y1:v.y+4};
+          if(b.y0<bounds.y0||b.y1>bounds.y1||occupied.some(function(o){return shpMapHit1144(b,o);}))continue;
+          chosen={x:v.x,y:v.y,size:size,box:b,q:q};break;
+        }
+      }
+      if(chosen){occupied.push(chosen.box);placed.push(chosen);}
+    });return placed;
+  }
+  function shpMapStaticArt1144(labels){
+    return '<g data-map-static1144="1" pointer-events="none">'+labels.map(function(v){var b=v.box,q=v.q, line='';
+      // A fine leader links an offset label to its island without changing the voyage path.
+      var ax=Math.max(q.box.x0,Math.min(q.box.x1,v.x)),ay=Math.max(q.box.y0,Math.min(q.box.y1,v.y-v.size*.4));
+      var bx=Math.max(b.x0+2,Math.min(b.x1-2,q.x)),by=Math.max(b.y0+2,Math.min(b.y1-2,q.y));
+      if(Math.hypot(ax-bx,ay-by)>17)line='<path d="M'+ax.toFixed(1)+' '+ay.toFixed(1)+'L'+bx.toFixed(1)+' '+by.toFixed(1)+'" stroke="#b8d3d8" stroke-opacity=".72" stroke-width=".8" fill="none"/>';
+      return '<g data-map-name1144="'+esc(q.id)+'" data-map-box1144="'+[b.x0,b.y0,b.x1,b.y1].join(' ')+'">'+line+shpChartLabel(v.x,v.y,q.n,v.size)+'</g>';
+    }).join('')+'</g>';
+  }
+  function shpMapBase(layer1144) {
     var rt = Object.keys(SHP_MAPR).filter(shpMapIn).map(function (k) { var d=SHP_MAPR[k].d, old = /^dr/.test(k) && !shpDrOk(SHP_ROUTES.filter(function (q) { return q.id === k; })[0] || {}), dr = /^dr/.test(k); return old ? '<path data-route="' + k + '" d="' + d + '" fill="none" stroke="none"/>' : '<path d="'+d+'" fill="none" stroke="#092b3c" stroke-opacity=".46" stroke-width="4"/><path data-route="' + k + '" d="' + d + '" fill="none" stroke="' + (dr ? '#f0cf7a' : '#e0d7b9') + '" stroke-opacity=".55" stroke-width="1.65" stroke-dasharray="4 6" stroke-linecap="round"/>'; }).join('');
     var locations=[['port',86,438,1.05,'#789b65','Родная гавань',476],['coast',240,388,.61,'#87a36d','Мыс Маяков',414],['isles',298,258,.68,'#7f9f6b','Рыбацкие острова',282],['trade',528,392,.85,'#8e9e75','Торговый порт',418],['grand',692,214,.95,'#7b9d6b','Рейнбейс',246],['jungle',820,100,.96,'#67875a','Литл Гарден',130],['drum',790,316,.9,'#dfe9f0','Остров Драм',344],['alab',800,436,.9,'#d9b36a','Алабаста',464],['sky',690,58,.86,'#f4f7fb','Скайпия',84]];
     var gl = SHP_MAPSC === 'gl', NEAR = { port: 1, coast: 1, isles: 1, trade: 1 }, GLI = { port: 1, grand: 1, jungle: 1, drum: 1, alab: 1, sky: 1 };
     locations = locations.filter(function (q) { return gl ? GLI[q[0]] : NEAR[q[0]]; });
-    var drm = gl ? '' : SHP_ROUTES.filter(function (q) { return q.dr && shpDrOk(q); }).map(function (q) { var m = SHP_MAPR[q.id], k = (m && m.k) || q.k || 'isles', tint = (m && m.tint) || q.tint || '#c9a34a'; return shpChartDailySpot(k, m.x, m.y, .42, tint) + shpChartLabel(m.x, m.y + 30, q.n, 11); }).join('');
-    return shpChartSea('wk812v',false)+(gl ? shpChartRegion(760,497,'ГРАНД ЛАЙН · РАЙ') : shpChartRegion(300,222,'ИСТ-БЛЮ'))+rt+locations.map(function(q){return shpChartIsland(q[0],q[1],q[2],q[3],q[4],true)+shpChartLabel(q[1],q[6],q[5],13);}).join('')+drm+(gl ? '' : shpChartIsland('isles',334,240,.30,'#779b67',true)+shpChartIsland('isles',272,236,.25,'#779b67',true));
+    var items=[], icons=[], daily=gl?[]:SHP_ROUTES.filter(function(q){return q.dr&&shpDrOk(q)&&SHP_MAPR[q.id];});
+    var islands=locations.map(function(q){var art=shpChartIsland(q[0],q[1],q[2],q[3],q[4],true);if(gl)return art+shpChartLabel(q[1],q[6],q[5],13);
+      var box=shpMapIconBox1144(q[0],q[1],q[2],q[3],false);icons.push(box);items.push({id:q[0],x:q[1],y:q[2],n:q[5],size:13,labelY:q[6],box:box});return art;}).join('');
+    var drm=daily.map(function(q){var m=SHP_MAPR[q.id],k=m.k||q.k||'isles',tint=m.tint||q.tint||'#c9a34a',box=shpMapIconBox1144(k,m.x,m.y,.42*1.25,true);icons.push(box);items.push({id:q.id,x:m.x,y:m.y,n:q.n,size:11,labelY:m.y+30,box:box});return shpChartDailySpot(k,m.x,m.y,.42,tint);}).join('');
+    var extra='', labels='';if(!gl){icons.push(shpMapIconBox1144('isles',334,240,.30,false),shpMapIconBox1144('isles',272,236,.25,false));extra=shpChartIsland('isles',334,240,.30,'#779b67',true)+shpChartIsland('isles',272,236,.25,'#779b67',true);labels=shpMapStaticArt1144(shpMapStatic1144(items,icons));}
+    if(layer1144){layer1144.labels=labels;labels='';}
+    return shpChartSea('wk812v',false)+(gl ? shpChartRegion(760,497,'ГРАНД ЛАЙН · РАЙ') : shpChartRegion(300,222,'ИСТ-БЛЮ'))+rt+islands+drm+extra+labels;
   }
   /* v1064: account-wide map colors, saved by the versioned deck cloud. */
   var SHP_MAPCOL1064 = ['#ffda82','#9bd1ff','#ff8a80','#7de2a5','#c5a3ff','#ffac69','#f49acf','#76e0e5','#f2ee85','#d0e0ef','#b3ed7e','#a9b5ff'];
@@ -13438,7 +13518,8 @@ document.addEventListener('change',function(e) {
     });
     var mineN = vs.filter(function (q) { return q.mine; }).length, otherN = vs.length - mineN;
     var stats = '<div class="wk-mp-stats"><div class="wk-mp-st"><small>Твоих кораблей в море</small><b>' + mineN + '</b></div><div class="wk-mp-st"><small>Кораблей других участников</small><b>' + (me ? otherN : '—') + '</b></div><div class="wk-mp-st"><small>Твои рейсы</small><b>' + shpCntV(sh, 'voy') + '</b></div><div class="wk-mp-st"><small>Пройдено миль за всё время</small><b>' + shpCntV(sh, 'miles') + '</b></div></div>';
-    var svg = '<svg class="wk-mp-svg" viewBox="' + (SHP_MAPSC === 'gl' ? '0 0 900 520' : '0 190 588 330') + '" role="img" aria-label="Карта плаваний" xmlns="http://www.w3.org/2000/svg">' + shpMapBase() + trails + trailsM + marks + marksM + '</svg>';
+    var layer1144={}, base1144=shpMapBase(layer1144);
+    var svg = '<svg class="wk-mp-svg" viewBox="' + (SHP_MAPSC === 'gl' ? '0 0 900 520' : '0 190 588 330') + '" role="img" aria-label="Карта плаваний" xmlns="http://www.w3.org/2000/svg">' + base1144 + trails + trailsM + layer1144.labels + marks + marksM + '</svg>';
     var legend = '<p class="wk-sh-hint">Цвет корабля обозначает его владельца; цвета указаны над легендой. Силуэт показывает класс судна: лодка, шлюп, бриг, фрегат и три модели галеона. Первую половину рейса корабль плывёт к цели, вторую возвращается домой по тому же маршруту. Расстояния (в одну сторону) в морских милях: ' + Object.keys(SHP_MAPR).map(function (k) { return SHP_MAPR[k].n.toLowerCase() + ' — ' + SHP_DIST[k]; }).join(', ') + '. Положение считается по времени рейса, карта обновляется каждую секунду' + (me ? '. Данные других участников подгружаются из облака (раз в пару минут).' : '. Войди под своим именем, чтобы видеть корабли других участников.') + '</p>';
     var key1063 = '<div aria-label="Типы кораблей" style="display:flex;flex-wrap:wrap;gap:5px 13px;margin:5px 0 8px;align-items:center">'+[0,1,2,3,4,5,6].map(function(t){return '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap"><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true">'+shpMapShip(t,true,shpMapColor1064(me,st))+'</svg>'+esc(shpTT(t).n)+'</span>';}).join('')+'</div>';
     var refBtn = '<div class="wk-mp-ref"><button type="button" class="wk-tx-btn" data-tx="shipmapref">Обновить карту</button></div>';
@@ -13469,18 +13550,21 @@ document.addEventListener('change',function(e) {
   }
   function shpMapLabels(root, pos) {
     var ids = Object.keys(pos), ships = ids.map(function (id) { return { id: id, x: pos[id].x, y: pos[id].y }; }), placed = [];
+    var near1144=root.querySelector('[data-map-static1144]');
+    if(near1144)Array.prototype.forEach.call(near1144.querySelectorAll('[data-map-box1144]'),function(el){var a=el.getAttribute('data-map-box1144').split(' ').map(Number);placed.push({x0:a[0],y0:a[1],x1:a[2],y1:a[3]});});
     var hit = function (a, b) { return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0; };
     ids.sort(function (a, b) { var ma = root.querySelector('[data-mk="' + a + '"] .wk-mp-lb'), mb = root.querySelector('[data-mk="' + b + '"] .wk-mp-lb'); return (mb && mb.getAttribute('data-lb') === '1' ? 1 : 0) - (ma && ma.getAttribute('data-lb') === '1' ? 1 : 0); });
     ids.forEach(function (id) {
       var el = root.querySelector('[data-mk="' + id + '"] .wk-mp-lb'); if (!el) return;
       var p = pos[id], w = 20; try { w = el.getComputedTextLength() || (el.textContent.length * 5.8); } catch (e) { w = el.textContent.length * 5.8; }
-      var mine = el.getAttribute('data-lb') === '1', slots = [-17, 25], ok = false;
+      var mine = el.getAttribute('data-lb') === '1', slots = near1144 ? [-17,25,-31,39] : [-17,25], ok = false;
       for (var i = 0; i < slots.length && !ok; i++) {
-        var b = { x0: p.x - w / 2 - 1, x1: p.x + w / 2 + 1, y0: p.y + slots[i] - 9, y1: p.y + slots[i] + 3 };
-        var bad = placed.some(function (q) { return hit(b, q); }) || ships.some(function (o) { return o.id !== id && hit(b, { x0: o.x - 12, x1: o.x + 12, y0: o.y - 13, y1: o.y + 9 }); });
+        var pad1144=near1144?3:1;
+        var b = { x0: p.x - w / 2 - pad1144, x1: p.x + w / 2 + pad1144, y0: p.y + slots[i] - (near1144?12:9), y1: p.y + slots[i] + (near1144?5:3) };
+        var bad = (near1144 && (b.x0<5||b.x1>583||b.y0<194||b.y1>515)) || placed.some(function (q) { return hit(b, q); }) || ships.some(function (o) { return o.id !== id && hit(b, { x0: o.x - 12, x1: o.x + 12, y0: o.y - 13, y1: o.y + 9 }); });
         if (!bad) { ok = true; el.setAttribute('y', slots[i]); placed.push(b); }
       }
-      if (!ok && mine) { el.setAttribute('y', slots[0]); placed.push({ x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y - 26, y1: p.y - 14 }); ok = true; }
+      if (!ok && mine && !near1144) { el.setAttribute('y', slots[0]); placed.push({ x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y - 26, y1: p.y - 14 }); ok = true; }
       el.style.display = ok ? '' : 'none';
     });
   }
@@ -15933,9 +16017,16 @@ if (a === 'bgtexdel') {
   /* ---- катсцены ---- */
   var CS_TXT = { legendary: 'Легенда', holo: 'Голографическая', gold: 'Пламенная', neg: 'Негативная' };
   function csKind(el) { var v = VKEYS.filter(function (x) { return el.classList.contains('v-' + x); })[0]; return v || (el.classList.contains('r-legendary') ? 'legendary' : ''); }
+  /* v1145: use the same novelty flags as the NEW/duplicate badge, even for restored packs. */
+  function csEntry1145(el) { return el.__wkx || (el.hasAttribute('data-i') && DK.pack && DK.pack[Number(el.getAttribute('data-i'))]); }
+  function csFresh1145(el) {
+    var x = csEntry1145(el);
+    return !!(x && (x.v && VAR[x.v] ? x.vNew : x.isNew));
+  }
+  function csEligible1145(el) { return !!csKind(el) && csFresh1145(el) && !el.getAttribute('data-cs'); }
   function cutscene(pane, el, done) {
-    var kind = csKind(el), x = el.__wkx || (DK.pack && DK.pack[Number(el.getAttribute('data-i'))]);
-    if (!kind || !x || el.getAttribute('data-cs')) { done(); return; }
+    var kind = csKind(el), x = csEntry1145(el);
+    if (!csEligible1145(el)) { done(); return; }
     el.setAttribute('data-cs', '1');
     var C = allCards(), k = cardByKey(C, x.key); if (!k) { done(); return; }
     var kk = x.v && VAR[x.v] ? mkVar(k, x.v) : k;
@@ -15967,7 +16058,7 @@ if (a === 'bgtexdel') {
     if (!el || !el.matches('#wkDkPack .wk-dk-row > .wk-pk[data-i]')) return;
     if (el.classList.contains('on')) { if (after) after(); return; }
     var go = function () { el.classList.add('on'); try { if (window.__wkPkx) window.__wkPkx.flip(pane, el); } catch (e) {} DK.flipped++; markFlip(el); cvShow(pane, el.getAttribute('data-i')); if (DK.pack && DK.flipped >= DK.pack.length) finish(pane); if (after) after(); };
-    if (csKind(el) && !el.getAttribute('data-cs') && !(window.__wkMobileNoMotion && window.__wkMobileNoMotion())) {
+    if (csEligible1145(el) && !(window.__wkMobileNoMotion && window.__wkMobileNoMotion())) {
       if (el.__chg) return; el.__chg = 1;
       var still = false; try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
       el.classList.add('wk-pk-chg', 'cg-' + csKind(el));
@@ -15987,7 +16078,7 @@ if (a === 'bgtexdel') {
     if (window.__wkMobileNoMotion && window.__wkMobileNoMotion()) { skipAll(pane); return; }
     try { if (window.__wkPkx) window.__wkPkx.all(pane); } catch (e) {} 
     var l = [].slice.call(pane.querySelectorAll('#wkDkPack .wk-dk-row > .wk-pk[data-i]:not(.on)')), i = 0;
-    (function next() { if (i >= l.length || !pane.isConnected) return; var el = l[i++]; flipPk(pane, el, function () { setTimeout(next, csKind(el) ? 380 : 110); }); })();
+    (function next() { if (i >= l.length || !pane.isConnected) return; var el = l[i++]; flipPk(pane, el, function () { setTimeout(next, csKind(el) && csFresh1145(el) ? 380 : 110); }); })();
   }
 
   /* ======== Наборы за достижения ======== */
@@ -16077,16 +16168,16 @@ if (a === 'bgtexdel') {
     var ov = document.createElement('div'); ov.id = 'wkArOv'; ov.className = 'wk-tx-ov wk-ar-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Наградной набор');
     ov.innerHTML = '<div class="wk-tx-box wk-ar-box"><header class="wk-tx-bh"><div><h3>' + esc(O.title) + '</h3><p class="wk-ar-sub">' + O.pk.length + ' ' + plCards(O.pk.length) + (O.bel ? ' · +' + fmtB(O.bel) : '') + (O.note ? ' · ' + esc(O.note) : '') + '</p></div></header>' +
       '<div class="wk-pane wk-ar-body"><div class="wk-dk-stage"><div class="wk-dk-row wk-ar-row">' + items + '</div></div></div>' +
-      '<footer class="wk-tx-bf"><label class="wk-ar-cs"><input type="checkbox" id="wkArCs"' + (O.cs ? ' checked' : '') + '> Катсцены для легенд</label><button type="button" class="wk-tx-btn" data-ar="all">Перевернуть все</button><button type="button" class="wk-tx-btn pri" data-ar="done">В коллекцию</button></footer></div>';
+      '<footer class="wk-tx-bf"><label class="wk-ar-cs"><input type="checkbox" id="wkArCs"' + (O.cs ? ' checked' : '') + '> Катсцены для новых легенд</label><button type="button" class="wk-tx-btn" data-ar="all">Перевернуть все</button><button type="button" class="wk-tx-btn pri" data-ar="done">В коллекцию</button></footer></div>';
     document.body.appendChild(ov);
     var pkEls = [].slice.call(ov.querySelectorAll('.wk-pk'));
-    pkEls.forEach(function (el) { el.__wkx = { key: O.pk[Number(el.getAttribute('data-ai'))].key }; });
+    pkEls.forEach(function (el) { el.__wkx = O.pk[Number(el.getAttribute('data-ai'))]; });
     var mark = function (el) { var s2 = load(); if (!s2.achOpen) return; var i = Number(el.getAttribute('data-ai')); if (s2.achOpen.fl.indexOf(i) < 0) s2.achOpen.fl.push(i); if (s2.achOpen.fl.length >= s2.achOpen.pk.length) delete s2.achOpen; save(s2); };
     var flip = function (el, after) {
       if (el.classList.contains('on')) { if (after) after(); return; }
       var go = function () { el.classList.add('on'); mark(el); if (after) after(); };
       var useCs = ov.querySelector('#wkArCs').checked;
-      if (useCs && el.classList.contains('r-legendary') && !el.getAttribute('data-cs')) cutscene(null, el, go); else go();
+      if (useCs && csEligible1145(el)) cutscene(null, el, go); else go();
     };
     var close = function () { var s3 = load(); if (s3.achOpen) { delete s3.achOpen; save(s3); } ov.remove(); document.removeEventListener('keydown', kd); arDecorate(); };
     var kd = function (e) { if (e.key === 'Escape' && !document.querySelector('.wk-cut')) close(); };
@@ -16422,4 +16513,4 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   window.__wkFruitInfo = function (id) { var l = window.__wkFruitPool(); for (var i = 0; i < l.length; i++) if (l[i].id === String(id)) return l[i]; return null; };
 })();
 /* Resource revision for the mixed-install diagnostic. */
-window.__wkDeckBuild = "1141";
+window.__wkDeckBuild = "1145";
