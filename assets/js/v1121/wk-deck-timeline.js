@@ -14871,10 +14871,15 @@ document.addEventListener('change',function(e) {
   function shpDuelDay(sh) { var day = shpDay(); return sh.dday && sh.dday.d === day ? +sh.dday.n || 0 : 0; }
   var SHP_DW = ['Твой залп сбил соперника с курса', 'Абордаж удался: палуба твоя', 'Меткое ядро пробило борт соперника', 'Канонир угодил в пороховой погреб врага', 'Ты зашёл с подветренной стороны и дал залп'],
     SHP_DL = ['Соперник ответил точным залпом', 'Ядро угодило в твою мачту', 'Соперник ушёл от залпа и ударил в борт', 'Шквал сорвал твои паруса', 'Соперник сумел взять тебя на абордаж'];
-  /* v1104: read-only visual replay of the already settled three-round duel. */
+  /* v1141: expand the three settled exchanges into 5–6 visual rounds. No new RNG, state writes or reward changes. */
   function shpDuelFrames1104(pat, win) {
-    var losses=[0,0], seen=[0,0], hp=[100,100]; pat.forEach(function(x){losses[x?1:0]++;});
-    return pat.map(function(x){var loser=x?1:0;seen[loser]++;var total=loser===(win?1:0)?100:losses[loser]*28;var next=100-Math.round(total*seen[loser]/losses[loser]);var dmg=hp[loser]-next;hp[loser]=next;return {winner:x?0:1,loser:loser,damage:dmg,hp:hp.slice()};});
+    var victor=win?0:1, defeated=1-victor, hp=[100,100], plan=[], sweep=pat.every(function(x){return (x?0:1)===victor;});
+    pat.forEach(function(x,i){var winner=x?0:1,n=sweep&&i===pat.length-1?1:2;
+      for(var j=0;j<n;j++)plan.push({winner:winner,source:i,extra:j>0});
+    });
+    // Keep the knockout as the last exchange even when the old pattern ended with a losing-side hit.
+    if(plan[plan.length-1].winner!==victor){for(var k=plan.length-2;k>=0;k--){if(plan[k].winner===victor){plan.push(plan.splice(k,1)[0]);break;}}}
+    return plan.map(function(f){var loser=1-f.winner,damage=Math.min(hp[loser],sweep?20:loser===defeated?25:14);hp[loser]-=damage;return {winner:f.winner,loser:loser,damage:damage,hp:hp.slice(),source:f.source,extra:f.extra};});
   }
   function shpDuelShow1104(scene, names, ships, pat, result) {
     if(document.getElementById('wkDuel1104'))return;
@@ -14902,7 +14907,7 @@ document.addEventListener('change',function(e) {
       }catch(e){console.warn('duel1138 visual damage',e);}
     }
     function setHP(hp){players.forEach(function(el,i){el.querySelector('.du-hp i').style.width=hp[i]+'%';el.querySelector('.du-hp').setAttribute('aria-valuenow',hp[i]);el.querySelector('.du-num').textContent=hp[i]+' / 100';el.dataset.low=hp[i]<35?'1':'0';wear1138(i,hp[i]);});}
-    function addLog(i){if(log.children.length>i)return;var li=document.createElement('li');li.dataset.win=pat[i]?'1':'0';li.textContent=result.t[i]+' · '+frames[i].damage+' боевого урона';log.appendChild(li);}
+    function addLog(i){if(log.children.length>i)return;var f=frames[i],li=document.createElement('li');li.dataset.win=f.winner===0?'1':'0';li.textContent=(!f.extra&&result.t&&result.t[f.source]?result.t[f.source]:(f.winner===0?'✓ Точный залп по противнику':'✗ Соперник ответил точным залпом'))+' · '+f.damage+' боевого урона';log.appendChild(li);log.scrollTop=log.scrollHeight;}
     function finish(){if(ended||closed)return;ended=true;clear();setHP(frames[frames.length-1].hp);frames.forEach(function(_,i){addLog(i);});if(groups&&groups.length===2)groups[result.w?1:0].classList.add('du-defeated');round.textContent='Бой завершён';status.textContent=result.w?'Победа!':'Поражение';outcome.textContent='Победитель: '+names[result.w?0:1]+(result.test1105?' · тест, без начислений':' · '+(result.pts>=0?'+':'')+result.pts+' очков'+(result.b?' · +'+fmtB(result.b):''));d.classList.add('is-done');skip.disabled=true;done.disabled=false;done.focus({preventScroll:true});}
     function close(){if(closed)return;closed=true;clear();if(d.open)d.close();d.remove();if(prev&&prev.isConnected)prev.focus({preventScroll:true});}
     function node(tag,attrs,parent){var e=document.createElementNS(ns,tag);Object.keys(attrs).forEach(function(k){e.setAttribute(k,attrs[k]);});(parent||fx).appendChild(e);return e;}
@@ -16417,4 +16422,4 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   window.__wkFruitInfo = function (id) { var l = window.__wkFruitPool(); for (var i = 0; i < l.length; i++) if (l[i].id === String(id)) return l[i]; return null; };
 })();
 /* Resource revision for the mixed-install diagnostic. */
-window.__wkDeckBuild = "1140";
+window.__wkDeckBuild = "1141";
