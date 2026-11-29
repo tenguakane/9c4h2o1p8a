@@ -14928,6 +14928,23 @@ document.addEventListener('change',function(e) {
       var g=node('g',{transform:'translate('+x+' '+y+')','data-du-damage1133':'1'}), t=node('text',{'class':'du-damage1133','text-anchor':'middle','font-size':size,fill:'#ffe0a0',stroke:'#24151a','stroke-width':Math.max(2,size*.13),'paint-order':'stroke','stroke-linejoin':'round'},g);
       t.textContent='−'+damage;later(function(){g.remove();},880);
     }
+    /* v1135: hand-painted iron cannonball with a short tapered, style-coloured flight wake. */
+    var ball1135={url:'assets/webp/ships/duel1135/cannonball.webp',ready:false};
+    function prepareBall1135(){var im=new Image();ball1135.image=im;im.onload=function(){ball1135.ready=im.naturalWidth>0;};im.onerror=function(){ball1135.ready=false;};im.src=ball1135.url;}
+    function projectile1135(q,src,color){
+      // The visible diameter is at least 12 CSS px on narrow screens (within the SVG size cap).
+      var px=pixel1134(),desired=clamp1134(src.length*.036*px,12,17),size=clamp1134(desired/px,12,48);q.size1135=size;
+      q.trail=node('g',{'data-du-trail1131':'1'});q.wake1135=[];
+      for(var i=0;i<4;i++)q.wake1135.push(node('path',{fill:'none',stroke:color,'stroke-width':size*(.09+i*.045),'stroke-linecap':'round',opacity:.12+i*.15},q.trail));
+      q.ball=node('g',{'data-du-ball1131':'1','data-du-projectile1135':ball1135.ready?'art':'fallback'});
+      if(ball1135.ready)node('image',{href:ball1135.url,x:-size/2,y:-size/2,width:size,height:size,preserveAspectRatio:'xMidYMid meet'},q.ball);
+      else {
+        var defs=node('defs',{},q.ball),id='duBall1135_'+(++shpGunFxUid832),grad=node('radialGradient',{id:id,cx:'.30',cy:'.26',r:'.75'},defs);
+        [['0%','#d9c9a8'],['34%','#777985'],['72%','#282b32'],['100%','#0d1117']].forEach(function(stop){node('stop',{offset:stop[0],'stop-color':stop[1]},grad);});
+        node('circle',{r:size*.48,fill:'url(#'+id+')',stroke:'#a6a6af','stroke-width':size*.045},q.ball);
+        node('ellipse',{cx:-size*.17,cy:-size*.18,rx:size*.13,ry:size*.07,fill:'#fff3d5',opacity:'.55',transform:'rotate(-32)'},q.ball);
+      }
+    }
     function shot(from,hit,cb){
       if(!svg||!groups||groups.length!==2){later(function(){cb(null);},520);return;}
       var scope=groups[from], target=groups[1-from], vb=svg.viewBox.baseVal, gun=scope.querySelector('[data-part="guns"].wk-shp-ok [data-gun-style832]'), id=gun&&gun.getAttribute('data-gun-style832')||'classic', color=(SHP_GFX832[id]||SHP_GFX832.classic).c, shots=[], b=anchor(1-from), start, last=null, landed=0;
@@ -14950,10 +14967,10 @@ document.addEventListener('change',function(e) {
         shots.forEach(function(q){
           if(q.done)return;
           var elapsed=now-start-q.delay;if(elapsed<0){pending=true;return;}
-          if(!q.ball){q.trail=node('path',{fill:'none',stroke:color,'stroke-width':clamp1134(1.1/pixel1134(),1.7,3.5),'stroke-linecap':'round',opacity:'.7','data-du-trail1131':'1'});q.ball=node('circle',{r:clamp1134(2/pixel1134(),3,6),fill:'#24202a',stroke:color,'stroke-width':1.2,'data-du-ball1131':'1'});}
-          var t=Math.min(1,elapsed/q.duration),p=pt(q,t),tail=Math.max(0,t-.14),path='';
-          for(var j=0;j<=4;j++){var v=pt(q,tail+(t-tail)*j/4);path+=(j?'L':'M')+v[0]+' '+v[1];}
-          q.ball.setAttribute('cx',p[0]);q.ball.setAttribute('cy',p[1]);q.trail.setAttribute('d',path);
+          if(!q.ball)projectile1135(q,src,color);
+          var t=Math.min(1,elapsed/q.duration),p=pt(q,t),tail=Math.max(0,t-Math.min(.18,q.size1135*2.4/Math.max(1,Math.hypot(q.end.x-q.a.x,q.end.y-q.a.y))));
+          q.wake1135.forEach(function(w,j){var path='';for(var k=0;k<=3;k++){var v=pt(q,tail+(t-tail)*(j+k/3)/4);path+=(k?'L':'M')+v[0]+' '+v[1];}w.setAttribute('d',path);});
+          q.ball.setAttribute('transform','translate('+p[0]+' '+p[1]+') rotate('+((from===0?1:-1)*t*105)+')');
           if(t<1){pending=true;return;}
           q.ball.remove();q.trail.remove();q.done=true;last=q.end;landed++;burst(q.end.x,q.end.y,hit,effectW);
           if(hit){if(landed===1||landed===shots.length){react1133(target,1-from,from,effectW);smoke1133(q.end.x,q.end.y,effectW);}}
@@ -14966,7 +14983,7 @@ document.addEventListener('change',function(e) {
     function play(i){var f=frames[i];round.textContent='Раунд '+(i+1)+' / '+frames.length;status.textContent=names[f.loser]+': залп';shot(f.loser,false,function(){status.textContent='Промах! Ответный залп: '+names[f.winner];later(function(){shot(f.winner,true,function(point){setHP(f.hp);addLog(i);if(point)damage1133(point,f.damage);status.textContent='Попадание! −'+f.damage+' · '+names[f.loser];later(function(){if(i+1<frames.length)play(i+1);else finish();},940);});},300);});}
     skip.addEventListener('click',finish);done.addEventListener('click',close);d.addEventListener('cancel',function(e){e.preventDefault();if(ended)close();else finish();});d.addEventListener('close',close);
     document.body.appendChild(d);try{d.showModal();}catch(e){d.setAttribute('open','');d.style.position='fixed';d.style.inset='0';}skip.focus({preventScroll:true});
-    if(!svg||!groups||groups.length!==2||window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('wk-mobile-no-motion')){finish();return;}prepare1132();later(function(){play(0);},700);
+    if(!svg||!groups||groups.length!==2||window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('wk-mobile-no-motion')){finish();return;}prepare1132();prepareBall1135();later(function(){play(0);},700);
   }
   /* v1105: preview only. No calls to shpDuelGo, save, income or achievement counters. */
   function shpDuelTestHTML1105() {
