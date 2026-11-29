@@ -731,23 +731,104 @@
   }
   function exBump(m) { var o = {}; Object.keys(m).forEach(function (k) { o[k] = Math.ceil(m[k] * 1.25) + 1; }); return o; }
   function exMatsTxt(m) { return Object.keys(m).map(function (k) { return EX_MATN[k] + ' ×' + m[k]; }).join(', '); }
+  /* v1146: exams are historical snapshots, not the current reader-wide quiz pool. */
+  function exRanges1146(v) {
+    var out=[], re=/(\d+)\s*(?:[-–—]\s*(\d+))?/g, m;
+    v=String(v||'').split('(')[0];
+    while ((m=re.exec(v))) { var x=+m[1], y=+(m[2]||m[1]); if(x>0&&y>0)out.push([Math.min(x,y),Math.max(x,y)]); }
+    return out;
+  }
+  function exHas1146(r,n) { return n>0&&r.some(function(v){return n>=v[0]&&n<=v[1];}); }
+  function exLast1146(r) { return r.reduce(function(n,v){return Math.max(n,v[1]);},0); }
+  function exFirst1146(r) { return r.reduce(function(n,v){return !n?v[0]:Math.min(n,v[0]);},0); }
+  function exScope1146(P,a) {
+    var ch=exRanges1146(val(a,'chapters')), ep=exRanges1146(val(a,'episodes')), nm=low(a.name), id=String(a.id), lastCh=exLast1146(ch), lastEp=exLast1146(ep);
+    function matches(r,cf,ef) {
+      if(!r)return false;
+      var c=num(val(r,cf)), e=num(val(r,ef)), mn=low(val(r,'arc')), an=low(val(r,'arc_anime'));
+      // Manga and anime coordinates are separate. A contradictory explicit tag is not evidence.
+      if(c&&ch.length)return exHas1146(ch,c)&&(!mn||mn===nm);
+      if(mn)return mn===nm;
+      if(e&&ep.length)return exHas1146(ep,e)&&(!an||an===nm);
+      return !!an&&an===nm;
+    }
+    function before(r,cf,ef) {
+      var c=num(val(r,cf)), e=num(val(r,ef));
+      if(c&&lastCh)return c<=lastCh;
+      if(e&&lastEp)return e<=lastEp;
+      var nm0=low(val(r,'arc'))||low(val(r,'arc_anime'));
+      return !!nm0&&P.arcs.some(function(x){var end=exLast1146(exRanges1146(val(x,'chapters')));return low(x.name)===nm0&&end>0&&end<=lastCh;});
+    }
+    var ids=new Set(jsonList(a.characters)), members=[], texts=new Map(), byId=Object.create(null), known=[];
+    P.chars.forEach(function(c){
+      var all=[];try{all=(window.__wikiCharacterArcs?window.__wikiCharacterArcs(c):[])||[];}catch(e){}
+      var local=all.filter(function(x){return x&&String(x.id)===id;});
+      var ct=local.filter(function(x){return typeof x.text==='string'&&x.text.length>50;});
+      // Explicit biographies and membership can establish participation even for earlier debutants.
+      var debut=matches(c,'chapter','episode'), member=ids.has(String(c.id))||debut||local.length>0;
+      if(member){members.push(c);texts.set(c,ct);}
+      if(member||before(c,'chapter','episode')){known.push(c);byId[c.id]=c;}
+    });
+    var fruits=P.fruits.filter(function(f){return matches(f,'appearance','episode');});
+    var rewards=P.rewards.filter(function(r){return !!P.byId[r.character_id]&&matches(r,'appearance_chapter','appearance_episode');});
+    return {ch:ch,ep:ep,matches:matches,members:members,texts:texts,known:known,byId:byId,fruits:fruits,rewards:rewards};
+  }
   function exQs(P, a) {
-    var ids = jsonList(a.characters), nm = low(a.name), D = {}; Q.forEach(function (d) { D[d.id] = d; });
-    var inArc = function (r) { return r && (low(val(r, 'arc')) === nm || low(val(r, 'arc_anime')) === nm); };
-    var chars = P.chars.filter(function (c) { return ids.indexOf(c.id) >= 0 || inArc(c) || arcTexts(c).some(function (x) { return x.id === a.id; }); });
-    var fr = P.fruits.filter(inArc), rws = P.rewards.filter(function (r) { var c = P.byId[r.character_id]; return c && chars.indexOf(c) >= 0; }), jobs = [];
-    chars.forEach(function (c) { ['char_photo', 'char_nick', 'char_nick_rev', 'char_status', 'char_desc'].forEach(function (k) { if (D[k]) jobs.push([D[k], c]); }); });
-    fr.forEach(function (f) { ['fruit_owner', 'fruit_photo', 'fruit_type', 'fruit_desc', 'fruit_of_char'].forEach(function (k) { if (D[k]) jobs.push([D[k], f]); }); });
-    rws.forEach(function (r) { ['rw_amount', 'rw_whose'].forEach(function (k) { if (D[k]) jobs.push([D[k], r]); }); });
-    for (var i = 0; i < 5; i++) if (D.arc_who) jobs.push([D.arc_who, a]);
-    var out = [], seen = {}, per = {}, recs = {};
-    shuffle(jobs).forEach(function (j) {
-      if (out.length >= EX_N || (per[j[0].id] || 0) >= 3) return;
-      var q = safe(j[0], P, j[1]); if (!q) return;
-      if (j[0].id === 'char_desc' && String(q.q).indexOf('«' + a.name + '»') < 0) return;
-      var k = q.opts[q.ans].t + '|' + q.q; if (seen[k]) return;
-      var rk = j[0].id + ':' + (j[1] && j[1].id); if (j[0].id !== 'arc_who' && recs[rk]) return;
-      seen[k] = 1; recs[rk] = 1; per[j[0].id] = (per[j[0].id] || 0) + 1; q.hint = null; q.subs = null; out.push(q);
+    var S=exScope1146(P,a), jobs=[], memberIds=new Set(S.members.map(function(c){return String(c.id);})), nm=a.name;
+    function add(kind,cat,rec,question,o,extra){
+      if(!o)return;
+      var q=Object.assign({id:kind,cat:cat,rec:rec,q:question,opts:o.opts,ans:o.ans,examArc:String(a.id)},extra||{});
+      if(noImg()&&hasPics(q))return;
+      jobs.push(q);
+    }
+    function charChoices(c,list){return options(charOpt(c),list.filter(function(x){return x!==c;}).map(charOpt));}
+    function numeric(kind,cat,rec,question,n){
+      if(!n)return;
+      // Numeric alternatives need not introduce facts from any other arc.
+      var candidates=[]; for(var k=1;k<=7;k++){if(n-k>0)candidates.push(n-k);candidates.push(n+k);}
+      add(kind,cat,rec,question,options({t:String(n)},candidates.map(function(x){return {t:String(x)};})));
+    }
+    S.members.forEach(function(c){
+      var label=' (арка «'+nm+'»)', ct=S.texts.get(c)||[];
+      ct.forEach(function(it){var h=masked(it.text,[c.name,val(c,'nickname'),val(c,'nickname2')]);if(h&&!quoteHidesAnswer(h,c.name))add('char_desc','character',c,'Кто это?'+label,charChoices(c,S.known),{quote:h});});
+      var photos=[];try{var ph=raw(c).arc_photos;photos=Array.isArray(ph)?ph:JSON.parse(ph||'[]');}catch(e){}
+      var localPhotos=Array.isArray(photos)?photos.filter(function(x){return x&&String(x.arc)===String(a.id)&&/^(https?:\/\/|data:image\/)/i.test(String(x.u||'').trim())&&(!window.__wikiPhotoOpen||window.__wikiPhotoOpen(x))&&(!num(x.ch)||exHas1146(S.ch,num(x.ch)))&&(!num(x.ep)||!S.ep.length||exHas1146(S.ep,num(x.ep)));}):[];
+      localPhotos.forEach(function(x){
+        add('char_photo','character',c,'Как зовут этого персонажа?'+label,charChoices(c,S.known),{img:String(x.u).trim(),imgPos:(x.x==null||x.x===''?50:x.x)+'% '+(x.y==null||x.y===''?35:x.y)+'%'});
+      });
+      // Only debut numbers falling inside the selected arc, not the debut of a returning character.
+      if(S.matches(c,'chapter','episode')){
+        // The schema labels the raw person_link as the first-appearance photo; the visible proxy may show a later photo.
+        var orig=raw(c);if(!localPhotos.length&&!fspoil(c,'person_link')&&orig&&/^(https?:\/\/|data:image\/)/i.test(String(orig.person_link||'').trim()))add('char_photo','character',c,'Как зовут этого персонажа?'+label,charChoices(c,S.known),{img:String(orig.person_link).trim(),imgPos:pos(orig,'person_')});
+        var ch=num(val(c,'chapter')),ep=num(val(c,'episode'));
+        if(exHas1146(S.ch,ch))numeric('char_chapter','character',c,'В какой главе арки «'+nm+'» впервые появляется '+c.name+'?',ch);
+        if(exHas1146(S.ep,ep))numeric('char_episode','character',c,'В какой серии арки «'+nm+'» впервые появляется '+c.name+'?',ep);
+      }
+      add('arc_who','story',a,'Кто из них появляется в арке «'+nm+'»?',charChoices(c,S.known.filter(function(x){return !memberIds.has(String(x.id));})));
+    });
+    S.fruits.forEach(function(f){
+      // Fruit identity/type is attached to its own appearance. Current owner and biography are not historical facts.
+      if(url(f,'image'))add('fruit_photo','fruit',f,'Как называется этот плод? (арка «'+nm+'»)',options({t:f.name},S.fruits.filter(function(x){return x!==f;}).map(function(x){return {t:x.name};})),{img:url(f,'image'),imgPos:pos(f),contain:true});
+      var tp=val(f,'type');if(tp)add('fruit_type','fruit',f,'К какому типу относится «'+f.name+'»? (арка «'+nm+'»)',options({t:tp},['Парамеция','Логия','Зоан','Мифический Зоан','Древний Зоан'].map(function(t){return {t:t};})));
+    });
+    S.rewards.forEach(function(r){
+      var c=P.byId[r.character_id], n=Number(r.reward);if(!c||!(n>0))return;
+      var amounts=S.rewards.filter(function(x){return Number(x.reward)!==n;}).map(function(x){return Number(x.reward);}).concat([n*2,Math.round(n/2),n*3,Math.round(n*1.5)]);
+      if(!S.rewards.some(function(x){return x.character_id===r.character_id&&Number(x.reward)!==n;}))add('rw_amount','reward',r,'Какую награду назначили за голову '+c.name+' в арке «'+nm+'»?',options({t:money(n)},amounts.filter(function(x){return x>0;}).map(function(x){return {t:money(x)};})));
+      var same=S.rewards.filter(function(x){return Number(x.reward)===n;});
+      if(same.every(function(x){return x.character_id===r.character_id;}))add('rw_whose','reward',r,'За чью голову назначили '+money(n)+' в арке «'+nm+'»?',charChoices(c,S.known));
+    });
+    // These questions are useful even for short arcs with few illustrated characters.
+    numeric('arc_chapter','story',a,'С какой главы начинается арка «'+nm+'»?',exFirst1146(S.ch));
+    if(exLast1146(S.ch)>exFirst1146(S.ch))numeric('arc_end_chapter','story',a,'Какой главой заканчивается арка «'+nm+'»?',exLast1146(S.ch));
+    numeric('arc_episode','story',a,'С какой серии начинается арка «'+nm+'»?',exFirst1146(S.ep));
+    if(exLast1146(S.ep)>exFirst1146(S.ep))numeric('arc_end_episode','story',a,'Какой серией заканчивается арка «'+nm+'»?',exLast1146(S.ep));
+    var out=[], seen=new Set(), per=Object.create(null), recs=new Set();
+    shuffle(jobs).forEach(function(q){
+      if(out.length>=EX_N||(per[q.id]||0)>=3)return;
+      var k=q.q+'|'+q.opts[q.ans].t,rk=q.id+':'+q.rec.id;
+      if(seen.has(k)||(q.id!=='arc_who'&&recs.has(rk)))return;
+      seen.add(k);recs.add(rk);per[q.id]=(per[q.id]||0)+1;out.push(q);
     });
     return out;
   }
@@ -762,15 +843,16 @@
     };
     var op = [], lk = []; list.forEach(function (a, i) { (arcDone(a.id) ? op : lk).push(row(a, i, arcDone(a.id))); });
     box.innerHTML = '<div class="wk-ex"><div class="wk-ex-top"><div class="wk-ex-st"><small>Сдано экзаменов</small><b>' + st.n + ' из ' + N + '</b></div><div class="wk-ex-st"><small>Без единой ошибки</small><b>' + st.p + '</b></div></div>' +
-      '<p class="wk-ex-hint">Экзамен — это ' + EX_N + ' вопросов по одной арке. Доступен, когда арка пройдена по прогрессу. На каждый ответ даётся ' + EX_SEC + ' секунд: не успел — вопрос считается проваленным. Ошибочные вопросы придётся отметить заново, пока все ответы не станут верными. Награда выдаётся один раз за арку и приходит сама, сразу после сдачи, забирать её не нужно: белли и наборы карточек идут в «Колоду», материалы в трюм «Верфи». Чем дальше арка, тем она больше. Идеальная сдача с первого раза даёт ещё +1 000 ฿ и больше материалов. Пересдать можно, но уже без награды.' + (ready ? '' : ' <b>Чтобы получать награды, войди в облако под своим именем.</b>') + '</p>' +
+      '<p class="wk-ex-hint">Экзамен — это ' + EX_N + ' вопросов по одной арке (не менее ' + EX_MIN + ', если данных мало). Вопросы из других арок не добавляются. Доступен, когда арка пройдена по прогрессу. На каждый ответ даётся ' + EX_SEC + ' секунд: не успел — вопрос считается проваленным. Ошибочные вопросы придётся отметить заново, пока все ответы не станут верными. Награда выдаётся один раз за арку и приходит сама, сразу после сдачи, забирать её не нужно: белли и наборы карточек идут в «Колоду», материалы в трюм «Верфи». Чем дальше арка, тем она больше. Идеальная сдача с первого раза даёт ещё +1 000 ฿ и больше материалов. Пересдать можно, но уже без награды.' + (ready ? '' : ' <b>Чтобы получать награды, войди в облако под своим именем.</b>') + '</p>' +
       (op.length ? '<div class="wk-ex-l">' + op.join('') + '</div>' : '<div class="wk-qz-empty">Пока ни одна арка не пройдена по прогрессу. Отметь прогресс в настройках, и экзамены появятся.</div>') +
       (lk.length ? '<details class="wk-ex-lkd"><summary>Закрытые арки: ' + lk.length + '</summary><div class="wk-ex-l">' + lk.join('') + '</div></details>' : '') + '</div>';
     box.querySelectorAll('[data-ex-go]').forEach(function (b) { b.addEventListener('click', function () { exStart(box, b.getAttribute('data-ex-go')); }); });
   }
   function exStart(box, id) {
     var P = pool(), list = exList(P), a = list.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    if (!arcDone(a.id)) return;
     var qs = exQs(P, a);
-    if (qs.length < EX_MIN) { box.querySelector('.wk-ex-hint').insertAdjacentHTML('afterend', '<p class="wk-ex-err">По арке «' + esc(a.name) + '» пока слишком мало вопросов. Экзамен недоступен.</p>'); return; }
+    if (qs.length < EX_MIN) { var msg='<p class="wk-ex-err">По арке «' + esc(a.name) + '» пока слишком мало вопросов (' + qs.length + ' из необходимых ' + EX_MIN + '). Вопросы из других арок не добавляются.</p>', hint=box.querySelector('.wk-ex-hint'), old=box.querySelector('.wk-ex-err'); if(old)old.remove(); if(hint)hint.insertAdjacentHTML('afterend',msg); else { drawExam(box); var h=box.querySelector('.wk-ex-hint'); if(h)h.insertAdjacentHTML('afterend',msg); } return; }
     ex = { a: a, rank: list.indexOf(a), N: list.length, main: qs, redo: [], phase: 'main', idx: 0, errs: 0, answered: false };
     exShow(box);
   }
