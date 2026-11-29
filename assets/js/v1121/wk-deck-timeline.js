@@ -8753,7 +8753,12 @@ document.addEventListener('change',function(e) {
     }
     if (a.indexOf('shipflt') === 0) { shpFltClick(a, b, st, sh, sv, ba, pane, repaint); return; }
     if (a === 'shipfleet') { SHP_FLV = !SHP_FLV; SHP_DUO = null; SHP_FSET = false; SHP_FD = null; SHP_VB = ''; if (SHP_ST !== 'build' && SHP_ST !== 'port') SHP_ST = 'build'; repaint(); return; }
-    if (a === 'shipsel') { if (SHP_VB && SHP_ST !== 'port') SHP_ST = 'build'; SHP_FLV = false; SHP_FSET = false; SHP_FD = null; SHP_VB = ''; SHP_SEL = +b.getAttribute('data-t'); SHP_EDIT = false; SHP_D = { paint: {} }; repaint(); return; }
+    if (a === 'shipsel') {
+      var t1151 = +b.getAttribute('data-t');
+      if (SHP_ST === 'dz' && !SHP_VB && !shpDzSelect1151(sh, v, t1151)) { if (ev) sv(st); return; }
+      if (SHP_VB && SHP_ST !== 'port') SHP_ST = 'build';
+      SHP_FLV = false; SHP_FSET = false; SHP_FD = null; SHP_VB = ''; SHP_SEL = t1151; SHP_EDIT = false; SHP_D = { paint: {} }; repaint(); return;
+    }
     if (a === 'shipshow') { var t1 = shpSel(sh, v).t; if (t1 < 0 || t1 >= shpFleetN(sh,v)) return; sh.show = t1; sv(st); repaint(); txToast('На витрине профиля: ' + shpTT(t1).n.toLowerCase()); return; }
     if (a === 'shipbuy' || a === 'shipbuyset') {
       /* кнопка из постройки помнит поставку: если купцы успели смениться, ничего не покупаем */
@@ -9970,6 +9975,26 @@ document.addEventListener('change',function(e) {
     var changed=cur.toLowerCase()!==String(c.paint[k]||SHP_PAINT[k]).toLowerCase();
     return {cur:cur,inherit:inherit,color:color,text:(auto?'От канта · ':inherit?'Исходный / от канта · ':'')+color.toUpperCase()+(changed?' · в примерке':'')};
   }
+  /* v1151: быстрый выбор оформляемого корабля рядом с закреплённой сценой. */
+  function shpDzFleet1151(sh, v) {
+    return shpSel(sh, v).opts.filter(function(t) { return t < shpFleetN(sh, v) || (t === v.lv && !!v.done.hull); });
+  }
+  function shpDzFleetHTML1151(sh, v, sc) {
+    var opts = shpDzFleet1151(sh, v), i = opts.indexOf(sc.t);
+    if (i < 0 || opts.length < 2) return '';
+    var prev = opts[(i + opts.length - 1) % opts.length], next = opts[(i + 1) % opts.length], nm = shpC(sh, sc.t).name;
+    function arrow(t, text, label) {
+      return '<button type="button" class="wk-tx-btn wk-shp-dzswitch-arrow1151" data-tx="shipsel" data-t="' + t + '" aria-label="' + label + ': ' + esc(shpTT(t).n) + '" title="' + label + ': ' + esc(shpTT(t).n) + '">' + text + '</button>';
+    }
+    return '<div class="wk-shp-dzswitch1151" role="group" aria-label="Смена корабля в оформлении">' + arrow(prev, '‹', 'Предыдущий корабль') + '<div class="wk-shp-dzswitch-name1151" aria-live="polite"><small>Корабль · ' + (i + 1) + ' / ' + opts.length + '</small><b>' + esc(shpTT(sc.t).n) + (nm ? ' «' + esc(nm) + '»' : '') + '</b></div>' + arrow(next, '›', 'Следующий корабль') + '</div>';
+  }
+  function shpDzSelect1151(sh, v, t) {
+    var sc = shpSel(sh, v);
+    if (sc.opts.indexOf(t) < 0 || t === sc.t) return false;
+    if (shpDiff(sh).list.length && !window.confirm('На текущем корабле есть неприменённые изменения. Сменить корабль и сбросить примерку?')) return false;
+    SHP_TUNE = '';
+    return true;
+  }
   function shpDzHTML(st, sh, v) {
     var sc = shpSel(sh, v); if (sc.none || !(sc.all || sc.built.hull)) return '';
     var c = shpCos(sh), e = shpEffCos(sh), df = shpDiff(sh), bel = st.belli || 0;
@@ -10123,7 +10148,7 @@ document.addEventListener('change',function(e) {
     })() : '') + (SHP_DT === 'fig' ? '<p class="wk-sh-hint wk-shp-pcr">Носовые фигуры — авторские арты проекта в прозрачном WebP: резные корабельные скульптуры.</p><p class="wk-sh-hint wk-shp-pcr">Альтернативные облики: обезьяна, «вах», кулак и единорог — Twemoji, Twitter (MIT); носорог и орёл — Emojione, JoyPixels (MIT); фламинго — Nature Flat Color (CC0); гоблин, дракон и курица — Noto Emoji, Google (Apache 2.0); авокадо — Sensa Emoji Vectors (общественное достояние); оборотень, Медуза Горгона и жнец — Chanut is Industries, Role Playing Game (CC BY); попугай — SVG Repo, Animals 26 (CC0). Всё на SVG Repo.</p>' : '') + ((SHP_DT === 'dec') ? '<p class="wk-sh-hint">Для текущего корабля показаны только доступные общие украшения и его собственные уникальные варианты.</p>' : '') + '<div class="wk-shp-its">' + SHP_DZ[SHP_DT].l.filter(function (it) { return !it.tiers || it.tiers.indexOf(shpTT(sc.t).id) >= 0; }).map(function (it) { return card(SHP_DT, it, e[SHP_DT] === it.id, SHP_DZ[SHP_DT].req); }).join('') + '</div>' + (SHP_DT === 'flag' && e.flag === 'url' ? urlBox('flag', 'Ссылка на картинку флага', 'лучше горизонтальную') : '') + (SHP_DT === 'fig' && e.fig === 'url' ? urlBox('fig', 'Ссылка на картинку носовой фигуры', 'лучше PNG с прозрачным фоном, примерно квадратный: он встанет на нос корабля') : '') + (SHP_DT === 'fig' ? (shpFigRefresh(false), shpFigAdmHTML()) : '') + (SHP_DT === 'flag' ? '<p class="wk-sh-hint wk-shp-pcr">Флаг: объёмная ткань, печать по изгибу, швы и крепления. Эмблемы флага — Icojam, Scary Halloween Flat Icons (CC BY); вампир, кости и рука — Josy Dom Alexis, Halloween Scary Vectors (CC BY); игральный кубик — Emojione, JoyPixels (MIT); череп с костями — Noto Emoji, Google (Apache 2.0); авокадо — Sensa Emoji Vectors (общественное достояние). Всё на SVG Repo.</p>' : '');
     Object.keys(TUNE).forEach(function (k) { body = TUNE[k] + body; });
     var bar = shpDzBar1076(df,bel);
-    return '<h3 class="wk-dk-h" id="wkShipDz">Оформление корабля</h3><div class="wk-shp-dz"><div class="wk-shp-dpv">' + shpSizeBar('ship', SHP_ZMINI) + '<div class="wk-shp-scene wk-shp-zoom wk-shp-dnd' + (SHP_ZMINI ? ' mini' : '') + '">' + pv + '</div>' + bar + '</div><div class="wk-shp-dop">' + (!SHP_DMENU ? shpBackHTML('shipdzt', (SHP_DTABS.filter(function (t) { return t[0] === SHP_DT; })[0] || ['', ''])[1], 'К разделам оформления') + body : shpMenuHTML(SHP_DTABS.map(function (t) { return { at: 'data-tx="shipdzt" data-t="' + t[0] + '"', ic: SHP_DTI[t[0]], n: t[1], sub: SHP_DTH[t[0]] }; }))) + '</div></div>';
+    return '<h3 class="wk-dk-h" id="wkShipDz">Оформление корабля</h3><div class="wk-shp-dz"><div class="wk-shp-dpv">' + shpDzFleetHTML1151(sh, v, sc) + shpSizeBar('ship', SHP_ZMINI) + '<div class="wk-shp-scene wk-shp-zoom wk-shp-dnd' + (SHP_ZMINI ? ' mini' : '') + '">' + pv + '</div>' + bar + '</div><div class="wk-shp-dop">' + (!SHP_DMENU ? shpBackHTML('shipdzt', (SHP_DTABS.filter(function (t) { return t[0] === SHP_DT; })[0] || ['', ''])[1], 'К разделам оформления') + body : shpMenuHTML(SHP_DTABS.map(function (t) { return { at: 'data-tx="shipdzt" data-t="' + t[0] + '"', ic: SHP_DTI[t[0]], n: t[1], sub: SHP_DTH[t[0]] }; }))) + '</div></div>';
   }
   /* если настройка открылась за краем экрана, подвигаем страницу ровно настолько, чтобы её было видно */
   function shpTuneShow() {
@@ -16555,4 +16580,4 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   window.__wkFruitInfo = function (id) { var l = window.__wkFruitPool(); for (var i = 0; i < l.length; i++) if (l[i].id === String(id)) return l[i]; return null; };
 })();
 /* Resource revision for the mixed-install diagnostic. */
-window.__wkDeckBuild = "1150";
+window.__wkDeckBuild = "1151";
