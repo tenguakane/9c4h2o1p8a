@@ -4325,13 +4325,13 @@ document.addEventListener('change',function(e) {
       if(wet)a+='<g transform="translate('+f(xx)+' '+f(yy)+')"><ellipse class="wk-deckdrop1093" rx="3" ry=".8" fill="none" stroke="#d5f1ff" stroke-width=".45" style="--drop1093:'+f(-j*.31-i*.47)+'s;--wet1093:'+f(wet)+'"/></g>';
     }});return a+'</g>';
   }
-  function shpDeckDamage1074(u,t,x,y,L,H,hp,raw,weather,underwater,defeat1138){
+  function shpDeckDamage1074(u,t,x,y,L,H,hp,raw,weather,underwater,defeat1138,duel1140){
     if(hp>=70||!raw)return {wear:'',air:''};
     var f=shpF, v=1-hp/100, id=u+'deckDamage1074', k=Math.max(.62,Math.min(1.24,L/320));
     // Deck-floor positions, away from the central mast sockets and stairs.
     var spots=[[[.32,.44],[.67,.43]],[[.35,.52],[.72,.49]],[[.39,.47],[.75,.43]],[[.44,.43],[.74,.41]],[[.40,.46],[.58,.48]],[[.34,.49],[.60,.49]],[[.36,.43],[.68,.46]]][t];
     var defs='<defs><mask id="'+id+'m" maskUnits="userSpaceOnUse" x="'+f(x)+'" y="'+f(y)+'" width="'+f(L)+'" height="'+f(H)+'" style="mask-type:alpha">'+raw+'</mask><radialGradient id="'+id+'ash"><stop stop-color="#231915" stop-opacity=".72"/><stop offset=".56" stop-color="#30241f" stop-opacity=".32"/><stop offset="1" stop-color="#30241f" stop-opacity="0"/></radialGradient><radialGradient id="'+id+'smoke"><stop stop-color="#888c90" stop-opacity=".8"/><stop offset=".45" stop-color="#686b70" stop-opacity=".47"/><stop offset="1" stop-color="#474950" stop-opacity="0"/></radialGradient><linearGradient id="'+id+'flame" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#fff2bc"/><stop offset=".28" stop-color="#ffc24d"/><stop offset=".67" stop-color="#e36b22"/><stop offset="1" stop-color="#a43f1a" stop-opacity=".12"/></linearGradient></defs>';
-    var wear='',smoke='',fire='',wind=/storm|wind|blizzard/.test(weather),wet=/rain|drizzle|storm|snow|blizzard/.test(weather),intensity=Math.max(0,Math.min(1,(50-hp)/30));
+    var wear='',smoke='',fire='',art1140='',wind=/storm|wind|blizzard/.test(weather),wet=/rain|drizzle|storm|snow|blizzard/.test(weather),intensity=Math.max(0,Math.min(1,(50-hp)/30));
     spots.forEach(function(p,i){var px=x+L*p[0],py=y+H*p[1];if(i&&hp>=45)return;
       wear+='<g transform="translate('+f(px)+' '+f(py)+') scale('+f(k)+')"><ellipse rx="11" ry="3.8" fill="url(#'+id+'ash)" opacity="'+f(v)+'"/><path d="M-7 0l4 -1 2 1.1 5 -.6 3 1M-2 0l1 2" fill="none" stroke="#281b14" stroke-width=".62" stroke-linecap="round"/><path d="M-7 .7l4 -1 2 1.1 5 -.6" fill="none" stroke="#cba477" stroke-width=".4" opacity=".55"/></g>';
       if(hp>=50||(underwater&&!defeat1138))return;
@@ -4339,9 +4339,14 @@ document.addEventListener('change',function(e) {
       for(var j=0;j<6;j++){smoke+='<g data-smoke1074="1" style="--wk1074-delay:'+f(-j*(wind?.52:.8)-i*.4)+'s" opacity="'+f((.52-j*.055)*(wet?.72:1))+'"><ellipse cx="'+f(j*1.4)+'" cy="'+f(-2-j*3)+'" rx="'+f(3+j*1.3)+'" ry="'+f(3.3+j*1.4)+'" fill="url(#'+id+'smoke)"/></g>';}
       smoke+='</g>';
       if(hp<20&&(!wet||defeat1138)){fire+='<g transform="translate('+f(px)+' '+f(py-3*k)+') scale('+f(k*(defeat1138?1.8:1))+')" pointer-events="none">';for(var e=0;e<4;e++){fire+='<g class="wk-ember1088" style="--ember-x:'+f((wind?12:5)+e*2)+'px;--ember-y:'+f(-9-e*3)+'px;animation-duration:'+f(1.3+e*.37)+'s;animation-delay:'+f(-e*.53-i*.3)+'s"><circle r="'+f(.48+e*.09)+'" cx="'+f(e-2)+'" fill="#ffd18a"/></g>';}fire+='</g>';}
-      if(hp<30){var a=Math.min(1,(30-hp)/18),size=k*(.58+a*.42)*(wet?.72:1)*(defeat1138?2.35:1);fire+='<g transform="translate('+f(px)+' '+f(py)+') scale('+f(size)+')" opacity="'+f(.35+a*.65)+'"><g data-fire1074="1" style="--wk1074-delay:'+f(-i*.61)+'s"><path d="M-5 0C-8 -6 -2 -9 -3 -14C1 -11 0 -8 2 -7C5 -11 4 -13 6 -17C6 -10 11 -6 6 0Z" fill="url(#'+id+'flame)"/><path d="M-2 0C-4 -4 1 -7 0 -10C4 -6 5 -3 2 0Z" fill="#fff0ad" opacity=".84"/></g></g>';}
+      if(duel1140&&hp<30){
+        var heat=Math.max(0,Math.min(1,(30-hp)/30)), w=L*(defeat1138?.36:(.13+.16*heat))*(i?.92:1), h=w*0.71875;
+        // The base of the flame stays on the deck. Two asymmetric, independently animated patches.
+        art1140+='<g data-du-fire-art1140="1" transform="translate('+f(px)+' '+f(py+1)+')" pointer-events="none"><g transform="scale('+(i?-1:1)+' 1)"><g class="du-fire-flicker1140" style="--du-fire-phase:'+(-i*.73)+'s;--du-fire-speed:'+(i?'1.47s':'1.13s')+'"><image href="assets/webp/ships/duel1140/fire.webp" x="'+f(-w/2)+'" y="'+f(-h)+'" width="'+f(w)+'" height="'+f(h)+'" preserveAspectRatio="xMidYMid meet"/></g></g></g>';
+      }
+      if(hp<30){var a=Math.min(1,(30-hp)/18),size=k*(.58+a*.42)*(wet?.72:1)*(defeat1138?2.35:1);fire+='<g transform="translate('+f(px)+' '+f(py)+') scale('+f(size)+')" opacity="'+f(.35+a*.65)+'"><g data-fire1074="1"'+(duel1140?' data-du-fire-fallback1140="1"':'')+' style="--wk1074-delay:'+f(-i*.61)+'s"><path d="M-5 0C-8 -6 -2 -9 -3 -14C1 -11 0 -8 2 -7C5 -11 4 -13 6 -17C6 -10 11 -6 6 0Z" fill="url(#'+id+'flame)"/><path d="M-2 0C-4 -4 1 -7 0 -10C4 -6 5 -3 2 0Z" fill="#fff0ad" opacity=".84"/></g></g>';}
     });
-    return {wear:defs+'<g data-dmg="deckwear" mask="url(#'+id+'m)" pointer-events="none">'+wear+'</g>',air:(smoke?'<g data-dmg="smoke" opacity="'+f(intensity)+'" pointer-events="none">'+smoke+'</g>':'')+(fire?'<g data-dmg="fire" pointer-events="none">'+fire+'</g>':'')};
+    return {wear:defs+'<g data-dmg="deckwear" mask="url(#'+id+'m)" pointer-events="none">'+wear+'</g>',air:(smoke?'<g data-dmg="smoke"'+(duel1140&&hp<30?' data-du-fire-fallback1140="1"':'')+' opacity="'+f(intensity)+'" pointer-events="none">'+smoke+'</g>':'')+((fire||art1140)?'<g data-dmg="fire" pointer-events="none">'+fire+art1140+'</g>':'')};
   }
   function shpFinalize1080(svg) {
     var definitions=Object.create(null),aliases=Object.create(null),ordered=[];
@@ -5852,7 +5857,7 @@ document.addEventListener('change',function(e) {
         ay1074=[boat927y,sloop928Y,brig929Y,frigate930Y,galleon931Y,galleon932Y,galleon933Y][tier1053],
         ah1074=[boat927h,sloop928H,brig929H,frigate930H,galleon931H,galleon932H,galleon933H][tier1053],
         readyDeck1074=B790?has('hull')&&on('hull'):has('deck')&&on('deck'),
-        dd1074=readyDeck1074?shpDeckDamage1074(u,tier1053,sx,ay1074,L,ah1074,hpv,art1074(B790?'deck_base':'deck'),(o.fltLight1073||{}).wx||weather969||bgId969,bgId969==='underwater',o.duelDamage1138===true&&hpv===0):{wear:'',air:''};
+        dd1074=readyDeck1074?shpDeckDamage1074(u,tier1053,sx,ay1074,L,ah1074,hpv,art1074(B790?'deck_base':'deck'),(o.fltLight1073||{}).wx||weather969||bgId969,bgId969==='underwater',o.duelDamage1138===true&&hpv===0,o.duelDamage1138===true):{wear:'',air:''};
     if(readyDeck1074&&bgId969!=='underwater')ship+=shpSurface1093(u,tier1053,sx,ay1074,L,ah1074,art1074(B790?'deck_base':'deck'),(o.fltLight1073||{}).wx||weather969||bgId969);
     ship+=dd1074.wear;
     var ropePhase1071=0;
@@ -15023,6 +15028,8 @@ document.addEventListener('change',function(e) {
     function play(i){var f=frames[i];round.textContent='Раунд '+(i+1)+' / '+frames.length;status.textContent=names[f.loser]+': залп';shot(f.loser,false,function(){status.textContent='Промах! Ответный залп: '+names[f.winner];later(function(){shot(f.winner,true,function(point){setHP(f.hp);addLog(i);if(point)damage1133(point,f.damage);status.textContent='Попадание! −'+f.damage+' · '+names[f.loser];later(function(){if(i+1<frames.length)play(i+1);else finish();},940);});},300);});}
     skip.addEventListener('click',finish);done.addEventListener('click',close);d.addEventListener('cancel',function(e){e.preventDefault();if(ended)close();else finish();});d.addEventListener('close',close);
     document.body.appendChild(d);try{d.showModal();}catch(e){d.setAttribute('open','');d.style.position='fixed';d.style.inset='0';}skip.focus({preventScroll:true});
+    // v1140: preload the persistent fire sprite, keep original damage art as fallback.
+    var fireImage1140=new Image();fireImage1140.onload=function(){if(!closed&&fireImage1140.naturalWidth>0)d.setAttribute('data-du-fire-ready1140','1');};fireImage1140.src='assets/webp/ships/duel1140/fire.webp';
     if(!svg||!groups||groups.length!==2||window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('wk-mobile-no-motion')){finish();return;}prepare1132();prepareBall1135();later(function(){play(0);},700);
   }
   /* v1105: preview only. No calls to shpDuelGo, save, income or achievement counters. */
@@ -16410,4 +16417,4 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   window.__wkFruitInfo = function (id) { var l = window.__wkFruitPool(); for (var i = 0; i < l.length; i++) if (l[i].id === String(id)) return l[i]; return null; };
 })();
 /* Resource revision for the mixed-install diagnostic. */
-window.__wkDeckBuild = "1139";
+window.__wkDeckBuild = "1140";
