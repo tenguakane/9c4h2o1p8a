@@ -16384,6 +16384,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   window.__wkExam = {
     ready: function () { try { var st = load(); return !!(st && !st.__fake && CLOUD.ready && myLogin()); } catch (e) { return false; } },
     claimed: function (id) { try { var st = load(); return !!(st && st.exam && st.exam[id]); } catch (e) { return false; } },
+    info: function (id) { try { var e = (load().exam || {}), v = e && e[id]; return v && typeof v === 'object' ? v : null; } catch (e2) { return null; } },
     stats: function () { try { var e = load().exam || {}, k = Object.keys(e); return { n: k.length, p: k.filter(function (x) { return e[x] && e[x].p; }).length }; } catch (e2) { return { n: 0, p: 0 }; } },
     grant: function (o) {
       var st = load(); if (!st || st.__fake || !CLOUD.ready || (st.exam && st.exam[o.arc])) return null;

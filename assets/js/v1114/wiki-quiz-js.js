@@ -837,9 +837,9 @@
     exStop(); ex = null;
     var P = pool(), list = exList(P), X = window.__wkExam, ready = !!(X && X.ready()), st = X ? X.stats() : { n: 0, p: 0 }, N = list.length;
     var row = function (a, rank, open) {
-      var rw = examReward(rank, N), done = X && X.claimed(a.id);
-      return '<article class="wk-ex-r' + (open ? '' : ' lock') + '"><div class="wk-ex-n"><b>' + esc(a.name) + '</b><small>' + esc(val(a, 'saga') || '') + ' · гл. ' + num(val(a, 'chapters')) + '</small></div><div class="wk-ex-rw"><small>' + (done ? '✓ Награда получена' : 'Награда: <b>' + money(rw.belli) + '</b>, набор карточек ×' + rw.packs + ', ' + exMatsTxt(rw.mats)) + '</small></div>' +
-        (open ? '<button type="button" class="wk-qz-next" data-ex-go="' + esc(a.id) + '">' + (done ? 'Пересдать без награды' : 'Начать') + '</button>' : '<small class="wk-ex-lk">🔒 арка ещё не пройдена</small>') + '</article>';
+      var rw = examReward(rank, N), done = X && X.claimed(a.id), info = X && X.info ? X.info(a.id) : null, perfect = !!(info && info.p), medal = perfect ? ' <span class="wk-ex-medal" title="Идеально сданный экзамен" aria-label="Идеально сданный экзамен">🏅</span>' : '';
+      return '<article class="wk-ex-r' + (open ? '' : ' lock') + '"><div class="wk-ex-n"><b>' + esc(a.name) + medal + '</b><small>' + esc(val(a, 'saga') || '') + ' · гл. ' + num(val(a, 'chapters')) + '</small></div><div class="wk-ex-rw"><small>' + (done ? '✓ Награда получена' + (perfect ? ' · идеально' : '') : 'Награда: <b>' + money(rw.belli) + '</b>, набор карточек ×' + rw.packs + ', ' + exMatsTxt(rw.mats)) + '</small></div>' +
+        (open ? '<button type="button" class="' + (done ? 'wk-ex-retake' : 'wk-qz-next') + '" data-ex-go="' + esc(a.id) + '">' + (done ? 'Пересдать без награды' : 'Начать') + '</button>' : '<small class="wk-ex-lk">🔒 арка ещё не пройдена</small>') + '</article>';
     };
     var op = [], lk = []; list.forEach(function (a, i) { (arcDone(a.id) ? op : lk).push(row(a, i, arcDone(a.id))); });
     box.innerHTML = '<div class="wk-ex"><div class="wk-ex-top"><div class="wk-ex-st"><small>Сдано экзаменов</small><b>' + st.n + ' из ' + N + '</b></div><div class="wk-ex-st"><small>Без единой ошибки</small><b>' + st.p + '</b></div></div>' +
@@ -885,7 +885,7 @@
     if (res) msg = '<b>Награда получена:</b> ' + money(res.belli) + ', набор карточек ×' + res.packs + ', ' + exMatsTxt(res.mats) + '. Белли и наборы карточек уже в «Колоде», материалы в трюме «Верфи».' + (perfect ? ' Идеально, с первого раза: бонус учтён!' : ' Идеальная сдача дала бы ещё +1 000 ฿ и больше материалов.');
     else if (claimed) msg = 'Награда за эту арку уже была получена раньше, так что пересдача без награды.';
     else msg = 'Награды не будет: для неё нужен вход в облако под своим именем.';
-    box.innerHTML = '<div class="wk-ex"><div class="wk-ex-fin ' + (perfect ? 'perfect' : '') + '"><h3>' + (perfect ? '🏆 Экзамен сдан идеально' : '🎓 Экзамен сдан') + '</h3><p>Арка «' + esc(a.name) + '». С первого раза верно ' + (ex.main.length - ex.errs) + ' из ' + ex.main.length + '.</p><p>' + msg + '</p><div class="wk-ex-fa"><button type="button" class="wk-qz-next" data-ex-back>К списку экзаменов</button><button type="button" class="wk-qz-skip" data-ex-again>Пересдать без награды</button></div></div></div>';
+    box.innerHTML = '<div class="wk-ex"><div class="wk-ex-fin ' + (perfect ? 'perfect' : '') + '"><h3>' + (perfect ? '🏆 Экзамен сдан идеально' : '🎓 Экзамен сдан') + '</h3><p>Арка «' + esc(a.name) + '». С первого раза верно ' + (ex.main.length - ex.errs) + ' из ' + ex.main.length + '.</p><p>' + msg + '</p><div class="wk-ex-fa"><button type="button" class="wk-qz-next" data-ex-back>К списку экзаменов</button><button type="button" class="wk-ex-retake" data-ex-again>Пересдать без награды</button></div></div></div>';
     box.querySelector('[data-ex-back]').addEventListener('click', function () { drawExam(box); });
     box.querySelector('[data-ex-again]').addEventListener('click', function () { exStart(box, a.id); });
     if (res) { try { if (window.txToast) window.txToast('Экзамен сдан: +' + money(res.belli)); } catch (e) {} }
