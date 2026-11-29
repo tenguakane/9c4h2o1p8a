@@ -4325,7 +4325,7 @@ document.addEventListener('change',function(e) {
       if(wet)a+='<g transform="translate('+f(xx)+' '+f(yy)+')"><ellipse class="wk-deckdrop1093" rx="3" ry=".8" fill="none" stroke="#d5f1ff" stroke-width=".45" style="--drop1093:'+f(-j*.31-i*.47)+'s;--wet1093:'+f(wet)+'"/></g>';
     }});return a+'</g>';
   }
-  function shpDeckDamage1074(u,t,x,y,L,H,hp,raw,weather,underwater){
+  function shpDeckDamage1074(u,t,x,y,L,H,hp,raw,weather,underwater,defeat1138){
     if(hp>=70||!raw)return {wear:'',air:''};
     var f=shpF, v=1-hp/100, id=u+'deckDamage1074', k=Math.max(.62,Math.min(1.24,L/320));
     // Deck-floor positions, away from the central mast sockets and stairs.
@@ -4334,12 +4334,12 @@ document.addEventListener('change',function(e) {
     var wear='',smoke='',fire='',wind=/storm|wind|blizzard/.test(weather),wet=/rain|drizzle|storm|snow|blizzard/.test(weather),intensity=Math.max(0,Math.min(1,(50-hp)/30));
     spots.forEach(function(p,i){var px=x+L*p[0],py=y+H*p[1];if(i&&hp>=45)return;
       wear+='<g transform="translate('+f(px)+' '+f(py)+') scale('+f(k)+')"><ellipse rx="11" ry="3.8" fill="url(#'+id+'ash)" opacity="'+f(v)+'"/><path d="M-7 0l4 -1 2 1.1 5 -.6 3 1M-2 0l1 2" fill="none" stroke="#281b14" stroke-width=".62" stroke-linecap="round"/><path d="M-7 .7l4 -1 2 1.1 5 -.6" fill="none" stroke="#cba477" stroke-width=".4" opacity=".55"/></g>';
-      if(hp>=50||underwater)return;
-      smoke+='<g transform="translate('+f(px)+' '+f(py-2*k)+') scale('+f(k)+')" style="--wk1074-drift:'+(shpWind1092(weather)*28)+'px;--wk1074-period:'+(wind?'3.1s':'4.8s')+'">';
+      if(hp>=50||(underwater&&!defeat1138))return;
+      smoke+='<g transform="translate('+f(px)+' '+f(py-2*k)+') scale('+f(k*(defeat1138?1.55:1))+')" style="--wk1074-drift:'+(shpWind1092(weather)*28)+'px;--wk1074-period:'+(wind?'3.1s':'4.8s')+'">';
       for(var j=0;j<6;j++){smoke+='<g data-smoke1074="1" style="--wk1074-delay:'+f(-j*(wind?.52:.8)-i*.4)+'s" opacity="'+f((.52-j*.055)*(wet?.72:1))+'"><ellipse cx="'+f(j*1.4)+'" cy="'+f(-2-j*3)+'" rx="'+f(3+j*1.3)+'" ry="'+f(3.3+j*1.4)+'" fill="url(#'+id+'smoke)"/></g>';}
       smoke+='</g>';
-      if(hp<20&&!wet){fire+='<g transform="translate('+f(px)+' '+f(py-3*k)+') scale('+f(k)+')" pointer-events="none">';for(var e=0;e<4;e++){fire+='<g class="wk-ember1088" style="--ember-x:'+f((wind?12:5)+e*2)+'px;--ember-y:'+f(-9-e*3)+'px;animation-duration:'+f(1.3+e*.37)+'s;animation-delay:'+f(-e*.53-i*.3)+'s"><circle r="'+f(.48+e*.09)+'" cx="'+f(e-2)+'" fill="#ffd18a"/></g>';}fire+='</g>';}
-      if(hp<30){var a=Math.min(1,(30-hp)/18),size=k*(.58+a*.42)*(wet?.72:1);fire+='<g transform="translate('+f(px)+' '+f(py)+') scale('+f(size)+')" opacity="'+f(.35+a*.65)+'"><g data-fire1074="1" style="--wk1074-delay:'+f(-i*.61)+'s"><path d="M-5 0C-8 -6 -2 -9 -3 -14C1 -11 0 -8 2 -7C5 -11 4 -13 6 -17C6 -10 11 -6 6 0Z" fill="url(#'+id+'flame)"/><path d="M-2 0C-4 -4 1 -7 0 -10C4 -6 5 -3 2 0Z" fill="#fff0ad" opacity=".84"/></g></g>';}
+      if(hp<20&&(!wet||defeat1138)){fire+='<g transform="translate('+f(px)+' '+f(py-3*k)+') scale('+f(k*(defeat1138?1.8:1))+')" pointer-events="none">';for(var e=0;e<4;e++){fire+='<g class="wk-ember1088" style="--ember-x:'+f((wind?12:5)+e*2)+'px;--ember-y:'+f(-9-e*3)+'px;animation-duration:'+f(1.3+e*.37)+'s;animation-delay:'+f(-e*.53-i*.3)+'s"><circle r="'+f(.48+e*.09)+'" cx="'+f(e-2)+'" fill="#ffd18a"/></g>';}fire+='</g>';}
+      if(hp<30){var a=Math.min(1,(30-hp)/18),size=k*(.58+a*.42)*(wet?.72:1)*(defeat1138?2.35:1);fire+='<g transform="translate('+f(px)+' '+f(py)+') scale('+f(size)+')" opacity="'+f(.35+a*.65)+'"><g data-fire1074="1" style="--wk1074-delay:'+f(-i*.61)+'s"><path d="M-5 0C-8 -6 -2 -9 -3 -14C1 -11 0 -8 2 -7C5 -11 4 -13 6 -17C6 -10 11 -6 6 0Z" fill="url(#'+id+'flame)"/><path d="M-2 0C-4 -4 1 -7 0 -10C4 -6 5 -3 2 0Z" fill="#fff0ad" opacity=".84"/></g></g>';}
     });
     return {wear:defs+'<g data-dmg="deckwear" mask="url(#'+id+'m)" pointer-events="none">'+wear+'</g>',air:(smoke?'<g data-dmg="smoke" opacity="'+f(intensity)+'" pointer-events="none">'+smoke+'</g>':'')+(fire?'<g data-dmg="fire" pointer-events="none">'+fire+'</g>':'')};
   }
@@ -5852,7 +5852,7 @@ document.addEventListener('change',function(e) {
         ay1074=[boat927y,sloop928Y,brig929Y,frigate930Y,galleon931Y,galleon932Y,galleon933Y][tier1053],
         ah1074=[boat927h,sloop928H,brig929H,frigate930H,galleon931H,galleon932H,galleon933H][tier1053],
         readyDeck1074=B790?has('hull')&&on('hull'):has('deck')&&on('deck'),
-        dd1074=readyDeck1074?shpDeckDamage1074(u,tier1053,sx,ay1074,L,ah1074,hpv,art1074(B790?'deck_base':'deck'),(o.fltLight1073||{}).wx||weather969||bgId969,bgId969==='underwater'):{wear:'',air:''};
+        dd1074=readyDeck1074?shpDeckDamage1074(u,tier1053,sx,ay1074,L,ah1074,hpv,art1074(B790?'deck_base':'deck'),(o.fltLight1073||{}).wx||weather969||bgId969,bgId969==='underwater',o.duelDamage1138===true&&hpv===0):{wear:'',air:''};
     if(readyDeck1074&&bgId969!=='underwater')ship+=shpSurface1093(u,tier1053,sx,ay1074,L,ah1074,art1074(B790?'deck_base':'deck'),(o.fltLight1073||{}).wx||weather969||bgId969);
     ship+=dd1074.wear;
     var ropePhase1071=0;
@@ -7888,10 +7888,12 @@ document.addEventListener('change',function(e) {
     return { cur: c, eff: e, bg: bg, scene: scene, pBg: pb, pScene: ps, sum: pb + ps, any: bg || scene };
   }
   /* один корабль без фона и воды, в своих координатах (центр 232, ватерлиния 246) */
-  function shpFltShip(sh, t, bg, env1073) {
+  function shpFltShip(sh, t, bg, env1073, duelHp1138) {
     var c = shpC(sh, t), lay = JSON.parse(JSON.stringify(c.lay || {}));
     ['zs', 'tm', 'wx', 'sj', 'atm834'].forEach(function (k) { delete lay[k]; });
-    var s = shpSavedScene1082(sh,t,{layer:1,fltLight1073:env1073,lay:lay,bg:bg,label:shpTT(t).n});
+    var opt={layer:1,fltLight1073:env1073,lay:lay,bg:bg,label:shpTT(t).n};
+    if(duelHp1138!=null){opt.hp=duelHp1138;opt.battleHit1091=null;opt.duelDamage1138=true;}
+    var s = shpSavedScene1082(sh,t,opt);
     var m = s.match(/^<svg[^>]*?viewBox="([^"]*)"[^>]*>/);
     if (!m) return { body: '', head: 220 };
     return { body: s.slice(m[0].length, s.lastIndexOf('</svg>')), head: Math.max(150, 246 - Number(m[1].split(/\s+/)[1])) };
@@ -8272,11 +8274,16 @@ document.addEventListener('change',function(e) {
       return inner + (self ? '/>' : '>');
     });
   }
-  function shpDuoScene(sh, t, fs, ft, lg, names1105) {
+  function shpDuoScene(sh, t, fs, ft, lg, names1105, visual1138) {
     var c = shpC(sh, t), fc = shpC(fs, ft), lay = c.lay || {}, own = function (m, k) { return Object.prototype.hasOwnProperty.call(m, k); }, a = Math.round(+lay.atm834);
     var e = { bg: c.bg || '', tm: own(SHP_STM, lay.tm) ? lay.tm : '', wx: own(SHP_SWX, lay.wx) ? lay.wx : '', sj: own(SHP_SSN, lay.sj) ? lay.sj : '', atm: lay.atm834 != null && lay.atm834 !== '' && isFinite(a) ? Math.max(15, Math.min(100, a)) : 100, lbl: SHP_DUOLB, form: 'duo' };
-    var ships = [shpFltShip(sh, t, e.bg, e), shpFltShip(fs, ft, e.bg, e)];
-    ships[1] = { head: ships[1].head, body: shpDuoUnmirror(ships[1].body, fc) };
+    function render1138(i,hp){
+      var q=shpFltShip(i?fs:sh,i?ft:t,e.bg,e,hp);
+      if(i)q={head:q.head,body:shpDuoUnmirror(q.body,fc)};
+      return q;
+    }
+    var ships=[render1138(0,visual1138?100:undefined),render1138(1,visual1138?100:undefined)];
+    if(visual1138)visual1138.render=function(i,hp){return render1138(i,hp).body;};
     var phone = window.innerWidth < 700, L = [SHP_FLT_L[Math.min(6, t)], SHP_FLT_L[Math.min(6, ft)]], M = 14, ST = 26, BW = 50, GAP = phone ? 8 : 40;
     var nat = M * 2 + GAP + 2 * (ST + BW) + L[0] + L[1], W = nat, top = -(Math.max(ships[0].head, ships[1].head) + 12), bottom = 92;
     var lo = phone ? 1.3 : 1.85, hi = phone ? 1.5 : 2.2;
@@ -8302,6 +8309,12 @@ document.addEventListener('change',function(e) {
       }
     };
     return shpFltScene(sh, 2, e, -1, D);
+  }
+  /* v1138: visual-only snapshots; ordinary face-to-face preview still uses real hull durability. */
+  function shpDuelScene1138(sh,t,fs,ft,lg,names){
+    var visual={};
+    visual.markup=shpDuoScene(JSON.parse(JSON.stringify(sh)),t,JSON.parse(JSON.stringify(fs)),ft,lg,names,visual);
+    return visual;
   }
   function shpDuoViewHTML(st, sh, v) {
     var me = myLogin(), t = shpDuoMine(sh, v), c = shpC(sh, t);
@@ -14860,6 +14873,8 @@ document.addEventListener('change',function(e) {
   }
   function shpDuelShow1104(scene, names, ships, pat, result) {
     if(document.getElementById('wkDuel1104'))return;
+    var visual1138=scene&&typeof scene.render==='function'?scene:null, shownHP1138=[100,100];
+    if(visual1138)scene=visual1138.markup;
     var frames=shpDuelFrames1104(pat,!!result.w), d=document.createElement('dialog'), prev=document.activeElement, timers=[], raf=0, ended=false, closed=false, ns='http://www.w3.org/2000/svg', shakes1133=[];
     d.id='wkDuel1104';d.setAttribute('aria-labelledby','wkDuelTitle1104');
     function vit(i){return '<div class="du-player"><b>'+esc(names[i])+'</b><small>'+esc(ships[i])+'</small><div class="du-hp" role="progressbar" aria-label="Боевое здоровье '+esc(names[i])+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div><span class="du-num">100 / 100</span></div>';}
@@ -14868,7 +14883,20 @@ document.addEventListener('change',function(e) {
     if(svg){fx=document.createElementNS(ns,'g');fx.setAttribute('pointer-events','none');svg.appendChild(fx);}
     function later(fn,ms){timers.push(setTimeout(function(){if(!ended&&!closed)fn();},ms));}
     function clear(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);shakes1133.forEach(function(a){if(a)a.cancel();});shakes1133=[];if(fx)fx.replaceChildren();if(groups)groups.forEach(function(g){g.classList.remove('du-shake');shpClearGun1131(g);});}
-    function setHP(hp){players.forEach(function(el,i){el.querySelector('.du-hp i').style.width=hp[i]+'%';el.querySelector('.du-hp').setAttribute('aria-valuenow',hp[i]);el.querySelector('.du-num').textContent=hp[i]+' / 100';el.dataset.low=hp[i]<35?'1':'0';});}
+    if(visual1138&&groups)groups.forEach(function(g){g.setAttribute('data-du-health1138','100');});
+    function wear1138(i,hp){
+      if(!visual1138||!groups||!groups[i]||shownHP1138[i]===hp)return;
+      var g=groups[i];
+      try{
+        // Only replace the damaged ship, after the salvo. Its outer transform, opponent and sea remain in place.
+        var body=visual1138.render(i,hp),title=g.querySelector('title');
+        if(!body)throw new Error('Empty ship damage markup');
+        shpClearGun1131(g);
+        g.innerHTML=(title?title.outerHTML:'')+body;
+        g.setAttribute('data-du-health1138',hp);shownHP1138[i]=hp;
+      }catch(e){console.warn('duel1138 visual damage',e);}
+    }
+    function setHP(hp){players.forEach(function(el,i){el.querySelector('.du-hp i').style.width=hp[i]+'%';el.querySelector('.du-hp').setAttribute('aria-valuenow',hp[i]);el.querySelector('.du-num').textContent=hp[i]+' / 100';el.dataset.low=hp[i]<35?'1':'0';wear1138(i,hp[i]);});}
     function addLog(i){if(log.children.length>i)return;var li=document.createElement('li');li.dataset.win=pat[i]?'1':'0';li.textContent=result.t[i]+' · '+frames[i].damage+' боевого урона';log.appendChild(li);}
     function finish(){if(ended||closed)return;ended=true;clear();setHP(frames[frames.length-1].hp);frames.forEach(function(_,i){addLog(i);});if(groups&&groups.length===2)groups[result.w?1:0].classList.add('du-defeated');round.textContent='Бой завершён';status.textContent=result.w?'Победа!':'Поражение';outcome.textContent='Победитель: '+names[result.w?0:1]+(result.test1105?' · тест, без начислений':' · '+(result.pts>=0?'+':'')+result.pts+' очков'+(result.b?' · +'+fmtB(result.b):''));d.classList.add('is-done');skip.disabled=true;done.disabled=false;done.focus({preventScroll:true});}
     function close(){if(closed)return;closed=true;clear();if(d.open)d.close();d.remove();if(prev&&prev.isConnected)prev.focus({preventScroll:true});}
@@ -15016,7 +15044,7 @@ document.addEventListener('change',function(e) {
       var mode=b.getAttribute('data-a'), pat=mode==='win'?[1,0,1]:mode==='loss'?[0,1,0]:Array.from({length:3},function(){return Math.random()<.5?1:0;});
       var win=pat.reduce(function(a,x){return a+x;},0)>=2;
       var result={test1105:true,w:win?1:0,pts:0,b:0,t:pat.map(function(x){return x?'✓ Точный залп по противнику':'✗ Соперник ответил точным залпом';})};
-      shpDuelShow1104(shpDuoScene(sh,t,fs,ft,lg||'',names),names,[shpGShipN(sh,t),shpGShipN(fs,ft)],pat,result);
+      shpDuelShow1104(shpDuelScene1138(sh,t,fs,ft,lg||'',names),names,[shpGShipN(sh,t),shpGShipN(fs,ft)],pat,result);
     }catch(e){console.warn('duel1105 preview',e);txToast('Не удалось открыть тестовую дуэль');}
   }
   function shpDuelGo(login, st, sh, v, sv, ba, pane, repaint) {
@@ -15042,7 +15070,7 @@ document.addEventListener('change',function(e) {
     sh.dlast = { o: login, w: win ? 1 : 0, t: tx, p: Math.round(p * 100), pts: pts, b: reward, at: Date.now() };
     var duelMine=mine.s, duelFoe=opp.s;
     sv(st); repaint(); ba(pane, b0);
-    try { shpDuelShow1104(shpDuoScene(sh,duelMine,fs,duelFoe,login),[accName(me)||'Ты',accName(login)],[shpGShipN(sh,duelMine),shpGShipN(fs,duelFoe)],pat,sh.dlast); } catch(e) { console.warn('duel1104 presentation',e); }
+    try { shpDuelShow1104(shpDuelScene1138(sh,duelMine,fs,duelFoe,login),[accName(me)||'Ты',accName(login)],[shpGShipN(sh,duelMine),shpGShipN(fs,duelFoe)],pat,sh.dlast); } catch(e) { console.warn('duel1104 presentation',e); }
     txToast((win ? 'Победа в дуэли над ' : 'Поражение в дуэли от ') + esc(accName(login)) + (win ? ': +' + fmtB(reward) + ', ' : ', ') + (pts >= 0 ? '+' : '') + pts + ' очков');
   }
   function shpDuelHTML(st, sh, v) {
@@ -16381,3 +16409,5 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   };
   window.__wkFruitInfo = function (id) { var l = window.__wkFruitPool(); for (var i = 0; i < l.length; i++) if (l[i].id === String(id)) return l[i]; return null; };
 })();
+/* Resource revision for the mixed-install diagnostic. */
+window.__wkDeckBuild = "1139";
