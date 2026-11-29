@@ -14935,7 +14935,7 @@ document.addEventListener('change',function(e) {
       // The visible diameter is at least 12 CSS px on narrow screens (within the SVG size cap).
       var px=pixel1134(),desired=clamp1134(src.length*.036*px,12,17),size=clamp1134(desired/px,12,48);q.size1135=size;
       q.trail=node('g',{'data-du-trail1131':'1'});q.wake1135=[];
-      for(var i=0;i<4;i++)q.wake1135.push(node('path',{fill:'none',stroke:color,'stroke-width':size*(.09+i*.045),'stroke-linecap':'round',opacity:.12+i*.15},q.trail));
+      for(var i=0;i<6;i++)q.wake1135.push(node('path',{fill:'none',stroke:color,'stroke-width':size*(.08+i*.03),'stroke-linecap':'round',opacity:(.08+i*.1).toFixed(2)},q.trail));
       q.ball=node('g',{'data-du-ball1131':'1','data-du-projectile1135':ball1135.ready?'art':'fallback'});
       if(ball1135.ready)node('image',{href:ball1135.url,x:-size/2,y:-size/2,width:size,height:size,preserveAspectRatio:'xMidYMid meet'},q.ball);
       else {
@@ -14945,6 +14945,8 @@ document.addEventListener('change',function(e) {
         node('ellipse',{cx:-size*.17,cy:-size*.18,rx:size*.13,ry:size*.07,fill:'#fff3d5',opacity:'.55',transform:'rotate(-32)'},q.ball);
       }
     }
+    /* v1137: truly continuous cannonball flight with longer timing and eased motion instead of three visually coarse steps. */
+    function ease1137(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
     function shot(from,hit,cb){
       if(!svg||!groups||groups.length!==2){later(function(){cb(null);},520);return;}
       var scope=groups[from], target=groups[1-from], vb=svg.viewBox.baseVal, gun=scope.querySelector('[data-part="guns"].wk-shp-ok [data-gun-style832]'), id=gun&&gun.getAttribute('data-gun-style832')||'classic', color=(SHP_GFX832[id]||SHP_GFX832.classic).c, shots=[], b=anchor(1-from), start, last=null, landed=0;
@@ -14956,10 +14958,13 @@ document.addEventListener('change',function(e) {
       shots.forEach(function(q,i){
         var end=landing1134(src,dst,hit,i,shots.length,effectW);
         var distance=Math.hypot(end.x-q.a.x,end.y-q.a.y);
-        q.end=end;q.duration=Math.max(430,Math.min(690,380+distance*.48));q.arc=Math.max(18,Math.min(78,Math.abs(end.x-q.a.x)*(.13+(i%3)*.025)));
+        q.end=end;
+        q.distance1137=distance;
+        q.duration=Math.max(760,Math.min(1180,620+distance*.72));
+        q.arc=Math.max(20,Math.min(92,Math.abs(end.x-q.a.x)*(.155+(i%3)*.03)));
       });
       start=performance.now();
-      // Parabolic arc, exact muzzle and landing endpoints. The trail follows the same curve.
+      // Parabolic arc, exact muzzle and landing endpoints, eased in time for visibly continuous flight.
       function pt(q,t){return [q.a.x+(q.end.x-q.a.x)*t,q.a.y+(q.end.y-q.a.y)*t-4*q.arc*t*(1-t)];}
       function tick(now){
         if(ended||closed)return;
@@ -14968,10 +14973,17 @@ document.addEventListener('change',function(e) {
           if(q.done)return;
           var elapsed=now-start-q.delay;if(elapsed<0){pending=true;return;}
           if(!q.ball)projectile1135(q,src,color);
-          var t=Math.min(1,elapsed/q.duration),p=pt(q,t),tail=Math.max(0,t-Math.min(.18,q.size1135*2.4/Math.max(1,Math.hypot(q.end.x-q.a.x,q.end.y-q.a.y))));
-          q.wake1135.forEach(function(w,j){var path='';for(var k=0;k<=3;k++){var v=pt(q,tail+(t-tail)*(j+k/3)/4);path+=(k?'L':'M')+v[0]+' '+v[1];}w.setAttribute('d',path);});
-          q.ball.setAttribute('transform','translate('+p[0]+' '+p[1]+') rotate('+((from===0?1:-1)*t*105)+')');
-          if(t<1){pending=true;return;}
+          var raw=Math.min(1,elapsed/q.duration),t=ease1137(raw),tailSpan=Math.min(.24,q.size1135*3.1/Math.max(1,q.distance1137)),tailRaw=Math.max(0,raw-tailSpan),tail=ease1137(tailRaw),p=pt(q,t);
+          q.wake1135.forEach(function(w,j){
+            var head=Math.max(tail,t-(t-tail)*(j+1)/(q.wake1135.length+1)),path='';
+            for(var k=0;k<=5;k++){
+              var s=tail+(head-tail)*(k/5),v=pt(q,s);
+              path+=(k?'L':'M')+v[0]+' '+v[1];
+            }
+            w.setAttribute('d',path);
+          });
+          q.ball.setAttribute('transform','translate('+p[0]+' '+p[1]+') rotate('+((from===0?1:-1)*(25+raw*260))+')');
+          if(raw<1){pending=true;return;}
           q.ball.remove();q.trail.remove();q.done=true;last=q.end;landed++;burst(q.end.x,q.end.y,hit,effectW);
           if(hit){if(landed===1||landed===shots.length){react1133(target,1-from,from,effectW);smoke1133(q.end.x,q.end.y,effectW);}}
         });
