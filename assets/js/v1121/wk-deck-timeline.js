@@ -16160,7 +16160,8 @@ if (a === 'bgtexdel') {
   }
   function arReveal() {
     var st = load(), O = st.achOpen; if (!O || document.getElementById('wkArOv')) return;
-    var C = allCards();
+    var C = allCards(), examToken=O.examToken1149, examLogin=myLogin(), flipping1149=false, sequence1149=false;
+    function sameExam1149(s){return !examToken||(examLogin===myLogin()&&s.achOpen&&s.achOpen.examToken1149===examToken);}
     var items = O.pk.map(function (x, i) {
       var k = cardByKey(C, x.key); if (!k) return '';
       return '<div class="wk-pk r-' + k.r + (O.fl.indexOf(i) >= 0 ? ' on' : '') + '" data-ai="' + i + '"><div class="wk-pk-in"><div class="wk-pk-bk">' + backInner(k.r, '') + '</div><div class="wk-pk-fr">' + cardHTML(k) + '<em class="wk-dk-new' + (x.isNew ? '' : ' dup') + '">' + (x.isNew ? 'НОВАЯ' : 'повтор') + '</em></div></div></div>';
@@ -16168,28 +16169,30 @@ if (a === 'bgtexdel') {
     var ov = document.createElement('div'); ov.id = 'wkArOv'; ov.className = 'wk-tx-ov wk-ar-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Наградной набор');
     ov.innerHTML = '<div class="wk-tx-box wk-ar-box"><header class="wk-tx-bh"><div><h3>' + esc(O.title) + '</h3><p class="wk-ar-sub">' + O.pk.length + ' ' + plCards(O.pk.length) + (O.bel ? ' · +' + fmtB(O.bel) : '') + (O.note ? ' · ' + esc(O.note) : '') + '</p></div></header>' +
       '<div class="wk-pane wk-ar-body"><div class="wk-dk-stage"><div class="wk-dk-row wk-ar-row">' + items + '</div></div></div>' +
-      '<footer class="wk-tx-bf"><label class="wk-ar-cs"><input type="checkbox" id="wkArCs"' + (O.cs ? ' checked' : '') + '> Катсцены для новых легенд</label><button type="button" class="wk-tx-btn" data-ar="all">Перевернуть все</button><button type="button" class="wk-tx-btn pri" data-ar="done">В коллекцию</button></footer></div>';
+      '<footer class="wk-tx-bf"><label class="wk-ar-cs"><input type="checkbox" id="wkArCs"' + (O.cs ? ' checked' : '') + '> Катсцены для новых легенд</label><button type="button" class="wk-tx-btn" data-ar="all">Перевернуть все</button>' + (examToken ? '<button type="button" class="wk-tx-btn" data-ar="later">Позже</button>' : '') + '<button type="button" class="wk-tx-btn pri" data-ar="done">В коллекцию</button></footer></div>';
     document.body.appendChild(ov);
     var pkEls = [].slice.call(ov.querySelectorAll('.wk-pk'));
     pkEls.forEach(function (el) { el.__wkx = O.pk[Number(el.getAttribute('data-ai'))]; });
-    var mark = function (el) { var s2 = load(); if (!s2.achOpen) return; var i = Number(el.getAttribute('data-ai')); if (s2.achOpen.fl.indexOf(i) < 0) s2.achOpen.fl.push(i); if (s2.achOpen.fl.length >= s2.achOpen.pk.length) delete s2.achOpen; save(s2); };
+    var mark = function (el) { var s2 = load(); if (!s2.achOpen||!sameExam1149(s2)) return; var i = Number(el.getAttribute('data-ai')); if (s2.achOpen.fl.indexOf(i) < 0) s2.achOpen.fl.push(i); if (s2.achOpen.fl.length >= s2.achOpen.pk.length) delete s2.achOpen; save(s2); };
     var flip = function (el, after) {
       if (el.classList.contains('on')) { if (after) after(); return; }
-      var go = function () { el.classList.add('on'); mark(el); if (after) after(); };
+      if(examToken&&flipping1149)return; if(examToken)flipping1149=true;
+      var go = function () { flipping1149=false; if(!ov.isConnected)return; el.classList.add('on'); mark(el); if (after) after(); };
       var useCs = ov.querySelector('#wkArCs').checked;
       if (useCs && csEligible1145(el)) cutscene(null, el, go); else go();
     };
-    var close = function () { var s3 = load(); if (s3.achOpen) { delete s3.achOpen; save(s3); } ov.remove(); document.removeEventListener('keydown', kd); arDecorate(); };
-    var kd = function (e) { if (e.key === 'Escape' && !document.querySelector('.wk-cut')) close(); };
+    var close = function (keep) { if(examToken&&flipping1149)return; var s3 = load(); if (!keep&&s3.achOpen&&sameExam1149(s3)) { delete s3.achOpen; save(s3); } ov.remove(); document.removeEventListener('keydown', kd); if(examToken)AR.reopened=1; arDecorate(); window.dispatchEvent(new Event('wk-exam-pack-change1149')); };
+    var kd = function (e) { if (e.key === 'Escape' && !document.querySelector('.wk-cut')) close(!!examToken); };
     document.addEventListener('keydown', kd);
-    ov.addEventListener('change', function (e) { if (e.target.id === 'wkArCs') { var s4 = load(); if (s4.achOpen) { s4.achOpen.cs = e.target.checked; save(s4); } } });
+    ov.addEventListener('change', function (e) { if (e.target.id === 'wkArCs') { var s4 = load(); if (s4.achOpen&&sameExam1149(s4)) { s4.achOpen.cs = e.target.checked; save(s4); } } });
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-ar]'), pk = e.target.closest('.wk-pk');
-      if (b) { e.preventDefault(); e.stopPropagation(); if (b.getAttribute('data-ar') === 'done') return close();
+      if (b) { e.preventDefault(); e.stopPropagation(); if (b.getAttribute('data-ar') === 'done') return close(); if(b.getAttribute('data-ar')==='later')return close(true);
+        if(examToken&&(sequence1149||flipping1149))return; if(examToken)sequence1149=true;
         var l = pkEls.filter(function (x) { return !x.classList.contains('on'); }), i = 0;
-        (function next() { if (i >= l.length || !ov.isConnected) return; var el = l[i++]; flip(el, function () { setTimeout(next, l.length > 20 ? 60 : 200); }); })();
+        (function next() { if (i >= l.length || !ov.isConnected) { sequence1149=false;return; } var el = l[i++]; flip(el, function () { setTimeout(next, l.length > 20 ? 60 : 200); }); })();
         return; }
-      if (pk) { e.preventDefault(); e.stopPropagation(); flip(pk); }
+      if (pk) { e.preventDefault(); e.stopPropagation(); if(!examToken||!sequence1149)flip(pk); }
     });
   }
   (function arWatch() {
@@ -16381,19 +16384,57 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   /* Награда за верные ответы в опросах: небольшая и с потолком, чтобы быстро разбогатеть было нельзя */
   var QP = { base: 40, hard: 60, cap: 10000, repeatDays: 14, minMs: 5000, key: 'onePieceWikiQuizPayV1' };
   function qpLoad() { var R; try { R = JSON.parse(localStorage.getItem(QP.key) || '{}') || {}; } catch (e) { R = {}; } var d = dayKey(new Date()); if (R.d !== d) { R.d = d; R.e = 0; } R.seen = R.seen || {}; return R; }
+  /* v1149: exam rewards are unopened packs, not a fictitious increment of opened-pack statistics.
+     Keep the remaining count inside each existing cloud-persisted exam record. */
+  function examPending1149(st) {
+    var e=st.exam||{}, n=Object.keys(e).reduce(function(sum,id){return sum+Math.max(0,Math.floor(+((e[id]||{}).pendingPacks)||0));},0);
+    return n+(st.achOpen&&st.achOpen.examToken1149?1:0);
+  }
+  var examOpening1149=false;
+  function examCan1149(){return !!(CLOUD.ready&&!CLOUD.lock&&!window.__wkStale&&myLogin()&&(!CLOUD.login||CLOUD.login===myLogin()));}
+  function examOpen1149(preferred,callback){
+    if(examOpening1149){if(callback)callback();return;}
+    if(!examCan1149()){txToast('Награды доступны после входа и синхронизации актуальной версии.');if(callback)callback();return;}
+    var login=myLogin(); examOpening1149=true;
+    function go(){
+      try{
+        if(!examCan1149()||myLogin()!==login)return;
+        var st=load();if(st.__fake)return;
+        if(document.getElementById('wkArOv'))return;
+        if(st.achOpen&&st.achOpen.pk&&st.achOpen.pk.length){arReveal();return;}
+        var e=st.exam||{}, ids=Object.keys(e).filter(function(id){return Math.floor(+(e[id]||{}).pendingPacks)>0;});
+        var id=ids.indexOf(String(preferred))>=0?String(preferred):ids[0];
+        if(!id)return;
+        var C=allCards(), pk=drawPack(C,st,{shop:true});
+        if(!pk.length){txToast('Пока нет доступных карточек. Наградной набор сохранён.');return;}
+        var now=Date.now(), entry=e[id], title='Награда за экзамен', note=String(entry.arcName||'');
+        st.got=st.got||{};
+        pk.forEach(function(x){x.isNew=!st.owned[x.key];addCard(st,x.key,1);st.got[x.key]=now;logPull(st,C,x.key,'exam');});
+        entry.pendingPacks=Math.max(0,Math.floor(+entry.pendingPacks)-1);
+        st.packs=(+st.packs||0)+1;
+        st.achOpen={title:title,note:note,pk:pk.map(function(x){return {key:x.key,isNew:!!x.isNew,src:title};}),fl:[],cs:true,bel:0,examToken1149:login+'|'+id+'|'+now+'|'+entry.pendingPacks};
+        save(st);arReveal();
+      }catch(e){txToast('Не удалось открыть наградной набор. Проверь сохранение и попробуй ещё раз.');}
+      finally{examOpening1149=false;if(callback)callback();}
+    }
+    var cl=window.__wkDeckCloud;
+    if(cl&&cl.enabled())deckSync(null,go,false);else go();
+  }
   window.__wkExam = {
-    ready: function () { try { var st = load(); return !!(st && !st.__fake && CLOUD.ready && myLogin()); } catch (e) { return false; } },
+    ready: function () { try { var st = load(); return !!(st && !st.__fake && examCan1149()); } catch (e) { return false; } },
+    pending: function () { try { return examPending1149(load()); } catch(e) { return 0; } },
+    openPack: examOpen1149,
     claimed: function (id) { try { var st = load(); return !!(st && st.exam && st.exam[id]); } catch (e) { return false; } },
     info: function (id) { try { var e = (load().exam || {}), v = e && e[id]; return v && typeof v === 'object' ? v : null; } catch (e2) { return null; } },
     stats: function () { try { var e = load().exam || {}, k = Object.keys(e); return { n: k.length, p: k.filter(function (x) { return e[x] && e[x].p; }).length }; } catch (e2) { return { n: 0, p: 0 }; } },
     grant: function (o) {
-      var st = load(); if (!st || st.__fake || !CLOUD.ready || (st.exam && st.exam[o.arc])) return null;
+      var st = load(); if (!st || st.__fake || !examCan1149() || (st.exam && st.exam[o.arc])) return null;
       st.exam = st.exam && typeof st.exam === 'object' ? st.exam : {};
       var b = Math.max(0, Math.round(+o.belli || 0)), pk = Math.max(0, Math.round(+o.packs || 0));
-      st.belli = (st.belli || 0) + b; income(st, 'exam', b); if (pk) st.packs = (st.packs || 0) + pk;
+      st.belli = (st.belli || 0) + b; income(st, 'exam', b);
       var sh = st.ship && typeof st.ship === 'object' ? st.ship : (st.ship = {}), inv = sh.inv = shpInv(sh);
       Object.keys(o.mats || {}).forEach(function (m) { if (SHP_MAT[m]) inv[m] += Math.max(0, Math.round(o.mats[m])); });
-      st.exam[o.arc] = { at: Date.now(), p: o.perfect ? 1 : 0, b: b }; save(st);
+      st.exam[o.arc] = { at: Date.now(), p: o.perfect ? 1 : 0, b: b, pendingPacks: pk, arcName: String(o.arcName||'') }; save(st);
       return { belli: b, packs: pk, mats: o.mats || {} };
     }
   };
@@ -16514,4 +16555,4 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   window.__wkFruitInfo = function (id) { var l = window.__wkFruitPool(); for (var i = 0; i < l.length; i++) if (l[i].id === String(id)) return l[i]; return null; };
 })();
 /* Resource revision for the mixed-install diagnostic. */
-window.__wkDeckBuild = "1148";
+window.__wkDeckBuild = "1150";

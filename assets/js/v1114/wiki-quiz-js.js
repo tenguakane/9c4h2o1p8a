@@ -50,16 +50,6 @@
     var all = shuffle(out.concat([correct]));
     return { opts: all, ans: all.indexOf(correct) };
   }
-  function near(n, cands) { // похожие числа для глав и серий
-    var set = {}; set[n] = 1; var out = [];
-    var spread = Math.max(6, Math.round(n * 0.12));
-    for (var g = 0; out.length < 3 && g < 60; g++) { var d = Math.round((R() * 2 - 1) * spread); var v = n + (d === 0 ? (R() < .5 ? -3 : 3) : d); if (v > 0 && !set[v]) { set[v] = 1; out.push(v); } }
-    return out;
-  }
-  /* v575: вопросы про номера глав/серий — только в пределах прочитанного (настройка «Глав просмотрено») */
-  function progNow() { try { var p = window.__wikiSpoilerProgressNow ? window.__wikiSpoilerProgressNow() : null; return { ch: p && +p.chapter || 0, ep: p && +p.episode || 0 }; } catch (e) { return { ch: 0, ep: 0 }; } }
-  function capOk(n, cap) { return !cap || n <= cap; }
-  function nearCap(n, cap) { var out = [], seen = {}; for (var k = 0; k < 4; k++) near(n).forEach(function (v) { if (v > 0 && capOk(v, cap) && !seen[v]) { seen[v] = 1; out.push(v); } }); if (cap && out.length < 3) { for (var v2 = n - 1; v2 > 0 && out.length < 6; v2--) if (!seen[v2]) { seen[v2] = 1; out.push(v2); } } return out; }
   function charOpt(c) { return { t: c.name, id: c.id }; }
   function similarChars(P, c, filter) { // сначала похожие (тот же статус или сага), потом остальные
     var st = low(statuses(c)[0]);
@@ -67,28 +57,49 @@
     var rest = P.chars.filter(function (x) { return x !== c && (filter ? filter(x) : true); });
     return shuffle(same).slice(0, 6).concat(shuffle(rest).slice(0, 20));
   }
-  // Описание без имени: имя и прозвище закрываем плашкой
-  // Описание без подсказок: имя, прозвище и все формы слов из ответа закрываем плашкой.
+  /* v1150: redaction uses plain text, longest full expressions first, and constant-size placeholders. */
   var MASK_SKIP = /^(но|ми|до|де|ди|фон|ван|дер|модель|model|the|and|из|на)$/i;
-  function maskTokens(words) { var out = []; words.forEach(function (w) { String(w || '').split(/[\s«»"().,:;!?—–\-\/+&]+/).forEach(function (p) { if (p.length >= 3 && !MASK_SKIP.test(p)) out.push(p); }); }); return out; }
+  function nameParts1149(w) { return String(w || '').match(/[\p{L}\p{N}]+/gu) || []; }
+  function maskTokens(words) { return words.reduce(function(out,w){return out.concat(nameParts1149(w).filter(function(p){return p.length>=3&&!MASK_SKIP.test(p);}));},[]); }
   function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  function masked(text, words) {
-    var t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return '';
-    if (t.length > 320) { var cut = t.slice(0, 320); var k = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); t = (k > 120 ? cut.slice(0, k + 1) : cut.replace(/\s+\S*$/, '') + '…'); }
-    var h = esc(t), stems = {};
-    // основа слова: короткие слова почти целиком, длинные — по первым 4–5 буквам (ловит падежи: «Зоро» → «Зоро», «Луффи» → «Луффи», «Бартоломео» → «Барто»)
-    maskTokens(words).forEach(function (p) { stems[p.length <= 4 ? p.slice(0, Math.max(3, p.length - 1)) : p.length <= 7 ? p.slice(0, 4) : p.slice(0, 5)] = 1; });
-    Object.keys(stems).sort(function (a, b) { return b.length - a.length; }).forEach(function (s) {
-      try { h = h.replace(new RegExp((s.length >= 5 ? '\\p{L}*' : '(?<![\\p{L}<>])') + reEsc(s) + '\\p{L}*', 'giu'), function (m) { return '<mark>' + m + '</mark>'; }); } catch (e) {}
-    });
-    h = h.replace(/<mark>(<mark>)+/g, '<mark>').replace(/(<\/mark>)+/g, '</mark>');
-    return h;
+  function stem1149(p) { return p.slice(0,p.length<=4?Math.max(3,p.length-1):p.length<=7?4:5); }
+  function tokenPattern1149(p) {
+    if(p.length<3||MASK_SKIP.test(p))return reEsc(p)+(p.length===1?'\\.?':'');
+    return reEsc(stem1149(p))+'\\p{L}*';
   }
-  // Вопрос пропускаем, если после маскировки в тексте всё равно видна часть ответа (например, внутри составного слова).
-  function quoteHidesAnswer(h, answer) {
-    var plain = low(h.replace(/<mark>[^<]*<\/mark>/g, ' ■ '));
-    if (plain.indexOf(low(answer)) >= 0) return true;
-    return maskTokens([answer]).some(function (p) { var pre = low(p.length >= 6 ? p.slice(0, 5) : p.length >= 4 ? p.slice(0, 4) : ''); if (!pre) return false; try { return new RegExp((pre.length >= 5 ? '' : '(?<![\\p{L}])') + reEsc(pre), 'iu').test(plain); } catch (e) { return plain.indexOf(pre) >= 0; } });
+  function bounded1149(pattern) { return new RegExp('(?<![\\p{L}\\p{N}])(?:'+pattern+')(?![\\p{L}\\p{N}])','giu'); }
+  function maskSpans1149(t,words) {
+    var spans=[], sep='[\\s.·«»"’\u0027–—-]+';
+    function find(re){for(var m of t.matchAll(re))spans.push([m.index,m.index+m[0].length]);}
+    words.forEach(function(w){
+      var parts=nameParts1149(w); if(!parts.length)return;
+      // Full name (including initials, particles and hyphens) and any contiguous multi-word fragment.
+      for(var i=0;i<parts.length;i++)for(var j=parts.length;j>i+1;j--){
+        var sub=parts.slice(i,j);if(!sub.some(function(x){return x.length>=3&&!MASK_SKIP.test(x);}))continue;
+        find(bounded1149(sub.map(tokenPattern1149).join(sep)));
+      }
+      if(parts.length===1&&parts[0].length<3)find(bounded1149(tokenPattern1149(parts[0])));
+    });
+    maskTokens(words).forEach(function(p){
+      var st=stem1149(p);find(bounded1149((st.length>=5?'\\p{L}*':'')+reEsc(st)+'\\p{L}*'));
+    });
+    spans.sort(function(a,b){return a[0]-b[0]||b[1]-a[1];});
+    var out=[];spans.forEach(function(v){var last=out[out.length-1];
+      if(last&&(v[0]<=last[1]||/^[\s·«»"’'–—-]+$/.test(t.slice(last[1],v[0]))))last[1]=Math.max(last[1],v[1]);
+      else out.push(v.slice());
+    });return out;
+  }
+  function masked(text, words) {
+    var t=String(text||'').replace(/\s+/g,' ').trim();if(!t)return '';
+    var spans=maskSpans1149(t,words), limit=t.length;
+    if(limit>320){var cut=t.slice(0,320),k=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));limit=k>120?k+1:cut.replace(/\s+\S*$/,'').length;}
+    var html='',pos=0;spans.forEach(function(v){if(v[0]>=limit)return;html+=esc(t.slice(pos,v[0]))+'<mark aria-label="Скрыто">&#160;</mark>';pos=Math.min(v[1],limit);});
+    html+=esc(t.slice(pos,limit));return html+(limit<t.length?'…':'');
+  }
+  function quoteHidesAnswer(h,answer) {
+    var plain=low(h.replace(/<mark\b[^>]*>[^<]*<\/mark>/g,' ■ '));
+    if(plain.indexOf(low(answer))>=0)return true;
+    return maskSpans1149(plain,[answer]).length>0;
   }
 
   /* ---------- Типы вопросов ---------- */
@@ -138,12 +149,33 @@
     return { rec: c, type: 'character', q: 'Какое прозвище у персонажа ' + c.name + '?', img: url(c, 'person_link'), imgPos: pos(c, 'person_'), opts: o.opts, ans: o.ans };
   });
   // Тексты по аркам, уже открытые читателю
-  function arcTexts(c) { try { return (window.__wikiCharacterArcs ? window.__wikiCharacterArcs(c) : []).filter(function (x) { return x.text.length > 50; }); } catch (e) { return []; } }
+  function allArcTexts1149(c) { try { return (window.__wikiCharacterArcs ? window.__wikiCharacterArcs(c) : []) || []; } catch(e){return [];} }
+  function arcTexts(c) { return allArcTexts1149(c).filter(function(x){return x&&typeof x.text==='string'&&x.text.length>50;}); }
+  function arcMember1149(c,a) {
+    var id=String(a.id),nm=low(a.name);
+    if(jsonList(a.characters).indexOf(String(c.id))>=0||low(val(c,'arc'))===nm||low(val(c,'arc_anime'))===nm)return true;
+    if(exHas1146(exRanges1146(val(a,'chapters')),num(val(c,'chapter')))||exHas1146(exRanges1146(val(a,'episodes')),num(val(c,'episode'))))return true;
+    if(allArcTexts1149(c).some(function(x){return x&&(String(x.id)===id||low(x.name)===nm);}))return true;
+    try{var photos=raw(c).arc_photos;photos=Array.isArray(photos)?photos:JSON.parse(photos||'[]');if(Array.isArray(photos)&&photos.some(function(x){return x&&String(x.arc)===id;}))return true;}catch(e){}
+    return false;
+  }
+  function descriptionOptions1149(c,it,a,list,checkedNonmembers) {
+    if(!a)return null;
+    // Conservative: another participant or crewmate may have done the same thing even when their biography is incomplete.
+    var cand=list.filter(function(x){return String(x.id)!==String(c.id)&&(checkedNonmembers||!arcMember1149(x,a))&&!sameCrew(x,c);});
+    return options(charOpt(c),cand.map(charOpt));
+  }
+  function descriptionQuote1149(c,it){
+    var words=[c.name,val(c,'nickname'),val(c,'nickname2'),val(c,'nickname3')],h=masked(it.text,words);
+    if(!h||quoteHidesAnswer(h,c.name)||h.replace(/<mark\b[^>]*>[^<]*<\/mark>/g,'').replace(/[^\p{L}\p{N}]/gu,'').length<25)return '';
+    return h;
+  }
   def('char_desc', 'character', 'Чья история', 5, function (P, t) {
     var c = t || pick(P.chars.filter(function (x) { return arcTexts(x).length; })); if (!c) return null;
     var l = arcTexts(c); if (!l.length) return null; var it = pick(l);
-    var h = masked(it.text, [c.name, val(c, 'nickname'), val(c, 'nickname2')]); if (!h || quoteHidesAnswer(h, c.name)) return null;
-    var o = options(charOpt(c), similarChars(P, c).map(charOpt)); if (!o) return null;
+    var h = descriptionQuote1149(c,it); if (!h) return null;
+    var a=P.arcs.find(function(x){return String(x.id)===String(it.id);});
+    var o = descriptionOptions1149(c,it,a,P.chars); if (!o) return null;
     return { rec: c, type: 'character', q: 'Кто это? (арка «' + it.name + '»)', quote: h, opts: o.opts, ans: o.ans };
   });
   def('char_arc', 'character', 'В какой арке', 4, function (P, t) {
@@ -184,18 +216,6 @@
     var cand = P.arcs.filter(function (a) { return a !== arc; }).sort(function (a, b) { return (a.saga === arc.saga ? 0 : 1) - (b.saga === arc.saga ? 0 : 1) + (R() - .5); });
     var o = options({ t: arc.name }, cand.slice(0, 8).map(function (a) { return { t: a.name }; })); if (!o) return null;
     return { rec: c, type: 'character', q: 'В какой арке впервые появляется ' + c.name + '?', img: url(c, 'person_link'), imgPos: pos(c, 'person_'), opts: o.opts, ans: o.ans };
-  });
-  def('char_chapter', 'character', 'Глава появления', 1, function (P, t) {
-    var cap = progNow().ch; var c = t || pick(P.chars.filter(function (x) { var v = num(val(x, 'chapter')); return v > 0 && capOk(v, cap); })); if (!c) return null;
-    var n = num(val(c, 'chapter')); if (!n || !capOk(n, cap)) return null;
-    var o = options({ t: String(n) }, nearCap(n, cap).map(function (v) { return { t: String(v) }; })); if (!o) return null;
-    return { rec: c, type: 'character', q: 'В какой главе манги впервые появляется ' + c.name + '?', img: url(c, 'person_link'), imgPos: pos(c, 'person_'), opts: o.opts, ans: o.ans, hard: true };
-  });
-  def('char_episode', 'character', 'Серия появления', 1, function (P, t) {
-    var cap = progNow().ep; var c = t || pick(P.chars.filter(function (x) { var v = num(val(x, 'episode')); return v > 0 && capOk(v, cap); })); if (!c) return null;
-    var n = num(val(c, 'episode')); if (!n || !capOk(n, cap)) return null;
-    var o = options({ t: String(n) }, nearCap(n, cap).map(function (v) { return { t: String(v) }; })); if (!o) return null;
-    return { rec: c, type: 'character', q: 'В какой серии аниме впервые появляется ' + c.name + '?', img: url(c, 'person_link'), imgPos: pos(c, 'person_'), opts: o.opts, ans: o.ans, hard: true };
   });
   // Плоды
   function fruitOwner(P, f) { var id = val(f, 'owner'); if (P.byId[id]) return P.byId[id]; return P.chars.find(function (c) { return val(c, 'fruit_article_id') === f.id || val(c, 'fruit2_article_id') === f.id; }) || null; }
@@ -262,14 +282,9 @@
     var a = t || pick(P.arcs.filter(function (x) { return jsonList(x.characters).some(function (id) { return P.byId[id]; }); })); if (!a) return null;
     var ids = jsonList(a.characters).filter(function (id) { return P.byId[id]; }); if (!ids.length) return null;
     var c = P.byId[pick(ids)];
-    var cand = P.chars.filter(function (x) { return ids.indexOf(x.id) < 0 && val(x, 'arc') !== a.name; });
+    var cand = P.chars.filter(function (x) { return !arcMember1149(x,a); });
     var o = options(charOpt(c), cand.map(charOpt)); if (!o) return null;
     return { rec: a, type: 'story', q: 'Кто из них появляется в арке «' + a.name + '»?', opts: o.opts, ans: o.ans };
-  });
-  def('arc_chapter', 'story', 'Глава начала арки', 1, function (P, t) {
-    var cap = progNow().ch; var a = t || pick(P.arcs.filter(function (x) { var v = num(val(x, 'chapters')); return v > 0 && capOk(v, cap); })); if (!a) return null; var n = num(val(a, 'chapters')); if (!n || !capOk(n, cap)) return null;
-    var o = options({ t: String(n) }, nearCap(n, cap).map(function (v) { return { t: String(v) }; })); if (!o) return null;
-    return { rec: a, type: 'story', q: 'С какой главы начинается арка «' + a.name + '»?', opts: o.opts, ans: o.ans, hard: true };
   });
   // Награды
   function bestReward(P, c) { return P.rewards.filter(function (r) { return r.character_id === c.id; }).sort(function (a, b) { return Number(b.reward) - Number(a.reward); })[0]; }
@@ -354,7 +369,8 @@
   /* ---------- Статистика ---------- */
   function today(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') return norm(v); } catch (e) {} return norm({}); }
-  function norm(v) { v.days = v.days || {}; v.cat = v.cat || {}; v.qt = v.qt || {}; v.miss = Array.isArray(v.miss) ? v.miss : []; v.streak = v.streak || 0; v.best = v.best || 0; return v; }
+  var RETIRED1149 = {char_chapter:'Глава появления',char_episode:'Серия появления',arc_chapter:'Глава начала арки',arc_end_chapter:'Глава конца арки',arc_episode:'Серия начала арки',arc_end_episode:'Серия конца арки'};
+  function norm(v) { v.days = v.days || {}; v.cat = v.cat || {}; v.qt = v.qt || {}; v.miss = Array.isArray(v.miss) ? v.miss.filter(function(m){return m && !RETIRED1149[m.q];}) : []; v.streak = v.streak || 0; v.best = v.best || 0; return v; }
   function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function add(pair, ok) { pair = pair || [0, 0]; pair[ok ? 0 : 1]++; return pair; }
   function record(qq, ok) {
@@ -396,7 +412,7 @@
   };
   window.__wikiQuizMeta = {
     cats: CATS, icons: CAT_ICON,
-    qName: function (id) { var d = Q.find(function (x) { return x.id === id; }); return d ? d.name : id; },
+    qName: function (id) { var d = Q.find(function (x) { return x.id === id; }); return d ? d.name : (RETIRED1149[id] || id); },
     qCat: function (id) { var d = Q.find(function (x) { return x.id === id; }); return d ? d.cat : ''; },
     recName: function (qid, rid) {
       var d = Q.find(function (x) { return x.id === qid; }); if (!d) return String(rid);
@@ -544,7 +560,7 @@
   /* v760: выдуманный вариант делается из того неверного варианта, который он заменяет, а не из правильного ответа.
      Раньше выдумка копировала начало верного имени («Гол Д. Роджер» → «Гол Д. Сатурн»), и верный ответ выдавало сходство вариантов. */
   function addDecoys(q, P) {
-    if (!q || !q.opts || q.opts.length < 4 || q.pics || q.subs) return;
+    if (!q || !q.opts || q.opts.length < 4 || q.pics || q.subs || q.id === 'char_desc' || q.id === 'arc_who') return;
     var right = q.opts[q.ans]; if (!right || !right.t) return;
     var t = String(right.t).trim(), isChar = !!right.id, isFruit = q.cat === 'fruit' && /\sМи$/.test(t);
     if (!isChar && !isFruit) return;
@@ -782,29 +798,33 @@
       jobs.push(q);
     }
     function charChoices(c,list){return options(charOpt(c),list.filter(function(x){return x!==c;}).map(charOpt));}
-    function numeric(kind,cat,rec,question,n){
-      if(!n)return;
-      // Numeric alternatives need not introduce facts from any other arc.
-      var candidates=[]; for(var k=1;k<=7;k++){if(n-k>0)candidates.push(n-k);candidates.push(n+k);}
-      add(kind,cat,rec,question,options({t:String(n)},candidates.map(function(x){return {t:String(x)};})));
-    }
+    var portraits=[], nonmembers=S.known.filter(function(x){return !memberIds.has(String(x.id))&&!arcMember1149(x,a);});
     S.members.forEach(function(c){
       var label=' (арка «'+nm+'»)', ct=S.texts.get(c)||[];
-      ct.forEach(function(it){var h=masked(it.text,[c.name,val(c,'nickname'),val(c,'nickname2')]);if(h&&!quoteHidesAnswer(h,c.name))add('char_desc','character',c,'Кто это?'+label,charChoices(c,S.known),{quote:h});});
+      ct.forEach(function(it){var h=descriptionQuote1149(c,it);if(h)add('char_desc','character',c,'Кто это?'+label,descriptionOptions1149(c,it,a,nonmembers,true),{quote:h});});
       var photos=[];try{var ph=raw(c).arc_photos;photos=Array.isArray(ph)?ph:JSON.parse(ph||'[]');}catch(e){}
       var localPhotos=Array.isArray(photos)?photos.filter(function(x){return x&&String(x.arc)===String(a.id)&&/^(https?:\/\/|data:image\/)/i.test(String(x.u||'').trim())&&(!window.__wikiPhotoOpen||window.__wikiPhotoOpen(x))&&(!num(x.ch)||exHas1146(S.ch,num(x.ch)))&&(!num(x.ep)||!S.ep.length||exHas1146(S.ep,num(x.ep)));}):[];
       localPhotos.forEach(function(x){
+        portraits.push({c:c,u:String(x.u).trim(),pos:(x.x==null||x.x===''?50:x.x)+'% '+(x.y==null||x.y===''?35:x.y)+'%'});
         add('char_photo','character',c,'Как зовут этого персонажа?'+label,charChoices(c,S.known),{img:String(x.u).trim(),imgPos:(x.x==null||x.x===''?50:x.x)+'% '+(x.y==null||x.y===''?35:x.y)+'%'});
       });
-      // Only debut numbers falling inside the selected arc, not the debut of a returning character.
+      // First-appearance questions use the arc, never its numeric coordinates.
       if(S.matches(c,'chapter','episode')){
         // The schema labels the raw person_link as the first-appearance photo; the visible proxy may show a later photo.
-        var orig=raw(c);if(!localPhotos.length&&!fspoil(c,'person_link')&&orig&&/^(https?:\/\/|data:image\/)/i.test(String(orig.person_link||'').trim()))add('char_photo','character',c,'Как зовут этого персонажа?'+label,charChoices(c,S.known),{img:String(orig.person_link).trim(),imgPos:pos(orig,'person_')});
-        var ch=num(val(c,'chapter')),ep=num(val(c,'episode'));
-        if(exHas1146(S.ch,ch))numeric('char_chapter','character',c,'В какой главе арки «'+nm+'» впервые появляется '+c.name+'?',ch);
-        if(exHas1146(S.ep,ep))numeric('char_episode','character',c,'В какой серии арки «'+nm+'» впервые появляется '+c.name+'?',ep);
+        var orig=raw(c);if(!localPhotos.length&&!fspoil(c,'person_link')&&orig&&/^(https?:\/\/|data:image\/)/i.test(String(orig.person_link||'').trim())){var u=String(orig.person_link).trim(),pp=pos(orig,'person_');portraits.push({c:c,u:u,pos:pp});add('char_photo','character',c,'Как зовут этого персонажа?'+label,charChoices(c,S.known),{img:u,imgPos:pp});}
+        var earlier=S.known.filter(function(x){var ch=num(val(x,'chapter')),ep=num(val(x,'episode'));return !S.matches(x,'chapter','episode')&&((ch&&exFirst1146(S.ch)&&ch<exFirst1146(S.ch))||(!ch&&ep&&exFirst1146(S.ep)&&ep<exFirst1146(S.ep)));});
+        add('char_arc','character',c,'Кто впервые появляется в арке «'+nm+'»?',charChoices(c,earlier));
       }
-      add('arc_who','story',a,'Кто из них появляется в арке «'+nm+'»?',charChoices(c,S.known.filter(function(x){return !memberIds.has(String(x.id));})));
+      add('arc_who','story',a,'Кто из них появляется в арке «'+nm+'»?',charChoices(c,nonmembers));
+    });
+    // Reverse picture questions compensate for removed memorization questions using only verified local portraits.
+    var owners=new Map();portraits.forEach(function(p){if(!owners.has(p.u))owners.set(p.u,new Set());owners.get(p.u).add(String(p.c.id));});
+    // A reused URL cannot identify a unique character.
+    jobs=jobs.filter(function(q){return q.id!=='char_photo'||(owners.has(q.img)&&owners.get(q.img).size===1);});
+    var unique=new Map();shuffle(portraits).forEach(function(p){if(owners.get(p.u).size===1&&!unique.has(String(p.c.id)))unique.set(String(p.c.id),p);});
+    var pics=Array.from(unique.values());pics.forEach(function(p){
+      function op(x){return {t:x.c.name,id:x.c.id,img:x.u,pos:x.pos};}
+      add('char_pics','character',p.c,'Где здесь '+p.c.name+'? (арка «'+nm+'»)',options(op(p),pics.filter(function(x){return x!==p;}).map(op)),{pics:true});
     });
     S.fruits.forEach(function(f){
       // Fruit identity/type is attached to its own appearance. Current owner and biography are not historical facts.
@@ -818,21 +838,31 @@
       var same=S.rewards.filter(function(x){return Number(x.reward)===n;});
       if(same.every(function(x){return x.character_id===r.character_id;}))add('rw_whose','reward',r,'За чью голову назначили '+money(n)+' в арке «'+nm+'»?',charChoices(c,S.known));
     });
-    // These questions are useful even for short arcs with few illustrated characters.
-    numeric('arc_chapter','story',a,'С какой главы начинается арка «'+nm+'»?',exFirst1146(S.ch));
-    if(exLast1146(S.ch)>exFirst1146(S.ch))numeric('arc_end_chapter','story',a,'Какой главой заканчивается арка «'+nm+'»?',exLast1146(S.ch));
-    numeric('arc_episode','story',a,'С какой серии начинается арка «'+nm+'»?',exFirst1146(S.ep));
-    if(exLast1146(S.ep)>exFirst1146(S.ep))numeric('arc_end_episode','story',a,'Какой серией заканчивается арка «'+nm+'»?',exLast1146(S.ep));
-    var out=[], seen=new Set(), per=Object.create(null), recs=new Set();
-    shuffle(jobs).forEach(function(q){
-      if(out.length>=EX_N||(per[q.id]||0)>=3)return;
+    var out=[], seen=new Set(), per=Object.create(null), recs=new Set(), ordered=shuffle(jobs);
+    function take(q,cap){
+      if(out.length>=EX_N||(per[q.id]||0)>=cap)return;
       var k=q.q+'|'+q.opts[q.ans].t,rk=q.id+':'+q.rec.id;
       if(seen.has(k)||(q.id!=='arc_who'&&recs.has(rk)))return;
       seen.add(k);recs.add(rk);per[q.id]=(per[q.id]||0)+1;out.push(q);
-    });
+    }
+    ordered.forEach(function(q){take(q,3);});
+    if(out.length<EX_N)ordered.forEach(function(q){take(q,EX_N);});
     return out;
   }
   function exDone() { return window.__wkExam ? window.__wkExam.stats() : { n: 0, p: 0 }; }
+  /* v1149: open now or return to the exam list later; rewards stay on the cloud exam record. */
+  function examPackButton1149(preferred){return '<button type="button" class="wk-qz-next" data-ex-pack1149="'+esc(preferred||'')+'" hidden>Открыть наградной набор</button>';}
+  function paintExamPacks1149(root){
+    var buttons=(root||document).querySelectorAll('[data-ex-pack1149]');if(!buttons.length)return;
+    var X=window.__wkExam,n=X&&X.pending?X.pending():0;
+    buttons.forEach(function(b){b.hidden=!n;b.disabled=!(X&&X.ready()&&X.openPack);b.textContent='Открыть наградной набор'+(n>1?' · осталось '+n:'');});
+  }
+  function bindExamPacks1149(box){
+    box.querySelectorAll('[data-ex-pack1149]').forEach(function(b){b.addEventListener('click',function(){var X=window.__wkExam;if(!X||!X.openPack||b.disabled)return;b.disabled=true;X.openPack(b.getAttribute('data-ex-pack1149'),function(){paintExamPacks1149(box);});});});
+    paintExamPacks1149(box);
+  }
+  window.addEventListener('wk-exam-pack-change1149',function(){paintExamPacks1149();});
+  window.addEventListener('wk-deck-changed',function(){paintExamPacks1149();});
   function drawExam(box) {
     exStop(); ex = null;
     var P = pool(), list = exList(P), X = window.__wkExam, ready = !!(X && X.ready()), st = X ? X.stats() : { n: 0, p: 0 }, N = list.length;
@@ -843,16 +873,18 @@
     };
     var op = [], lk = []; list.forEach(function (a, i) { (arcDone(a.id) ? op : lk).push(row(a, i, arcDone(a.id))); });
     box.innerHTML = '<div class="wk-ex"><div class="wk-ex-top"><div class="wk-ex-st"><small>Сдано экзаменов</small><b>' + st.n + ' из ' + N + '</b></div><div class="wk-ex-st"><small>Без единой ошибки</small><b>' + st.p + '</b></div></div>' +
-      '<p class="wk-ex-hint">Экзамен — это ' + EX_N + ' вопросов по одной арке (не менее ' + EX_MIN + ', если данных мало). Вопросы из других арок не добавляются. Доступен, когда арка пройдена по прогрессу. На каждый ответ даётся ' + EX_SEC + ' секунд: не успел — вопрос считается проваленным. Ошибочные вопросы придётся отметить заново, пока все ответы не станут верными. Награда выдаётся один раз за арку и приходит сама, сразу после сдачи, забирать её не нужно: белли и наборы карточек идут в «Колоду», материалы в трюм «Верфи». Чем дальше арка, тем она больше. Идеальная сдача с первого раза даёт ещё +1 000 ฿ и больше материалов. Пересдать можно, но уже без награды.' + (ready ? '' : ' <b>Чтобы получать награды, войди в облако под своим именем.</b>') + '</p>' +
+      '<p class="wk-ex-hint">Экзамен — это ' + EX_N + ' вопросов по одной арке (не менее ' + EX_MIN + ', если данных мало). Вопросы из других арок не добавляются. Доступен, когда арка пройдена по прогрессу. На каждый ответ даётся ' + EX_SEC + ' секунд: не успел — вопрос считается проваленным. Ошибочные вопросы придётся отметить заново, пока все ответы не станут верными. Награда выдаётся один раз за арку и приходит сама, сразу после сдачи, забирать её не нужно: белли идут в «Колоду», материалы в трюм «Верфи», а наградные наборы открываются отдельной кнопкой. Чем дальше арка, тем она больше. Идеальная сдача с первого раза даёт ещё +1 000 ฿ и больше материалов. Пересдать можно, но уже без награды.' + (ready ? '' : ' <b>Чтобы получать награды, войди в облако под своим именем.</b>') + '</p>' +
+      '<div class="wk-ex-fa" style="justify-content:flex-start;margin:0 0 12px">'+examPackButton1149('')+'</div>'+
       (op.length ? '<div class="wk-ex-l">' + op.join('') + '</div>' : '<div class="wk-qz-empty">Пока ни одна арка не пройдена по прогрессу. Отметь прогресс в настройках, и экзамены появятся.</div>') +
       (lk.length ? '<details class="wk-ex-lkd"><summary>Закрытые арки: ' + lk.length + '</summary><div class="wk-ex-l">' + lk.join('') + '</div></details>' : '') + '</div>';
     box.querySelectorAll('[data-ex-go]').forEach(function (b) { b.addEventListener('click', function () { exStart(box, b.getAttribute('data-ex-go')); }); });
+    bindExamPacks1149(box);
   }
   function exStart(box, id) {
     var P = pool(), list = exList(P), a = list.filter(function (x) { return x.id === id; })[0]; if (!a) return;
     if (!arcDone(a.id)) return;
     var qs = exQs(P, a);
-    if (qs.length < EX_MIN) { var msg='<p class="wk-ex-err">По арке «' + esc(a.name) + '» пока слишком мало вопросов (' + qs.length + ' из необходимых ' + EX_MIN + '). Вопросы из других арок не добавляются.</p>', hint=box.querySelector('.wk-ex-hint'), old=box.querySelector('.wk-ex-err'); if(old)old.remove(); if(hint)hint.insertAdjacentHTML('afterend',msg); else { drawExam(box); var h=box.querySelector('.wk-ex-hint'); if(h)h.insertAdjacentHTML('afterend',msg); } return; }
+    if (qs.length < EX_MIN) { var msg='<p class="wk-ex-err">По арке «' + esc(a.name) + '» пока слишком мало вопросов (' + qs.length + ' из необходимых ' + EX_MIN + '). Вопросы из других арок не добавляются.'+(noImg()?' Отключи режим «Без картинок» во вкладке «Вопросы», чтобы добавить вопросы с изображениями.':'')+'</p>', hint=box.querySelector('.wk-ex-hint'), old=box.querySelector('.wk-ex-err'); if(old)old.remove(); if(hint)hint.insertAdjacentHTML('afterend',msg); else { drawExam(box); var h=box.querySelector('.wk-ex-hint'); if(h)h.insertAdjacentHTML('afterend',msg); } return; }
     ex = { a: a, rank: list.indexOf(a), N: list.length, main: qs, redo: [], phase: 'main', idx: 0, errs: 0, answered: false };
     exShow(box);
   }
@@ -865,7 +897,7 @@
     box.innerHTML = '<div class="wk-ex"><div class="wk-ex-bar"><span>' + (ex.phase === 'main' ? 'Экзамен: «' + esc(ex.a.name) + '»' : 'Работа над ошибками') + ' · вопрос ' + (ex.idx + 1) + ' из ' + total + '</span><b data-ex-sec>' + EX_SEC + '</b></div><div class="wk-ex-tm"><i data-ex-tm></i></div>' +
       '<div class="wk-qz-card' + (hasImg ? '' : ' no-img') + (hasImg && q.wide ? ' is-wide' : '') + '">' + (hasImg ? img(q.img, q.imgPos, (q.wide ? 'wide ' : '') + (q.contain ? 'contain' : '')) : '') +
       '<div class="wk-qz-body"><h3 class="wk-qz-q">' + esc(q.q) + '</h3>' + (q.quote ? '<blockquote class="wk-qz-quote">' + q.quote + '</blockquote>' : '') +
-      '<div class="wk-qz-opts' + (q.pics ? ' pics' : '') + '">' + q.opts.map(function (o, i) { return '<button type="button" class="wk-qz-opt" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd>' + (q.pics ? '<img alt="" src="' + esc(o.img) + '" style="object-position:' + esc(o.pos || '50% 30%') + '">' : '') + '<span>' + esc(o.t) + '</span></button>'; }).join('') + '</div><div class="wk-qz-res" data-res></div></div></div></div>';
+      '<div class="wk-qz-opts' + (q.pics ? ' pics' : '') + '">' + q.opts.map(function (o, i) { return '<button type="button" class="wk-qz-opt" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd>' + (q.pics ? '<img alt="" src="' + esc(o.img) + '" style="object-position:' + esc(o.pos || '50% 30%') + '">' : '<span>' + esc(o.t) + '</span>') + '</button>'; }).join('') + '</div><div class="wk-qz-res" data-res></div></div></div></div>';
     box.querySelectorAll('.wk-qz-opt').forEach(function (b) { b.addEventListener('click', function () { exAns(box, Number(b.getAttribute('data-i'))); }); });
     var t0 = Date.now(), bar = box.querySelector('[data-ex-tm]'), sec = box.querySelector('[data-ex-sec]');
     exTimer = setInterval(function () { var left = EX_SEC * 1000 - (Date.now() - t0); if (!bar || !bar.isConnected) { exStop(); return; } bar.style.width = Math.max(0, left / (EX_SEC * 10)) + '%'; sec.textContent = Math.max(0, Math.ceil(left / 1000)); if (left <= 0) exAns(box, -1); }, 100);
@@ -881,11 +913,12 @@
   }
   function exFinish(box) {
     exStop(); var a = ex.a, perfect = ex.errs === 0, X = window.__wkExam, rw = examReward(ex.rank, ex.N), claimed = X && X.claimed(a.id), res = null, msg;
-    if (X && X.ready() && !claimed) res = X.grant({ arc: a.id, belli: rw.belli + (perfect ? 1000 : 0), packs: rw.packs, mats: perfect ? exBump(rw.mats) : rw.mats, perfect: perfect });
-    if (res) msg = '<b>Награда получена:</b> ' + money(res.belli) + ', набор карточек ×' + res.packs + ', ' + exMatsTxt(res.mats) + '. Белли и наборы карточек уже в «Колоде», материалы в трюме «Верфи».' + (perfect ? ' Идеально, с первого раза: бонус учтён!' : ' Идеальная сдача дала бы ещё +1 000 ฿ и больше материалов.');
+    if (X && X.ready() && !claimed) res = X.grant({ arc: a.id, arcName: a.name, belli: rw.belli + (perfect ? 1000 : 0), packs: rw.packs, mats: perfect ? exBump(rw.mats) : rw.mats, perfect: perfect });
+    if (res) msg = '<b>Награда получена:</b> ' + money(res.belli) + ', набор карточек ×' + res.packs + ', ' + exMatsTxt(res.mats) + '. Белли уже в «Колоде», материалы в трюме «Верфи». Наградные наборы можно открыть сейчас или позднее в списке экзаменов.' + (perfect ? ' Идеально, с первого раза: бонус учтён!' : ' Идеальная сдача дала бы ещё +1 000 ฿ и больше материалов.');
     else if (claimed) msg = 'Награда за эту арку уже была получена раньше, так что пересдача без награды.';
     else msg = 'Награды не будет: для неё нужен вход в облако под своим именем.';
-    box.innerHTML = '<div class="wk-ex"><div class="wk-ex-fin ' + (perfect ? 'perfect' : '') + '"><h3>' + (perfect ? '🏆 Экзамен сдан идеально' : '🎓 Экзамен сдан') + '</h3><p>Арка «' + esc(a.name) + '». С первого раза верно ' + (ex.main.length - ex.errs) + ' из ' + ex.main.length + '.</p><p>' + msg + '</p><div class="wk-ex-fa"><button type="button" class="wk-qz-next" data-ex-back>К списку экзаменов</button><button type="button" class="wk-ex-retake" data-ex-again>Пересдать без награды</button></div></div></div>';
+    box.innerHTML = '<div class="wk-ex"><div class="wk-ex-fin ' + (perfect ? 'perfect' : '') + '"><h3>' + (perfect ? '🏆 Экзамен сдан идеально' : '🎓 Экзамен сдан') + '</h3><p>Арка «' + esc(a.name) + '». С первого раза верно ' + (ex.main.length - ex.errs) + ' из ' + ex.main.length + '.</p><p>' + msg + '</p><div class="wk-ex-fa">'+examPackButton1149(a.id)+'<button type="button" class="wk-qz-next" data-ex-back>К списку экзаменов</button><button type="button" class="wk-ex-retake" data-ex-again>Пересдать без награды</button></div></div></div>';
+    bindExamPacks1149(box);
     box.querySelector('[data-ex-back]').addEventListener('click', function () { drawExam(box); });
     box.querySelector('[data-ex-again]').addEventListener('click', function () { exStart(box, a.id); });
     if (res) { try { if (window.txToast) window.txToast('Экзамен сдан: +' + money(res.belli)); } catch (e) {} }
