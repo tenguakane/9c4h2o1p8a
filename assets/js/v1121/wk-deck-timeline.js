@@ -8344,7 +8344,7 @@ document.addEventListener('change',function(e) {
   var SHP_EDIT = false;
   function shpMatChip(m, have, need) {
     var ok = have >= need;
-    return '<span class="wk-shp-m' + (ok ? ' ok' : ' no') + '" title="' + SHP_MAT[m].n + ': есть ' + have + ', нужно ' + need + '">' + shpIco(m, 30) + '<b>' + Math.min(have, need) + '/' + need + '</b></span>';
+    return '<span class="wk-shp-m' + (ok ? ' ok' : ' no') + '" title="' + SHP_MAT[m].n + ': есть ' + have + ', нужно ' + need + '">' + shpIco(m, 30) + '<b>' + have + '/' + need + '</b></span>';
   }
   /* v1041: быстрая покупка прямо в постройке — те же лоты, что сейчас лежат у купцов в «Магазине» */
   /* чего нет в поставке: обычные материалы и отдельно те, что добывают только в плаваниях */
