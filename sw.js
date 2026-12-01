@@ -26,17 +26,23 @@ async function trim(cache, limit) {
    когда свежая версия догрузится, она ляжет в кеш и страница получит сообщение wk-update
    (страница сама перезагрузится и не будет писать в облако, пока не обновится). */
 async function page(req, evt) {
-  const cache = await caches.open(PAGE);
-  const old = (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./')) || (await cache.match('index.html'));
+  // v1290: storage failures must not prevent a fresh network page from loading.
+  let cache = null, old = null;
+  try {
+    cache = await caches.open(PAGE);
+    old = (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./')) || (await cache.match('index.html'));
+  } catch (_) {}
   const oldTag = old ? (old.headers.get('etag') || old.headers.get('last-modified') || old.headers.get('content-length') || '') : '';
   const net = fetch(req, { cache: 'no-cache' }).then(async (res) => {
-    if (res && res.ok) await cache.put(req, res.clone());
+    if (cache && res && res.ok) { try { await cache.put(req, res.clone()); } catch (_) {} }
     return res;
   });
+  let timeout;
   const first = await Promise.race([
     net.then((r) => ({ r }), () => ({ r: null })),
-    new Promise((ok) => setTimeout(() => ok({ late: true }), WAIT))
+    new Promise((ok) => { timeout = setTimeout(() => ok({ late: true }), WAIT); })
   ]);
+  clearTimeout(timeout);
   if (first.r) return first.r;
   if (!old) return net;
   const tail = net.then(async (res) => {
@@ -68,6 +74,73 @@ async function stale(req) {
   return hit || net;
 }
 
+/* v1285: only public local WebP art, with exact URL (including version query).
+   Reuse the existing static cache so already downloaded art stays usable offline.
+   Refresh at most once per 5 minutes per active worker, unless explicitly reloaded.
+   No timers: freshness and bounded pruning are driven by actual requests. */
+const ART_PREFIX = new URL('assets/webp/', self.registration.scope).pathname;
+const ART_LIMIT = 1200, ART_BATCH = 32, ART_FRESH_MS = 5 * 60 * 1000;
+const artFresh = new Map(), artPending = new Map();
+let artWrites = ART_BATCH - 1, artPrune = Promise.resolve();
+
+function isLocalArt(url) {
+  return url.origin === self.location.origin && url.pathname.startsWith(ART_PREFIX) && /\.webp$/i.test(url.pathname);
+}
+function artKey(req) {
+  return JSON.stringify([req.url, req.mode, req.credentials, req.headers.get('accept') || '']);
+}
+function rememberArt(key) {
+  artFresh.delete(key);
+  artFresh.set(key, Date.now());
+  if (artFresh.size > ART_LIMIT) artFresh.delete(artFresh.keys().next().value);
+}
+function pruneArtAfterWrite(cache) {
+  if (++artWrites < ART_BATCH) return Promise.resolve();
+  artWrites = 0;
+  // Serialise pruning and scan only once per batch, never on a cache hit.
+  artPrune = artPrune.catch(() => {}).then(async () => {
+    const keys = (await cache.keys()).filter((req) => isLocalArt(new URL(req.url)));
+    const excess = keys.length - ART_LIMIT;
+    if (excess > 0) await Promise.all(keys.slice(0, excess).map((req) => cache.delete(req)));
+  }).catch(() => {});
+  return artPrune;
+}
+function refreshArt(req, cache, key) {
+  const pending = artPending.get(key);
+  if (pending) return pending;
+  // Keep the original response unread; each consumer receives its own clone.
+  const response = fetch(req, { cache: 'no-cache' });
+  const job = { response, done: null };
+  artPending.set(key, job);
+  job.done = response.then(async (res) => {
+    if (!cache || !res.ok || res.status !== 200 || /(?:^|,)\s*no-store\b/i.test(res.headers.get('cache-control') || '')) return;
+    await cache.put(req, res.clone());
+    rememberArt(key);
+    await pruneArtAfterWrite(cache);
+  }).catch(() => {}).finally(() => {
+    if (artPending.get(key) === job) artPending.delete(key);
+  });
+  return job;
+}
+function localArt(req, evt) {
+  const task = (async () => {
+    const key = artKey(req);
+    let cache = null, hit = null;
+    try { cache = await caches.open(STATIC); hit = await cache.match(req); } catch (_) {}
+    const force = req.cache === 'reload' || req.cache === 'no-cache' || /(?:no-cache|max-age=0)/i.test(req.headers.get('cache-control') || '');
+    const last = artFresh.get(key);
+    if (hit && !force && last !== undefined && Date.now() - last >= 0 && Date.now() - last < ART_FRESH_MS) {
+      return { response: hit, background: Promise.resolve() };
+    }
+    const job = refreshArt(req, cache, key);
+    return { response: hit || job.response.then((res) => res.clone()), background: job.done };
+  })();
+  // Extend lifetime before returning the cached response. Quota/network errors
+  // cannot reject a cache hit or a valid network response.
+  evt.waitUntil(task.then((result) => result.background).catch(() => {}));
+  return task.then((result) => result.response);
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -76,5 +149,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf('/wk-push/') >= 0 || url.pathname.indexOf('firebase-messaging-sw') >= 0) return;
   if (req.mode === 'navigate' || /\.html?$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(page(req, e)); return; }
+  if (isLocalArt(url)) {
+    if (req.cache === 'no-store' || req.headers.has('range') || req.headers.has('authorization')) return;
+    e.respondWith(localArt(req, e)); return;
+  }
   if (/\.(?:webmanifest|png|jpe?g|webp|svg|ico|woff2?|css|js)$/.test(url.pathname)) { e.respondWith(stale(req)); return; }
 });
