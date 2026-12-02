@@ -24,7 +24,7 @@ const rewardArcOrder = ["На заре приключений", "Орандж-т
 
 const rewardSagaOrder = ["Ист-Блю", "Алабаста", "Небесный Остров", "Water 7", "Триллер Барк", "Великая Война", "Остров Рыболюдей", "Дресс Роза", "Пирожный Остров", "Страна Вано", "Финальная"];
 
-const WIKI_VERSION = "02.12.2026 · 1325";
+const WIKI_VERSION = "02.12.2026 · 1326";
 
 // v1120: retain only DOM nodes that still exactly match fresh markup.
 // Decorated/edited cards are rebuilt as before; never keep detached cards or hidden records.
