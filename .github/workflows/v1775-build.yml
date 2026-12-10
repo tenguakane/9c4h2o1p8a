@@ -1,0 +1,32 @@
+name: Build and validate v1775 route materials
+on:
+  push:
+    branches: [v1775-route-materials]
+    paths:
+      - 'tools/apply-v1775.cjs'
+      - '.github/workflows/v1775-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and validate route specialization
+        run: |
+          test "$(git hash-object index.html)" = ab4b080678ce2bb955c52c18ef65a74b5e81e68d
+          node tools/apply-v1775.cjs index.html
+          mkdir -p /tmp/v1775-update
+          zip -q /tmp/v1775-update/OnePiece_update_v1775.zip index.html
+          cp index.html /tmp/v1775-update/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnePiece-v1775-update
+          path: /tmp/v1775-update/
+      - name: Commit verified index
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1775 route material specialization'
+          git push origin HEAD:v1775-route-materials
