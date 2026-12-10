@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:10.12.2026 · 1773-->
+<!--wk-ver:10.12.2026 · 1774-->
+<!-- v1774: three intermediate rare pets with individual bonus values. -->
 <!-- v1773: red-eyed, plumper albino dove artwork. -->
 <!-- v1772: six weaker purchasable starter pets and legendary white dove. -->
 <!-- v1771: ten whale cosmetics, unchanged salvage and water placement. -->
@@ -11391,6 +11392,7 @@ document.addEventListener('change',function(e) {
   var SHP_PETS = [
     { k: 'cat:ginger', sp: 'cat', n: 'Рыжий кот', r: 'c', P: { a: '#e08a3a', b: '#a85c18', c: '#f6e3c8', o: '#6b3a10', e: '#1a1a1a' } },
     { k: 'cat:gray', sp: 'cat', n: 'Серый кот', r: 'c', P: { a: '#8d96a3', b: '#5d6672', c: '#e6eaef', o: '#3a414c', e: '#1a1a1a' } },
+    { k: 'cat:sphynx', sp: 'cat', n: 'Сфинкс', r: 'r', v1774: 20, P: { a: '#c98e85', c: '#e7bdad', o: '#755050', e: '#d8a12f' } },
     { k: 'cat:black', sp: 'cat', n: 'Чёрный кот', r: 'r', P: { a: '#40424d', b: '#1a1a20', c: '#3a3a44', o: '#0d0d10', e: '#ffd84d' } },
     { k: 'cat:gold', sp: 'cat', n: 'Золотой кот', r: 'e', P: { a: '#f2c230', b: '#c98f10', c: '#fff0b0', o: '#8a6200', e: '#5a3a00', g: '#ffd84d' } },
     { k: 'parrot:red', sp: 'parrot', n: 'Красный ара', r: 'c', P: { a: '#e23b3b', b: '#2e86de', c: '#f1c40f', o: '#7a1010' } },
@@ -11404,6 +11406,7 @@ document.addEventListener('change',function(e) {
     { k: 'monkey:white', sp: 'monkey', n: 'Белая обезьяна', r: 'e', P: { a: '#f4f1ea', c: '#ffd9d0', o: '#9a8f86', e: '#d8284a', g: '#fff3c4' } },
     { k: 'rat:gray', sp: 'rat', n: 'Серая крыса', r: 'c', P: { a: '#8d96a3', c: '#e6b8b8', o: '#3a414c', e: '#111' } },
     { k: 'rat:brown', sp: 'rat', n: 'Бурая крыса', r: 'c', P: { a: '#8a6a4a', c: '#e6b8b8', o: '#3b2a1a', e: '#111' } },
+    { k: 'rat:black', sp: 'rat', n: 'Чёрная крыса', r: 'r', v1774: 20, P: { a: '#252735', c: '#d69a99', o: '#10121a', e: '#583233' } },
     { k: 'rat:white', sp: 'rat', n: 'Белая крыса', r: 'r', P: { a: '#f4f1ea', c: '#f3a8b4', o: '#9a8f86', e: '#d8284a' } },
     { k: 'rat:ghost', sp: 'rat', n: 'Призрачная крыса', r: 'e', P: { a: '#bfffe6', c: '#8ad8c0', o: '#4d8a78', e: '#2a5a4c', g: '#bfffe6' } },
     { k: 'snow:onsen', sp: 'snow', n: 'Снежная макака', r: 'e', u: 1, P: { a: '#f4dcc6', c: '#f74f73', o: '#70748e', e: '#373d4c', g: '#ffe3b0' } },
@@ -11414,13 +11417,14 @@ document.addEventListener('change',function(e) {
     { k: 'fox:azure', sp: 'fox', n: 'Лазурная лиса', r: 'e', P: { a: '#5aa8ff', c: '#e6f3ff', o: '#1a4a8a', e: '#fff', l: '#2a5aa8', g: '#8ad0ff' } },
     { k: 'whale:blue', sp: 'whale', n: 'Обычный кит', r: 'c', P: { a: '#28647b', c: '#e4effa', o: '#162c40', e: '#111' } },
     { k: 'whale:scar', sp: 'whale', n: 'Шрамованный кит', r: 'c', P: { a: '#596b84', c: '#e4effa', o: '#162c40', e: '#111' } },
+    { k: 'whale:humpback', sp: 'whale', n: 'Горбатый кит', r: 'r', v1774: 13, P: { a: '#2d466b', c: '#eadcc5', o: '#172739', e: '#312521' } },
     { k: 'whale:celestial', sp: 'whale', n: 'Небесный кит', r: 'r', P: { a: '#187cda', c: '#e4effa', o: '#162c40', e: '#111' } },
     { k: 'whale:royal', sp: 'whale', n: 'Королевский кит', r: 'e', P: { a: '#52457b', c: '#e4effa', o: '#162c40', e: '#111' } }
   ];
   function shpPetGet(k) { for (var i = 0; i < SHP_PETS.length; i++) if (SHP_PETS[i].k === k) return SHP_PETS[i]; return null; }
   var SHP_PETSTART1772={'cat:ginger':1,'parrot:red':1,'monkey:brown':1,'rat:gray':1,'fox:red':1,'whale:blue':1},SHP_PETPRICE1772=100000;
   function shpPetStarter1772(p){return !!(p&&Object.prototype.hasOwnProperty.call(SHP_PETSTART1772,p.k));}
-  function shpPetV(p) { var s = SHP_PETSP[p.sp]; return Math.max(0,Math.round(s.b * SHP_PETR[p.r].k * 100)-(shpPetStarter1772(p)?5:0)); }
+  function shpPetV(p) { if (Number.isFinite(p.v1774)) return p.v1774; var s = SHP_PETSP[p.sp]; return Math.max(0,Math.round(s.b * SHP_PETR[p.r].k * 100)-(shpPetStarter1772(p)?5:0)); }
   function shpPetBuy1772(st,sh,key,sv,ba,pane,repaint){var p=shpPetGet(key),b0=+st.belli||0;if(!shpPetStarter1772(p)||(sh.pets&&sh.pets[key]))return true;if(b0<SHP_PETPRICE1772){txToast('Не хватает белли');return true;}if(!window.confirm('Купить питомца «'+p.n+'» за '+fmtB(SHP_PETPRICE1772)+'?'))return true;sh.pets=sh.pets&&typeof sh.pets==='object'&&!Array.isArray(sh.pets)?sh.pets:{};sh.pets[key]={at:Date.now(),r:'shop'};st.belli=b0-SHP_PETPRICE1772;st.spent=(+st.spent||0)+SHP_PETPRICE1772;track(st,'spend',SHP_PETPRICE1772);shpPetAuto(sh,key);shpCnt(sh,'pet',1);shpAchCheck(st);sv(st);repaint();ba(pane,b0);txToast('Питомец куплен: '+p.n);return true;}
   function shpPetHave(sh) { return SHP_PETS.filter(function (p) { return !!(sh && sh.pets && sh.pets[p.k]); }); }
   /* v670: у каждого корабля флота свой питомец (sh.c[t].pet), один питомец живёт на одном корабле; имя питомца — sh.pets[k].nm */
@@ -11450,7 +11454,7 @@ document.addEventListener('change',function(e) {
   }
   /* v989: all 22 catalog pets use the external WebP art below. */
   /* Рисунок питомца в «клеточных» координатах: низ по центру — ноль, вверх — минус, высота около 16 единиц. */
-  var SHP_PETART886 = {'cat:ginger':'assets/webp/pets/cat_ginger.webp','cat:gray':'assets/webp/pets/cat_gray.webp','cat:black':'assets/webp/pets/cat_black.webp','cat:gold':'assets/webp/pets/cat_gold.webp','parrot:red':'assets/webp/pets/parrot_red.webp','parrot:green':'assets/webp/pets/parrot_green.webp','parrot:blue':'assets/webp/pets/parrot_blue.webp','parrot:rainbow':'assets/webp/pets/parrot_rainbow.webp','parrot:dove':'assets/webp/pets/parrot_dove.webp?v=1773','monkey:brown':'assets/webp/pets/monkey_brown.webp','monkey:golden':'assets/webp/pets/monkey_golden.webp','monkey:black':'assets/webp/pets/monkey_black.webp','monkey:white':'assets/webp/pets/monkey_white.webp','rat:gray':'assets/webp/pets/rat_gray.webp','rat:brown':'assets/webp/pets/rat_brown.webp','rat:white':'assets/webp/pets/rat_white.webp','rat:ghost':'assets/webp/pets/rat_ghost.webp','fox:red':'assets/webp/pets/fox_red.webp','fox:gray':'assets/webp/pets/fox_gray.webp','fox:arctic':'assets/webp/pets/fox_arctic.webp','fox:black':'assets/webp/pets/fox_black.webp','fox:azure':'assets/webp/pets/fox_azure.webp','snow:onsen':'assets/webp/pets/snow_onsen.webp','whale:blue':'assets/webp/pets/whale_blue.webp','whale:scar':'assets/webp/pets/whale_scar.webp','whale:celestial':'assets/webp/pets/whale_celestial.webp','whale:royal':'assets/webp/pets/whale_royal.webp'};
+  var SHP_PETART886 = {'cat:ginger':'assets/webp/pets/cat_ginger.webp','cat:gray':'assets/webp/pets/cat_gray.webp','cat:sphynx':'assets/webp/pets/cat_sphynx.webp','cat:black':'assets/webp/pets/cat_black.webp','cat:gold':'assets/webp/pets/cat_gold.webp','parrot:red':'assets/webp/pets/parrot_red.webp','parrot:green':'assets/webp/pets/parrot_green.webp','parrot:blue':'assets/webp/pets/parrot_blue.webp','parrot:rainbow':'assets/webp/pets/parrot_rainbow.webp','parrot:dove':'assets/webp/pets/parrot_dove.webp?v=1773','monkey:brown':'assets/webp/pets/monkey_brown.webp','monkey:golden':'assets/webp/pets/monkey_golden.webp','monkey:black':'assets/webp/pets/monkey_black.webp','monkey:white':'assets/webp/pets/monkey_white.webp','rat:gray':'assets/webp/pets/rat_gray.webp','rat:brown':'assets/webp/pets/rat_brown.webp','rat:black':'assets/webp/pets/rat_black.webp','rat:white':'assets/webp/pets/rat_white.webp','rat:ghost':'assets/webp/pets/rat_ghost.webp','fox:red':'assets/webp/pets/fox_red.webp','fox:gray':'assets/webp/pets/fox_gray.webp','fox:arctic':'assets/webp/pets/fox_arctic.webp','fox:black':'assets/webp/pets/fox_black.webp','fox:azure':'assets/webp/pets/fox_azure.webp','snow:onsen':'assets/webp/pets/snow_onsen.webp','whale:blue':'assets/webp/pets/whale_blue.webp','whale:scar':'assets/webp/pets/whale_scar.webp','whale:humpback':'assets/webp/pets/whale_humpback.webp','whale:celestial':'assets/webp/pets/whale_celestial.webp','whale:royal':'assets/webp/pets/whale_royal.webp'};
   /* v1765: cosmetics do not alter catalog IDs, rarity or bonuses. */
   var SHP_PETSKINS1765=[['siamese','Сиамский'],['calico','Трёхцветный'],['tuxedo','Смокинг'],['persian','Белый персидский'],['bengal','Бенгальский'],['british','Британский'],['sand','Песочный'],['gray_smoke','Серый дым'],['smoky','Дымчатый'],['scottish','Шотландский']];
   var SHP_RATSKINS1766=[['rat:ghost','Призрачная'],['rat:pirate','Пиратская'],['rat:bone','Костяная'],['rat:sand','Песчаная'],['rat:heaven','Небесная'],['rat:wood','Деревянная'],['rat:crystal','Кристальная'],['rat:magma','Магмовая'],['rat:sea','Морская'],['rat:storm','Грозовая']];
