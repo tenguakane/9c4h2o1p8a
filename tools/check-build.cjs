@@ -13,16 +13,15 @@ function script(id) {
   return {attrs,body:html.slice(start,html.indexOf('</script>',start))};
 }
 const mod=script('wk-encyclopedia1116'),deck=script('wk-deck-timeline'),guard=script('wk-build-guard1747');
-const path=/^\.\/assets\/js\/v(\d+)\/wk-encyclopedia1116\.js(?:\?v=(\d+))?$/.exec(mod.attrs.src);
-assert.ok(path,'Versioned encyclopedia path');
-const expected=path[1];
-assert.equal(mod.attrs['data-wk-static-js'],expected);
-assert.equal(mod.attrs['data-wk-encyclopedia-build'],expected);
-if(path[2])assert.equal(path[2],expected);
-const js=fs.readFileSync(mod.attrs.src.split('?')[0],'utf8');
-const stamps=[...js.matchAll(/window\.__wkEncyclopediaBuild\s*=\s*["'](\d+)["']\s*;/g)];
-assert.equal(stamps.length,1,'Unique internal encyclopedia build stamp');
-assert.equal(stamps[0][1],expected,'Internal build matches HTML and path');
+const expected=page[0][2];
+assert.equal(mod.attrs['data-wk-encyclopedia-build'],'inline');
+assert.ok(!mod.attrs.src);
+assert.ok(!/assets\/js\/v\d+\/wk-encyclopedia1116\.js/.test(html),'No external encyclopedia reference');
+const js=mod.body;
+assert.match(js,/w\.__wkEncyclopediaBuild=v\[1\]/);
+assert.match(js,/wkElderEarlyPhoto1781/);
+new vm.Script(js,{filename:'inline-encyclopedia.js'});
+new vm.Script(deck.body,{filename:'inline-deck.js'});
 assert.match(js,/const WIKI_VERSION = String\(window\.__wkSiteVersion \|\| ""\)/);
 assert.equal(deck.attrs['data-wk-deck-build'],'inline');
 assert.ok(!deck.attrs.src);
@@ -34,6 +33,8 @@ function run(actual,actualDeck,version=page[0][1]){
   return window.__wkBuildState1747();
 }
 const valid=run(expected,page[0][2]);
+assert.equal(run('',page[0][2]).wrongModule,true);
+assert.equal(run(expected,'').wrongDeck,true);
 assert.equal(valid.wrongModule,false);
 assert.equal(valid.wrongDeck,false);
 assert.equal(run('0',page[0][2]).wrongModule,true);

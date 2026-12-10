@@ -5,8 +5,7 @@ Usage (run with a real checkout of the deployed repository as --base):
   python tools/onepiece_release.py STAGING --base DEPLOYED --stamp --out update.zip
   python tools/onepiece_release.py update.zip --base DEPLOYED
 STAGING contains the candidate index.html and new/changed files only.
---stamp synchronizes build markers in candidate modules with their versioned paths.
-Without --stamp a mismatch is an error. Unchanged modules are not repackaged.
+Core encyclopedia and deck scripts must be inline. --stamp is retained for CLI compatibility; inline completion markers follow the HTML version. Unchanged files are not repackaged.
 Never edit an existing versioned JS path in place; copy it to a new revision.
 """
 import argparse, re, sys, zipfile
@@ -65,25 +64,14 @@ def main():
     if 'id="wk-site-version1721"' not in h or '__wkSiteVersion' not in h: fail('Independent site-version bootstrap missing')
     for name,attr,marker in SPECS:
         a=tags.scripts.get(name,{})
-        url=urlsplit(a.get('src',''));p=url.path.removeprefix('./'); m=re.fullmatch(r'assets/js/v(\d+)/'+re.escape(name)+r'\.js',p)
-        if not m: fail('Missing or invalid script path: '+name)
-        rev=m[1]
-        if int(rev)>site or a.get(attr)!=rev or a.get('data-wk-static-js')!=rev or url.query!='v='+rev: fail('HTML version/path/attributes mismatch: '+name)
-        for ref,q in re.findall(r'assets/js/v(\d+)/'+re.escape(name)+r'\.js(?:\?v=(\d+))?',h):
-            if ref!=rev or q!=rev: fail('Stale preload or reference: '+name)
-        own=src.read(p); data=own if own is not None else base.read(p)
-        if data is None: fail('Required module missing: '+p)
-        s=data.decode('utf-8'); pattern=r'(window\.'+marker+r'\s*=\s*")[0-9]+("\s*;)'
-        matches=list(re.finditer(pattern,s))
-        if len(matches)!=1: fail('Expected exactly one literal module marker: '+marker)
-        actual=re.search(r'"(\d+)"',matches[0][0])[1]
-        if actual!=rev:
-            if args.stamp and own is not None:
-                s=re.sub(pattern,lambda m:m[1]+rev+m[2],s);data=s.encode('utf-8');overrides[p]=data
-                print(f'STAMP {name}: {actual} -> {rev}')
-            else: fail(f'{name}: declared {rev}, actual {actual}')
-        if name=='wk-encyclopedia1116' and not re.search(r'const\s+WIKI_VERSION\s*=\s*String\(window\.__wkSiteVersion',s): fail('WIKI_VERSION must be derived from the page, not the resource revision')
-        print(f'OK {name} revision {rev} (site {site})')
+        if not a or 'src' in a or a.get(attr)!='inline': fail('Core runtime must be inline: '+name)
+        match=re.search(r'<script\b[^>]*\bid="'+re.escape(name)+r'"[^>]*>([\s\S]*?)</script\s*>',h,re.I)
+        if not match or not match[1].strip(): fail('Missing inline body: '+name)
+        if not re.search(r'\b(?:window|w)\.'+marker+r'\s*=\s*v\[1\]',match[1]): fail('Missing completion marker: '+marker)
+        if name=='wk-encyclopedia1116':
+            if not re.search(r'const\s+WIKI_VERSION\s*=\s*String\(window\.__wkSiteVersion',match[1]): fail('WIKI_VERSION must be derived from the page')
+            if re.search(r'assets/js/v\d+/wk-encyclopedia1116\.js',h): fail('External encyclopedia reference')
+        print(f'OK {name} inline (site {site})')
     if args.out:
         changed={}
         for p in src.paths():
