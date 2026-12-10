@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:10.12.2026 · 1771-->
+<!--wk-ver:10.12.2026 · 1772-->
+<!-- v1772: six weaker purchasable starter pets and legendary white dove. -->
 <!-- v1771: ten whale cosmetics, unchanged salvage and water placement. -->
 <!-- v1770: four whales, material salvage bonus, independent water placement. -->
 <!-- v1769: ten right-facing fox skins, shared species-safe cosmetics. -->
@@ -11395,6 +11396,7 @@ document.addEventListener('change',function(e) {
     { k: 'parrot:green', sp: 'parrot', n: 'Зелёный попугай', r: 'c', P: { a: '#3fb25a', b: '#f1c40f', c: '#e23b3b', o: '#14511f' } },
     { k: 'parrot:blue', sp: 'parrot', n: 'Синий ара', r: 'r', P: { a: '#2e86de', b: '#f1c40f', c: '#1a4a7a', o: '#0f2f55' } },
     { k: 'parrot:rainbow', sp: 'parrot', n: 'Радужный попугай', r: 'e', P: { a: '#ff5a5a', b: '#4db8ff', c: '#ffd84d', o: '#7a2a6a', g: '#ffb6f0' } },
+    { k: 'parrot:dove', sp: 'parrot', n: 'Белый голубь', r: 'e', P: { a: '#ffffff', b: '#ece9ef', c: '#e82d3c', o: '#676575' } },
     { k: 'monkey:brown', sp: 'monkey', n: 'Бурая обезьяна', r: 'c', P: { a: '#8a5a32', c: '#e0b48a', o: '#3b2516', e: '#111' } },
     { k: 'monkey:golden', sp: 'monkey', n: 'Золотистая обезьяна', r: 'c', P: { a: '#d9a24a', c: '#f5deb0', o: '#7a5214', e: '#111' } },
     { k: 'monkey:black', sp: 'monkey', n: 'Чёрная обезьяна', r: 'r', P: { a: '#2a2a30', c: '#c9a07a', o: '#0d0d10', e: '#fff' } },
@@ -11415,7 +11417,10 @@ document.addEventListener('change',function(e) {
     { k: 'whale:royal', sp: 'whale', n: 'Королевский кит', r: 'e', P: { a: '#52457b', c: '#e4effa', o: '#162c40', e: '#111' } }
   ];
   function shpPetGet(k) { for (var i = 0; i < SHP_PETS.length; i++) if (SHP_PETS[i].k === k) return SHP_PETS[i]; return null; }
-  function shpPetV(p) { var s = SHP_PETSP[p.sp]; return Math.round(s.b * SHP_PETR[p.r].k * 100); }
+  var SHP_PETSTART1772={'cat:ginger':1,'parrot:red':1,'monkey:brown':1,'rat:gray':1,'fox:red':1,'whale:blue':1},SHP_PETPRICE1772=100000;
+  function shpPetStarter1772(p){return !!(p&&Object.prototype.hasOwnProperty.call(SHP_PETSTART1772,p.k));}
+  function shpPetV(p) { var s = SHP_PETSP[p.sp]; return Math.max(0,Math.round(s.b * SHP_PETR[p.r].k * 100)-(shpPetStarter1772(p)?5:0)); }
+  function shpPetBuy1772(st,sh,key,sv,ba,pane,repaint){var p=shpPetGet(key),b0=+st.belli||0;if(!shpPetStarter1772(p)||(sh.pets&&sh.pets[key]))return true;if(b0<SHP_PETPRICE1772){txToast('Не хватает белли');return true;}if(!window.confirm('Купить питомца «'+p.n+'» за '+fmtB(SHP_PETPRICE1772)+'?'))return true;sh.pets=sh.pets&&typeof sh.pets==='object'&&!Array.isArray(sh.pets)?sh.pets:{};sh.pets[key]={at:Date.now(),r:'shop'};st.belli=b0-SHP_PETPRICE1772;st.spent=(+st.spent||0)+SHP_PETPRICE1772;track(st,'spend',SHP_PETPRICE1772);shpPetAuto(sh,key);shpCnt(sh,'pet',1);shpAchCheck(st);sv(st);repaint();ba(pane,b0);txToast('Питомец куплен: '+p.n);return true;}
   function shpPetHave(sh) { return SHP_PETS.filter(function (p) { return !!(sh && sh.pets && sh.pets[p.k]); }); }
   /* v670: у каждого корабля флота свой питомец (sh.c[t].pet), один питомец живёт на одном корабле; имя питомца — sh.pets[k].nm */
   function shpPetMap(sh) {
@@ -11444,7 +11449,7 @@ document.addEventListener('change',function(e) {
   }
   /* v989: all 22 catalog pets use the external WebP art below. */
   /* Рисунок питомца в «клеточных» координатах: низ по центру — ноль, вверх — минус, высота около 16 единиц. */
-  var SHP_PETART886 = {'cat:ginger':'assets/webp/pets/cat_ginger.webp','cat:gray':'assets/webp/pets/cat_gray.webp','cat:black':'assets/webp/pets/cat_black.webp','cat:gold':'assets/webp/pets/cat_gold.webp','parrot:red':'assets/webp/pets/parrot_red.webp','parrot:green':'assets/webp/pets/parrot_green.webp','parrot:blue':'assets/webp/pets/parrot_blue.webp','parrot:rainbow':'assets/webp/pets/parrot_rainbow.webp','monkey:brown':'assets/webp/pets/monkey_brown.webp','monkey:golden':'assets/webp/pets/monkey_golden.webp','monkey:black':'assets/webp/pets/monkey_black.webp','monkey:white':'assets/webp/pets/monkey_white.webp','rat:gray':'assets/webp/pets/rat_gray.webp','rat:brown':'assets/webp/pets/rat_brown.webp','rat:white':'assets/webp/pets/rat_white.webp','rat:ghost':'assets/webp/pets/rat_ghost.webp','fox:red':'assets/webp/pets/fox_red.webp','fox:gray':'assets/webp/pets/fox_gray.webp','fox:arctic':'assets/webp/pets/fox_arctic.webp','fox:black':'assets/webp/pets/fox_black.webp','fox:azure':'assets/webp/pets/fox_azure.webp','snow:onsen':'assets/webp/pets/snow_onsen.webp','whale:blue':'assets/webp/pets/whale_blue.webp','whale:scar':'assets/webp/pets/whale_scar.webp','whale:celestial':'assets/webp/pets/whale_celestial.webp','whale:royal':'assets/webp/pets/whale_royal.webp'};
+  var SHP_PETART886 = {'cat:ginger':'assets/webp/pets/cat_ginger.webp','cat:gray':'assets/webp/pets/cat_gray.webp','cat:black':'assets/webp/pets/cat_black.webp','cat:gold':'assets/webp/pets/cat_gold.webp','parrot:red':'assets/webp/pets/parrot_red.webp','parrot:green':'assets/webp/pets/parrot_green.webp','parrot:blue':'assets/webp/pets/parrot_blue.webp','parrot:rainbow':'assets/webp/pets/parrot_rainbow.webp','parrot:dove':'assets/webp/pets/parrot_dove.webp','monkey:brown':'assets/webp/pets/monkey_brown.webp','monkey:golden':'assets/webp/pets/monkey_golden.webp','monkey:black':'assets/webp/pets/monkey_black.webp','monkey:white':'assets/webp/pets/monkey_white.webp','rat:gray':'assets/webp/pets/rat_gray.webp','rat:brown':'assets/webp/pets/rat_brown.webp','rat:white':'assets/webp/pets/rat_white.webp','rat:ghost':'assets/webp/pets/rat_ghost.webp','fox:red':'assets/webp/pets/fox_red.webp','fox:gray':'assets/webp/pets/fox_gray.webp','fox:arctic':'assets/webp/pets/fox_arctic.webp','fox:black':'assets/webp/pets/fox_black.webp','fox:azure':'assets/webp/pets/fox_azure.webp','snow:onsen':'assets/webp/pets/snow_onsen.webp','whale:blue':'assets/webp/pets/whale_blue.webp','whale:scar':'assets/webp/pets/whale_scar.webp','whale:celestial':'assets/webp/pets/whale_celestial.webp','whale:royal':'assets/webp/pets/whale_royal.webp'};
   /* v1765: cosmetics do not alter catalog IDs, rarity or bonuses. */
   var SHP_PETSKINS1765=[['siamese','Сиамский'],['calico','Трёхцветный'],['tuxedo','Смокинг'],['persian','Белый персидский'],['bengal','Бенгальский'],['british','Британский'],['sand','Песочный'],['gray_smoke','Серый дым'],['smoky','Дымчатый'],['scottish','Шотландский']];
   var SHP_RATSKINS1766=[['rat:ghost','Призрачная'],['rat:pirate','Пиратская'],['rat:bone','Костяная'],['rat:sand','Песчаная'],['rat:heaven','Небесная'],['rat:wood','Деревянная'],['rat:crystal','Кристальная'],['rat:magma','Магмовая'],['rat:sea','Морская'],['rat:storm','Грозовая']];
@@ -19714,7 +19719,7 @@ function shpPiratePanel1448(sh,t,vy,now){
   function shpPetHTML(sh,st) {
     var v0 = shpView(sh), t0 = shpSel(sh, v0).t, pm = shpPetMap(sh), cur = shpPetOf(sh, t0), cp = cur && shpPetGet(cur), have = shpPetHave(sh).length;
     function shN(t) { return '«' + esc(shpC(sh, t).name || shpTT(t).n) + '»'; }
-    var head = '<h3 class="wk-dk-h">Питомец <small class="wk-shp-achc">' + have + ' из ' + SHP_PETS.length + '</small></h3><p class="wk-sh-hint">Базовый шанс найти питомца в плаваниях: ' + SHP_ROUTES.filter(function (r) { return !r.dr; }).map(function (r) { return r.n.toLowerCase() + ' — ' + Math.round(SHP_PETCH[r.id] * 100) + '%'; }).join(', ') + '. До первой находки вида шанс удвоен в пределах общего лимита 100%. Снежная макака по-прежнему открывается в Вано. У каждого вида свой бонус, а у редких расцветок он сильнее. Повторов не бывает: каждая расцветка находится один раз. У каждого корабля флота свой питомец, а один питомец живёт на одном корабле. Выбери корабль в строке «Флот» сверху, затем питомца: бонус берётся при отплытии именно этого корабля. Питомцу можно дать имя.</p>';
+    var head = '<h3 class="wk-dk-h">Питомец <small class="wk-shp-achc">' + have + ' из ' + SHP_PETS.length + '</small></h3><p class="wk-sh-hint">Базовый шанс найти питомца в плаваниях: ' + SHP_ROUTES.filter(function (r) { return !r.dr; }).map(function (r) { return r.n.toLowerCase() + ' — ' + Math.round(SHP_PETCH[r.id] * 100) + '%'; }).join(', ') + '. До первой находки вида шанс удвоен в пределах общего лимита 100%. Снежная макака по-прежнему открывается в Вано. У каждого вида свой бонус, а у редких расцветок он сильнее. Повторов не бывает: каждая расцветка находится один раз. Первый обычный питомец каждого вида также доступен за 100 000 белли, его бонус на 5 процентных пунктов ниже второго. У каждого корабля флота свой питомец, а один питомец живёт на одном корабле. Выбери корабль в строке «Флот» сверху, затем питомца: бонус берётся при отплытии именно этого корабля. Питомцу можно дать имя.</p>';
     var now = t0 == null ? '<p class="wk-sh-hint">Питомцы поселятся на корабле, когда он будет построен.</p>' : (cp ? '<div class="wk-shp-petnow">' + shpPetMini(shpPetSkinVisual1765(sh,cp)) + '<div><b>' + esc(shpPetNm(sh, cur) || cp.n) + '</b><small>' + (shpPetNm(sh, cur) ? cp.n + ' · ' : '') + 'корабль ' + shN(t0) + ' · ' + SHP_PETSP[cp.sp].t(shpPetV(cp)) + '</small></div><button type="button" class="wk-tx-btn pri" data-tx="shippetmove">Переставить на корабле</button><button type="button" class="wk-tx-btn" data-tx="shipcrewpet" data-k="' + cp.k + '">Отпустить</button></div><p class="wk-shp-nmf"><input id="wkPetNameIn" type="text" maxlength="16" value="' + esc(shpPetNm(sh, cur)) + '" placeholder="Имя питомца" aria-label="Имя питомца" autocomplete="off"><button type="button" class="wk-tx-btn pri" data-tx="shipcrewpname" data-k="' + cur + '">Назвать</button></p>' : '<p class="wk-sh-hint">На корабле ' + shN(t0) + ' пока нет питомца: выбери из найденных ниже.</p>');
     var fl = '', nf = shpFleetN(sh, v0);
     if (nf > 0) { for (var ft = 0; ft < nf; ft++) { var fk = shpPetOf(sh, ft), fp = fk && shpPetGet(fk); fl += '<tr' + (ft === t0 ? ' class="on"' : '') + '><td>' + shN(ft) + '</td><td>' + (fp ? esc(shpPetNm(sh, fk) || fp.n) + (shpPetNm(sh, fk) ? ' <small>(' + fp.n + ')</small>' : '') : '—') + '</td><td>' + (fp ? SHP_PETSP[fp.sp].t(shpPetV(fp)) : '') + '</td></tr>'; } now += '<table class="wk-shp-petfl"><thead><tr><th>Корабль</th><th>Питомец</th><th>Бонус</th></tr></thead><tbody>' + fl + '</tbody></table>'; }
@@ -19723,6 +19728,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       return '<div class="wk-shp-psp"><h4 class="wk-shp-h4">' + Sx.n + ': ' + Sx.d + '</h4><div class="wk-shp-its">' + SHP_PETS.filter(function (p) { return shpPetSkinFamily1768(p.sp) === sp; }).map(function (p) {
         var petSpecies = SHP_PETSP[p.sp];
         var own = !!(sh.pets && sh.pets[p.k]), on = cur === p.k, elsewhere = pm[p.k] != null && pm[p.k] !== t0, v = shpPetV(p), tag = '<em class="wk-shp-set lt-' + p.r + '">' + SHP_PETR[p.r].n + '</em>';
+        if(!own&&shpPetStarter1772(p))return '<div class="wk-shp-it wk-shp-starter1772">'+shpPetMini(p)+'<b>'+esc(p.n)+'</b><small>'+petSpecies.t(v)+'</small><small>Можно найти в рейсе</small><button type="button" class="wk-tx-btn pri" data-tx="shipcrewpetbuy1772" data-k="'+p.k+'"'+((+st.belli||0)<SHP_PETPRICE1772?' disabled':'')+'>Купить · '+fmtB(SHP_PETPRICE1772)+'</button>'+tag+'</div>';
         if (!own) return '<div class="wk-shp-it lock lt">' + shpPetMini(p, true) + '<b>???</b><small>' + (p.u ? 'Особый питомец: награда за захват Страны Вано в Новом Свете. ' : '') + petSpecies.t(v) + '</small>' + tag + '</div>';
         return '<button type="button" class="wk-shp-it' + (on ? ' on' : '') + '" data-tx="shipcrewpet" data-k="' + p.k + '" aria-pressed="' + on + '">' + shpPetMini(shpPetSkinVisual1765(sh,p)) + '<b>' + esc(shpPetNm(sh, p.k) || p.n) + '</b><small>' + (on ? 'на этом корабле · ' : elsewhere ? 'на корабле ' + shN(pm[p.k]) + ' · ' : '') + petSpecies.t(v) + '</small>' + tag + '</button>';
       }).join('') + '</div></div>';
@@ -22809,6 +22815,7 @@ function shpEncHTML(st, sh) {
   function shpCrewClick(a, b, st, sh, v, sv, ba, pane, repaint) {
     var rid = b.getAttribute('data-r') || '', role = SHP_ROLES.concat(shpCapRole(shpSel(sh, v).t, sh) || []).filter(function (q) { return q.id === rid; })[0], b0 = st.belli || 0;
     if (['shipcrewpick','shipcrewfire','shipcrewhire','shipcrewpet'].indexOf(a)>=0 && shpCrewBusy1102(sh,shpSel(sh,v).t)) { txToast(SHP_CREW_LOCK1102); return true; }
+    if(a==='shipcrewpetbuy1772')return shpPetBuy1772(st,sh,b.getAttribute('data-k')||'',sv,ba,pane,repaint);
     if (a==='shipcrewskin1765'||a==='shipcrewskinpick1765') return shpPetSkinClick1765(a,b,st,sh,sv,ba,pane,repaint);
     if (a === 'shipcrewpick') { SHP_PICK = SHP_PICK === rid ? '' : rid; shpRepaint(); return true; }
     if (a === 'shipcrewpet') {
@@ -31145,5 +31152,6 @@ html body .wk-fb1764 .wk-fb1764-existing-row span{min-width:0;overflow-wrap:anyw
 .wk-shp-skin1765 .wk-tx-btn{width:100%;margin-top:auto;padding:5px;font-size:11px;white-space:normal}
 @media(max-width:450px){.wk-shp-skin-grid1765{grid-template-columns:repeat(2,minmax(0,1fr))}.wk-shp-skins1765{padding:8px}}
 </style>
+<style id="wk-pet-starter1772">.wk-shp-starter1772 .wk-tx-btn{width:100%;white-space:normal;font-size:11px;margin-top:auto;padding:5px 3px;line-height:1.3}.wk-shp-starter1772{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}</style>
 </body></html>
 
