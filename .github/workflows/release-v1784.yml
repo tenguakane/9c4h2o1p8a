@@ -1,0 +1,150 @@
+name: Release v1784 inline UI audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1784.yml']
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Audit and migrate eight classic scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp index.html __wk_baseline1784.html
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re, subprocess, json
+          from urllib.parse import urlsplit
+          p=Path('index.html')
+          h=p.read_text(encoding='utf-8')
+          assert subprocess.check_output(['git','hash-object','index.html'],text=True).strip()=='402bb15d9feef4d9beaf3598d91a87625e8fcee9'
+          ids=['story-useful-cabin-card-view-logic','cabin-new-experience-logic','useful-article-images-and-view-fix-script','cabin-progress-dashboard-feature','wiki-collection-arc-statistics','wiki-cabin-redesign-script','wiki-story-tools-script','wiki-editor-tools-script']
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.scripts=[]; self.current=None
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script':
+                      self.current=[dict(attrs),''];self.scripts.append(self.current)
+              def handle_data(self,data):
+                  if self.current is not None: self.current[1]+=data
+              def handle_endtag(self,tag):
+                  if tag=='script': self.current=None
+          def parse(s):
+              a=Parser();a.feed(s);return a.scripts
+          before=parse(h)
+          expected={}
+          for a,body in before:
+              src=a.get('src')
+              if not src: continue
+              u=urlsplit(src)
+              if u.scheme or u.netloc: print('EXTERNAL SERVICE',src);continue
+              f=Path(u.path)
+              assert f.is_file(),str(f)
+              code=f.read_text(encoding='utf-8')
+              risk=bool(re.search(r'currentScript|document\.write\s*\(|</script|import\s*\(',code,re.I))
+              print('MIGRATE' if a.get('id') in ids else 'REVIEW',src,len(code),'context-sensitive' if risk else 'classic')
+              if a.get('id') not in ids:continue
+              i=a['id'];v=a['data-wk-static-js']
+              assert set(a)=={'id','src','data-wk-static-js'} and not body.strip()
+              assert not risk and code.startswith(f'/* wk-static-js v{v}: {i} */')
+              old=f'<script id="{i}" src="{src}" data-wk-static-js="{v}"></script>'
+              new=f'<script id="{i}" data-wk-inline-js="1784">\n{code}\n</script>'
+              assert h.count(old)==1,i
+              h=h.replace(old,new,1)
+              expected[i]='\n'+code+'\n'
+          assert set(expected)==set(ids)
+          old='<!--wk-ver:11.12.2026 · 1783-->'
+          assert h.count(old)==1
+          h=h.replace(old,'<!--wk-ver:11.12.2026 · 1784-->\n<!-- v1784: eight cabin, statistics and editor scripts moved inline without changing their bodies. -->',1)
+          after=parse(h)
+          assert len(before)==len(after)
+          for (a,b),(c,d) in zip(before,after):
+              if a.get('id') in ids:
+                  assert c=={'id':a['id'],'data-wk-inline-js':'1784'} and d==expected[a['id']]
+              else: assert (a,b)==(c,d),a.get('id')
+          p.write_text(h,encoding='utf-8')
+          print('Direct scripts remaining:',sum(bool(a.get('src')) for a,b in after))
+          # Add permanent constraints, without replacing the original guard tests.
+          p=Path('tools/check-build.cjs')
+          s=p.read_text()
+          s+='\n// v1784: migrated classic scripts must remain in the atomic document.\nconst inline1784 = '+json.dumps(ids)+';\nfor (const id of inline1784) {\n  const part = script(id);\n  assert.ok(!part.attrs.src && !part.attrs["data-wk-static-js"], "External runtime: "+id);\n  assert.equal(part.attrs["data-wk-inline-js"], "1784");\n  assert.ok(part.body.trim(), "Empty inline script: "+id);\n  new vm.Script(part.body,{filename:id+".js"});\n}\nconsole.log("Inline UI scripts OK: "+inline1784.length);\n'
+          p.write_text(s)
+          p=Path('tools/onepiece_release.py')
+          s=p.read_text()
+          anchor='def fail(message):'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'INLINE_UI = '+repr(tuple(ids))+'\n\n'+anchor,1)
+          old="a.get('id') in {s[0] for s in SPECS}"
+          assert s.count(old)==1
+          s=s.replace(old,"a.get('id') in ({s[0] for s in SPECS} | set(INLINE_UI))",1)
+          anchor='    if args.out:\n        changed={}'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,r'''    if site >= 1784:
+                  for name in INLINE_UI:
+                      a=tags.scripts.get(name,{})
+                      if not a or 'src' in a or 'data-wk-static-js' in a or a.get('data-wk-inline-js')!='1784':
+                          fail('UI runtime must be inline: '+name)
+                      match=re.search(r'<script\b[^>]*\bid="'+re.escape(name)+r'"[^>]*>([\s\S]*?)</script\s*>',h,re.I)
+                      if not match or not match[1].strip(): fail('Missing inline UI body: '+name)
+              if args.out:
+                  changed={}''',1)
+          p.write_text(s)
+          PY
+          node tools/check-build.cjs
+          python tools/onepiece_release.py .
+          git diff --check -- tools/check-build.cjs tools/onepiece_release.py
+      - name: Offline desktop and mobile comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/wk-browser playwright@1.55.0 --no-audit --no-fund
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/wk-http.log 2>&1 &
+          cat > /tmp/wk-smoke.cjs <<'JS'
+          const {chromium}=require('/tmp/wk-browser/node_modules/playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+           const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+           try {
+           for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+            const results=[];
+            for(const path of ['__wk_baseline1784.html','index.html']){
+             const context=await browser.newContext({viewport,serviceWorkers:'block'});
+             await context.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')&&r.request().method()==='GET'?r.continue():r.abort());
+             const page=await context.newPage(),errors=[];
+             page.on('pageerror',e=>errors.push(e.message));
+             await page.goto('http://127.0.0.1:8765/'+path,{waitUntil:'domcontentloaded',timeout:90000});
+             await page.waitForFunction(()=>window.__wkSiteVersion&&window.__wkBuildState1747&&document.getElementById('favoritesSection'),{},{timeout:45000});
+             const state=await page.evaluate(()=>({version:window.__wkSiteVersion,build:window.__wkBuildState1747(),cabin:document.getElementById('favoritesSection')?.dataset.cabinExperienceV3||'',flags:[window.__wikiCabinRedesign,window.__wikiStoryTools,window.__wikiEditorTools].map(Boolean),story:!!document.getElementById('storySection')}));
+             results.push({state,errors:[...new Set(errors)]});
+             await context.close();
+            }
+            const [old,next]=results;
+            console.log(viewport,JSON.stringify(results));
+            assert.match(next.state.version,/1784$/);
+            assert.equal(next.state.build.wrongModule,false);
+            assert.equal(next.state.build.wrongDeck,false);
+            assert.equal(next.state.cabin,old.state.cabin);
+            assert.deepEqual(next.state.flags,old.state.flags);
+            assert.equal(next.state.story,true);
+            assert.deepEqual(next.errors.filter(x=>!old.errors.includes(x)),[]);
+           }
+           }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node /tmp/wk-smoke.cjs
+      - name: Commit verified migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm __wk_baseline1784.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html tools/check-build.cjs tools/onepiece_release.py
+          git commit -m "v1784: inline eight cabin, statistics and editor runtimes"
+          git push origin HEAD:main
