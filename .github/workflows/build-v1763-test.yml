@@ -1,0 +1,33 @@
+name: Build v1763 test candidate
+on:
+  push:
+    branches: [test-v1763]
+    paths: [tools/apply-v1763.cjs, .github/workflows/build-v1763-test.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.ref == 'refs/heads/test-v1763'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate and validate candidate
+        run: |
+          node tools/apply-v1763.cjs
+          git diff --check -- index.html
+          mkdir -p /tmp/v1763
+          cp index.html /tmp/v1763/
+          (cd /tmp/v1763 && zip -q OnePiece_update_v1763.zip index.html)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnePiece_v1763_test_candidate
+          path: /tmp/v1763/
+      - name: Commit candidate to test branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Build v1763 test candidate after static checks"
+          git push origin HEAD:refs/heads/test-v1763
