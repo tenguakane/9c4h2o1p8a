@@ -22,6 +22,8 @@ INLINE_UI = ('story-useful-cabin-card-view-logic', 'cabin-new-experience-logic',
 
 INLINE_UI_1785 = ('story-article-photo-support', 'cabin-storyline-vertical-timeline', 'wiki-character-article-plus', 'wiki-cabin-compact-script', 'wiki-cabin-storyline-compact-script', 'wiki-cabin-extra-tabs', 'wiki-editor-plus', 'wiki-editor-comfort', 'wiki-editor-fill')
 
+INLINE_UI_1786 = ('wiki-tilt', 'wiki-card-fx', 'wiki-medal-fx', 'wiki-gyro', 'wiki-settings', 'wiki-title-font', 'wiki-title-style-v1-js', 'wiki-card-style-v1-js', 'wiki-fx-groups', 'wiki-bolt-v1-js', 'wiki-fx-v5-js')
+
 def fail(message):
     raise ValueError(message)
 
@@ -50,7 +52,7 @@ class Tags(HTMLParser):
     def __init__(self): super().__init__(); self.scripts={}
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
-        if tag=='script' and a.get('id') in ({s[0] for s in SPECS} | set(INLINE_UI) | set(INLINE_UI_1785) | {"wiki-cloud-module"}):
+        if tag=='script' and a.get('id') in ({s[0] for s in SPECS} | set(INLINE_UI) | set(INLINE_UI_1785) | set(INLINE_UI_1786) | {"wiki-cloud-module"}):
             if a['id'] in self.scripts: fail('Duplicate script id: '+a['id'])
             self.scripts[a['id']]=a
 
@@ -92,6 +94,13 @@ def main():
             if not match or not match[1].strip(): fail('Missing inline body: '+name)
         if tags.scripts['wiki-cloud-module'].get('data-wk-cloud-validation')!='1759' or 'assets/js/v1602/wiki-cloud-module.js' in h:
             fail('Cloud source must be embedded with v1759 validator')
+    if site >= 1786:
+        for name in INLINE_UI_1786:
+            a=tags.scripts.get(name,{})
+            if not a or 'src' in a or 'data-wk-static-js' in a or a.get('data-wk-inline-js')!='1786':
+                fail('v1786 runtime must be inline: '+name)
+            match=re.search(r'<script\b[^>]*\bid="'+re.escape(name)+r'"[^>]*>([\s\S]*?)</script\s*>',h,re.I)
+            if not match or not match[1].strip(): fail('Missing inline body: '+name)
     if args.out:
         changed={}
         for p in src.paths():

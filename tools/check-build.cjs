@@ -94,3 +94,8 @@ assert.equal(bad1785.inserted,null);
 assert.equal(bad1785.window.__wkStale,true);
 assert.match(bad1785.window.__wkCloudPatch1759Error,/source-mismatch/);
 console.log('Atomic cloud: source hash, patched syntax and fail-closed tamper test OK; UI scripts: '+inline1785.length);
+
+// v1786: atomic settings and visual effects.
+const inline1786 = ["wiki-tilt", "wiki-card-fx", "wiki-medal-fx", "wiki-gyro", "wiki-settings", "wiki-title-font", "wiki-title-style-v1-js", "wiki-card-style-v1-js", "wiki-fx-groups", "wiki-bolt-v1-js", "wiki-fx-v5-js"];
+for(const id of inline1786){const part=script(id);assert.ok(!part.attrs.src&&!part.attrs["data-wk-static-js"]);assert.equal(part.attrs["data-wk-inline-js"],"1786");assert.ok(part.body.trim());new vm.Script(part.body,{filename:id+".js"});}
+console.log("Inline settings and effects: "+inline1786.length);
