@@ -20,6 +20,8 @@ SPECS = (
 
 INLINE_UI = ('story-useful-cabin-card-view-logic', 'cabin-new-experience-logic', 'useful-article-images-and-view-fix-script', 'cabin-progress-dashboard-feature', 'wiki-collection-arc-statistics', 'wiki-cabin-redesign-script', 'wiki-story-tools-script', 'wiki-editor-tools-script')
 
+INLINE_UI_1785 = ('story-article-photo-support', 'cabin-storyline-vertical-timeline', 'wiki-character-article-plus', 'wiki-cabin-compact-script', 'wiki-cabin-storyline-compact-script', 'wiki-cabin-extra-tabs', 'wiki-editor-plus', 'wiki-editor-comfort', 'wiki-editor-fill')
+
 def fail(message):
     raise ValueError(message)
 
@@ -48,7 +50,7 @@ class Tags(HTMLParser):
     def __init__(self): super().__init__(); self.scripts={}
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
-        if tag=='script' and a.get('id') in ({s[0] for s in SPECS} | set(INLINE_UI)):
+        if tag=='script' and a.get('id') in ({s[0] for s in SPECS} | set(INLINE_UI) | set(INLINE_UI_1785) | {"wiki-cloud-module"}):
             if a['id'] in self.scripts: fail('Duplicate script id: '+a['id'])
             self.scripts[a['id']]=a
 
@@ -81,6 +83,15 @@ def main():
                 fail('UI runtime must be inline: '+name)
             match=re.search(r'<script\b[^>]*\bid="'+re.escape(name)+r'"[^>]*>([\s\S]*?)</script\s*>',h,re.I)
             if not match or not match[1].strip(): fail('Missing inline UI body: '+name)
+    if site >= 1785:
+        for name in INLINE_UI_1785 + ('wiki-cloud-module',):
+            a=tags.scripts.get(name,{})
+            if not a or 'src' in a or 'data-wk-static-js' in a or a.get('data-wk-inline-js')!='1785':
+                fail('v1785 runtime must be inline: '+name)
+            match=re.search(r'<script\b[^>]*\bid="'+re.escape(name)+r'"[^>]*>([\s\S]*?)</script\s*>',h,re.I)
+            if not match or not match[1].strip(): fail('Missing inline body: '+name)
+        if tags.scripts['wiki-cloud-module'].get('data-wk-cloud-validation')!='1759' or 'assets/js/v1602/wiki-cloud-module.js' in h:
+            fail('Cloud source must be embedded with v1759 validator')
     if args.out:
         changed={}
         for p in src.paths():

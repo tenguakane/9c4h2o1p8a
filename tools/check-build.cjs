@@ -52,3 +52,45 @@ for (const id of inline1784) {
   new vm.Script(part.body,{filename:id+".js"});
 }
 console.log("Inline UI scripts OK: "+inline1784.length);
+
+// v1785: preserve atomic cloud loader and migrated UI.
+const inline1785 = ["story-article-photo-support", "cabin-storyline-vertical-timeline", "wiki-character-article-plus", "wiki-cabin-compact-script", "wiki-cabin-storyline-compact-script", "wiki-cabin-extra-tabs", "wiki-editor-plus", "wiki-editor-comfort", "wiki-editor-fill"];
+for(const id of inline1785){const part=script(id);assert.ok(!part.attrs.src&&!part.attrs["data-wk-static-js"]);assert.equal(part.attrs["data-wk-inline-js"],"1785");assert.ok(part.body.trim());new vm.Script(part.body,{filename:id+".js"});}
+
+const cloud1785=script('wiki-cloud-module');
+assert.equal(cloud1785.attrs['data-wk-inline-js'],'1785');
+assert.equal(cloud1785.attrs['data-wk-cloud-validation'],'1759');
+assert.ok(!cloud1785.attrs.src&&!cloud1785.attrs['data-wk-static-js']);
+assert.ok(!html.includes('assets/js/v1602/wiki-cloud-module.js'));
+new vm.Script(cloud1785.body,{filename:'cloud-loader.js'});
+const embedded1785=cloud1785.body.match(/var source=("(?:\\.|[^"\\])*");/);
+assert.ok(embedded1785,'Embedded cloud source');
+const source1785=JSON.parse(embedded1785[1]);
+let hash1785=2166136261;
+for(let i=0;i<source1785.length;i++)hash1785=Math.imul(hash1785^source1785.charCodeAt(i),16777619)>>>0;
+assert.equal(source1785.length,304049);
+assert.equal(hash1785,0x1cafbe24);
+new vm.Script(source1785,{filename:'cloud-source.js'});
+assert.ok(cloud1785.body.includes('cloud-module-source-mismatch'));
+assert.ok(cloud1785.body.includes('cloud-module-guard-mismatch'));
+assert.ok(cloud1785.body.includes('cloud-module-execution-failed'));
+assert.ok(cloud1785.body.includes('w.__wkStale=true'));
+assert.ok(source1785.includes("if(!force&&!islandChangesValid1413(cur,sl0))throw new Error('invalid-island-state1413');"));
+// Execute loader with fake document: verify exact patched runtime and fail-closed on corruption.
+function loadCloud(body){
+  let inserted=null;
+  const window={};
+  const document={readyState:'loading',addEventListener(){},createElement(){return {};}};
+  document.currentScript={parentNode:{insertBefore(node){inserted=node.textContent;window.__wkCloudRuntime1759=1;window.__wkDeckCloud={};}}};
+  vm.runInNewContext(body,{window,document,console:{error(){}}});
+  return {window,inserted};
+}
+const good1785=loadCloud(cloud1785.body);
+assert.equal(good1785.window.__wkCloudRuntime1759,1);
+assert.ok(!good1785.window.__wkStale);
+new vm.Script(good1785.inserted,{filename:'patched-cloud.js'});
+const bad1785=loadCloud(cloud1785.body.replace(embedded1785[1],JSON.stringify(source1785+'x')));
+assert.equal(bad1785.inserted,null);
+assert.equal(bad1785.window.__wkStale,true);
+assert.match(bad1785.window.__wkCloudPatch1759Error,/source-mismatch/);
+console.log('Atomic cloud: source hash, patched syntax and fail-closed tamper test OK; UI scripts: '+inline1785.length);
