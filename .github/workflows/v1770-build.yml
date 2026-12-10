@@ -1,0 +1,34 @@
+name: Build and validate v1770 whales
+on:
+  push:
+    branches: [v1770-whales]
+    paths:
+      - 'tools/apply-v1770.cjs'
+      - '.github/workflows/v1770-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply verified v1769 patch and test
+        run: |
+          test "$(git hash-object index.html)" = f64bd58f17f05276dc9063c5417f687b793c0ce6
+          node tools/apply-v1770.cjs index.html
+          test "$(git hash-object index.html)" = 41519dbbe63abbc89962c82046b7230d790c7ca7
+          test "$(find assets/webp/pets -maxdepth 1 -name 'whale_*.webp' | wc -l)" -eq 4
+          mkdir -p /tmp/v1770-update
+          zip -q /tmp/v1770-update/OnePiece_update_v1770.zip index.html assets/webp/pets/whale_*.webp
+          cp index.html /tmp/v1770-update/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnePiece-v1770-update
+          path: /tmp/v1770-update/
+      - name: Commit verified index
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1770 whale integration'
+          git push origin HEAD:v1770-whales
