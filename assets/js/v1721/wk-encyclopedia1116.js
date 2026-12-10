@@ -7793,8 +7793,14 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
     /* v588: личный выбор обличия. Выбранное фото из «Фото по аркам» становится основным у этого пользователя (если оно уже открыто по прогрессу) */
     const WK_PICK_KEY='wkPhPickV1';
     function wkPhPicks(){try{return JSON.parse(localStorage.getItem(WK_PICK_KEY)||'{}')||{};}catch(e){return {};}}
+    // v1781: dated Elder portraits may precede their identity; never expose an undated fallback.
+    function wkElderEarlyPhoto1781(raw){
+        if(!raw||!['char_saturn','char_mars','char_warcury','char_nusjuro','char_jupeter'].includes(String(raw.id)))return false;
+        const p=wkPolicy1555(raw),hidden=raw.__wikiFieldSpoilers||[];
+        return !spoilerAuditMode&&!(p.holdFields||[]).includes('person_link')&&!(p.holdFields||[]).includes('arc_photos')&&!hidden.includes('person_link')&&!hidden.includes('arc_photos')&&!wkRevealValue1555(raw,'person_link',true);
+    }
     function wkLatestArcPhoto(raw,ignorePick){
-        if(!raw)return null;if(!wkRevealValue1555(raw,'person_link',true))return null;let l=raw.arc_photos;if(!l)return null;
+        if(!raw)return null;const early=wkElderEarlyPhoto1781(raw);if(!early&&!wkRevealValue1555(raw,'person_link',true))return null;let l=raw.arc_photos;if(!l)return null;
         const pk=ignorePick?'':String(wkPhPicks()[raw.id]||''),picked0={v:null};
         if(typeof l==='string'){try{l=JSON.parse(l);}catch(e){return null;}}
         if(!Array.isArray(l))return null;
@@ -7802,6 +7808,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         l.forEach(x=>{
             const u=String(x&&x.u||'').trim();if(!x||!x.arc||!/^(https?:\/\/|data:image\/)/i.test(u))return;
             const tch=numericThreshold(x.ch),tep=numericThreshold(x.ep);let sc;
+            if(early&&!(tch||tep))return;
             if(tch||tep){if(!wkReachedAt(tch,tep))return;sc=tch||tep*0.7;}
             else{const st=wkArcEnd(String(x.arc));if(!(st.ch||st.ep)||!wkReachedAt(st.ch,st.ep))return;sc=st.ch||(st.ep?st.ep*0.7:0);}
             const it={arc:String(x.arc),u:u,y:x.y==null||x.y===''?'50':String(x.y),x:x.x==null||x.x===''?'50':String(x.x),z:x.z==null||x.z===''?'100':String(x.z),fx:String(x.fx||''),amb:String(x.amb||''),cs:String(x.cs||''),hc:String(x.hc||'')};
@@ -8112,6 +8119,10 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         }finally{wkHistoricalMoment1560=old;spoilerAuditMode=audit;}
     };
     function wkPublic1555(raw,k,v,type){
+        if(type==='character'&&k==='person_link'&&wkElderEarlyPhoto1781(raw)){
+            const photo=wkLatestArcPhoto(raw,!!wkHistoricalMoment1560);
+            if(photo&&v===photo.u)return v;
+        }
         v=wkRevealValue1555(raw,k,v);
         if(type==='reward'&&wkDoflamingoCorrection1571(raw)){
             const corrected={appearance_chapter:'234',appearance_episode:'151',arc:'Джая',arc_anime:'Джая',saga:'Небесный Остров',saga_anime:'Небесный Остров'};
