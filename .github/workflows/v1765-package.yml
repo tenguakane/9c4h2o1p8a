@@ -1,0 +1,24 @@
+name: Package v1765 release
+on:
+  push:
+    branches: [v1765-cat-skins]
+    paths: ['.github/workflows/v1765-package.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p release/assets/webp/pets/skins/cat
+          cp index.html release/
+          cp assets/webp/pets/skins/cat/*.webp release/assets/webp/pets/skins/cat/
+          test "$(find release/assets -name '*.webp' | wc -l)" -eq 10
+          grep -q 'wk-ver:10.12.2026 · 1765' release/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnePiece_v1765_update
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
