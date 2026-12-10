@@ -1,0 +1,114 @@
+name: Release v1783 inline encyclopedia
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1783.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - name: Inline encyclopedia and validate atomic HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re, json
+          from html.parser import HTMLParser
+          def once(s,a,b):
+              assert s.count(a)==1, 'Expected one match: '+a[:160]
+              return s.replace(a,b,1)
+          p=Path('index.html')
+          h=p.read_text(encoding='utf-8')
+          h=once(h,'<!--wk-ver:11.12.2026 · 1782-->','<!--wk-ver:11.12.2026 · 1783-->\n<!-- v1783: encyclopedia and deck are atomic inline runtimes; cloud guards retained. -->')
+          module=Path('assets/js/v1782/wk-encyclopedia1116.js').read_text(encoding='utf-8')
+          assert not re.search(r'</script',module,re.I)
+          # Preserve the strings' runtime values but avoid HTML script double-escaped state.
+          module=once(module,"'<!-- WIKI_DATA_BACKUP -->\\n<script id=","'\\x3c!-- WIKI_DATA_BACKUP -->\\n\\x3cscript id=")
+          module=once(module,'\\n<script id="wiki-portable-accent-fallback">','\\n\\x3cscript id="wiki-portable-accent-fallback">')
+          module=once(module,'/* Independent resource revision; set only after the module executes. */\nwindow.__wkEncyclopediaBuild = "1782";',"""/* v1783: completion marker belongs to the same HTML document; set only at the end. */
+          (function(w,d){
+            var s=d.currentScript,v=/·\\s*(\\d+)\\s*$/.exec(String(w.__wkSiteVersion||''));
+            if(s&&s.id==='wk-encyclopedia1116'&&!s.hasAttribute('src')&&s.getAttribute('data-wk-encyclopedia-build')==='inline'&&v)w.__wkEncyclopediaBuild=v[1];
+          })(window,document);""")
+          assert not re.search(r'<!--|</?script\b',module,re.I)
+          tag='<script id="wk-encyclopedia1116" src="./assets/js/v1782/wk-encyclopedia1116.js?v=1782" data-wk-static-js="1782" data-wk-encyclopedia-build="1782" data-wk-original-no-id="1"></script>'
+          h=once(h,tag,'<script id="wk-encyclopedia1116" data-wk-encyclopedia-build="inline">\n'+module+'\n</script>')
+          h=once(h,'<link rel="preload" as="script" href="./assets/js/v1721/wk-encyclopedia1116.js?v=1721" data-wk-startup-preload1277="1">','')
+          start=h.index("    var er=mod&&mod.getAttribute('data-wk-encyclopedia-build')")
+          end=h.index("    var expectedDeck=",start)
+          h=h[:start]+"""    var expectedModule=mod&&!mod.hasAttribute('src')&&mod.getAttribute('data-wk-encyclopedia-build')==='inline'&&v?v[1]:'';
+          """+h[end:]
+          h=once(h,'Загрузи все файлы обновления. Облачная запись колоды и верфи приостановлена.','Ошибка инициализации компонентов. Обнови страницу. Облачная запись колоды и верфи приостановлена.')
+          assert not re.search(r'assets/js/v\d+/wk-encyclopedia1116\.js',h)
+          p.write_text(h,encoding='utf-8')
+          # Check actual parsed script boundaries, not only literal source matches.
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.active=None;self.scripts={}
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script':
+                      a=dict(attrs);self.active=a.get('id')
+                      if self.active in ('wk-encyclopedia1116','wk-deck-timeline','wk-build-guard1747'):
+                          assert self.active not in self.scripts
+                          self.scripts[self.active]=[a,'']
+              def handle_data(self,data):
+                  if self.active in self.scripts:self.scripts[self.active][1]+=data
+              def handle_endtag(self,tag):
+                  if tag=='script':self.active=None
+          parser=Parser();parser.feed(h)
+          assert parser.scripts['wk-encyclopedia1116'][1]=='\n'+module+'\n'
+          for id,(attrs,body) in parser.scripts.items():
+              assert 'src' not in attrs
+              Path('/tmp/'+id+'.js').write_text(body,encoding='utf-8')
+          # Existing permanent guard audit: change only its resource contract.
+          c=Path('tools/check-build.cjs')
+          s=c.read_text()
+          a=s.index('const path=')
+          b=s.index("assert.match(js,",a)
+          s=s[:a]+"""const expected=page[0][2];
+          assert.equal(mod.attrs['data-wk-encyclopedia-build'],'inline');
+          assert.ok(!mod.attrs.src);
+          assert.ok(!/assets\\/js\\/v\\d+\\/wk-encyclopedia1116\\.js/.test(html),'No external encyclopedia reference');
+          const js=mod.body;
+          assert.match(js,/w\\.__wkEncyclopediaBuild=v\\[1\\]/);
+          assert.match(js,/wkElderEarlyPhoto1781/);
+          new vm.Script(js,{filename:'inline-encyclopedia.js'});
+          new vm.Script(deck.body,{filename:'inline-deck.js'});
+          """+s[b:]
+          s=once(s,"const valid=run(expected,page[0][2]);","const valid=run(expected,page[0][2]);\nassert.equal(run('',page[0][2]).wrongModule,true);\nassert.equal(run(expected,'').wrongDeck,true);")
+          c.write_text(s)
+          # Packaging tool must accept only the inline contract for both core runtimes.
+          r=Path('tools/onepiece_release.py')
+          t=r.read_text()
+          a=t.index('    for name,attr,marker in SPECS:')
+          b=t.index('    if args.out:',a)
+          t=t[:a]+"""    for name,attr,marker in SPECS:
+                  a=tags.scripts.get(name,{})
+                  if not a or 'src' in a or a.get(attr)!='inline': fail('Core runtime must be inline: '+name)
+                  match=re.search(r'<script\\b[^>]*\\bid="'+re.escape(name)+r'"[^>]*>([\\s\\S]*?)</script\\s*>',h,re.I)
+                  if not match or not match[1].strip(): fail('Missing inline body: '+name)
+                  if not re.search(r'\\b(?:window|w)\\.'+marker+r'\\s*=\\s*v\\[1\\]',match[1]): fail('Missing completion marker: '+marker)
+                  if name=='wk-encyclopedia1116':
+                      if not re.search(r'const\\s+WIKI_VERSION\\s*=\\s*String\\(window\\.__wkSiteVersion',match[1]): fail('WIKI_VERSION must be derived from the page')
+                      if re.search(r'assets/js/v\\d+/wk-encyclopedia1116\\.js',h): fail('External encyclopedia reference')
+                  print(f'OK {name} inline (site {site})')
+          """+t[b:]
+          # Correct indentation after dedenting the shell heredoc.
+          r.write_text(t)
+          PY
+          node --check /tmp/wk-encyclopedia1116.js
+          node --check /tmp/wk-deck-timeline.js
+          node --check /tmp/wk-build-guard1747.js
+          node tools/check-build.cjs
+          python tools/onepiece_release.py .
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html tools/check-build.cjs tools/onepiece_release.py
+          git commit -m "v1783: inline encyclopedia and preserve fail-closed cloud guard"
+          git push origin HEAD:main
