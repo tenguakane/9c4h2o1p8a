@@ -1,0 +1,32 @@
+name: Build and validate v1776 rare materials
+on:
+  push:
+    branches: [v1776-rare-material-guide]
+    paths:
+      - 'tools/apply-v1776.cjs'
+      - '.github/workflows/v1776-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and validate unique material guide
+        run: |
+          test "$(git hash-object index.html)" = 71e4bea6fd33e720c095bcbebb6698ce5e296d5a
+          node tools/apply-v1776.cjs index.html
+          mkdir -p /tmp/v1776-update
+          zip -q /tmp/v1776-update/OnePiece_update_v1776.zip index.html
+          cp index.html /tmp/v1776-update/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnePiece-v1776-update
+          path: /tmp/v1776-update/
+      - name: Commit verified index
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1776 unique material source guide'
+          git push origin HEAD:v1776-rare-material-guide
