@@ -41,3 +41,14 @@ assert.equal(run('0',page[0][2]).wrongModule,true);
 assert.equal(run(expected,'0').wrongDeck,true);
 assert.equal(run(expected,page[0][2],'wrong').wrongModule,true);
 console.log('Build guard OK: site '+page[0][2]+', encyclopedia '+expected);
+
+// v1784: migrated classic scripts must remain in the atomic document.
+const inline1784 = ["story-useful-cabin-card-view-logic", "cabin-new-experience-logic", "useful-article-images-and-view-fix-script", "cabin-progress-dashboard-feature", "wiki-collection-arc-statistics", "wiki-cabin-redesign-script", "wiki-story-tools-script", "wiki-editor-tools-script"];
+for (const id of inline1784) {
+  const part = script(id);
+  assert.ok(!part.attrs.src && !part.attrs["data-wk-static-js"], "External runtime: "+id);
+  assert.equal(part.attrs["data-wk-inline-js"], "1784");
+  assert.ok(part.body.trim(), "Empty inline script: "+id);
+  new vm.Script(part.body,{filename:id+".js"});
+}
+console.log("Inline UI scripts OK: "+inline1784.length);

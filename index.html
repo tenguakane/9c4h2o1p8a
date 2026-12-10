@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:11.12.2026 · 1783-->
+<!--wk-ver:11.12.2026 · 1784-->
+<!-- v1784: eight cabin, statistics and editor scripts moved inline without changing their bodies. -->
 <!-- v1783: encyclopedia and deck are atomic inline runtimes; cloud guards retained. -->
 <!-- v1782: synchronized encyclopedia build stamp and release consistency audit. -->
 <!-- v1781: independent dated Elder portraits; other spoilers remain gated. -->
@@ -14546,11 +14547,457 @@ function createAccentQueue1202(run, env) {
 })();
 </script>
 <link id="wk-static-style1115-5" rel="stylesheet" href="./assets/css/v1115/wk-static-style1115-5.css" data-wk-static-css="1115" data-wk-original-no-id="1">
-<script id="story-useful-cabin-card-view-logic" src="./assets/js/v1116/story-useful-cabin-card-view-logic.js" data-wk-static-js="1116"></script>
+<script id="story-useful-cabin-card-view-logic" data-wk-inline-js="1784">
+/* wk-static-js v1116: story-useful-cabin-card-view-logic */
+
+(function initStoryUsefulCabinCardViews() {
+    const safeGet = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
+    const safeSet = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
+    const validMode = (key) => safeGet(key) === 'list' ? 'list' : 'grid';
+
+    let storyCatalogViewMode = 'grid'; /* Сюжет: только карточки */
+    let usefulCatalogViewMode = 'grid';
+    let cabinCatalogViewMode = 'grid';
+
+    function switchMarkup(scope, label, mode, fn) {
+        return `<div class="character-view-mode-row story-useful-view-switch" role="group" aria-label="Режим отображения: ${label}">
+            <button type="button" class="character-view-mode-button ${mode === 'list' ? 'active' : ''}" data-${scope}-catalog-view-mode="list" onclick="${fn}('list')" aria-pressed="${mode === 'list' ? 'true' : 'false'}">☷ Список</button>
+            <button type="button" class="character-view-mode-button ${mode === 'grid' ? 'active' : ''}" data-${scope}-catalog-view-mode="grid" onclick="${fn}('grid')" aria-pressed="${mode === 'grid' ? 'true' : 'false'}">▦ Карточки</button>
+        </div>`;
+    }
+
+    function addRowSwitch(sectionId, html) {
+        const section = document.getElementById(sectionId);
+        const row = section && section.querySelector(':scope > .section-search-row');
+        if (row && !row.querySelector('.story-useful-view-switch')) row.insertAdjacentHTML('beforeend', html);
+    }
+
+    addRowSwitch('storySection', switchMarkup('story', 'сюжета', storyCatalogViewMode, 'setStoryCatalogViewMode'));
+    addRowSwitch('usefulSection', switchMarkup('useful', 'полезных статей', usefulCatalogViewMode, 'setUsefulCatalogViewMode'));
+
+    const cabinSection = document.getElementById('favoritesSection');
+    const cabinIntro = cabinSection && cabinSection.querySelector(':scope > .section-intro');
+    if (cabinIntro) {
+        if (!cabinSection.querySelector(':scope > .cabin-view-mode-row')) {
+            cabinIntro.insertAdjacentHTML('afterend', switchMarkup('cabin', 'каюты', cabinCatalogViewMode, 'setCabinCatalogViewMode').replace('story-useful-view-switch', 'cabin-view-mode-row'));
+        }
+        const cabinSwitch = cabinSection.querySelector(':scope > .cabin-view-mode-row');
+        const cabinSearch = cabinSection.querySelector(':scope > .cabin-global-search');
+        let toolbar = cabinSection.querySelector(':scope > .cabin-toolbar-row');
+        if (!toolbar) {
+            toolbar = document.createElement('div');
+            toolbar.className = 'cabin-toolbar-row';
+            cabinIntro.insertAdjacentElement('afterend', toolbar);
+        }
+        /* На широком экране описание Каюты и три инструмента располагаются в одной строке. */
+        if (cabinIntro) toolbar.appendChild(cabinIntro);
+        if (cabinSwitch) toolbar.appendChild(cabinSwitch);
+        if (cabinSearch) toolbar.appendChild(cabinSearch);
+
+        // Group favorites and recent visits into a balanced, responsive dashboard.
+        let dashboard = cabinSection.querySelector(':scope > .cabin-dashboard-main');
+        if (!dashboard) {
+            const favoritesHeading = cabinSection.querySelector(':scope > .favorites-section-heading');
+            const favoritesList = cabinSection.querySelector(':scope > #favoritesList');
+            const historyPanel = cabinSection.querySelector(':scope > .favorites-history');
+            dashboard = document.createElement('div');
+            dashboard.className = 'cabin-dashboard-main';
+            const favoritesPanel = document.createElement('section');
+            favoritesPanel.className = 'cabin-dashboard-panel cabin-favorites-panel';
+            favoritesPanel.setAttribute('aria-label', 'Избранные статьи');
+            if (favoritesHeading) favoritesPanel.appendChild(favoritesHeading);
+            if (favoritesList) favoritesPanel.appendChild(favoritesList);
+            if (historyPanel) {
+                historyPanel.classList.add('cabin-dashboard-panel', 'cabin-recent-panel');
+                dashboard.appendChild(favoritesPanel);
+                dashboard.appendChild(historyPanel);
+            } else {
+                dashboard.appendChild(favoritesPanel);
+            }
+            toolbar.insertAdjacentElement('afterend', dashboard);
+        }
+    }
+
+    function updateButtons(scope, mode) {
+        document.querySelectorAll(`[data-${scope}-catalog-view-mode]`).forEach(button => {
+            const active = button.getAttribute(`data-${scope}-catalog-view-mode`) === mode;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+    function applyStoryMode() {
+        const list = document.getElementById('storyList');
+        if (list) list.classList.toggle('story-display-grid', storyCatalogViewMode === 'grid');
+        updateButtons('story', storyCatalogViewMode);
+    }
+    function applyUsefulMode() {
+        const list = document.getElementById('usefulList');
+        if (list) list.classList.toggle('useful-display-grid', usefulCatalogViewMode === 'grid');
+        updateButtons('useful', usefulCatalogViewMode);
+    }
+    function applyCabinMode() {
+        const favorites = document.getElementById('favoritesList');
+        const recent = document.getElementById('recentVisitsList');
+        if (favorites) favorites.classList.toggle('cabin-display-grid', cabinCatalogViewMode === 'grid');
+        if (recent) recent.classList.toggle('cabin-display-grid', cabinCatalogViewMode === 'grid');
+        updateButtons('cabin', cabinCatalogViewMode);
+    }
+
+    window.setStoryCatalogViewMode = function(mode) {
+        storyCatalogViewMode = 'grid';
+        applyStoryMode();
+        if (typeof renderStoryAccordionFinal === 'function') renderStoryAccordionFinal();
+    };
+    window.setUsefulCatalogViewMode = function(mode) {
+        usefulCatalogViewMode = 'grid';
+        applyUsefulMode();
+        if (typeof renderUsefulList === 'function') renderUsefulList();
+        applyUsefulMode();
+    };
+    window.setCabinCatalogViewMode = function(mode) {
+        cabinCatalogViewMode = 'grid';
+        applyCabinMode();
+    };
+
+    if (typeof renderStoryAccordionFinal === 'function') {
+        const original = renderStoryAccordionFinal;
+        renderStoryAccordionFinal = function(...args) {
+            const result = original.apply(this, args);
+            applyStoryMode();
+            // The renderer replaces story cards' DOM; repaint with the live saga palette
+            // synchronously so mobile CSS never leaves freshly rendered movie cards stale.
+            try { window.__wikiReapplyAccentSettings?.(); } catch (_) {}
+            return result;
+        };
+    }
+    if (typeof renderUsefulList === 'function') {
+        const original = renderUsefulList;
+        renderUsefulList = function(...args) {
+            const result = original.apply(this, args);
+            applyUsefulMode();
+            return result;
+        };
+    }
+    if (typeof renderFavoritesList === 'function') {
+        const original = renderFavoritesList;
+        renderFavoritesList = function(...args) {
+            const result = original.apply(this, args);
+            applyCabinMode();
+            return result;
+        };
+    }
+    if (typeof renderRecentVisits === 'function') {
+        const original = renderRecentVisits;
+        renderRecentVisits = function(...args) {
+            const result = original.apply(this, args);
+            applyCabinMode();
+            return result;
+        };
+    }
+
+    applyStoryMode();
+    applyUsefulMode();
+    applyCabinMode();
+})();
+
+</script>
 <link id="wk-static-style1115-6" rel="stylesheet" href="./assets/css/v1115/wk-static-style1115-6.css" data-wk-static-css="1115" data-wk-original-no-id="1">
-<script id="cabin-new-experience-logic" src="./assets/js/v1116/cabin-new-experience-logic.js" data-wk-static-js="1116"></script>
+<script id="cabin-new-experience-logic" data-wk-inline-js="1784">
+/* wk-static-js v1116: cabin-new-experience-logic */
+
+(function initCabinNewExperience() {
+  const section = document.getElementById('favoritesSection');
+  if (!section || section.dataset.cabinExperienceV3 === '1') return;
+  section.dataset.cabinExperienceV3 = '1';
+  const safeGet = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
+  const safeSet = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
+
+  const intro = section.querySelector('.section-intro');
+  const search = section.querySelector('.cabin-global-search');
+  const favoritesHeading = section.querySelector('.favorites-section-heading');
+  const favoritesList = section.querySelector('#favoritesList');
+  const historySection = section.querySelector('.favorites-history');
+  const recentList = section.querySelector('#recentVisitsList');
+
+  /* Preserve the site's shared theme system; the new palette is mounted in the Cabin hero below. */
+
+  section.querySelectorAll('.cabin-view-mode-row, .cabin-random-toolbar-button, .cabin-random-article-card, #wikiStatsStrip, .cabin-dashboard-footer').forEach(node => node.remove());
+  const oldToolbar = section.querySelector('.cabin-toolbar-row');
+  const oldDashboard = section.querySelector('.cabin-dashboard-main');
+  if (oldToolbar) oldToolbar.remove();
+  if (oldDashboard) oldDashboard.remove();
+  if (intro) intro.remove();
+
+  const app = document.createElement('div');
+  app.className = 'cabin-new-shell';
+  app.innerHTML = `
+    <header class="cabin-hero">
+      <div class="cabin-hero-copy">
+        <span class="cabin-eyebrow">ONE PIECE WIKI · ЛИЧНОЕ ПРОСТРАНСТВО</span>
+        <h1><span class="cabin-hero-mark" aria-hidden="true">⚓</span><span>Каюта</span></h1>
+        <p>Твоё личное место в энциклопедии: быстро находи нужные материалы, возвращайся к избранному и продолжай с того места, где остановился.</p>
+      </div>
+      <div class="cabin-theme-control" aria-label="Цветовая тема">
+        <span class="cabin-theme-label">Тема</span>
+        <div class="theme-switcher cabin-theme-switcher" role="group" aria-label="Цветовая тема">
+          <button type="button" data-theme-value="default" title="Аметист" aria-label="Аметист">🌑</button>
+          <button type="button" data-theme-value="ocean" title="Океан" aria-label="Океан">🌊</button>
+          <button type="button" data-theme-value="light" title="Светлая" aria-label="Светлая">📜</button>
+          <button type="button" data-theme-value="mugiwara" title="Мугивара" aria-label="Мугивара">🏴‍☠️</button>
+          <button type="button" data-theme-value="paper" title="Пергамент" aria-label="Пергамент">🗺️</button>
+        </div>
+      </div>
+      <div class="cabin-hero-ornament" aria-hidden="true">⌖</div>
+    </header>
+    <section class="cabin-search-block" aria-label="Поиск по энциклопедии">
+      <div class="cabin-search-heading"><strong>Что будем искать?</strong><span>Персонажи · арки · плоды · статьи</span></div>
+      <div class="cabin-search-mount"></div>
+      <div class="cabin-search-tip">Начни вводить название — подходящие материалы появятся прямо здесь.</div>
+    </section>
+    <nav class="cabin-subnav" role="tablist" aria-label="Разделы каюты">
+      <button type="button" class="cabin-subtab" role="tab" id="cabinTabFavorites" data-cabin-tab="favorites" aria-controls="cabinPaneFavorites" aria-selected="true"><span class="cabin-subtab-icon" aria-hidden="true">☆</span><span>Избранное</span><span class="cabin-subtab-count" id="cabinFavoriteCount">0</span></button>
+      <button type="button" class="cabin-subtab" role="tab" id="cabinTabHistory" data-cabin-tab="history" aria-controls="cabinPaneHistory" aria-selected="false"><span class="cabin-subtab-icon" aria-hidden="true">◷</span><span>История</span><span class="cabin-subtab-count" id="cabinHistoryCount">0</span></button>
+      <button type="button" class="cabin-subtab" role="tab" id="cabinTabProgress" data-cabin-tab="progress" aria-controls="cabinPaneProgress" aria-selected="false"><span class="cabin-subtab-icon" aria-hidden="true">◉</span><span>Прогресс</span></button>
+    </nav>
+    <section class="cabin-tab-panel cabin-favorites-panel" id="cabinPaneFavorites" role="tabpanel" aria-labelledby="cabinTabFavorites">
+      <div class="cabin-panel-head"><div><h2>Избранные статьи</h2><p>Материалы, к которым хочется быстро вернуться.</p></div><span class="cabin-panel-kicker">SAVED LIBRARY</span></div>
+      <div class="cabin-favorites-mount"></div>
+    </section>
+    <section class="cabin-tab-panel cabin-history-panel" id="cabinPaneHistory" role="tabpanel" aria-labelledby="cabinTabHistory" hidden>
+      <div class="cabin-panel-head"><div><h2>Последние посещения</h2><p>Недавно открытые статьи — продолжай изучение мира.</p></div><span class="cabin-panel-kicker">RECENTLY OPENED</span></div>
+      <div class="cabin-history-mount"></div>
+    </section>
+    <section class="cabin-tab-panel cabin-progress-panel" id="cabinPaneProgress" role="tabpanel" aria-labelledby="cabinTabProgress" hidden>
+      <div class="cabin-panel-head"><div><h2>Мой путь по Гранд-Лайну</h2><p>Визуальная карта прохождения манги и аниме, рассчитанная по диапазонам арок в энциклопедии.</p></div><span class="cabin-panel-kicker">VOYAGE LOG</span></div>
+      <div id="cabinProgressDashboard" class="cabin-progress-mount"></div>
+    </section>
+  `;
+  section.replaceChildren(app);
+
+  const currentTheme = document.body?.dataset?.theme || safeGet('onePieceWikiTheme') || 'default';
+  app.querySelectorAll('[data-theme-value]').forEach(button => {
+    button.classList.toggle('active', button.dataset.themeValue === currentTheme);
+    button.addEventListener('click', () => {
+      if (typeof window.applyTheme === 'function') window.applyTheme(button.dataset.themeValue);
+      else document.body.dataset.theme = button.dataset.themeValue;
+      if (typeof window.syncUrl === 'function') window.syncUrl();
+    });
+  });
+
+  if (search) app.querySelector('.cabin-search-mount').appendChild(search);
+  if (favoritesList) {
+    favoritesList.classList.remove('cabin-display-grid');
+    favoritesList.classList.add('cabin-redesigned-list');
+    app.querySelector('.cabin-favorites-mount').appendChild(favoritesList);
+  }
+  if (recentList) {
+    recentList.classList.remove('cabin-display-grid');
+    recentList.classList.add('cabin-redesigned-list');
+    app.querySelector('.cabin-history-mount').appendChild(recentList);
+  }
+  if (favoritesHeading) favoritesHeading.remove();
+  if (historySection) historySection.remove();
+
+  /* Cabin no longer exposes the old List/Grid toggle; fix its internal rendering to the one designed here. */
+  try { if (typeof window.setCabinCatalogViewMode === 'function') window.setCabinCatalogViewMode('grid'); } catch (_) {}
+  if (favoritesList) favoritesList.classList.add('cabin-redesigned-list');
+  if (recentList) recentList.classList.add('cabin-redesigned-list');
+
+  function activateTab(name, persist = true) {
+    const allowed = ['favorites', 'history', 'progress', 'storyline', 'arcs'];
+    const chosen = name === 'progress' ? 'storyline' : (allowed.includes(name) ? name : 'favorites');
+    section.querySelectorAll('[data-cabin-tab]').forEach(button => {
+      const active = button.dataset.cabinTab === chosen;
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+      button.classList.toggle('active', active);
+      button.tabIndex = active ? 0 : -1;
+    });
+    const panes = {
+      favorites: document.getElementById('cabinPaneFavorites'),
+      history: document.getElementById('cabinPaneHistory'),
+      progress: document.getElementById('cabinPaneProgress'),
+      storyline: document.getElementById('cabinPaneStoryline'),
+      arcs: document.getElementById('cabinPaneArcStats')
+    };
+    Object.entries(panes).forEach(([key, pane]) => { if (pane) pane.hidden = key !== chosen; });
+    if (persist) safeSet('onePieceWikiCabinSubtabV3', chosen);
+    if (chosen === 'progress') document.dispatchEvent(new CustomEvent('wiki:cabin-progress-open'));
+    if (chosen === 'storyline') document.dispatchEvent(new CustomEvent('wiki:cabin-storyline-open'));
+  }
+  let lastTouchTab = '';
+  let lastTouchTabAt = 0;
+  section.querySelectorAll('[data-cabin-tab]').forEach(button => {
+    button.addEventListener('pointerup', event => {
+      if (event.pointerType !== 'touch') return;
+      lastTouchTab = button.dataset.cabinTab;
+      lastTouchTabAt = Date.now();
+      activateTab(lastTouchTab);
+    }, { passive: true });
+    button.addEventListener('click', () => {
+      if (lastTouchTab === button.dataset.cabinTab && Date.now() - lastTouchTabAt < 700) {
+        lastTouchTab = '';
+        return;
+      }
+      activateTab(button.dataset.cabinTab);
+    });
+    button.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const tabs = Array.from(section.querySelectorAll('[data-cabin-tab]'));
+      const index = tabs.indexOf(button);
+      const nextButton = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      nextButton?.focus();
+      activateTab(nextButton?.dataset.cabinTab);
+    });
+  });
+
+  /* Keep the inline accent styles copied from the matching catalogue cards.
+     Removing them here made the Cabin lose the original status/type/saga colors. */
+  function updateCounts() {
+    const fav = favoritesList ? favoritesList.querySelectorAll('.favorite-category-items > .character-item').length : 0;
+    const hist = recentList ? recentList.querySelectorAll(':scope > .character-item').length : 0;
+    const fc = document.getElementById('cabinFavoriteCount');
+    const hc = document.getElementById('cabinHistoryCount');
+    if (fc) fc.textContent = String(fav);
+    if (hc) hc.textContent = String(hist);
+  }
+  updateCounts();
+  [favoritesList, recentList].filter(Boolean).forEach(root => {
+    const observer = new MutationObserver(() => { updateCounts(); });
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+  });
+
+  const savedTab = safeGet('onePieceWikiCabinSubtabV3') || safeGet('onePieceWikiCabinSubtabV2');
+  activateTab(['favorites','history','progress','storyline'].includes(savedTab) ? savedTab : 'favorites', false);
+})();
+
+</script>
 <link id="wk-static-style1115-7" rel="stylesheet" href="./assets/css/v1115/wk-static-style1115-7.css" data-wk-static-css="1115" data-wk-original-no-id="1">
-<script id="useful-article-images-and-view-fix-script" src="./assets/js/v1116/useful-article-images-and-view-fix-script.js" data-wk-static-js="1116"></script>
+<script id="useful-article-images-and-view-fix-script" data-wk-inline-js="1784">
+/* wk-static-js v1116: useful-article-images-and-view-fix-script */
+
+(function installUsefulArticleAndImageFixes() {
+  'use strict';
+  const usefulSection = document.getElementById('usefulSection');
+  const usefulArticle = document.getElementById('usefulArticle');
+
+  function isValidImage(value) {
+    const text = String(value || '').trim();
+    return !!text && text !== 'Нет' && text !== 'null' && text !== 'undefined';
+  }
+
+  function usefulRecord(id) {
+    return (typeof usefulArticleMap !== 'undefined' && usefulArticleMap && usefulArticleMap[id])
+      || (typeof usefulArticles !== 'undefined' && usefulArticles || []).find(x => String(x.id) === String(id))
+      || null;
+  }
+
+  function enhanceUsefulCatalogImages() {
+    const list = document.getElementById('usefulList');
+    if (!list) return;
+    list.querySelectorAll('[data-useful-id]').forEach(card => {
+      let id = card.dataset.usefulId || '';
+      try { id = decodeURIComponent(id); } catch (_) {}
+      const record = usefulRecord(id);
+      const title = card.querySelector('.character-name');
+      if (!record || !isValidImage(record.image)) {
+        card.querySelector('.useful-catalog-image-wrap')?.remove();
+        return;
+      }
+      const imageUrl = String(record.image).trim();
+      let wrap = card.querySelector('.useful-catalog-image-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'useful-catalog-image-wrap';
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = String(record.name || 'Иллюстрация статьи');
+        img.onerror = function () { wrap.remove(); };
+        wrap.appendChild(img);
+      }
+      const img = wrap.querySelector('img');
+      if (img && img.getAttribute('src') !== imageUrl) img.src = imageUrl;
+      if (img) {
+        img.alt = String(record.name || 'Иллюстрация статьи');
+        const y=Number(record.image_position),x=Number(record.image_position_x),zoom=Number(record.image_zoom);
+        const py=Number.isFinite(y)?Math.max(0,Math.min(100,y)):50,px=Number.isFinite(x)?Math.max(0,Math.min(100,x)):50,pz=Number.isFinite(zoom)?Math.max(100,Math.min(250,zoom)):100;
+        img.style.setProperty('object-position',`${px}% ${py}%`,'important');
+        img.style.setProperty('transform',`scale(${pz/100})`,'important');
+        img.style.setProperty('transform-origin',`${px}% ${py}%`,'important');
+      }
+      if (title && wrap.nextElementSibling !== title) card.insertBefore(wrap, title);
+    });
+  }
+
+  /* Extend the existing cabin thumbnail helper for useful-article images; leave other types untouched. */
+  if (typeof window.cabinCardMediaMarkup === 'function') {
+    const originalMediaMarkup = window.cabinCardMediaMarkup;
+    window.cabinCardMediaMarkup = function(type, id) {
+      if (type === 'useful') {
+        const record = usefulRecord(id);
+        if (!record || (window.__wikiIsSpoilerActive ? window.__wikiIsSpoilerActive(record,'useful') : record.__wikiSpoiler) || !isValidImage(record.image)) return '';
+        const url = String(record.image).trim();
+        const alt = String(record.name || 'Иллюстрация статьи');
+        const y=Number(record.image_position),x=Number(record.image_position_x),zoom=Number(record.image_zoom);
+        const py=Number.isFinite(y)?Math.max(0,Math.min(100,y)):50,px=Number.isFinite(x)?Math.max(0,Math.min(100,x)):50,pz=Number.isFinite(zoom)?Math.max(100,Math.min(250,zoom)):100;
+        return `<div class="cabin-card-media cabin-card-media-useful"><img src="${escapeAttribute(url)}" alt="${escapeAttribute(alt)}" style="object-position:${px}% ${py}%;transform:scale(${pz/100});transform-origin:${px}% ${py}%;" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('is-missing');this.remove();"></div>`;
+      }
+      return originalMediaMarkup.apply(this, arguments);
+    };
+  }
+
+  /* Force article mode at the section level so !important grid styles cannot leave the catalogue visible. */
+  if (typeof window.openUsefulArticle === 'function') {
+    const originalOpenUsefulArticle = window.openUsefulArticle;
+    window.openUsefulArticle = function(id, source = 'useful') {
+      const record = usefulRecord(id);
+      if (record && !(window.__wikiIsSpoilerActive ? window.__wikiIsSpoilerActive(record,'useful') : record.__wikiSpoiler) && usefulSection) usefulSection.classList.add('useful-article-open');
+      try {
+        const result = originalOpenUsefulArticle.apply(this, arguments);
+        if (record && !(window.__wikiIsSpoilerActive ? window.__wikiIsSpoilerActive(record,'useful') : record.__wikiSpoiler) && usefulSection) usefulSection.classList.add('useful-article-open');
+        return result;
+      } catch (error) {
+        usefulSection?.classList.remove('useful-article-open');
+        throw error;
+      }
+    };
+  }
+
+  if (typeof window.closeUsefulArticle === 'function') {
+    const originalCloseUsefulArticle = window.closeUsefulArticle;
+    window.closeUsefulArticle = function(...args) {
+      /* Remove the force-display class before running the original close handler,
+         otherwise its !important rule would keep the article visible. */
+      usefulSection?.classList.remove('useful-article-open');
+      const result = originalCloseUsefulArticle.apply(this, args);
+      /* If browser-history navigation intentionally kept the article open, restore the class. */
+      if (usefulArticle && usefulArticle.style.display !== 'none') {
+        usefulSection?.classList.add('useful-article-open');
+      }
+      return result;
+    };
+  }
+
+  /* The original source list is already rendered at startup; enhance it once now and after future filter/search renders. */
+  if (typeof window.renderUsefulList === 'function') {
+    const originalRenderUsefulList = window.renderUsefulList;
+    window.renderUsefulList = function(...args) {
+      const result = originalRenderUsefulList.apply(this, args);
+      enhanceUsefulCatalogImages();
+      return result;
+    };
+    renderUsefulList = window.renderUsefulList;
+  }
+
+  enhanceUsefulCatalogImages();
+
+  /* Cabin items have already been drawn during boot; redraw them so useful articles gain their image immediately. */
+  if (typeof window.renderFavoritesList === 'function') window.renderFavoritesList();
+  if (typeof window.renderRecentVisits === 'function') window.renderRecentVisits();
+})();
+
+</script>
 <link id="wk-static-style1115-8" rel="stylesheet" href="./assets/css/v1115/wk-static-style1115-8.css" data-wk-static-css="1115" data-wk-original-no-id="1">
 <script id="wiki-conditional-vertical-scrollbar-controller">
 (function () {
@@ -14675,7 +15122,466 @@ function createAccentQueue1202(run, env) {
 })();
 </script>
 <link id="wk-static-style1116-8" rel="stylesheet" href="./assets/css/v1116/wk-static-style1116-8.css" data-wk-static-css="1116" data-wk-original-no-id="1">
-<script id="cabin-progress-dashboard-feature" src="./assets/js/v1114/cabin-progress-dashboard-feature.js" data-wk-static-js="1114"></script>
+<script id="cabin-progress-dashboard-feature" data-wk-inline-js="1784">
+/* wk-static-js v1114: cabin-progress-dashboard-feature */
+
+(function(){
+  'use strict';
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const PROGRESS_KEY = 'onePieceWikiSpoilerProgressV1';
+  const FILM_PROGRESS_KEY = 'onePieceWikiFilmProgressV1';
+  try{if(!Array.isArray(window.__wikiFilmProgress)){const bakedFilms=document.getElementById('wikiEmbeddedBackup');const bakedData=bakedFilms?JSON.parse(bakedFilms.textContent||'{}'):{};window.__wikiFilmProgress=Array.isArray(bakedData.filmProgress)?bakedData.filmProgress.map(String):[];}}catch(e){if(!Array.isArray(window.__wikiFilmProgress))window.__wikiFilmProgress=[];}
+  const PREF_KEY = 'onePieceWikiProgressViewPreferencesV2';
+  const DEFAULT_PREFS = { mode:'all', hideViewed:true };
+  let prefs = loadPrefs();
+  function loadPrefs(){
+    try {
+      const value=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');
+      return {mode:['all','manga','anime','films'].includes(value.mode)?value.mode:'all',hideViewed:Object.prototype.hasOwnProperty.call(value,'hideViewed')?value.hideViewed===true:true};
+    } catch(e){ return {...DEFAULT_PREFS}; }
+  }
+  function savePrefs(){ try { localStorage.setItem(PREF_KEY,JSON.stringify(prefs)); } catch(e){} }
+  function textValue(record,key){
+    try { if(typeof rawValue==='function') return rawValue(record,key); } catch(e){}
+    return record?.[key] ?? '';
+  }
+  function embeddedProgress(track){
+    // A file opened from Telegram's content:// URL can have isolated or stale
+    // browser storage. The bundled backup belongs to this exact HTML file and
+    // is therefore the final fallback for the progress dashboard.
+    try {
+      if(!document.getElementById('wikiEmbeddedBackup')) return 0;
+      const backup=window.__wikiBackupRO();
+      const progress=backup&&backup.spoilerProgress;
+      const n=Number(progress&&(track==='manga'?progress.chapter:progress.episode));
+      return Number.isFinite(n)&&n>0?Math.floor(n):0;
+    } catch(e){ return 0; }
+  }
+  function getProgress(track){
+    try {
+      const live=window.__wikiSpoilerProgress;
+      const n=Number(live && (track==='manga'?live.chapter:live.episode));
+      if(Number.isFinite(n)&&n>0) return Math.floor(n);
+    } catch(e){}
+    try {
+      const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{}');
+      const n=Number(track==='manga'?saved.chapter:saved.episode);
+      if(Number.isFinite(n)&&n>0) return Math.floor(n);
+    } catch(e){}
+    // Do not let a stale zero in localStorage mask progress saved into the HTML.
+    const bundled=embeddedProgress(track);
+    if(bundled>0){
+      try {
+        const live=window.__wikiSpoilerProgress||{};
+        const next={chapter:Number(live.chapter)||0,episode:Number(live.episode)||0};
+        if(track==='manga') next.chapter=bundled; else next.episode=bundled;
+        window.__wikiSpoilerProgress=next;
+      } catch(e){}
+    }
+    return bundled;
+  }
+  function records(){
+    try { if(typeof storyArcs!=='undefined'&&Array.isArray(storyArcs)) return storyArcs; } catch(e){}
+    return Array.isArray(window.storyArcs)?window.storyArcs:[];
+  }
+  function segments(value){
+    let parsed=[];
+    try {
+      if(typeof parseStoryRangeSegments==='function') parsed=parseStoryRangeSegments(value)||[];
+      else {
+        const source=String(value??'').split('(')[0];
+        parsed=[...source.matchAll(/(\d+)\s*(?:[-–—]\s*(\d+))?/g)].map(m=>{
+          const a=Number(m[1]),b=m[2]===undefined?a:Number(m[2]);
+          return {start:Math.min(a,b),end:Math.max(a,b)};
+        });
+      }
+    } catch(e){ parsed=[]; }
+    const sorted=parsed.map(x=>({start:Number(x.start),end:Number(x.end)}))
+      .filter(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.start>0&&x.end>0)
+      .map(x=>({start:Math.min(x.start,x.end),end:Math.max(x.start,x.end)}))
+      .sort((a,b)=>a.start-b.start||a.end-b.end);
+    const merged=[];
+    sorted.forEach(seg=>{
+      const last=merged[merged.length-1];
+      if(last&&seg.start<=last.end+1) last.end=Math.max(last.end,seg.end);
+      else merged.push({...seg});
+    });
+    return merged;
+  }
+  function arcMetric(record,track){
+    const field=track==='manga'?'chapters':'episodes';
+    const filler=isFillerRecord(record), movie=isMovieRecord(record);
+    const cover=ruLower(sagaName(record))==='обложки';
+    if(movie || (track==='manga'&&filler) || (track!=='manga'&&cover)) return {known:false,covered:0,total:0,fraction:0,percent:0,status:'unknown',segments:[],ongoing:false,filler,movie};
+    let seg=segments(textValue(record,field));
+    const current=getProgress(track);
+    const ongoing=record?.ongoing===true||record?.ongoing===1||record?.ongoing==='true';
+    if(ongoing&&seg.length){
+      const start=Math.min(...seg.map(x=>x.start));
+      seg=[{start,end:Math.max(start,current||start)}];
+    }
+    if(!seg.length) return {known:false,covered:0,total:0,fraction:0,percent:0,status:'unknown',segments:[],ongoing};
+    const total=seg.reduce((n,r)=>n+(r.end-r.start+1),0);
+    const skipped=!!(window.__wikiIsArcSkipped&&record&&window.__wikiIsArcSkipped(record.id,track));
+    const covered=skipped?0:seg.reduce((n,r)=>n+Math.max(0,Math.min(current,r.end)-r.start+1),0);
+    const fraction=total?Math.max(0,Math.min(1,covered/total)):0;
+    let status='upcoming';
+    if(ongoing&&current>=seg[0].start) status='current';
+    else if(current>0&&covered>=total) status='complete';
+    else if(current>0&&covered>0) status='current';
+    return {known:true,covered,total,fraction,percent:total?Math.round(fraction*100):0,status,segments:seg,ongoing};
+  }
+  function sagaName(record){ return String(textValue(record,'saga')||'Без саги').trim()||'Без саги'; }
+  // Позиция арки для хронологической сортировки.
+  const arcStartMemo=new Map();
+  function arcStart(record,track){
+    const field=track==='manga'?'chapters':'episodes';
+    const raw=textValue(record,field), key=String(raw??'');
+    let value=arcStartMemo.get(key);
+    if(value===undefined){
+      const parsed=segments(raw);
+      value=parsed.length?Math.min(...parsed.map(part=>part.start)):Number.POSITIVE_INFINITY;
+      if(arcStartMemo.size>4000) arcStartMemo.clear();
+      arcStartMemo.set(key,value);
+    }
+    return value;
+  }
+  const ruLowerMemo=new Map();
+  function ruLower(text){
+    let value=ruLowerMemo.get(text);
+    if(value===undefined){ value=text.toLocaleLowerCase('ru-RU'); if(ruLowerMemo.size>2000) ruLowerMemo.clear(); ruLowerMemo.set(text,value); }
+    return value;
+  }
+  function isCoverStoryRecord(record){ return ruLower(sagaName(record))==='обложки'; }
+  // Переводит номер эпизода в приблизительную позицию манги по обычным сюжетным
+  // аркам, у которых заполнены оба диапазона. Это нужно для филлеров без глав и
+  // особенно для историй на обложках: они адаптированы в аниме позже, чем идут
+  // соответствующие главы, поэтому нельзя ставить всю сагу «Обложки» в начало.
+  function chapterPositionForEpisode(episode){
+    if(!Number.isFinite(episode)) return Number.POSITIVE_INFINITY;
+    const anchors=[];
+    records().forEach(record=>{
+      if(isCoverStoryRecord(record)||isMovieRecord(record)||isFillerRecord(record)) return;
+      const chapter=arcStart(record,'manga'), ep=arcStart(record,'anime');
+      if(Number.isFinite(chapter)&&Number.isFinite(ep)) anchors.push({episode:ep,chapter});
+    });
+    anchors.sort((a,b)=>a.episode-b.episode||a.chapter-b.chapter);
+    const unique=[];
+    for(const anchor of anchors){
+      const last=unique[unique.length-1];
+      if(last&&last.episode===anchor.episode){
+        // When two arcs begin in the same episode, keep the earliest manga point.
+        last.chapter=Math.min(last.chapter,anchor.chapter);
+      } else unique.push({...anchor});
+    }
+    if(!unique.length) return episode;
+    if(episode<=unique[0].episode) return unique[0].chapter+(episode-unique[0].episode);
+    for(let i=1;i<unique.length;i++){
+      const right=unique[i], left=unique[i-1];
+      if(episode<=right.episode){
+        const span=right.episode-left.episode;
+        if(span<=0) return right.chapter;
+        return left.chapter+(right.chapter-left.chapter)*(episode-left.episode)/span;
+      }
+    }
+    const a=unique[unique.length-2]||unique[unique.length-1], b=unique[unique.length-1];
+    const span=b.episode-a.episode;
+    return span>0?b.chapter+(episode-b.episode)*(b.chapter-a.chapter)/span:b.chapter+(episode-b.episode);
+  }
+  function arcSortPosition(record,mode=prefs.mode){
+    if(mode==='manga') return arcStart(record,'manga');
+    if(mode==='anime') return arcStart(record,'anime');
+    // In combined mode regular story arcs use manga chronology. Cover stories use
+    // their anime placement when available; episode-only arcs are mapped to the
+    // same approximate chapter timeline. This prevents their grouped saga from
+    // jumping to the very top just because its cover chapters began early.
+    if(isCoverStoryRecord(record)){
+      const episode=arcStart(record,'anime');
+      if(Number.isFinite(episode)) return chapterPositionForEpisode(episode);
+    }
+    const chapter=arcStart(record,'manga');
+    if(Number.isFinite(chapter)) return chapter;
+    const episode=arcStart(record,'anime');
+    return Number.isFinite(episode)?chapterPositionForEpisode(episode):Number.POSITIVE_INFINITY;
+  }
+  function compareArcRecords(left,right,mode=prefs.mode){
+    const leftPosition=arcSortPosition(left,mode), rightPosition=arcSortPosition(right,mode);
+    if(leftPosition!==rightPosition) return leftPosition-rightPosition;
+    const leftChapter=arcStart(left,'manga'), rightChapter=arcStart(right,'manga');
+    if(leftChapter!==rightChapter) return leftChapter-rightChapter;
+    const leftEpisode=arcStart(left,'anime'), rightEpisode=arcStart(right,'anime');
+    if(leftEpisode!==rightEpisode) return leftEpisode-rightEpisode;
+    return String(textValue(left,'name')||textValue(left,'id')||'').localeCompare(String(textValue(right,'name')||textValue(right,'id')||''),'ru');
+  }
+  
+  function truthyFlag(value){ return value===true||value===1||value==='1'||String(value).toLowerCase()==='true'; }
+  function isFillerRecord(record){ const value=textValue(record,'filler'); return value!==undefined && value!==null && value!=='' ? truthyFlag(value) : /\(филлер\)/i.test(String(textValue(record,'name')||'')); }
+  function isMovieRecord(record){ return truthyFlag(textValue(record,'movie')) || ruLower(sagaName(record))==='полнометражные фильмы'; }
+  function loadWatchedFilms(){
+    try { const raw=localStorage.getItem(FILM_PROGRESS_KEY); if(raw!==null){const value=JSON.parse(raw);if(Array.isArray(value))return new Set(value.map(String));} }
+    catch(e){}
+    return new Set(Array.isArray(window.__wikiFilmProgress)?window.__wikiFilmProgress.map(String):[]);
+  }
+  function saveWatchedFilms(value){
+    const items=[...new Set([...value].map(String))];
+    try{window.__wikiFilmProgress=items;}catch(e){}
+    try{localStorage.setItem(FILM_PROGRESS_KEY,JSON.stringify(items));}catch(e){}
+  }
+  function yearFromFilm(record){
+    const raw=textValue(record,'release_year'); const n=Number(raw);
+    if(Number.isFinite(n)&&n>=1900&&n<=2100)return n;
+    const match=String(textValue(record,'name')||'').match(/\((19|20)\d{2}\)/); return match?Number(match[0].slice(1,-1)):9999;
+  }
+  function viewControlsMarkup(){
+    const modes=[['all','Всё вместе'],['manga','Манга'],['anime','Аниме'],['films','Фильмы']];
+    return `<div class="voyage-view-controls" role="group" aria-label="Формат статистики"><span class="voyage-view-label">Показывать</span><div class="voyage-view-switch">${modes.map(([value,label])=>`<button type="button" class="voyage-view-button ${prefs.mode===value?'active':''}" data-voyage-mode="${value}" aria-pressed="${prefs.mode===value?'true':'false'}">${label}</button>`).join('')}</div><label class="voyage-hide-viewed"><input type="checkbox" data-voyage-hide-viewed ${prefs.hideViewed?'checked':''}><span class="voyage-hide-check" aria-hidden="true">✓</span><span>Скрыть просмотренное</span></label><span class="voyage-view-hint">${esc(({all:'Манга + аниме',manga:'Только манга',anime:'Только аниме',films:'Полнометражные фильмы'})[prefs.mode]||'')}</span></div>`;
+  }
+  function renderFilmsMode(mount,all){
+    const films=all.filter(isMovieRecord).sort((a,b)=>yearFromFilm(a)-yearFromFilm(b)||String(textValue(a,'name')||'').localeCompare(String(textValue(b,'name')||''),'ru'));
+    const watched=loadWatchedFilms();
+    const done=films.filter(r=>watched.has(String(textValue(r,'id')||''))).length;
+    const percent=films.length?Math.round(done/films.length*100):0;
+    const visible=prefs.hideViewed?films.filter(r=>!watched.has(String(textValue(r,'id')||''))):films;
+    const cards=visible.map(record=>{
+      const id=String(textValue(record,'id')||''); const title=String(textValue(record,'name')||id||'Фильм'); const year=yearFromFilm(record); const isDone=watched.has(id);
+      const desc=String(textValue(record,'description')||'');
+      return `<article class="voyage-arc voyage-film-card" data-status="${isDone?'complete':'upcoming'}"><div class="voyage-arc-top"><div class="voyage-arc-title-wrap"><div class="voyage-arc-name">${esc(title)}</div><div class="voyage-arc-saga">${year<9999?`${year} год · `:''}Полнометражный фильм · филлер</div>${desc?`<div class="voyage-arc-range">${esc(desc)}</div>`:''}</div><span class="voyage-arc-state" data-status="${isDone?'complete':'upcoming'}">${isDone?'✓ Просмотрен':'◇ Не просмотрен'}</span></div><button type="button" class="voyage-film-toggle voyage-arc-open" data-voyage-film-toggle="${esc(id)}" aria-pressed="${isDone?'true':'false'}">${isDone?'✓ Отметить как непросмотренный':'Отметить просмотренным'}</button></article>`;
+    }).join('');
+    const modeNames={all:'Манга + аниме',manga:'Только манга',anime:'Только аниме',films:'Полнометражные фильмы'};
+    mount.innerHTML=`<section class="voyage-hero"><div class="voyage-hero-copy"><div class="voyage-eyebrow">ТВОЁ ПУТЕШЕСТВИЕ · ЛИЧНАЯ СТАТИСТИКА</div><h2 class="voyage-title">Полнометражные фильмы</h2><p class="voyage-desc">Отмечай каждый просмотренный фильм отдельно. Фильмы считаются филлерным контентом и не влияют на прогресс манги или сериала.</p><div class="voyage-current-point"><div class="voyage-current-icon">🎬</div><div><div class="voyage-current-label">Просмотрено фильмов</div><div class="voyage-current-value">${done} из ${films.length}</div></div></div></div><div class="voyage-rings"><div class="voyage-ring-card"><div class="voyage-ring" style="--p:${percent}"><span class="voyage-ring-number">${percent}%</span></div><div class="voyage-ring-label">🎬 Фильмы</div><div class="voyage-ring-sub">${done} из ${films.length} просмотрено</div></div></div></section>${viewControlsMarkup()}<div class="voyage-kpis">${kpi('🎬',`${done}/${films.length}`,'Просмотрено фильмов')}${kpi('⌛',films.length-done,'Осталось посмотреть')}${kpi('📚',films.length,'Фильмов в каталоге')}</div><div class="voyage-section-heading voyage-arc-heading"><div><h3>Список фильмов</h3><p>${prefs.hideViewed?'Показаны фильмы, которые ещё не отмечены просмотренными.':'Показаны все фильмы; статус можно переключать.'}</p></div><div class="voyage-legend"><span><i></i> Просмотрен</span><span><i class="legend-current"></i> Не просмотрен</span></div></div><div class="voyage-arcs">${cards||`<div class="voyage-no-data">${films.length?'Все фильмы отмечены просмотренными. Отключи «Скрыть просмотренное», чтобы увидеть их снова.':'Фильмы пока не добавлены. Создай сюжетные статьи и выбери сагу «Полнометражные фильмы».'}</div>`}</div>`;
+  }
+  function metrics(list,track){
+    const all=list.map(r=>arcMetric(r,track)).filter(m=>m.known);
+    const total=all.reduce((n,m)=>n+m.total,0), covered=all.reduce((n,m)=>n+m.covered,0);
+    return {known:all.length,total,covered,percent:total?Math.max(0,Math.min(100,Math.round(covered/total*100))):0,
+      complete:all.filter(x=>x.status==='complete').length,current:all.filter(x=>x.status==='current').length,
+      upcoming:all.filter(x=>x.status==='upcoming').length,status:!all.length?'unknown':(all.every(x=>x.status==='complete')?'complete':(all.some(x=>x.status==='current'||x.status==='complete')?'current':'upcoming'))};
+  }
+  function esc(value){
+    if(typeof escapeHTML==='function') return escapeHTML(String(value??''));
+    return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function tracksForMetrics(m,a,mode=prefs.mode){
+    if(mode==='manga') return getProgress('manga')&&m.known?[{track:'manga',metric:m}]:[];
+    if(mode==='anime') return getProgress('anime')&&a.known?[{track:'anime',metric:a}]:[];
+    const tracks=[];
+    if(getProgress('manga')&&m.known) tracks.push({track:'manga',metric:m});
+    if(getProgress('anime')&&a.known) tracks.push({track:'anime',metric:a});
+    return tracks;
+  }
+  function overallStatus(m,a,mode=prefs.mode){
+    const tracks=tracksForMetrics(m,a,mode);
+    if(!tracks.length) return 'upcoming';
+    if(tracks.every(x=>x.metric.status==='complete')) return 'complete';
+    if(tracks.some(x=>x.metric.status==='current'||x.metric.status==='complete')) return 'current';
+    return 'upcoming';
+  }
+  function isViewed(m,a,mode=prefs.mode){
+    const tracks=tracksForMetrics(m,a,mode);
+    return tracks.length>0&&tracks.every(x=>x.metric.status==='complete');
+  }
+  function isStarted(m,a,mode=prefs.mode){
+    const tracks=tracksForMetrics(m,a,mode);
+    return tracks.some(x=>x.metric.status==='current'||x.metric.status==='complete');
+  }
+  function statusLabel(status,metric,track){
+    if(!getProgress(track)) return 'Прогресс не задан';
+    if(!metric||!metric.total) return 'Нет диапазона';
+    const count=Number(metric.total)||0;
+    if(metric.ongoing&&status==='current'){
+      const unit=track==='manga'?'глав':'эпизодов';
+      return `Выходит · учтено ${count} ${unit}`;
+    }
+    const percent=Number.isFinite(Number(metric.percent))?Math.max(0,Math.min(100,Math.round(Number(metric.percent)))):0;
+    if(status==='complete') return `Пройдена · ${percent}%`;
+    if(status==='current') return `Начата · ${percent}%`;
+    return 'Впереди';
+  }
+  function bar(track,metric){
+    const current=getProgress(track), status=metric?.known?metric.status:'unknown';
+    const percent=current&&metric?.total?Math.max(0,Math.min(100,Number(metric.percent)||0)):0;
+    const label=metric?.known?statusLabel(status,metric,track):'Диапазон не указан';
+    return `<div class="voyage-saga-track" data-track-wrap="${track}"><div class="voyage-saga-track-head"><span>${track==='manga'?'📖 Манга':'📺 Аниме'}</span><strong>${esc(label)}</strong></div><div class="voyage-bar" data-track="${track}" data-status="${status}" data-ongoing="${metric?.ongoing ? "true" : "false"}"><span style="width:${percent}%"></span></div></div>`;
+  }
+  function ring(track,title,icon,current,m){
+    const percent=current&&m.total?Math.max(0,Math.min(100,m.percent||0)):0;
+    const label=current?(track==='manga'?'Глава ':'Эпизод ')+current:'Не указан';
+    const done=current?`${m.complete} из ${m.known} ${ruPlural(m.known,'арки','арок','арок')} ${m.complete===1?'завершена':'завершены'}`:'Прогресс не задан';
+    return `<div class="voyage-ring-card" data-track-wrap="${track}"><div class="voyage-ring" data-track="${track}" style="--p:${percent}"><span class="voyage-ring-number">${current?percent+'%':'—'}</span></div><div class="voyage-ring-label">${icon} ${title}</div><div class="voyage-ring-sub">${esc(label)}<br>${esc(done)}</div></div>`;
+  }
+  function trackBars(m,a){
+    if(prefs.mode==='manga') return bar('manga',m);
+    if(prefs.mode==='anime') return bar('anime',a);
+    return bar('manga',m)+bar('anime',a);
+  }
+  function sagaCard(name,list){
+    const m=metrics(list,'manga'), a=metrics(list,'anime');
+    const mNow=getProgress('manga'), aNow=getProgress('anime');
+    const status=overallStatus(m,a);
+    const count=list.filter(r=>arcMetric(r,'manga').known||arcMetric(r,'anime').known).length;
+    const mangaArcCount=list.filter(r=>arcMetric(r,'manga').known).length;
+    const animeArcCount=list.filter(r=>arcMetric(r,'anime').known).length;
+    const countLabel=prefs.mode==='manga'?`${ruCount(mangaArcCount,'арка','арки','арок')} манги`:prefs.mode==='anime'?`${ruCount(animeArcCount,'арка','арки','арок')} аниме`:`${ruCount(mangaArcCount,'арка','арки','арок')} манги · ${ruCount(animeArcCount,'арка','арки','арок')} аниме`;
+    const mBars=prefs.mode==='anime'?'':bar('manga',m);
+    const aBars=prefs.mode==='manga'?'':bar('anime',a);
+    const counts=prefs.mode==='manga'?(mNow&&m.known?`📖 ${m.complete}/${m.known} арок пройдено`:'📖 Прогресс не задан'):
+      prefs.mode==='anime'?(aNow&&a.known?`📺 ${a.complete}/${a.known} арок пройдено`:'📺 Прогресс не задан'):
+      `${mNow&&m.known?`📖 ${m.complete}/${m.known}`:'📖 —'} &nbsp; · &nbsp; ${aNow&&a.known?`📺 ${a.complete}/${a.known}`:'📺 —'} арок пройдено`;
+    return `<article class="voyage-saga" data-status="${status}"><div class="voyage-saga-top"><div><div class="voyage-saga-name">${esc(name)}</div><div class="voyage-saga-meta">${esc(countLabel)}</div></div><span class="voyage-saga-status" data-status="${status}"><span class="voyage-saga-mark" aria-hidden="true">${status==='complete'?'✓':status==='current'?'◉':'◇'}</span><span>${status==='complete'?'Пройдена':status==='current'?'Начата':'Впереди'}</span></span></div>${mBars}${aBars}<div class="voyage-saga-meta voyage-saga-counts">${counts}</div></article>`;
+  }
+  function storyCountLabel(count, kind){
+    const n=Math.max(0,Math.floor(Number(count)||0));
+    const mod10=n%10, mod100=n%100;
+    const form=mod10===1&&mod100!==11?0:(mod10>=2&&mod10<=4&&!(mod100>=12&&mod100<=14)?1:2);
+    const words=kind==='chapter'?['глава','главы','глав']:['эпизод','эпизода','эпизодов'];
+    return `${n.toLocaleString('ru-RU')} ${words[form]}`;
+  }
+  function rangeTotal(value){
+    return segments(value).reduce((sum,seg)=>sum+Math.max(0,seg.end-seg.start+1),0);
+  }
+  function arcCard(record){
+    const name=String(textValue(record,'name')||textValue(record,'id')||'Арка');
+    const saga=sagaName(record);
+    const m=arcMetric(record,'manga'), a=arcMetric(record,'anime');
+    const status=overallStatus(m,a);
+    const ongoing=record?.ongoing===true||record?.ongoing===1||record?.ongoing==='true';
+    const chapterRange=String(textValue(record,'chapters')||'');
+    const episodeRange=String(textValue(record,'episodes')||'');
+    const chapterCount=rangeTotal(chapterRange);
+    const episodeCount=rangeTotal(episodeRange);
+    const metadata=[chapterCount?storyCountLabel(chapterCount,'chapter'):'',episodeCount?storyCountLabel(episodeCount,'episode'):''].filter(Boolean).join(' · ');
+    const filler=isFillerRecord(record);
+    const fillerBadge=filler?'<div class="voyage-arc-range voyage-filler-note">⚑ ФИЛЛЕР · в манге отсутствует</div>':'';
+    const progressBars=filler?(prefs.mode==='manga'?'':bar('anime',a)):trackBars(m,a);
+    const arcId=String(textValue(record,'id')||'');
+    const openButton=arcId?`<button type="button" class="voyage-arc-open" data-voyage-open-arc="${esc(arcId)}" title="Открыть статью об арке"><span aria-hidden="true">↗</span> Открыть статью</button>`:'';
+    return `<article class="voyage-arc" data-status="${status}"><div class="voyage-arc-top"><div class="voyage-arc-title-wrap"><div class="voyage-arc-name">${esc(name)}</div><div class="voyage-arc-saga">${esc(saga)}</div>${fillerBadge}${metadata?`<div class="voyage-arc-range">${esc(metadata)}</div>`:''}</div><span class="voyage-arc-state" data-status="${status}">${status==='complete'?'✓ Пройдена':status==='current'?'◉ Начата':'◇ Впереди'}</span></div>${progressBars}${openButton}</article>`;
+  }
+  function currentArcEntry(track,all){
+    const now=getProgress(track); if(!now) return null;
+    const entries=all.filter(r=>sagaName(r).toLocaleLowerCase('ru-RU')!=='обложки')
+      .map((r,index)=>({r,index,m:arcMetric(r,track)}))
+      .filter(x=>x.m.known&&x.m.segments.some(seg=>now>=seg.start&&now<=seg.end));
+    return entries[0]||null;
+  }
+  function currentPointLabel(all){
+    const manga=currentArcEntry('manga',all), anime=currentArcEntry('anime',all);
+    if(prefs.mode==='manga') return manga?`${String(textValue(manga.r,'name')||'Текущая арка')} · манга`: (getProgress('manga')?'Между основными арками манги':'Прогресс манги не задан');
+    if(prefs.mode==='anime') return anime?`${String(textValue(anime.r,'name')||'Текущая арка')} · аниме`: (getProgress('anime')?'Между основными арками аниме':'Прогресс аниме не задан');
+    if(!manga&&!anime) return (getProgress('manga')||getProgress('anime'))?'Между основными арками':'Путешествие ещё не отмечено';
+    if(manga&&!anime) return `${String(textValue(manga.r,'name')||'Текущая арка')} · манга`;
+    if(anime&&!manga) return `${String(textValue(anime.r,'name')||'Текущая арка')} · аниме`;
+    // Compare by the catalog's story order first. If both formats are in the same
+    // arc, prefer the one with the greater progress within that arc.
+    if(manga.index!==anime.index){
+      const farther=manga.index>anime.index?manga:anime;
+      return `${String(textValue(farther.r,'name')||'Текущая арка')} · ${farther===manga?'манга':'аниме'}`;
+    }
+    const farther=manga.m.fraction>=anime.m.fraction?manga:anime;
+    return `${String(textValue(farther.r,'name')||'Текущая арка')} · ${farther===manga?'манга':'аниме'}`;
+  }
+  function kpi(icon,value,label){return `<div class="voyage-kpi"><div class="voyage-kpi-icon">${icon}</div><div class="voyage-kpi-value">${value}</div><div class="voyage-kpi-label">${label}</div></div>`;}
+  function render(){
+    const mount=$('#cabinProgressDashboard'); if(!mount) return;
+    const all=records();
+    if(!all.length){ mount.innerHTML='<div class="voyage-no-data">Не удалось загрузить сюжетные данные для расчёта прогресса.</div>'; return; }
+    if(prefs.mode==='films'){ renderFilmsMode(mount,all); return; }
+    const mNow=getProgress('manga'), aNow=getProgress('anime');
+    const m=metrics(all,'manga'), a=metrics(all,'anime');
+    // Establish chronological order before applying the visibility filter. This keeps
+    // the relative ordering stable when completed arcs are hidden from the dashboard.
+    const allArcEntries=all.map(record=>({record,m:arcMetric(record,'manga'),a:arcMetric(record,'anime')}))
+      .sort((a,b)=>compareArcRecords(a.record,b.record,prefs.mode));
+    const isVisibleArcEntry=x=>isStarted(x.m,x.a)&&(!prefs.hideViewed||!isViewed(x.m,x.a));
+    const arcEntries=allArcEntries.filter(isVisibleArcEntry);
+    const sagas=new Map();
+    all.forEach(r=>{const name=sagaName(r);if(!sagas.has(name))sagas.set(name,[]);sagas.get(name).push(r);});
+    const sagaEntries=Array.from(sagas.entries()).map(([name,list])=>({name,list,m:metrics(list,'manga'),a:metrics(list,'anime')}))
+      .filter(x=>isStarted(x.m,x.a)&&(!prefs.hideViewed||!isViewed(x.m,x.a)))
+      .sort((a,b)=>{
+        // When completed arcs are hidden, sort each saga by its first visible arc,
+        // rather than by an earlier arc which has been filtered out of the display.
+        const aVisible=prefs.hideViewed?arcEntries.find(x=>sagaName(x.record)===a.name)?.record:null;
+        const bVisible=prefs.hideViewed?arcEntries.find(x=>sagaName(x.record)===b.name)?.record:null;
+        const aFirst=aVisible||a.list.slice().sort((x,y)=>compareArcRecords(x,y,prefs.mode))[0];
+        const bFirst=bVisible||b.list.slice().sort((x,y)=>compareArcRecords(x,y,prefs.mode))[0];
+        return compareArcRecords(aFirst,bFirst,prefs.mode)||a.name.localeCompare(b.name,'ru');
+      });
+    const displayedRings=prefs.mode==='manga'?ring('manga','Манга','📖',mNow,m):prefs.mode==='anime'?ring('anime','Аниме','📺',aNow,a):ring('manga','Манга','📖',mNow,m)+ring('anime','Аниме','📺',aNow,a);
+    const currentLabel=currentPointLabel(all);
+    const kpis=prefs.mode==='manga'
+      ? kpi('📖',mNow?`${m.complete}/${m.known}`:'—','Пройдено арок манги')+kpi('⚓',mNow?m.current:'—','Текущих арок манги')+kpi('🗺️',sagaEntries.length,'Саг на твоём пути')
+      : prefs.mode==='anime'
+        ? kpi('📺',aNow?`${a.complete}/${a.known}`:'—','Пройдено арок аниме')+kpi('⚓',aNow?a.current:'—','Текущих арок аниме')+kpi('🗺️',sagaEntries.length,'Саг на твоём пути')
+        : kpi('🗺️',sagaEntries.length,'Саг на твоём пути')+kpi('📖',mNow?`${m.complete}/${m.known}`:'—','Пройдено арок манги')+kpi('📺',aNow?`${a.complete}/${a.known}`:'—','Пройдено арок аниме')+kpi('⚓',(mNow?m.current:0)+(aNow?a.current:0),'Текущих арок');
+    const modeNames={all:'Манга + аниме',manga:'Только манга',anime:'Только аниме',films:'Полнометражные фильмы'};
+    mount.innerHTML=`<section class="voyage-hero">
+      <div class="voyage-hero-copy"><div class="voyage-eyebrow">ТВОЁ ПУТЕШЕСТВИЕ · ЛИЧНАЯ СТАТИСТИКА</div><h2 class="voyage-title">Путь к Ван Пис</h2><p class="voyage-desc">Прогресс по сюжетным аркам. Выбери формат просмотра, чтобы сосредоточиться на манге, аниме или на обоих.</p>
+      <div class="voyage-current-point"><div class="voyage-current-icon">🧭</div><div><div class="voyage-current-label">Текущая точка путешествия</div><div class="voyage-current-value">${esc(currentLabel)}</div></div></div></div>
+      <div class="voyage-rings">${displayedRings}</div>
+    </section>
+    ${viewControlsMarkup()}
+    <div class="voyage-kpis">${kpis}</div>
+    <div class="voyage-section-heading"><div><h3>Саги на твоём пути</h3><p>${prefs.hideViewed?'Показаны начатые саги; завершённые скрыты.':'Показаны только саги, которые уже начаты или пройдены.'}</p></div><div class="voyage-legend"><span><i></i> Пройдено</span><span><i class="legend-current"></i> Начато</span></div></div>
+    <div class="voyage-sagas">${sagaEntries.length?sagaEntries.map(x=>sagaCard(x.name,x.list)).join(''):'<div class="voyage-no-data">Нет саг для выбранного фильтра. Измени формат просмотра или отключи «Скрыть просмотренное».</div>'}</div>
+    <div class="voyage-section-heading voyage-arc-heading"><div><h3>Арки на твоём пути</h3><p>${prefs.hideViewed?'Показаны начатые арки; завершённые скрыты.':'Только арки, уже начатые или пройденные в выбранном формате.'}</p></div><div class="voyage-legend"><span><i></i> Пройдена</span><span><i class="legend-current"></i> Начата</span></div></div>
+    <div class="voyage-arcs">${arcEntries.length?arcEntries.map(x=>arcCard(x.record)).join(''):'<div class="voyage-no-data">Нет арок для выбранного фильтра. Измени формат просмотра или отключи «Скрыть просмотренное».</div>'}</div>`;
+  }
+  let queued=false;
+  function schedule(){ if(queued)return; queued=true; setTimeout(()=>{queued=false;render();},50); }
+  function init(){
+    render();
+    const mount=$('#cabinProgressDashboard');
+    if(mount){
+      mount.addEventListener('click',event=>{
+        const filmButton=event.target?.closest?.('[data-voyage-film-toggle]');
+        if(filmButton){
+          event.preventDefault();
+          const id=String(filmButton.dataset.voyageFilmToggle||'');
+          if(!id)return;
+          const watched=loadWatchedFilms();
+          if(watched.has(id))watched.delete(id);else watched.add(id);
+          saveWatchedFilms(watched);render();return;
+        }
+        const openArc=event.target?.closest?.('[data-voyage-open-arc]');
+        if(openArc){
+          event.preventDefault();
+          const arcId=String(openArc.dataset.voyageOpenArc||'');
+          if(arcId&&typeof window.openArticleByType==='function') window.openArticleByType('story',arcId,'story');
+          return;
+        }
+        const button=event.target?.closest?.('[data-voyage-mode]');
+        if(!button) return;
+        const mode=button.dataset.voyageMode;
+        if(!['all','manga','anime','films'].includes(mode)) return;
+        prefs.mode=mode; savePrefs(); render();
+      });
+      mount.addEventListener('change',event=>{
+        if(!event.target?.matches?.('[data-voyage-hide-viewed]')) return;
+        prefs.hideViewed=!!event.target.checked; savePrefs(); render();
+      });
+    }
+    const section=$('#favoritesSection');
+    // Observe structural changes elsewhere in the cabin, but ignore this dashboard's
+    // own render mutations to avoid a render/observer loop.
+    if(section&&window.MutationObserver){
+      const observer=new MutationObserver(changes=>{
+        if(changes.some(change=>!(mount&&(change.target===mount||mount.contains(change.target))))) schedule();
+      });
+      observer.observe(section,{childList:true,subtree:true});
+    }
+    document.addEventListener('wiki:cabin-progress-open',schedule);
+    window.addEventListener('wiki:spoiler-progress-restored',schedule);
+    document.addEventListener('click',event=>{
+      if(event.target?.closest?.('#wikiSpoilerProgressSave')) setTimeout(render,120);
+      if(event.target?.closest?.('#wikiEditorSave')) setTimeout(render,180);
+    });
+    window.addEventListener('storage',event=>{if(!event.key||event.key===PROGRESS_KEY)schedule();});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
+</script>
 <link id="wk-static-style1116-9" rel="stylesheet" href="./assets/css/v1116/wk-static-style1116-9.css" data-wk-static-css="1116" data-wk-original-no-id="1">
 <script id="wiki-achievement-medal-art-assets">window.__wikiAchievementMedalArt={"wanted1":"https://i.ibb.co/1G9sH3jB/image.png","wanted2":"https://i.ibb.co/dsTPHVrj/JB.png","wanted3":"https://i.ibb.co/3ym5DkwH/image.png","wanted4":"https://i.ibb.co/CKGfrCJh/JB.png","wanted5":"https://i.ibb.co/4wbwXQTS/image.png","wanted6":"https://i.ibb.co/pB8Q1NRv/image.png","fruit":"https://i.ibb.co/q3dftt09/fruit.png","ship":"https://i.ibb.co/XZRvBr1C/ship.png","strawhat":"https://i.ibb.co/KQXBTnZ/image.png","flag":"https://i.ibb.co/mCkKzRSK/flag.png","custom_wood":"https://i.ibb.co/QyvW43V/custom-wood.png","custom_iron":"https://i.ibb.co/cXSk1dYd/custom-iron.png","custom_gold":"https://i.ibb.co/LzPx4K1M/custom-gold.png","ship_wood":"https://i.ibb.co/ycr2JSr3/ship-wood.png","ship_copper":"https://i.ibb.co/YFbr1ck9/ship-copper.png","ship_iron":"https://i.ibb.co/hJ9XzQ2q/ship-iron.png","ship_gold":"https://i.ibb.co/KTLzHWm/ship-gold.png","ship_gemstones":"https://i.ibb.co/7tMXVNgX/ship-gemstones.png","flag_wood":"https://i.ibb.co/Zpjm9bBJ/flag-wood.png","flag_iron":"https://i.ibb.co/0R4Z7fF2/flag-iron.png","flag_gold":"https://i.ibb.co/7xPw650c/flag-gold.png",
 "fruit_red_mushroom":"https://i.ibb.co/cKkJ6wxT/fruit-red-mushroom.png",
@@ -14701,7 +15607,618 @@ function createAccentQueue1202(run, env) {
 "saga_final":"https://i.ibb.co/4wCWQNsm/image.png","manga_first":"https://i.ibb.co/hbGXKNM/image.png","manga_100":"https://i.ibb.co/7t9x1RS0/image.png","manga_250":"https://i.ibb.co/F4m66LqT/image.png","manga_500":"https://i.ibb.co/B5S7QkcL/image.png","manga_750":"https://i.ibb.co/SDrzKzf8/image.png","manga_1000":"https://i.ibb.co/wrRHSfK6/image.png","manga_1180":"https://i.ibb.co/XxSXRfsQ/image.png","anime_first":"https://i.ibb.co/XxmN5SZz/image.png","anime_100":"https://i.ibb.co/1GrRwNB4/image.png","anime_250":"https://i.ibb.co/BFDrxx8/image.png","anime_500":"https://i.ibb.co/gZ7Bt2NP/image.png","anime_750":"https://i.ibb.co/DHYGsgWy/image.png","anime_1000":"https://i.ibb.co/qFsxBywT/image.png","anime_1180":"https://i.ibb.co/QvwF47r1/image.png"};;try{window.__wikiMedalArtDefaults=Object.assign({},window.__wikiAchievementMedalArt);var __mo=JSON.parse(localStorage.getItem("onePieceWikiMedalArtV1")||"{}");if(__mo&&typeof __mo==="object")Object.keys(__mo).forEach(function(k){if(__mo[k])window.__wikiAchievementMedalArt[k]=__mo[k];});}catch(e){}</script>
 <style>#favoritesSection .achievement-card:not(.is-earned) .achievement-medal-image{filter:grayscale(1) brightness(.28) saturate(.25) drop-shadow(0 2px 3px rgba(0,0,0,.55))!important;opacity:.9}#favoritesSection .achievement-card.is-earned .achievement-medal-image{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))!important;opacity:1}#favoritesSection .achievement-medal.is-milestone .achievement-medal-image{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}#favoritesSection .achievement-medal.is-favorite-medal .achievement-medal-image{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}#favoritesSection .achievement-card:not(.is-earned) .achievement-medal.is-milestone .achievement-medal-image,#favoritesSection .achievement-card:not(.is-earned) .achievement-medal.is-favorite-medal .achievement-medal-image{filter:grayscale(1) brightness(.28) saturate(.25) drop-shadow(0 2px 3px rgba(0,0,0,.55))!important}</style>
 <script id="wk-achievement-performance1354" src="./assets/js/v1554/wk-achievement-performance.js?v=1554" data-wk-static-js="1554"></script>
-<script id="wiki-collection-arc-statistics" src="./assets/js/v1114/wiki-collection-arc-statistics.js" data-wk-static-js="1114"></script>
+<script id="wiki-collection-arc-statistics" data-wk-inline-js="1784">
+/* wk-static-js v1114: wiki-collection-arc-statistics */
+
+(function initWikiAchievements(){
+  'use strict';
+  const MEDAL_ART=window.__wikiAchievementMedalArt||{};
+  const WANTED_LEVELS=[
+    {target:1,title:'Первый плакат',tier:1},
+    {target:10,title:'Коллекционер плакатов',tier:2},
+    {target:25,title:'Охотник за головами',tier:3},
+    {target:50,title:'Опасный преступник',tier:4},
+    {target:100,title:'Угроза Мировому правительству',tier:5},
+    {target:130,title:'Самый разыскиваемый',tier:6}
+  ];
+  const cabin=document.getElementById('favoritesSection');
+  const cabinNav=cabin?.querySelector('.cabin-subnav');
+  const progressPane=document.getElementById('cabinPaneProgress');
+  // В экспортированном HTML вкладка и панель достижений уже могут быть сохранены в разметке.
+  // Не выходим из всего модуля из-за существующей вкладки: иначе не запускаются ни рендер достижений,
+  // ни редактор медалей, ни предпросмотр всех достижений при проверке спойлеров.
+  if(!cabin||!cabinNav||!progressPane)return;
+
+  const CUSTOM_KEY='onePieceWikiCustomAchievementsV1';
+  const HIDE_KEY='onePieceWikiHideEarnedAchievementsV1';
+  const existingTab=document.getElementById('cabinTabArcStats');
+  const tab=existingTab||document.createElement('button');
+  if(!existingTab){
+    tab.type='button';tab.className='cabin-subtab';tab.id='cabinTabArcStats';
+    tab.setAttribute('role','tab');tab.dataset.cabinTab='arcs';
+    tab.setAttribute('aria-controls','cabinPaneArcStats');tab.setAttribute('aria-selected','false');tab.tabIndex=-1;
+    tab.innerHTML='<span class="cabin-subtab-icon" aria-hidden="true">🏅</span><span>Достижения</span>';
+    cabinNav.querySelector('[data-cabin-tab="progress"]')?.insertAdjacentElement('afterend',tab);
+  } else {
+    tab.dataset.cabinTab='arcs';
+    tab.setAttribute('role','tab');
+    tab.setAttribute('aria-controls','cabinPaneArcStats');
+  }
+
+  const existingPane=document.getElementById('cabinPaneArcStats');
+  const pane=existingPane||document.createElement('section');
+  if(!existingPane){
+    pane.className='cabin-tab-panel cabin-arc-stats-panel';pane.id='cabinPaneArcStats';
+    pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby','cabinTabArcStats');pane.hidden=true;
+    pane.innerHTML=`
+    <div class="achievement-header"><div><h2>Доска достижений</h2><p>Собирай медали, пополняй коллекцию знаний и продвигайся по пути к Рафтелю. Достижения пересчитываются автоматически по прогрессу глав и эпизодов, доступности статей и избранному.</p></div><span class="achievement-kicker">ПУТЬ К РАФТЕЛЮ · МЕДАЛИ</span></div>
+    <div id="achievementPreviewNotice" class="achievement-preview-notice" hidden style="margin:0 0 14px;padding:12px 14px;border:1px solid #b78ae3;border-radius:12px;background:linear-gradient(110deg,#6b4a9233,#1f293755);color:#eadcff;font-size:13px;line-height:1.5"><strong>Режим предпросмотра достижений включён.</strong> Все медали временно показываются полученными, в том числе будущие уровни и скрытые достижения. Это только визуальная проверка — реальные прогресс, избранное и данные статей не изменяются.</div>
+    <div id="achievementOverview" class="achievement-overview" aria-live="polite"></div>
+    <div id="achievementFilters" class="achievement-filters" role="group" aria-label="Фильтр достижений">
+      <button type="button" class="achievement-filter" data-achievement-filter="all" aria-pressed="true">Все</button>
+      <button type="button" class="achievement-filter" data-achievement-filter="character" aria-pressed="false">👒 Персонажи</button>
+      <button type="button" class="achievement-filter" data-achievement-filter="fruit" aria-pressed="false">🍎 Плоды</button>
+      <button type="button" class="achievement-filter" data-achievement-filter="reward" aria-pressed="false">💰 Награды</button>
+      <button type="button" class="achievement-filter" data-achievement-filter="manga" aria-pressed="false">📘 Манга</button>
+      <button type="button" class="achievement-filter" data-achievement-filter="anime" aria-pressed="false">📺 Аниме</button>
+      <button type="button" class="achievement-filter" data-achievement-filter="favorites" aria-pressed="false">⭐ Избранное</button><button type="button" class="achievement-filter" data-achievement-filter="reading" aria-pressed="false">📖 Чтение</button>
+      <button type="button" class="achievement-filter" data-achievement-filter="special" aria-pressed="false">⚓ Особые</button>
+    </div>
+    <div class="achievement-tools-row"><div class="achievement-search-wrap"><input class="achievement-search" id="achievementSearch" type="search" placeholder="Найти достижение или сагу…" autocomplete="off" aria-label="Поиск достижений"></div><label class="achievement-hide-earned"><input id="achievementHideEarned" type="checkbox"><span>Скрыть полученные</span></label></div>
+    <div id="achievementSections" aria-live="polite"></div>`;
+    progressPane.insertAdjacentElement('afterend',pane);
+  }
+
+  const $=(selector,root=pane)=>root.querySelector(selector);
+  const $$=(selector,root=pane)=>Array.from(root.querySelectorAll(selector));
+  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const title=value=>String(value??'').trim();
+  const isDraft=record=>!!(record&&(record.__wikiDraft===true||String(record.__wikiDraft).toLowerCase()==='true'));
+  const getRecords=name=>{
+    try{let list=[];if(name==='character'&&typeof characters!=='undefined')list=characters;else if(name==='fruit'&&typeof fruits!=='undefined')list=fruits;else if(name==='reward'&&typeof rewards!=='undefined')list=rewards;else if(name==='useful'&&typeof usefulArticles!=='undefined')list=usefulArticles;else if(name==='story'&&typeof storyArcs!=='undefined')list=storyArcs;return Array.isArray(list)?list.filter(x=>!isDraft(x)):[];}catch(_){return[];}
+  };
+  const progressValue=()=>{const out={chapter:0,episode:0};const take=p=>{if(!p)return;out.chapter=Math.max(out.chapter,Number(p.chapter)||0);out.episode=Math.max(out.episode,Number(p.episode)||0);};try{take(window.__wikiSpoilerProgress);}catch(_){}try{take(JSON.parse(localStorage.getItem('onePieceWikiSpoilerProgressV1')||'{}'));}catch(_){}return out;};
+  // Editor spoiler-audit mode is also a visual preview mode for the achievements board.
+  // Everything is temporarily presented as earned without writing any achievement state.
+  const isAchievementPreviewMode=()=>{try{return window.__wikiAchievementPreviewMode===true||(typeof window.__wikiSpoilerAuditMode==='function'&&window.__wikiSpoilerAuditMode()===true);}catch(_){return window.__wikiAchievementPreviewMode===true;}};
+  try{if(typeof window.__wikiAchievementPreviewMode!=='boolean')window.__wikiAchievementPreviewMode=typeof window.__wikiSpoilerAuditMode==='function'&&window.__wikiSpoilerAuditMode()===true;}catch(_){}
+  const favoriteCount=()=>{try{const a=JSON.parse(localStorage.getItem('onePieceWikiFavorites')||'[]');return Array.isArray(a)?new Set(a.map(String)).size:0;}catch(_){return 0;}};
+  function readCustomAchievements(){
+    try{if(Array.isArray(window.__wikiCustomAchievements))return window.__wikiCustomAchievements;const raw=localStorage.getItem(CUSTOM_KEY);if(raw!==null){const parsed=JSON.parse(raw);if(Array.isArray(parsed)){window.__wikiCustomAchievements=parsed;return parsed;}}}catch(_){}
+    try{const backup=document.getElementById('wikiEmbeddedBackup');const data=backup?JSON.parse(backup.textContent||'{}'):{};if(Array.isArray(data.customAchievements)){window.__wikiCustomAchievements=data.customAchievements;return data.customAchievements;}}catch(_){}
+    window.__wikiCustomAchievements=[];return[];
+  }
+  function writeCustomAchievements(items){
+    const safe=Array.isArray(items)?items:[];window.__wikiCustomAchievements=safe;
+    try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(safe));}catch(_){}
+    // Keep the normal editable snapshot current, so JSON/HTML exports include medals even before the next article edit.
+    try{const raw=localStorage.getItem('onePieceWikiLocalContentV1');if(raw){const data=JSON.parse(raw);data.customAchievements=safe;data.updatedAt=new Date().toISOString();localStorage.setItem('onePieceWikiLocalContentV1',JSON.stringify(data));}}catch(_){}
+    try{document.dispatchEvent(new CustomEvent('wiki:custom-achievements-updated'));}catch(_){}
+  }
+  const locked=(record,type)=>{
+    if(!record)return false;
+    try{if(typeof window.__wikiIsSpoilerActive==='function')return !!window.__wikiIsSpoilerActive(record,type);}catch(_){}
+    const progress=progressValue();let chapterTarget=0,episodeTarget=0;
+    const numeric=value=>{const n=Number(String(value??'').trim().replace(/[^0-9]/g,''));return Number.isFinite(n)&&n>0?Math.floor(n):0;};
+    if(type==='character'){chapterTarget=numeric(record.chapter);episodeTarget=numeric(record.episode);}else if(type==='fruit'){chapterTarget=numeric(record.appearance);episodeTarget=numeric(record.episode);}else if(type==='reward'||type==='useful'){chapterTarget=numeric(record.appearance_chapter);episodeTarget=numeric(record.appearance_episode);}
+    const reached=(chapterTarget>0&&progress.chapter>=chapterTarget)||(episodeTarget>0&&progress.episode>=episodeTarget);
+    let speciallyHidden=false;try{speciallyHidden=type==='fruit'&&typeof hiddenFruitIds!=='undefined'&&hiddenFruitIds&&typeof hiddenFruitIds.has==='function'&&hiddenFruitIds.has(String(record.id||''));}catch(_){}
+    return (!!record.__wikiSpoiler||speciallyHidden)&&!reached;
+  };
+  const recordsFor={character:getRecords('character'),fruit:getRecords('fruit'),reward:getRecords('reward')};
+  const typeConfig={
+    character:{label:'Персонажи',icon:'👒',color:'#b78ae3',typeLabel:'СОБИРАТЕЛЬ КОМАНДЫ',sagaName:'Наследник Соломенной Шляпы'},
+    fruit:{label:'Плоды',icon:'🍎',color:'#e58a98',typeLabel:'ХРАНИТЕЛЬ ДЬЯВОЛЬСКИХ СИЛ',sagaName:'Коллекционер дьявольских плодов'},
+    reward:{label:'Награды',icon:'☠️',color:'#e3bc65',typeLabel:'ОХОТНИК ЗА ГОЛОВАМИ',sagaName:'Пират в розыске'}
+  };
+  const categoryMeta={
+    character:{label:'Персонажи',icon:'👒',color:'#b78ae3',section:'Особые · Персонажи'},
+    fruit:{label:'Плоды',icon:'🍎',color:'#e58a98',section:'Особые · Плоды'},
+    reward:{label:'Награды',icon:'💰',color:'#e3bc65',section:'Особые · Награды'},
+    manga:{label:'Манга',icon:'📘',color:'#72b9e4',section:'Особые главы'},
+    anime:{label:'Аниме',icon:'📺',color:'#6bbfa8',section:'Особые серии'},
+    favorites:{label:'Избранное',icon:'⭐',color:'#e3bc65',section:'Избранное'},
+    reading:{label:'Чтение',icon:'📖',color:'#7cc4e8',section:'Чтение'},
+    special:{label:'Особые',icon:'⚓',color:'#d4a84f',section:'Особые достижения'}
+  };
+  let activeFilter='all';let allAchievements=[];
+  const roman=n=>{const nums=[1000,900,500,400,100,90,50,40,10,9,5,4,1],chars=['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I'];let out='';for(let i=0;i<nums.length;i++)while(n>=nums[i]){out+=chars[i];n-=nums[i];}return out||String(n);};
+  
+  function sagaKey(value){return title(value).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').replace(/^сага\s+|\s+сага$/g,'').trim();}
+  function sagaAchievements(type){
+    // Награды больше не группируются по сагам: остаются только общие пороги количества открытых наград.
+    return [];
+  }
+  const COLLECTION_LEVELS={
+    fruit:[
+      {target:10,art:'fruit_red_mushroom',name:'Первые силы'},
+      {target:25,art:'fruit_red_banana',name:'Коллекционер плодов'},
+      {target:50,art:'fruit_purple_apple',name:'Знаток дьявольских сил'},
+      {target:80,art:'fruit_pink_dahlia',name:'Мастер плодов'},
+      {target:120,art:'fruit_flame_orange',name:'Легенда дьявольских плодов'}
+    ],
+    character:[
+      {target:25,art:'crew_wood',name:'Собиратель команды'},
+      {target:50,art:'crew_iron',name:'Вербовщик пиратов'},
+      {target:100,art:'crew_onyx',name:'Капитан большой команды'},
+      {target:200,art:'crew_gold',name:'Легенда морей'},
+      {target:300,art:'crew_gemstones',name:'Хронист мира Ван Пис'}
+    ]
+  };
+  function collectionMilestoneAchievements(type){
+    const records=recordsFor[type]||[],levels=COLLECTION_LEVELS[type]||[];
+    const current=records.filter(record=>!locked(record,type)).length;
+    const nextIndex=levels.findIndex(level=>level.target>current);
+    const visibleCount=isAchievementPreviewMode()?levels.length:(nextIndex<0?levels.length:nextIndex+1);
+    const cfg=typeConfig[type],noun=n=>type==='fruit'?ruPlural(n,'плод','плода','плодов'):ruPlural(n,'персонаж','персонажа','персонажей');
+    return levels.slice(0,visibleCount).map((level,index)=>{
+      const done=current>=level.target;
+      return {
+        id:`collection:${type}:${level.target}`,category:type,filter:type,
+        section:type==='fruit'?'Коллекция плодов':'Коллекция персонажей',
+        sortName:String(level.target).padStart(7,'0'),title:`Открыто ${level.target} ${noun(level.target)}`,
+        subtitle:`Открой ${level.target} ${noun(level.target)} в энциклопедии`,
+        typeLabel:`${cfg.typeLabel} · УРОВЕНЬ ${roman(index+1)}`,
+        icon:'',color:cfg.color,done,progress:Math.min(current,level.target),total:level.target,
+        progressLabel:`${current.toLocaleString('ru-RU')} / ${level.target.toLocaleString('ru-RU')}`,
+        description:done?'Порог коллекции достигнут.':`До следующей медали осталось ${Math.max(0,level.target-current).toLocaleString('ru-RU')}.`,
+        search:`открыто ${noun(level.target)} ${noun(5)} коллекция ${level.target} ${level.name}`,family:'collection',medalTier:index+1,medalArt:level.art
+      };
+    });
+  }
+  function deckCollectionAchievements(){
+    let pr=[];try{pr=(window.__wkDeckProgress&&window.__wkDeckProgress())||[];}catch(e){}
+    if(!pr.length)return [];
+    const META={'':{n:'Основная',t:'Собери всю основную коллекцию колоды',c:'#d4a84f',m:'wood'},holo:{n:'Голографическая',t:'Собери всю голографическую коллекцию колоды',c:'#7ad0ff',m:'iron'},gold:{n:'Пламенная',t:'Собери всю пламенную коллекцию колоды',c:'#ff7a1a',m:'gold'},neg:{n:'Негативная',t:'Собери всю негативную коллекцию колоды',c:'#cfcfd8',m:'iron'}};
+    const mk=(id,sort,title,sub,label,color,material,have,total,desc)=>({id:`deck:${id}`,category:'special',filter:'special',section:'Колода карточек',sortName:sort,title,subtitle:sub,typeLabel:label,icon:'',color,material,done:total>0&&have>=total,progress:Math.min(have,total),total:Math.max(total,1),progressLabel:`${have.toLocaleString('ru-RU')} / ${total.toLocaleString('ru-RU')}`,description:total>0&&have>=total?desc:`Осталось собрать: ${Math.max(0,total-have).toLocaleString('ru-RU')}.`,search:`колода карточки коллекция ${title}`,alwaysVisible:true,family:'deck'});
+    const items=pr.map((x,i)=>{const m=META[x.v]||META[''];return mk(x.v||'base',String(i).padStart(2,'0'),`Закрыть коллекцию «${m.n}»`,m.t,'КОЛОДА · КОЛЛЕКЦИЯ',m.c,m.m,x.have,x.total,`Коллекция «${m.n}» закрыта полностью.`);});
+    const th=pr.reduce((a,x)=>a+x.have,0),tt=pr.reduce((a,x)=>a+x.total,0);
+    items.push(mk('all','99','Хозяин колоды','Закрой все четыре коллекции: основную, голографическую, пламенную и негативную','КОЛОДА · ВЕРШИНА','#b78ae3','gold',th,tt,'Все коллекции колоды закрыты.'));
+    return items;
+  }
+  /* Достижения про белли и колоду: траты, доходы, наборы, покупки, переработки, ежедневные награды */
+  /* Достижения верфи: данные приходят из модуля Колоды */
+  function shipAchievements(all){
+    let l=[];try{l=(window.__wkShipAch&&window.__wkShipAch(all===true))||[];}catch(e){return [];}
+    const fm=n=>Number(n).toLocaleString('ru-RU'),preview=all===true||isAchievementPreviewMode();
+    return l.map(a=>{const done=preview||!!a.done,have=preview?a.total:a.have;return{id:`ship:${a.k}`,category:'special',filter:'special',section:'Верфь',sortName:`ship${String(a.i).padStart(2,'0')}`,title:a.title,subtitle:a.sub,typeLabel:a.label,icon:'',color:a.color,material:a.material,done,progress:have,total:a.total,progressLabel:`${fm(have)} / ${fm(a.total)}`,description:done?`${a.sub}: готово. Титул «${a.title}» доступен в Колоде.`:`${a.sub}. Сейчас: ${fm(have)} из ${fm(a.total)}.`,search:`верфь корабль ${a.title}`,alwaysVisible:true,family:'ship'};});
+  }
+  function economyAchievements(all){
+    if(!window.__wkDeckStats)return [];
+    let s={};try{s=window.__wkDeckStats()||{};}catch(e){return [];}
+    const fm=n=>Number(n).toLocaleString('ru-RU');
+    let qz={};try{qz=(window.__wikiQuizSummary&&window.__wikiQuizSummary(localStorage.getItem('onePieceWikiQuizV1')||'{}'))||{};}catch(e){}
+    const G=[
+      {k:'spent',v:s.spent,label:'ЛАВКА · ТРАТЫ',color:'#e0a93b',lv:[[5000,'Мелкий торговец'],[25000,'Завсегдатай лавки'],[100000,'Купец Гранд-Лайна'],[250000,'Золотой покупатель'],[500000,'Богач Нового Мира']],sub:n=>`Потратить в лавке ${fm(n)} белли`,unit:'белли'},
+      {k:'earned',v:s.earned,label:'БЕЛЛИ · ДОХОД',color:'#7bc67e',lv:[[10000,'Первая добыча'],[50000,'Сборщик белли'],[150000,'Казначей экипажа'],[400000,'Хранитель сокровищ'],[1000000,'Король белли']],sub:n=>`Получить ${fm(n)} белли: опросы, продажи, награды и проценты`,unit:'белли'},
+      {k:'packs',v:s.packs,label:'КОЛОДА · НАБОРЫ',color:'#7ab8ff',lv:[[5,'Первая распаковка'],[25,'Любопытный вскрыватель'],[75,'Мастер конвертов'],[150,'Лавина наборов'],[300,'Бессменный вскрыватель']],sub:n=>`Открыть наборов: ${fm(n)}`,unit:''},
+      {k:'bought',v:s.bought,label:'ЛАВКА · ПОКУПКИ',color:'#d98ad9',lv:[[1,'Первый заказ'],[5,'Постоянный клиент'],[15,'Любимец торговцев'],[40,'Оптовик'],[100,'Скупщик Лог Поза']],sub:n=>`Совершить покупок в лавке: ${fm(n)}`,unit:''},
+      {k:'crafted',v:s.crafted,label:'КОЛОДА · ПЕРЕРАБОТКА',color:'#ff9a5a',lv:[[3,'Начинающий кузнец'],[10,'Алхимик повторок'],[30,'Мастер переплавки'],[75,'Кузнец судьбы'],[150,'Хранитель печи']],sub:n=>`Переработать карточки: ${fm(n)} раз`,unit:''},
+      {k:'daily',v:s.daily,label:'ВХОД · НАГРАДЫ',color:'#5fd0c0',lv:[[3,'Первые три дня'],[7,'Неделя на борту'],[14,'Две недели в море'],[28,'Полный круг'],[60,'Верный экипаж']],sub:n=>`Собрать ежедневных наград: ${fm(n)}`,unit:''},
+      {k:'qok',sec:'Опросы',v:qz.correct,label:'ОПРОСЫ · ВЕРНЫЕ ОТВЕТЫ',color:'#6aa9ff',lv:[[25,'Первые верные ответы'],[100,'Знаток Гранд-Лайна'],[300,'Эрудит Ван Пис'],[750,'Живая энциклопедия'],[1500,'Всезнающий Робин']],sub:n=>`Дать верных ответов в опросах: ${fm(n)}`},
+      {k:'qrun',sec:'Опросы',v:qz.streak,label:'ОПРОСЫ · СЕРИЯ ПОБЕД',color:'#ff7f6e',mats:['iron','iron','gold'],lv:[[15,'Горячая серия'],[30,'Непробиваемый ум'],[50,'Безупречный навигатор']],sub:n=>`Верных ответов подряд в опросах: ${fm(n)}`}
+    ];
+    const items=[],mats=['wood','wood','iron','iron','gold'],preview=all===true||isAchievementPreviewMode();
+    G.forEach(g=>{
+      const cur=Number(g.v)||0;let count=preview?g.lv.length:1;
+      while(count<g.lv.length&&cur>=g.lv[count-1][0])count++;
+      for(let i=0;i<count;i++){
+        const t=g.lv[i][0],name=g.lv[i][1],done=cur>=t,shown=Math.min(cur,t);
+        items.push({id:`eco:${g.k}:${i+1}`,category:'special',filter:'special',section:g.sec||'Лавка и колода',sortName:`${g.k}${i+1}`,title:name,subtitle:g.sub(t),typeLabel:g.label,icon:'',color:g.color,material:(g.mats||mats)[i],done,progress:shown,total:t,progressLabel:`${fm(shown)} / ${fm(t)}`,description:done?`${g.sub(t)}: готово. Титул «${name}» доступен в Колоде.`:`Осталось: ${fm(Math.max(0,t-cur))}.`,search:`лавка колода белли опросы ${g.k} ${name}`,alwaysVisible:true,family:'eco'});
+      }
+    });
+    return items;
+  }
+  let achDeckT=0;window.addEventListener('wk-deck-changed',()=>{clearTimeout(achDeckT);achDeckT=setTimeout(()=>{try{if(typeof render==='function')render();}catch(e){}},600);});
+  function numberList(value){
+    const matches=String(value||'').match(/\d+/g)||[];
+    return matches.map(Number).filter(n=>Number.isFinite(n)&&n>0);
+  }
+  function sagaBounds(sagaName){
+    const isFlagged=value=>value===true||value===1||String(value).toLowerCase()==='true'||String(value)==='1';
+    const records=getRecords('story').filter(record=>sagaKey(record.saga||record.saga_anime)===sagaKey(sagaName))
+      .filter(record=>!isFlagged(record.filler)&&!isFlagged(record.movie));
+    const values=field=>records.flatMap(record=>numberList(record[field]));
+    const chapterNumbers=values('chapters'),episodeNumbers=values('episodes');
+    // Канонические границы саг — запасной вариант, если в данных у саги другое название
+    // или её арки ещё не загружены. Без этого медали саги просто пропадали с доски.
+    const fallback=SAGA_FALLBACK_BOUNDS[sagaKey(sagaName)]||{};
+    return {
+      startChapter:chapterNumbers.length?Math.min(...chapterNumbers):(fallback.startChapter||0),
+      endChapter:chapterNumbers.length?Math.max(...chapterNumbers):(fallback.endChapter||0),
+      startEpisode:episodeNumbers.length?Math.min(...episodeNumbers):(fallback.startEpisode||0),
+      endEpisode:episodeNumbers.length?Math.max(...episodeNumbers):(fallback.endEpisode||0)
+    };
+  }
+  const SAGA_FALLBACK_BOUNDS=(()=>{
+    const raw={
+      'Ист-Блю':[1,100,1,53],'Алабаста':[101,217,62,130],'Небесный Остров':[218,302,144,195],'Water 7':[303,441,207,325],
+      'Триллер Барк':[442,489,337,381],'Великая Война':[490,597,385,516],'Остров Рыболюдей':[598,653,517,574],'Дресс Роза':[654,801,579,746],
+      'Пирожный Остров':[802,908,751,889],'Страна Вано':[909,1057,890,1085],'Финальная':[1058,0,1086,0]
+    };
+    const out={};Object.keys(raw).forEach(name=>{const v=raw[name];out[sagaKey(name)]={startChapter:v[0],endChapter:v[1],startEpisode:v[2],endEpisode:v[3]};});
+    return out;
+  })();
+  function sagaTrackProgress(current,start,end){
+    if(!start||!end||current<start)return 0;
+    const total=end-start+1;
+    return Math.max(0,Math.min(1,(current-start+1)/total));
+  }
+  function sagaTrackLabel(current,start,end,label){
+    if(!start||!end)return '';
+    const shown=current<start?0:Math.min(current-start+1,end-start+1);
+    return `${label}: ${shown.toLocaleString('ru-RU')} / ${(end-start+1).toLocaleString('ru-RU')}`;
+  }
+  const SAGA_MEDALS=[
+    {name:'Ист-Блю',art:'saga_east_blue',key:'east_blue'},
+    {name:'Алабаста',art:'saga_alabasta',key:'alabasta'},
+    {name:'Небесный Остров',art:'saga_sky_island',key:'sky_island'},
+    {name:'Water 7',art:'saga_water7',key:'water7'},
+    {name:'Триллер Барк',art:'saga_thriller_bark',key:'thriller_bark'},
+    {name:'Великая война',dataName:'Великая Война',art:'saga_great_war',key:'great_war'},
+    {name:'Остров Рыболюдей',art:'saga_fishman_island',key:'fishman_island'},
+    {name:'Дресс Роза',art:'saga_dressrosa',key:'dressrosa'},
+    {name:'Пирожный Остров',art:'saga_whole_cake',key:'whole_cake'},
+    {name:'Страна Вано',art:'saga_wano',key:'wano'}
+  ];
+  function storySagaAchievements(progress){
+    const items=[];
+    SAGA_MEDALS.forEach(saga=>{
+      const bounds=sagaBounds(saga.dataName||saga.name);
+      if(!bounds.endChapter&&!bounds.endEpisode&&!isAchievementPreviewMode())return;
+      const chapterRatio=sagaTrackProgress(progress.chapter,bounds.startChapter,bounds.endChapter);
+      const episodeRatio=sagaTrackProgress(progress.episode,bounds.startEpisode,bounds.endEpisode);
+      const ratio=Math.max(chapterRatio,episodeRatio);
+      const done=(bounds.endChapter>0&&progress.chapter>=bounds.endChapter)||(bounds.endEpisode>0&&progress.episode>=bounds.endEpisode);
+      const useManga=chapterRatio>=episodeRatio&&bounds.endChapter>0;
+      const route=useManga?'Манга':'Аниме';
+      const trackLabel=useManga?sagaTrackLabel(progress.chapter,bounds.startChapter,bounds.endChapter,route):sagaTrackLabel(progress.episode,bounds.startEpisode,bounds.endEpisode,route);
+      items.push({id:`saga-complete:${saga.key}`,alwaysVisible:true,category:'special',filter:'special',section:'Завершение саг',sortName:String(SAGA_MEDALS.indexOf(saga)).padStart(2,'0'),title:`Завершить сагу «${saga.name}»`,subtitle:`Пройди сагу «${saga.name}» до конца в манге или аниме`,typeLabel:'ПУТЬ К РАФТЕЛЮ · САГА',icon:'',color:'#d4a84f',done,progress:Math.round(ratio*100),total:100,progressLabel:trackLabel,description:done?`Сага «${saga.name}» завершена по ${useManga?'манге':'аниме'}.`:`Конец саги: глава ${bounds.endChapter||'—'} или эпизод ${bounds.endEpisode||'—'}.`,search:`завершить сагу ${saga.name} ${bounds.endChapter} ${bounds.endEpisode}`,family:'saga-complete',medalArt:saga.art});
+    });
+    const finalBounds=sagaBounds('Финальная');
+    if(finalBounds.startChapter||finalBounds.startEpisode||isAchievementPreviewMode()){
+      const chapterRatio=finalBounds.startChapter?Math.min(progress.chapter/finalBounds.startChapter,1):0;
+      const episodeRatio=finalBounds.startEpisode?Math.min(progress.episode/finalBounds.startEpisode,1):0;
+      const ratio=Math.max(chapterRatio,episodeRatio);
+      const done=(finalBounds.startChapter>0&&progress.chapter>=finalBounds.startChapter)||(finalBounds.startEpisode>0&&progress.episode>=finalBounds.startEpisode);
+      const useManga=chapterRatio>=episodeRatio&&finalBounds.startChapter>0;
+      const current=useManga?progress.chapter:progress.episode,target=useManga?finalBounds.startChapter:finalBounds.startEpisode;
+      // Медаль видна всегда: до начала Финальной саги показывается прогресс к ней.
+      items.push({id:'saga-start:final',alwaysVisible:true,category:'special',filter:'special',section:'Завершение саг',sortName:'99',title:'Начать сагу «Финальная»',subtitle:`Достигни главы ${finalBounds.startChapter||'—'} или эпизода ${finalBounds.startEpisode||'—'}`,typeLabel:'ПУТЬ К РАФТЕЛЮ · НОВЫЙ ЭТАП',icon:'',color:'#d4a84f',done,progress:done?100:Math.round(ratio*100),total:100,progressLabel:`${useManga?'Манга':'Аниме'}: ${Math.min(current,target).toLocaleString('ru-RU')} / ${target.toLocaleString('ru-RU')}`,description:done?'Финальная сага начата.':`Начало саги: глава ${finalBounds.startChapter||'—'} или эпизод ${finalBounds.startEpisode||'—'}.`,search:`начать сагу финальная egghead ${finalBounds.startChapter} ${finalBounds.startEpisode}`,family:'saga-start',medalArt:'saga_final'});
+    }
+    return items;
+  }
+  function wantedMilestoneAchievements(){
+    const records=recordsFor.reward||[];
+    const current=records.filter(record=>!locked(record,'reward')).length;
+    const nextIndex=WANTED_LEVELS.findIndex(level=>level.target>current);
+    return WANTED_LEVELS.map((level,index)=>{
+      const done=current>=level.target;
+      const progress=Math.min(current,level.target);
+      const art=`wanted${level.tier}`;
+      return {id:`wanted:${level.target}`,category:'reward',filter:'reward',section:'Плакаты WANTED',sortName:String(level.target).padStart(7,'0'),title:level.title,subtitle:`Открой ${level.target.toLocaleString('ru-RU')} ${level.target===1?'плакат с наградой':'плакатов с наградами'}`,typeLabel:`ОХОТНИК ЗА ГОЛОВАМИ · УРОВЕНЬ ${index+1}`,icon:'☠️',color:['#a8804c','#9e793e','#7fb3d1','#c96b6b','#e2b85b','#f2d889'][level.tier-1],done,progress,total:level.target,progressLabel:`${current.toLocaleString('ru-RU')} / ${level.target.toLocaleString('ru-RU')}`,description:done?'Плакат получен в коллекцию.':`Следующая цель — ${level.target.toLocaleString('ru-RU')} доступных наград.`,search:`${level.title} wanted награды плакат ${level.target}`,family:'wanted',isWantedLevel:true,medalArt:art,publicVisible:isAchievementPreviewMode()||done||index===nextIndex};
+    });
+  }
+  function milestoneAchievements(kind,current){
+    const isManga=kind==='manga',items=[],emoji=isManga?'📘':'📺',color=isManga?'#72b9e4':'#6bbfa8';
+    // Milestone thresholds use clear, memorable numbers, with the final level at the supplied current total.
+    const levels=isManga?[
+      {target:1,tier:1,name:'Первый шаг',art:'manga_first'},
+      {target:100,tier:2,name:'Сто глав',art:'manga_100'},
+      {target:250,tier:3,name:'250 глав',art:'manga_250'},
+      {target:500,tier:4,name:'500 глав',art:'manga_500'},
+      {target:750,tier:5,name:'750 глав',art:'manga_750'},
+      {target:1000,tier:6,name:'1000 глав',art:'manga_1000'},
+      {target:1180,tier:7,name:'1180 глав',art:'manga_1180'}
+    ]:[
+      {target:1,tier:1,name:'Первая серия',art:'anime_first'},
+      {target:100,tier:2,name:'Сто серий',art:'anime_100'},
+      {target:250,tier:3,name:'250 серий',art:'anime_250'},
+      {target:500,tier:4,name:'500 серий',art:'anime_500'},
+      {target:750,tier:5,name:'750 серий',art:'anime_750'},
+      {target:1000,tier:6,name:'1000 серий',art:'anime_1000'},
+      {target:1180,tier:7,name:'1180 серий',art:'anime_1180'}
+    ];
+    // Show all completed levels and just the next level; untouched future medals stay hidden.
+    let count=isAchievementPreviewMode()?levels.length:1;
+    while(count<levels.length&&current>=levels[count-1].target)count++;
+    for(let index=0;index<count;index++){
+      const level=levels[index],target=level.target,done=current>=target,shown=Math.min(current,target),tier=level.tier;
+      const achievementTitle=isManga?`Летописец Гранд-Лайна ${roman(index+1)}`:`Покоритель Гранд-Лайна ${roman(index+1)}`;
+      items.push({id:`milestone:${kind}:${target}`,category:kind,filter:kind,section:isManga?'Юбилейные главы':'Юбилейные серии',sortName:String(target).padStart(7,'0'),title:achievementTitle,subtitle:target===1?(isManga?'Прочитай первую главу манги':'Посмотри первую серию аниме'):`${isManga?'Прочитай':'Посмотри'} ${isManga?'главу':'серию'} ${target}`,typeLabel:`${isManga?'ПУТЬ ЧИТАТЕЛЯ':'ПУТЬ ЗРИТЕЛЯ'} · ${level.name.toUpperCase()}`,icon:emoji,color,done,progress:shown,total:target,progressLabel:`${Math.floor(shown)} / ${target}`,description:done?(target===1?(isManga?'Первая глава прочитана.':'Первая серия просмотрена.'):`${isManga?'Глава':'Серия'} ${target} достигнута.`):`Следующая цель — ${target}.`,search:`${achievementTitle} ${target} ${isManga?'глава манга':'серия эпизод аниме'}`,medalTier:tier,medalArt:level.art});
+    }
+    return items;
+  }
+
+  // Просмотренные статьи: уникальные «тип:id», которые человек открывал.
+  const VIEW_LEVELS=[
+    {target:10,name:'Юнга-книгочей',art:'views_1',material:'ДЕРЕВО'},
+    {target:50,name:'Штурман знаний',art:'views_2',material:'МЕДЬ'},
+    {target:100,name:'Корабельный летописец',art:'views_3',material:'ЖЕЛЕЗО'},
+    {target:250,name:'Учёный Охары',art:'views_4',material:'ЗОЛОТО'},
+    {target:500,name:'Хранитель Понеглифов',art:'views_5',material:'САМОЦВЕТЫ'}
+  ];
+  const FAVORITE_LEVELS=[
+    {target:5,name:'Кладовая Усоппа',art:'flag_wood',material:'ДЕРЕВО'},
+    {target:25,name:'Библиотека Охары',art:'flag_iron',material:'ЖЕЛЕЗО'},
+    {target:100,name:'Сокровище Рафтеля',art:'flag_gold',material:'ЗОЛОТО'}
+  ];
+  (function(){const fb={views_1:'ship_wood',views_2:'ship_copper',views_3:'ship_iron',views_4:'ship_gold',views_5:'ship_gemstones'};const d=window.__wikiMedalArtDefaults||(window.__wikiMedalArtDefaults={});Object.keys(fb).forEach(k=>{if(!d[k])d[k]=MEDAL_ART[fb[k]]||'';if(!MEDAL_ART[k])MEDAL_ART[k]=d[k];});})();
+  const viewedCount=()=>{try{const a=JSON.parse(localStorage.getItem('onePieceWikiViewedV1')||'[]');return Array.isArray(a)?new Set(a.map(String)).size:0;}catch(_){return 0;}};
+  function viewAchievements(){
+    const current=viewedCount(),levels=VIEW_LEVELS;
+    const nextIndex=levels.findIndex(l=>l.target>current),count=isAchievementPreviewMode()?levels.length:(nextIndex<0?levels.length:nextIndex+1);
+    const word=n=>(window.ruPlural?window.ruPlural(n,'статью','статьи','статей'):'статей');
+    return levels.slice(0,count).map((l,index)=>({id:`views:${l.target}`,category:'reading',filter:'reading',section:'Чтение',sortName:String(l.target).padStart(7,'0'),title:l.name,subtitle:`Открой ${l.target} разных статей`,typeLabel:`ЧИТАТЕЛЬ ВИКИ · ${l.material}`,icon:'',color:'#7cc4e8',done:current>=l.target,progress:Math.min(current,l.target),total:l.target,progressLabel:`${Math.min(current,l.target)} / ${l.target}`,description:current>=l.target?'Цель выполнена.':`Прочитано ${current} ${word(current)} из ${l.target}.`,search:`чтение статьи просмотр ${l.target} ${l.name}`,medalTier:index+1,medalArt:l.art}));
+  }
+  function favoriteAchievements(){
+    const current=favoriteCount(),levels=[5,25,100],names=['Кладовая Усоппа','Библиотека Охары','Сокровище Рафтеля'],arts=['flag_wood','flag_iron','flag_gold'],materials=['ДЕРЕВО','ЖЕЛЕЗО','ЗОЛОТО'];
+    const nextIndex=levels.findIndex(n=>n>current),count=isAchievementPreviewMode()?levels.length:(nextIndex<0?levels.length:nextIndex+1);
+    return levels.slice(0,count).map((target,index)=>({id:`favorites:${target}`,category:'favorites',filter:'favorites',section:'Избранное',sortName:String(target).padStart(7,'0'),title:names[index],subtitle:`Добавь ${target} ${target===1?'статью':'статей'} в избранное`,typeLabel:`СОКРОВИЩНИЦА ЗНАНИЙ · ${materials[index]}`,icon:'',color:'#e3bc65',done:current>=target,progress:Math.min(current,target),total:target,progressLabel:`${Math.min(current,target)} / ${target}`,description:current>=target?'Цель выполнена.':`В избранном ${current} ${current===1?'статья':'статей'}.`,search:`избранное коллекция ${target}`,medalTier:index+1,medalArt:arts[index]}));
+  }
+
+  function customAchievementItems(p){
+    return readCustomAchievements().filter(a=>a&&typeof a==='object'&&String(a.title||'').trim()).map(a=>{
+      const category=categoryMeta[a.category]?a.category:'special';
+      const condition=a.conditionType==='episode'?'episode':'chapter';
+      const target=Math.max(1,Math.floor(Number(a.target)||1));
+      const current=condition==='episode'?p.episode:p.chapter;
+      const done=current>=target,meta=categoryMeta[category],material=['wood','iron','gold'].includes(a.material)?a.material:'wood';
+      return{id:`custom:${String(a.id||'')}`,category,filter:category,section:meta.section,sortName:String(a.title||''),title:String(a.title),subtitle:String(a.description||'').trim()||`${condition==='chapter'?'Дойди до главы':'Дойди до эпизода'} ${target}`,typeLabel:`${meta.label.toUpperCase()} · ${condition==='chapter'?'ГЛАВА МАНГИ':'ЭПИЗОД АНИМЕ'}`,icon:String(a.icon||meta.icon),color:/^#[0-9a-f]{6}$/i.test(String(a.color||''))?a.color:meta.color,material,done,progress:Math.min(current,target),total:target,progressLabel:`${Math.floor(current)} / ${target}`,description:done?`Условие выполнено: ${condition==='chapter'?'глава':'эпизод'} ${target}.`:`Откроется на ${condition==='chapter'?'главе':'эпизоде'} ${target}.`,search:`${a.title} ${a.description||''} ${meta.label} ${condition} ${target}`,condition,target};
+    });
+  }
+  function allBuild(){
+    recordsFor.character=getRecords('character');recordsFor.fruit=getRecords('fruit');recordsFor.reward=getRecords('reward');
+    const p=progressValue();
+    const groups=[...sagaAchievements('reward')];
+    const collections=[...collectionMilestoneAchievements('character'),...collectionMilestoneAchievements('fruit'),...deckCollectionAchievements(),...economyAchievements(),...shipAchievements()];
+    const sagas=storySagaAchievements(p);
+    const wanted=wantedMilestoneAchievements();
+    const milestones=[...milestoneAchievements('manga',p.chapter),...milestoneAchievements('anime',p.episode)];
+    const favs=[...favoriteAchievements(),...viewAchievements()],custom=customAchievementItems(p);
+    allAchievements=[...collections,...sagas,...groups,...wanted,...milestones,...favs,...custom];
+    const previewMode=isAchievementPreviewMode();
+    if(previewMode){
+      allAchievements=allAchievements.map(item=>{
+        const total=Math.max(1,Number(item.total)||Number(item.progress)||1);
+        return {...item,done:true,publicVisible:true,progress:total,total,
+          progressLabel:`${total.toLocaleString('ru-RU')} / ${total.toLocaleString('ru-RU')}`,
+          description:'Получено в режиме проверки. Это временный предпросмотр — прогресс достижений не сохранён.'};
+      });
+    }
+    return{p,groups,collections,sagas,wanted,milestones,favs,custom,previewMode};
+  }
+  /* Список достижений для наград белли: только настоящие (не режим предпросмотра) */
+  /* Титулы: красивые названия без спойлеров. Сюжетные арки по имени не называем. */
+  const TTL_SAGA={east_blue:'Покинувший родное море',alabasta:'Странник Гранд-Лайна',sky_island:'Бывалый мореход',water7:'Штурман дальних вод',thriller_bark:'Закалённый пират',great_war:'Ветеран штормов',fishman_island:'Морской волк',dressrosa:'Гроза морей',whole_cake:'Легенда горизонта',wano:'Эпический мореход'};
+  const TTL_DECK={base:'Хранитель колоды',holo:'Сияющий коллекционер',gold:'Огненный коллекционер',neg:'Коллекционер теней',all:'Хозяин колоды'};
+  /* v536: титулы — звания для человека: без названий предметов и римских цифр */
+  const TTL_FIX={'Кладовая Усоппа':'Собиратель закладок','Библиотека Охары':'Хранитель закладок','Сокровище Рафтеля':'Смотритель библиотеки','Первые силы':'Вкусивший плод','Коллекционер плодов':'Охотник за плодами','Первый плакат':'Следопыт розыска','Первая добыча':'Добытчик','Первая распаковка':'Распаковщик','Первый заказ':'Новый клиент','Первые три дня':'Новичок на борту','Лавина наборов':'Повелитель наборов','Неделя на борту':'Бывалый юнга','Две недели в море':'Морской странник','Полный круг':'Завсегдатай палубы','Верный экипаж':'Верный член экипажа'};
+  ['Юнга-читатель','Читатель-матрос','Читатель-штурман','Летописец Гранд-Лайна','Хранитель страниц','Мудрец Охары','Хранитель всех глав'].forEach((n,i)=>{TTL_FIX['Летописец Гранд-Лайна '+['I','II','III','IV','V','VI','VII'][i]]=n;});
+  ['Юнга-зритель','Зритель-матрос','Зритель-штурман','Покоритель Гранд-Лайна','Хранитель эпизодов','Ветеран экрана','Хранитель всех серий'].forEach((n,i)=>{TTL_FIX['Покоритель Гранд-Лайна '+['I','II','III','IV','V','VI','VII'][i]]=n;});
+  window.__wkTtlFix=function(s){s=String(s||'');return TTL_FIX[s]||s;};
+  /* v536: титулы по статусам из фильтра Персонажей. Открываются, когда человек увидел статус в деле: прочитал статьи нескольких персонажей с ним (3, а если таких меньше, то всех) */
+  window.__wkTitleExtra=function(){
+    try{
+      const ch=(typeof characters!=='undefined'&&Array.isArray(characters))?characters:[];
+      let seen=[];try{seen=JSON.parse(localStorage.getItem('onePieceWikiViewedV1')||'[]');}catch(_){}
+      const viewed=new Set((Array.isArray(seen)?seen:[]).map(String));
+      const by={};
+      ch.forEach(c=>{String(c.status||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>{(by[s]=by[s]||[]).push(String(c.id));});});
+      return Object.keys(by).map(s=>{const ids=by[s],need=Math.min(3,ids.length),have=ids.filter(i=>viewed.has('character:'+i)).length;return{id:'ttl-status:'+s,done:have>=need,total:need,have:have,cat:'status',tier:0,title:s,tt:s.slice(0,60),ak:'',n:ids.length};}).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n);
+    }catch(e){return [];}
+  };
+  function ttlName(a){
+    const id=String(a.id||''),p=id.split(':');
+    try{
+      if(p[0]==='collection'){const l=(COLLECTION_LEVELS[p[1]]||[]).find(x=>String(x.target)===p[2]);if(l&&l.name)return l.name;}
+      if(p[0]==='deck'&&TTL_DECK[p[1]||'base'])return TTL_DECK[p[1]||'base'];
+      if(p[0]==='saga-complete'&&TTL_SAGA[p[1]])return TTL_SAGA[p[1]];
+      if(id==='saga-start:final')return 'Идущий до конца';
+    }catch(e){}
+    return window.__wkTtlFix(String(a.title||''));
+  }
+
+  window.__wkAchList=function(){try{const d=allBuild();if(d.previewMode)return null;return allAchievements.map(a=>({id:String(a.id),done:!!a.done,total:Number(a.total)||0,cat:String(a.category||''),tier:Number(a.medalTier)||0,title:String(a.title||''),tt:ttlName(a).slice(0,60),ak:(function(){try{return String(artKey(a)||'');}catch(e){return '';}})()}));}catch(e){return null;}};
+  window.__wkAchArt=function(k){try{return MEDAL_ART[k]||'';}catch(e){return '';}};
+  function artKey(item){
+    if(String(item.id||'').indexOf('custom:')===0){const cid=String(item.id).slice(7);const src=readCustomAchievements().find(a=>String(a.id)===cid);if(src&&src.image){const k='customimg:'+cid;MEDAL_ART[k]=src.image;return k;}}
+    if(/^(deck|eco|ship):/.test(String(item.id||''))&&MEDAL_ART['ach:'+item.id])return 'ach:'+item.id;
+    if(item.material&&['wood','iron','gold'].includes(item.material))return `custom_${item.material}`;
+    if(item.medalArt&&MEDAL_ART[item.medalArt])return item.medalArt;
+    if(item.isWantedLevel&&item.medalArt)return item.medalArt;
+    const category=item.category;
+    if(category==='character')return 'strawhat';
+    if(category==='fruit')return 'fruit';
+    if(category==='reward'){
+      const ratio=item.total>0?item.progress/item.total:0;
+      return `wanted${Math.max(1,Math.min(5,Math.ceil(ratio*5)))}`;
+    }
+    if(category==='manga'||category==='anime')return 'ship';
+    if(category==='favorites')return 'flag';
+    return 'custom_wood';
+  }
+  function attachArtImages(root){
+    (root||document).querySelectorAll('[data-medal-art-key]').forEach(node=>{
+      const key=node.getAttribute('data-medal-art-key'),img=node.querySelector('img');
+      if(img&&MEDAL_ART[key]&&img.dataset.artLoaded!==key){img.src=MEDAL_ART[key];img.dataset.artLoaded=key;}
+    });
+  }
+  function medal(item){
+    const key=artKey(item),wanted=key.startsWith('wanted'),tier=Number(item.medalTier)||0;
+    return `<div class="achievement-medal ${wanted?'is-wanted':''} ${item.category==='manga'||item.category==='anime'?'is-milestone':''} ${item.category==='favorites'?'is-favorite-medal':''} ${wanted&&!item.done?'is-wanted-locked':''}" data-medal-art-key="${key}" data-medal-tier="${tier}" role="button" tabindex="0" aria-label="Открыть изображение медали: ${escape(item.title)}" style="--achievement-color:${item.color}"><img class="achievement-medal-image" alt="">${wanted&&item.done?'<span class="achievement-wanted-label">WANTED</span><span class="achievement-wanted-subtitle">DEAD OR ALIVE</span>':''}${item.isWantedLevel&&item.done?`<span class="achievement-wanted-level">${WANTED_LEVELS.findIndex(x=>x.target===item.total)+1}</span>`:''}</div>`;
+  }
+  function card(item){
+    const pct=item.total>0?Math.max(0,Math.min(100,item.progress/item.total*100)):0;
+    return `<article class="achievement-card ${item.done?'is-earned':''}" style="--achievement-color:${item.color}" data-achievement-card="${escape(item.id)}" data-achievement-filter-value="${escape(item.filter)}" data-achievement-earned="${item.done?'true':'false'}" data-achievement-search="${escape(`${item.title} ${item.subtitle} ${item.section} ${item.search||''}`.toLocaleLowerCase('ru'))}">
+      ${medal(item)}<div class="achievement-copy"><div class="achievement-type">${escape(item.typeLabel)}</div><h4 class="achievement-title">${escape(item.title)}</h4><p class="achievement-desc">${escape(item.subtitle)}</p>
+      <div class="achievement-progress-top"><span>Прогресс</span><strong>${escape(plabel(item))}</strong></div><div class="achievement-progress-track" role="progressbar" aria-label="${escape(item.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><div class="achievement-progress-fill" style="width:${pct.toFixed(2)}%"></div></div>
+      <div class="achievement-status">${item.done?'Получено':'В процессе'}</div></div></article>`;
+  }
+  function plabel(item){const l=String(item.progressLabel||'');if(!item.done)return l;const m=l.match(/^\d[\d\s\u00a0.,]*?\s*\/\s*(\d[\d\s\u00a0.,]*)$/);return m?m[1]+' / '+m[1]:l;}
+  function render(){return window.__wkLazy?window.__wkLazy('cabinPaneArcStats',renderNow):renderNow();}
+  /* Живой подсчёт медалей (та же выборка, что в renderNow), чтобы не читать устаревший текст, «запечённый» в файл */
+  let achCountMemo=null;
+  window.__wkAchCountReset=()=>{achCountMemo=null;};
+  ['wk-deck-changed','wiki:cloud-ready','wiki:spoiler-progress-restored','storage'].forEach(ev=>window.addEventListener(ev,()=>{achCountMemo=null;}));
+  window.__wkAchCount=function(){if(achCountMemo)return {got:achCountMemo.got,all:achCountMemo.all};try{const d=allBuild(),pm=!!d.previewMode;const v=allAchievements.filter(item=>pm||(item.publicVisible!==false&&(item.alwaysVisible||Number(item.progress)>0||item.done)));const r={got:v.filter(a=>a.done).length,all:v.length};const mm=achCountMemo=r;setTimeout(()=>{if(achCountMemo===mm)achCountMemo=null;},2000);return {got:r.got,all:r.all};}catch(e){return null;}};
+  function renderNow(){
+    if(typeof window.__wkDeckStats!=='function'&&typeof window.__wkDeckProgress!=='function'&&(renderNow.__r=(renderNow.__r||0)+1)<8)setTimeout(render,700);
+    const data=allBuild(),p=data.p,fcount=favoriteCount(),previewMode=!!data.previewMode;
+    const previewNotice=$('#achievementPreviewNotice');if(previewNotice)previewNotice.hidden=!previewMode;
+    const visibleAchievements=allAchievements.filter(item=>previewMode||(item.publicVisible!==false&&(item.alwaysVisible||Number(item.progress)>0||item.done)));
+    const earned=visibleAchievements.filter(a=>a.done).length,total=visibleAchievements.length;
+    $('#achievementOverview').innerHTML=`<article class="achievement-stat"><div class="achievement-stat-label"><span>Получено медалей</span></div><strong class="achievement-stat-value">${earned} / ${total}</strong></article><article class="achievement-stat"><div class="achievement-stat-label"><span>Прогресс истории</span></div><strong class="achievement-stat-value">${p.chapter.toLocaleString('ru-RU')} / ${p.episode.toLocaleString('ru-RU')}</strong><div class="achievement-stat-label">главы / серии</div></article><article class="achievement-stat"><div class="achievement-stat-label"><span>В избранном</span></div><strong class="achievement-stat-value">${fcount.toLocaleString('ru-RU')}</strong><div class="achievement-stat-label">сохранённых статей</div></article>`;
+    const query=String($('#achievementSearch')?.value||'').trim().toLocaleLowerCase('ru'),hideEarned=!!$('#achievementHideEarned')?.checked;
+    const filtered=visibleAchievements.filter(item=>{
+      if(hideEarned&&item.done&&!previewMode)return false;
+      if(activeFilter!=='all'&&item.filter!==activeFilter)return false;
+      return !query||`${item.title} ${item.subtitle} ${item.section} ${item.search||''}`.toLocaleLowerCase('ru').includes(query);
+    });
+    const sectionOrder=['Коллекция персонажей','Коллекция плодов','Завершение саг','Саги · Награды','Плакаты WANTED','Юбилейные главы','Юбилейные серии','Избранное','Особые · Персонажи','Особые · Плоды','Особые · Награды','Особые главы','Особые серии','Особые достижения'];
+    const sections=[];sectionOrder.forEach(name=>{const entries=filtered.filter(x=>x.section===name);if(entries.length)sections.push({name,entries});});
+    filtered.forEach(item=>{if(!sectionOrder.includes(item.section)&&!sections.some(s=>s.name===item.section))sections.push({name:item.section,entries:filtered.filter(x=>x.section===item.section)});});
+    $('#achievementSections').innerHTML=sections.length?sections.map(section=>`<section class="achievement-section"><div class="achievement-section-head"><h3>${escape(section.name)}</h3><span class="achievement-section-count">${section.entries.filter(x=>x.done).length} из ${section.entries.length} получено</span></div><div class="achievement-grid">${section.entries.map(card).join('')}</div></section>`).join(''):`<div class="achievement-empty">Нет подходящих достижений. Отключи фильтр или измени запрос.</div>`;
+    attachArtImages($('#achievementSections'));
+  }
+  // Mobile-safe filter handling. Use the button's own currentTarget/value instead of
+  // relying on event.target.closest(), which can be unreliable in embedded Android WebViews.
+  function setAchievementFilter(value){
+    value=String(value||'all');
+    if(!['all','character','fruit','reward','manga','anime','favorites','reading','special'].includes(value))value='all';
+    activeFilter=value;
+    const root=$('#achievementFilters');
+    if(root)root.querySelectorAll('button[data-achievement-filter]').forEach(button=>{
+      const selected=button.getAttribute('data-achievement-filter')===value;
+      button.setAttribute('aria-pressed',selected?'true':'false');
+      button.classList.toggle('is-active',selected);
+    });
+    render();
+  }
+  window.__wikiSetAchievementFilter=value=>setAchievementFilter(value);
+  const achievementFilterRoot=$('#achievementFilters');
+  if(achievementFilterRoot){
+    achievementFilterRoot.querySelectorAll('button[data-achievement-filter]').forEach(button=>{
+      const value=button.getAttribute('data-achievement-filter');
+      // pointerup is the primary Android/Telegram WebView path; click remains the desktop fallback.
+      button.addEventListener('pointerup',event=>{
+        if(event.pointerType==='touch'||event.pointerType==='pen')setAchievementFilter(value);
+      },{capture:true,passive:true});
+      button.addEventListener('touchend',()=>setAchievementFilter(value),{capture:true,passive:true});
+      button.addEventListener('click',event=>{
+        event.stopPropagation();
+        setAchievementFilter(value);
+      },{capture:true});
+    });
+    // Fallback for WebViews that retarget touch events to a text node or wrapper.
+    const filterFromPath=event=>{
+      const path=typeof event.composedPath==='function'?event.composedPath():[];
+      for(const node of path){
+        if(node&&node.nodeType===1&&node.matches?.('#achievementFilters button[data-achievement-filter]'))return node;
+      }
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      return target?.closest?.('#achievementFilters button[data-achievement-filter]')||null;
+    };
+    window.addEventListener('click',event=>{
+      const button=filterFromPath(event);if(!button)return;
+      setAchievementFilter(button.getAttribute('data-achievement-filter'));
+    },{capture:true});
+  }
+  $('#achievementSearch')?.addEventListener('input',render);
+  const hideEarned=$('#achievementHideEarned');try{hideEarned.checked=localStorage.getItem(HIDE_KEY)==='true';}catch(_){}
+  hideEarned?.addEventListener('change',()=>{try{localStorage.setItem(HIDE_KEY,String(hideEarned.checked));}catch(_){}render();});
+  tab.addEventListener('click',()=>setTimeout(render,0));
+  tab.addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;event.preventDefault();const tabs=Array.from(cabin.querySelectorAll('[data-cabin-tab]'));const i=tabs.indexOf(tab);const next=tabs[(i+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length];next?.focus();next?.click();});
+  document.addEventListener('wiki:cabin-progress-open',render);window.addEventListener('wiki:spoiler-progress-restored',render);document.addEventListener('wiki:custom-achievements-updated',render);document.addEventListener('wiki:spoiler-audit-mode-changed',event=>{if(event&&event.detail&&typeof event.detail.enabled==='boolean')window.__wikiAchievementPreviewMode=event.detail.enabled;render();setTimeout(render,0);});
+  window.addEventListener('storage',event=>{if(!event.key||['onePieceWikiFavorites','onePieceWikiSpoilerProgressV1','onePieceWikiLocalContentV1',CUSTOM_KEY].includes(event.key))render();});
+  document.addEventListener('click',event=>{if(event.target?.closest?.('[data-favorite-type],.favorite-list-toggle,.favorite-toggle,.favorite-star,#wikiSpoilerProgressSave,#wikiEditorSave,[data-spoiler-save-progress]'))setTimeout(render,180);},true);
+  document.addEventListener('change',event=>{if(event.target?.matches?.('#wikiSpoilerProgressChapter,#wikiSpoilerProgressEpisode,#wikiSpoilerAuditMode'))setTimeout(render,180);},true);
+  document.addEventListener('click',event=>{if(event.target?.closest?.('[data-spoiler-show-all-global],#wikiSpoilerShowAllBtn'))setTimeout(render,0);},true);
+
+  // Add a medal builder to the existing article editor. Achievements are global wiki data,
+  // but the builder lives in the editor and can add, edit or delete them without altering an article.
+  function mountAchievementEditor(){
+    const host=document.getElementById('wikiEditorForm');if(!host)return;
+    const mount=host.querySelector('#wikiEditorAchievementManagerMount');if(!mount||mount.querySelector('.wiki-editor-achievements'))return;
+    const section=document.createElement('section');section.className='wiki-editor-achievements';section.id='wikiEditorAchievements';
+    section.innerHTML=`<div class="wiki-editor-achievements-head"><div><div class="wiki-editor-achievements-kicker">НАГРАДЫ И МЕДАЛИ</div><h3>Достижения энциклопедии</h3><p>Создавай особые достижения и задавай условие открытия по главе манги или эпизоду аниме. Они сохраняются вместе с данными Wiki.</p></div><button type="button" class="wiki-editor-achievement-new" id="wikiAchievementCreate">＋ Новое достижение</button></div><div class="wiki-editor-achievement-list" id="wikiAchievementEditorList"></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Коллекция WANTED · 5 уровней</strong><small>Незавершённые уровни скрыты в публичной доске, пока не наступит их очередь. Все заготовки остаются видны здесь. Ориентир 1 567 — ориентировочное число персонажей в списке голосования WT100.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiWantedPresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Коллекция персонажей · 5 уровней</strong><small>Общий счётчик всех доступных персонажей — без группировки по сагам и аркам.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiCharacterPresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Коллекция плодов · 5 уровней</strong><small>Общий счётчик доступных дьявольских плодов — без группировки по сагам и аркам.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiFruitPresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Сюжетные саги · 11 достижений</strong><small>Все 11 медалей всегда видны на доске; незавершённые саги показаны с прогрессом.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiSagaPresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Избранное · 3 достижения</strong><small>За статьи, сохранённые в избранное.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiFavoritePresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Чтение · 5 достижений</strong><small>За разные открытые статьи (каждая считается один раз).</small></div></div><div class="wiki-editor-wanted-grid" id="wikiViewsPresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Юбилейные главы · 7 достижений</strong><small>Путь читателя: за прочитанные главы манги.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiMangaPresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Юбилейные серии · 7 достижений</strong><small>Путь зрителя: за просмотренные серии аниме.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiAnimePresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Колода · коллекции · 5 достижений</strong><small>Закрыть основную, голографическую, пламенную и негативную коллекции, плюс общая вершина.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiDeckPresetList"></div></div><div class="wiki-editor-wanted-presets"><div class="wiki-editor-wanted-presets-head"><div><strong>Белли и колода · 30 достижений</strong><small>Шесть линий по пять уровней: траты в лавке, доход, наборы, покупки, переработка и ежедневные награды. Титулы открываются в Колоде.</small></div></div><div class="wiki-editor-wanted-grid" id="wikiEconomyPresetList"></div></div><div class="wiki-editor-achievement-form" id="wikiAchievementEditForm" hidden>
+      <div class="wiki-editor-achievement-form-title" id="wikiAchievementFormTitle">Новое достижение</div>
+      <div class="wiki-editor-achievement-fields">
+        <label class="wiki-editor-achievement-field wide"><span>Название достижения</span><input id="wikiAchievementTitle" maxlength="100" placeholder="Например, Воля наследника"></label>
+        <label class="wiki-editor-achievement-field wide"><span>Описание / условие</span><textarea id="wikiAchievementDescription" rows="2" maxlength="240" placeholder="Например, доберись до главы, в которой меняется ход истории"></textarea></label>
+        <label class="wiki-editor-achievement-field"><span>Вкладка достижений</span><select id="wikiAchievementCategory"><option value="character">Персонажи</option><option value="fruit">Плоды</option><option value="reward">Награды</option><option value="manga">Манга</option><option value="anime">Аниме</option><option value="favorites">Избранное</option><option value="special">Особые достижения</option></select></label>
+        <label class="wiki-editor-achievement-field"><span>Условие открытия</span><select id="wikiAchievementCondition"><option value="chapter">Достичь главы манги</option><option value="episode">Достичь эпизода аниме</option></select></label>
+        <label class="wiki-editor-achievement-field"><span>Номер главы / эпизода</span><input id="wikiAchievementTarget" type="number" min="1" step="1" inputmode="numeric" placeholder="100"></label>
+        <label class="wiki-editor-achievement-field"><span>Материал основы</span><select id="wikiAchievementMaterial"><option value="wood">Деревянная — мореходная</option><option value="iron">Железная — стальная</option><option value="gold">Золотая — легендарная</option></select></label>
+        <label class="wiki-editor-achievement-field"><span>Цвет акцента</span><input id="wikiAchievementColor" type="color" value="#d4a84f"></label>
+        <label class="wiki-editor-achievement-field wide"><span>Своя картинка медали (необязательно)</span><span class="wk-medal-input"><input id="wikiAchievementImage" placeholder="Ссылка на изображение или вставьте картинку (Ctrl+V)"><img id="wikiAchievementImagePreview" alt="" hidden></span><small class="wk-medal-hint">Пусто — будет медаль по материалу основы. Можно вставить изображение из буфера или перетащить файл.</small></label>
+      </div>
+      <div class="wiki-editor-achievement-actions"><span id="wikiAchievementFormStatus" role="status"></span><button type="button" class="wiki-editor-achievement-cancel" id="wikiAchievementCancel">Отмена</button><button type="button" class="wiki-editor-achievement-save" id="wikiAchievementSave">Сохранить медаль</button></div>
+    </div>`;
+    mount.appendChild(section);
+    const byId=id=>section.querySelector('#'+id);let editingAchievementId=null;
+    function renderList(){
+      const list=byId('wikiAchievementEditorList'),items=readCustomAchievements();
+      list.innerHTML=items.length?items.map(a=>{const meta=categoryMeta[a.category]||categoryMeta.special,cond=a.conditionType==='episode'?'эпизод':'глава',material=['wood','iron','gold'].includes(a.material)?a.material:'wood';const artK=a.image?(MEDAL_ART["customimg:"+a.id]=a.image,"customimg:"+a.id):"custom_"+material;return `<div class="wiki-editor-achievement-row"><span class="wiki-editor-achievement-medal" data-medal-art-key="${artK}"><img alt=""></span><div class="wiki-editor-achievement-row-copy"><strong>${escape(a.title||'Без названия')}</strong><small>${escape(meta.label)} · ${escape(cond)} ${escape(a.target||'—')} · ${material==='wood'?'дерево':material==='iron'?'железо':'золото'}</small></div><button type="button" data-achievement-edit="${escape(a.id)}">Изменить</button><button type="button" class="remove" data-achievement-delete="${escape(a.id)}" aria-label="Удалить достижение">Удалить</button></div>`;}).join(''):'<div class="wiki-editor-achievement-empty">Пользовательских достижений пока нет. Нажми «Новое достижение», чтобы создать первое.</div>';
+      attachArtImages(list);
+    }
+    function renderWantedPresets(){
+      const list=byId('wikiWantedPresetList');if(!list)return;
+      list.innerHTML=WANTED_LEVELS.map((level,index)=>`<div class="wiki-editor-wanted-item" data-medal-art-key="wanted${level.tier}"><img class="wiki-editor-wanted-image" alt=""><div class="wiki-editor-wanted-copy"><strong>${escape(level.title)}</strong><small>цель: ${level.target.toLocaleString('ru-RU')}</small></div><button type="button" class="wk-medal-change" data-medal-change="wanted${level.tier}" title="Сменить картинку">🖼</button></div>`).join('');
+      list.querySelectorAll('[data-medal-art-key]').forEach(node=>{const key=node.getAttribute('data-medal-art-key'),img=node.querySelector('img');if(img&&MEDAL_ART[key])img.src=MEDAL_ART[key];});
+    }
+    function renderFixedAchievementPresets(){
+      const characterList=byId('wikiCharacterPresetList'),fruitList=byId('wikiFruitPresetList'),sagaList=byId('wikiSagaPresetList');
+      const fill=(list,items)=>{if(!list)return;list.innerHTML=items.map(item=>`<div class="wiki-editor-wanted-item" data-medal-art-key="${escape(item.art)}"><img class="wiki-editor-wanted-image" alt=""><div class="wiki-editor-wanted-copy"><strong>${escape(item.title)}</strong><small>${escape(item.detail||'встроенное достижение')}</small></div><button type="button" class="wk-medal-change" data-medal-change="${escape(item.art)}" title="Сменить картинку">🖼</button></div>`).join('');list.querySelectorAll('[data-medal-art-key]').forEach(node=>{const key=node.getAttribute('data-medal-art-key'),img=node.querySelector('img');if(img&&MEDAL_ART[key])img.src=MEDAL_ART[key];});};
+      fill(characterList,COLLECTION_LEVELS.character.map(level=>({art:level.art,title:`Открыто ${ruCount(level.target,'персонаж','персонажа','персонажей')}`,detail:level.name})));
+      fill(fruitList,COLLECTION_LEVELS.fruit.map(level=>({art:level.art,title:`Открыто ${ruCount(level.target,'плод','плода','плодов')}`,detail:level.name})));
+      const presets=SAGA_MEDALS.map(saga=>({art:saga.art,title:`Завершить сагу «${saga.name}»`,detail:'конец по манге или аниме'}));presets.push({art:'saga_final',title:'Начать сагу «Финальная»',detail:'старт по манге или аниме'});fill(sagaList,presets);
+      fill(byId('wikiFavoritePresetList'),FAVORITE_LEVELS.map(l=>({art:l.art,title:l.name,detail:`${l.target} статей в избранном`})));
+      fill(byId('wikiViewsPresetList'),VIEW_LEVELS.map(l=>({art:l.art,title:l.name,detail:`открыть ${l.target} разных статей`})));
+      const romanN=n=>['I','II','III','IV','V','VI','VII','VIII'][n]||String(n+1);
+      fill(byId('wikiMangaPresetList'),[[1,'first'],[100,'100'],[250,'250'],[500,'500'],[750,'750'],[1000,'1000'],[1180,'1180']].map(([t,a],i)=>({art:'manga_'+a,title:'Летописец Гранд-Лайна '+romanN(i),detail:t===1?'первая глава':'глава '+t})));
+      const dot=(list,items)=>{if(!list)return;list.innerHTML=items.map(it=>`<div class="wiki-editor-wanted-item"><span class="wk-ach-dot" style="--c:${escape(it.color)}" aria-hidden="true"></span><div class="wiki-editor-wanted-copy"><strong>${escape(it.title)}</strong><small>${escape(it.detail)}</small></div></div>`).join('');};
+      const fillAch=(list,items)=>{if(!list)return;list.innerHTML=items.map(it=>{const key='ach:'+it.id,def=MEDAL_ART['custom_'+it.material]||'';(window.__wikiMedalArtDefaults||(window.__wikiMedalArtDefaults={}))[key]=def;return `<div class="wiki-editor-wanted-item" data-medal-art-key="${escape(key)}"><img class="wiki-editor-wanted-image" alt="" src="${escape(MEDAL_ART[key]||def)}"><div class="wiki-editor-wanted-copy"><strong>${escape(it.title)}</strong><small>${escape(it.detail)}</small></div><button type="button" class="wk-medal-change" data-medal-change="${escape(key)}" title="Сменить картинку">🖼</button></div>`;}).join('');};
+      fillAch(byId('wikiDeckPresetList'),[['base','Основная','Закрыть всю основную коллекцию','wood'],['holo','Голографическая','Закрыть всю голографическую коллекцию','iron'],['gold','Пламенная','Закрыть всю пламенную коллекцию','gold'],['neg','Негативная','Закрыть всю негативную коллекцию','iron']].map(([k,n,d,m])=>({id:'deck:'+k,title:`Закрыть коллекцию «${n}»`,detail:d,material:m})).concat([{id:'deck:all',title:'Хозяин колоды',detail:'закрыть все четыре коллекции',material:'gold'}]));
+      try{fillAch(byId('wikiEconomyPresetList'),economyAchievements(true).concat(shipAchievements(true)).map(a=>({id:a.id,title:a.title,detail:`${a.typeLabel} · ${a.subtitle}`,material:a.material})));}catch(e){}
+      fill(byId('wikiAnimePresetList'),[[1,'first'],[100,'100'],[250,'250'],[500,'500'],[750,'750'],[1000,'1000'],[1180,'1180']].map(([t,a],i)=>({art:'anime_'+a,title:'Покоритель Гранд-Лайна '+romanN(i),detail:t===1?'первая серия':'серия '+t})));
+    }
+    function resetForm(){editingAchievementId=null;byId('wikiAchievementFormTitle').textContent='Новое достижение';byId('wikiAchievementTitle').value='';byId('wikiAchievementDescription').value='';byId('wikiAchievementCategory').value='special';byId('wikiAchievementCondition').value='chapter';byId('wikiAchievementTarget').value='';byId('wikiAchievementMaterial').value='wood';byId('wikiAchievementColor').value='#d4a84f';byId('wikiAchievementImage').value='';wkPreview();byId('wikiAchievementFormStatus').textContent='';byId('wikiAchievementEditForm').hidden=true;}
+    function startEdit(item){editingAchievementId=item?.id||null;byId('wikiAchievementFormTitle').textContent=item?'Редактирование достижения':'Новое достижение';byId('wikiAchievementTitle').value=item?.title||'';byId('wikiAchievementDescription').value=item?.description||'';byId('wikiAchievementCategory').value=categoryMeta[item?.category]?item.category:'special';byId('wikiAchievementCondition').value=item?.conditionType==='episode'?'episode':'chapter';byId('wikiAchievementTarget').value=item?.target||'';byId('wikiAchievementMaterial').value=['wood','iron','gold'].includes(item?.material)?item.material:'wood';byId('wikiAchievementColor').value=/^#[0-9a-f]{6}$/i.test(String(item?.color||''))?item.color:'#d4a84f';byId('wikiAchievementEditForm').hidden=false;byId('wikiAchievementTitle').focus();}
+    function wkPreview(){const v=byId('wikiAchievementImage').value.trim(),im=byId('wikiAchievementImagePreview');if(v&&/^(https?:\/\/|data:image\/)/i.test(v)){im.src=v;im.hidden=false;}else{im.hidden=true;im.removeAttribute('src');}}
+    const __startEdit=startEdit;startEdit=function(item){__startEdit(item);byId('wikiAchievementImage').value=item&&item.image||'';wkPreview();};
+    byId('wikiAchievementImage').addEventListener('input',wkPreview);
+    if(window.__wikiMedalImageInput)window.__wikiMedalImageInput(byId('wikiAchievementImage'),wkPreview);
+    byId('wikiAchievementCreate').addEventListener('click',()=>startEdit(null));byId('wikiAchievementCancel').addEventListener('click',resetForm);
+    section.addEventListener('click',event=>{
+      const chg=event.target.closest('[data-medal-change]');if(chg&&window.__wikiOpenMedalArtEditor){window.__wikiOpenMedalArtEditor(chg.closest('.wiki-editor-wanted-item'),chg.getAttribute('data-medal-change'),MEDAL_ART);return;}
+      const edit=event.target.closest('[data-achievement-edit]');if(edit){const item=readCustomAchievements().find(a=>String(a.id)===edit.dataset.achievementEdit);if(item)startEdit(item);return;}
+      const del=event.target.closest('[data-achievement-delete]');if(del){const item=readCustomAchievements().find(a=>String(a.id)===del.dataset.achievementDelete);if(!item||!confirm(`Удалить достижение «${item.title}»?`))return;writeCustomAchievements(readCustomAchievements().filter(a=>String(a.id)!==String(item.id)));renderList();if(editingAchievementId===item.id)resetForm();return;}
+      });
+    byId('wikiAchievementSave').addEventListener('click',()=>{
+      const name=byId('wikiAchievementTitle').value.trim(),description=byId('wikiAchievementDescription').value.trim(),category=byId('wikiAchievementCategory').value,conditionType=byId('wikiAchievementCondition').value,target=Math.floor(Number(byId('wikiAchievementTarget').value)),material=['wood','iron','gold'].includes(byId('wikiAchievementMaterial').value)?byId('wikiAchievementMaterial').value:'wood',color=byId('wikiAchievementColor').value;
+      if(!name){byId('wikiAchievementFormStatus').textContent='Укажи название достижения.';byId('wikiAchievementTitle').focus();return;}
+      if(!Number.isFinite(target)||target<1){byId('wikiAchievementFormStatus').textContent='Номер главы или эпизода должен быть не меньше 1.';byId('wikiAchievementTarget').focus();return;}
+      if(!categoryMeta[category]){byId('wikiAchievementFormStatus').textContent='Выбери вкладку достижений.';return;}
+      const items=readCustomAchievements(),existing=items.find(a=>String(a.id)===String(editingAchievementId));
+      const image=byId('wikiAchievementImage').value.trim();if(image&&!/^(https?:\/\/|data:image\/)/i.test(image)){byId('wikiAchievementFormStatus').textContent='Картинка должна быть ссылкой (https://…) или вставленным изображением.';return;}
+      const next={id:editingAchievementId||`achievement-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,title:name,description,category,conditionType:conditionType==='episode'?'episode':'chapter',target,material,color,image,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+      const result=editingAchievementId?items.map(a=>String(a.id)===String(editingAchievementId)?next:a):[...items,next];writeCustomAchievements(result);renderList();resetForm();
+    });
+    renderList();renderWantedPresets();renderFixedAchievementPresets();
+  }
+  window.addEventListener('wiki:open-achievements-manager',()=>setTimeout(mountAchievementEditor,0));
+  if(typeof MutationObserver!=='undefined'){const editorObserver=new MutationObserver(()=>{const current=document.getElementById('wikiEditorForm');if(current&&current.querySelector('#wikiEditorAchievementManagerMount')&&!current.querySelector('.wiki-editor-achievements'))setTimeout(mountAchievementEditor,0);});editorObserver.observe(document.documentElement,{childList:true,subtree:true});}
+  setTimeout(mountAchievementEditor,0);
+
+  const backup=document.getElementById('wikiEmbeddedBackup');if(backup&&typeof MutationObserver!=='undefined'){const observer=new MutationObserver(()=>setTimeout(render,60));observer.observe(backup,{childList:true,characterData:true,subtree:true});}
+  let savedCabinTab='';try{savedCabinTab=localStorage.getItem('onePieceWikiCabinSubtabV3')||'';}catch(_){}
+  if(savedCabinTab==='arcs'){cabin.querySelectorAll('[data-cabin-tab]').forEach(button=>{const active=button.dataset.cabinTab==='arcs';button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});cabin.querySelectorAll('.cabin-tab-panel').forEach(item=>{item.hidden=item.id!=='cabinPaneArcStats';});}
+  render();
+})();
+
+
+</script>
 <style>#favoritesSection #achievementFilters{position:relative!important;z-index:30!important;isolation:isolate;pointer-events:auto!important}#favoritesSection #achievementFilters .achievement-filter{position:relative!important;z-index:31!important;display:inline-flex;align-items:center;justify-content:center;min-height:36px;pointer-events:auto!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}@media (max-width:620px){#favoritesSection #achievementFilters{gap:7px;row-gap:7px}#favoritesSection #achievementFilters .achievement-filter{min-height:38px;padding:8px 12px}}.article .article-hero-layout{display:grid!important;grid-template-columns:minmax(0,320px) minmax(0,1fr)!important;align-items:start!important;gap:26px!important;width:100%!important;margin:18px 0 24px!important}.article .article-hero-media,.article .article-hero-details{min-width:0!important;width:100%!important}.article .article-hero-media .article-inline-image-wrap{width:100%!important;max-width:100%!important;margin:0!important}.article .article-hero-media .article-inline-image{display:block!important;width:100%!important;max-height:460px!important;object-fit:contain!important}.article .article-hero-details .article-info-block{min-width:0!important;margin:0 0 20px!important}.article .article-hero-details .article-info-block:last-child{margin-bottom:0!important}.article .article-hero-details .article-info-value,.article .article-hero-details .article-text{overflow-wrap:anywhere;word-break:normal}.article .article-hero-layout+.description-section{margin-top:0!important}.article .article-hero-useful .description-section{min-width:0!important;margin-top:2px!important}.article .article-hero-useful .description-section h2{margin-top:0!important}@media (max-width: 760px){.article .article-hero-layout{grid-template-columns:minmax(0,38%) minmax(0,1fr)!important;gap:16px!important}.article .article-hero-media .article-inline-image{max-height:400px!important}}@media (max-width: 520px){.article .article-hero-layout{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}.article .article-hero-media{width:min(100%,280px)!important;max-width:100%!important}.article .article-hero-media .article-inline-image{max-height:390px!important}.article .article-hero-details .article-info-block{margin-bottom:16px!important}}</style>
 <script id="article-two-column-layout-fix-script">
 (function installArticleTwoColumnLayout() {
@@ -14900,7 +16417,322 @@ if(/^https?:$/.test(location.protocol)){
   }catch(_){}
 }
 })();
-</script><style>.cabin-eyebrow,.cabin-panel-kicker,.voyage-eyebrow,.voyage-desc,.cabin-hero-copy p,.cabin-panel-head p,.cabin-search-heading span{display:none!important}.cabin-hero{position:relative;min-height:0!important;padding-top:14px!important;padding-bottom:14px!important}.cabin-hero h1{font-size:clamp(22px,4.5vw,30px)!important;margin:0!important}.voyage-kpi:nth-child(2),.voyage-kpi:nth-child(3){display:none!important}#favoritesSection .cabin-hero:not(.wiki-theme-open) .cabin-theme-control{display:none!important}#favoritesSection .cabin-hero.wiki-theme-open .cabin-theme-control{display:flex!important;position:fixed!important;z-index:2000!important;margin:0!important;right:auto!important;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-lg);background:var(--surface,#111827);border:1px solid var(--c-line);box-shadow:0 12px 32px rgba(0,0,0,.45)}.wiki-theme-gear{z-index:6;position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:var(--c-text);font-size:var(--fs-lg);cursor:pointer}.wiki-theme-gear:hover{background:var(--surface-hover,#273449)}.wiki-continue{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}.wiki-continue:empty{display:none}.wiki-continue-card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:var(--r-lg);border:1px solid var(--c-line);background:var(--surface,#111827);color:var(--c-text);cursor:pointer;font:inherit;transition:translate .15s,background-color .15s,border-color .15s}.wiki-continue-card:hover{background:var(--surface-hover,#1f2937);border-color:var(--accent,#8ab4ff)}.wiki-continue-thumb{flex:0 0 52px;height:52px;border-radius:var(--r-md);overflow:hidden;background:var(--surface-2,#1f2937);display:grid;place-items:center;font-size:var(--fs-xl)}.wiki-continue-thumb img{width:100%;height:100%;object-fit:cover;display:block}.wiki-continue-text{min-width:0;flex:1}.wiki-continue-text small{display:block;font-size:var(--fs-xs);color:var(--c-muted);margin-bottom:2px}.wiki-continue-text strong{display:block;font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wiki-continue-text span{display:block;font-size:var(--fs-xs);color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wiki-continue-go{color:var(--accent,#8ab4ff);font-size:var(--fs-lg)}.wiki-fav-stack{display:inline-flex;margin-left:auto;margin-right:8px;flex:0 0 auto}.wiki-fav-stack img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--surface,#111827);margin-left:-9px;background:var(--surface-2,#1f2937)}.wiki-fav-stack img:first-child{margin-left:0}.wiki-visit-time{position:absolute;top:8px;left:8px;z-index:3;margin:0;padding:2px 8px;border-radius:var(--r-pill);font-size:var(--fs-xs);line-height:1.4;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}#favoritesSection #recentVisitsList>.character-item.cabin-media-card:not([data-wiki-accent-managed="1"]){background-image:linear-gradient(108deg,color-mix(in srgb,var(--user-accent,var(--glow-color,var(--accent,#64748b))) 38%,transparent) 0%,color-mix(in srgb,var(--user-accent,var(--glow-color,var(--accent,#64748b))) 15%,transparent) 38%,transparent 86%)!important;border-color:color-mix(in srgb,var(--user-accent,var(--glow-color,var(--accent,#64748b))) 58%,transparent)!important}.wiki-clear-history{margin-left:auto;padding:7px 12px;border-radius:var(--r-md);border:1px solid var(--c-line);background:transparent;color:var(--c-muted);font:inherit;font-size:var(--fs-sm);cursor:pointer}.wiki-clear-history:hover{color:var(--c-text);border-color:var(--accent,#8ab4ff)}.cabin-panel-head{display:flex;align-items:center;gap:10px}.wiki-theme-pop{display:none;position:fixed;z-index:3000;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-lg);background:var(--surface,#111827);border:1px solid var(--c-line);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--c-text)}.wiki-theme-pop.open{display:flex}.wiki-theme-pop-label{font-size:var(--fs-sm);color:var(--c-muted)}.wiki-theme-pop .theme-switcher{display:flex!important;gap:6px;margin:0;padding:0;background:none;border:0}.wiki-theme-pop .theme-switcher button{width:38px;height:38px;padding:0;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:inherit;font-size:var(--fs-lg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.wiki-theme-pop .theme-switcher button.active{border-color:var(--accent,#8ab4ff);box-shadow:inset 0 0 0 1px var(--accent,#8ab4ff)}#favoritesSection #recentVisitsList>.character-item.cabin-media-card.cabin-media-card,#favoritesSection #favoritesList .favorite-category-items>.character-item.cabin-media-card.cabin-media-card{height:auto!important;min-height:0!important;max-height:none!important;justify-content:flex-start!important;gap:0!important}#favoritesSection #recentVisitsList>.character-item.cabin-media-card.cabin-media-card .character-name.card-title,#favoritesSection #favoritesList .favorite-category-items>.character-item.cabin-media-card.cabin-media-card .character-name.card-title{margin:auto auto 0!important;padding-top:6px!important}#favoritesSection #recentVisitsList>.character-item.cabin-media-card.cabin-media-card .card-meta-right,#favoritesSection #favoritesList .favorite-category-items>.character-item.cabin-media-card.cabin-media-card .card-meta-right{margin:0 auto auto!important;padding-top:4px!important;padding-bottom:2px!important}</style><script id="wiki-cabin-redesign-script" src="./assets/js/v1116/wiki-cabin-redesign-script.js" data-wk-static-js="1116"></script><style>#wikiStoryTools{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--c-line);display:flex;flex-direction:column;gap:12px}.wst-here{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 2px 0;margin:0 0 12px}.wst-here-t{font-size:var(--fs-sm);color:var(--c-muted);margin-right:4px}.wst-btn,.wst-chip,.wst-here button,.wst-seg button,.wst-saga-nav button{font:inherit;font-size:var(--fs-sm);color:var(--c-text);background:var(--surface-2,#1f2937);border:1px solid var(--c-line);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;transition:background-color .15s,border-color .15s}.wst-btn:hover,.wst-chip:hover,.wst-here button:hover,.wst-seg button:hover,.wst-saga-nav button:hover{border-color:var(--accent,#8ab4ff);background:var(--surface-hover,#273449)}.wst-chip.on,.wst-btn.on,.wst-seg button.on,.wst-here button.primary{border-color:var(--accent,#8ab4ff);background:color-mix(in srgb,var(--accent,#8ab4ff) 22%,transparent)}.wst-stats{display:flex;flex-wrap:wrap;gap:6px}.wst-stats .stat{font-size:var(--fs-sm);padding:4px 10px}.wst-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wst-sep{width:1px;height:22px;background:var(--c-line);margin:0 4px}.wst-panel{padding:12px;border:1px solid var(--c-line);border-radius:var(--r-lg);background:var(--surface,#111827)}.wst-panel[hidden]{display:none}.wst-conv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.wst-conv input[type=text]{flex:1 1 150px;min-width:0;padding:8px 12px;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:var(--c-text);font:inherit;font-size:var(--fs-sm)}.wst-seg{display:inline-flex;gap:4px}.wst-out{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm)}.wst-out .res{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border-radius:var(--r-md);background:var(--surface-2,#1f2937)}.wst-out .muted,.wst-note{color:var(--c-muted);font-size:var(--fs-sm)}.wst-ta{width:100%;min-height:72px;margin-top:8px;padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:var(--c-text);font:inherit;font-size:var(--fs-sm);resize:vertical}.wst-saga-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:6px;overflow-x:auto;padding:6px 0;background:var(--page-bg,#111827);scrollbar-width:thin}.wst-saga-nav:empty{display:none}.wst-saga-nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px}.wst-saga-nav i{width:9px;height:9px;border-radius:50%;background:var(--c,#64748b)}.wst-empty{padding:14px;text-align:center;color:var(--c-muted)}.wst-hide{display:none!important}.wtl{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}.wtl-saga{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}.wtl-lab{font-size:var(--fs-xs);color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtl-row{display:flex;gap:2px;align-items:flex-end}.wtl-b{height:34px;padding:0;border:1px solid var(--c,#64748b);border-radius:6px;background:color-mix(in srgb,var(--c,#64748b) 55%,transparent);cursor:pointer;min-width:10px}.wtl-b[data-k="filler"]{background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--c,#64748b) 55%,transparent) 4px 8px);border-style:dashed}.wtl-b[data-st="done"]{opacity:.45}.wtl-b[data-st="current"]{outline:2px solid var(--accent,#8ab4ff);outline-offset:1px}#storyList .story-saga-item{position:relative}.wiki-story-ov{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}.wso-dot{position:absolute;left:6px;top:7px;width:8px;height:8px;border-radius:50%}.wso-dot.done{background:var(--c-ok)}.wso-dot.current{background:var(--accent,#8ab4ff);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#8ab4ff) 30%,transparent)}.wso-bars{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:1px}.wso-bars b{display:block;height:3px;background:rgba(255,255,255,.1)}.wso-bars b i{display:block;height:100%}.wso-bars b.m i{background:#72b9e4}.wso-bars b.a i{background:#f1b85b}#storyList .story-saga-item[data-wiki-state="done"]{opacity:.82}#storyList .story-saga-item[data-wiki-state="done"]:hover{opacity:1}#storyList .story-saga-item[data-wiki-state="current"]{outline:1.5px solid var(--accent,#8ab4ff);outline-offset:-1px}#storyList .story-saga-item[data-wiki-kind="filler"]{border-style:dashed!important}@keyframes wstFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--accent,#8ab4ff)}}#storyList .story-saga-item.wst-flash{animation:wstFlash 1.4s ease}@media (prefers-reduced-motion:reduce){#storyList .story-saga-item.wst-flash{animation:none}}.wst-groups{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-end}.wst-g{display:flex;flex-direction:column;gap:6px}.wst-gl{font-size:var(--fs-xs);color:var(--c-muted);letter-spacing:.04em;text-transform:none}.wst-segc{display:inline-flex;flex-wrap:wrap;border:1px solid var(--c-line);border-radius:var(--r-pill);overflow:hidden;background:var(--surface-2,#1f2937)}.wst-segc .wst-chip{border:0;border-radius:0;background:transparent;padding:7px 14px}.wst-segc .wst-chip+.wst-chip{border-left:1px solid var(--c-line)}.wst-segc .wst-chip.on{background:color-mix(in srgb,var(--accent,#8ab4ff) 28%,transparent)}.wst-switch{display:inline-flex;align-items:center;gap:8px}.wst-switch i{position:relative;width:30px;height:18px;border-radius:var(--r-pill);background:var(--c-line);transition:background-color .15s}.wst-switch i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:translate .15s}.wst-switch.on i{background:var(--accent,#8ab4ff)}.wst-switch.on i::after{translate:12px 0}.wst-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:var(--r-pill);background:var(--accent,#8ab4ff);color:#0b1120;font-size:var(--fs-xs);font-weight:700}.wst-active{margin-left:auto}</style><script id="wiki-story-tools-script" src="./assets/js/v1115/wiki-story-tools-script.js" data-wk-static-js="1115"></script><style>.wiki-editor-panel{overflow:clip!important}.wiki-editor-footer{position:sticky!important;bottom:0;z-index:5;background:#111827;padding-bottom:12px!important;box-shadow:0 -12px 18px -12px rgba(0,0,0,.7)}.wk-draft{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin:0 0 12px;border:1px solid #854d0e;background:#42200655;border-radius:var(--r-sm);color:#fde68a;font-size:var(--fs-sm)}.wk-draft span{flex:1 1 220px}.wk-hint{display:block;color:#94a3b8;font-size:var(--fs-xs);line-height:1.4;margin-top:5px}.wk-overlap{display:block;color:var(--c-warn);font-size:var(--fs-xs);line-height:1.4;margin-top:5px}.wk-export{margin-left:12px;font-size:var(--fs-xs);color:#94a3b8;font-weight:400}.wk-export.warn{color:var(--c-warn)}#wkToasts{position:fixed;left:50%;bottom:88px;translate:-50% 0;z-index:10050;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,520px)}.wk-toast.ok{border-color:#166534;color:#bbf7d0}.wk-toast.err{border-color:#7f1d1d;color:#fecaca}@keyframes wkIn{from{opacity:0;translate:0 8px}}@media (prefers-reduced-motion:reduce){.wk-toast{animation:none}}</style><script id="wiki-editor-tools-script" src="./assets/js/v1116/wiki-editor-tools-script.js" data-wk-static-js="1116"></script><link id="wk-static-style1116-11" rel="stylesheet" href="./assets/css/v1116/wk-static-style1116-11.css" data-wk-static-css="1116" data-wk-original-no-id="1">
+</script><style>.cabin-eyebrow,.cabin-panel-kicker,.voyage-eyebrow,.voyage-desc,.cabin-hero-copy p,.cabin-panel-head p,.cabin-search-heading span{display:none!important}.cabin-hero{position:relative;min-height:0!important;padding-top:14px!important;padding-bottom:14px!important}.cabin-hero h1{font-size:clamp(22px,4.5vw,30px)!important;margin:0!important}.voyage-kpi:nth-child(2),.voyage-kpi:nth-child(3){display:none!important}#favoritesSection .cabin-hero:not(.wiki-theme-open) .cabin-theme-control{display:none!important}#favoritesSection .cabin-hero.wiki-theme-open .cabin-theme-control{display:flex!important;position:fixed!important;z-index:2000!important;margin:0!important;right:auto!important;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-lg);background:var(--surface,#111827);border:1px solid var(--c-line);box-shadow:0 12px 32px rgba(0,0,0,.45)}.wiki-theme-gear{z-index:6;position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:var(--c-text);font-size:var(--fs-lg);cursor:pointer}.wiki-theme-gear:hover{background:var(--surface-hover,#273449)}.wiki-continue{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}.wiki-continue:empty{display:none}.wiki-continue-card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:var(--r-lg);border:1px solid var(--c-line);background:var(--surface,#111827);color:var(--c-text);cursor:pointer;font:inherit;transition:translate .15s,background-color .15s,border-color .15s}.wiki-continue-card:hover{background:var(--surface-hover,#1f2937);border-color:var(--accent,#8ab4ff)}.wiki-continue-thumb{flex:0 0 52px;height:52px;border-radius:var(--r-md);overflow:hidden;background:var(--surface-2,#1f2937);display:grid;place-items:center;font-size:var(--fs-xl)}.wiki-continue-thumb img{width:100%;height:100%;object-fit:cover;display:block}.wiki-continue-text{min-width:0;flex:1}.wiki-continue-text small{display:block;font-size:var(--fs-xs);color:var(--c-muted);margin-bottom:2px}.wiki-continue-text strong{display:block;font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wiki-continue-text span{display:block;font-size:var(--fs-xs);color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wiki-continue-go{color:var(--accent,#8ab4ff);font-size:var(--fs-lg)}.wiki-fav-stack{display:inline-flex;margin-left:auto;margin-right:8px;flex:0 0 auto}.wiki-fav-stack img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--surface,#111827);margin-left:-9px;background:var(--surface-2,#1f2937)}.wiki-fav-stack img:first-child{margin-left:0}.wiki-visit-time{position:absolute;top:8px;left:8px;z-index:3;margin:0;padding:2px 8px;border-radius:var(--r-pill);font-size:var(--fs-xs);line-height:1.4;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}#favoritesSection #recentVisitsList>.character-item.cabin-media-card:not([data-wiki-accent-managed="1"]){background-image:linear-gradient(108deg,color-mix(in srgb,var(--user-accent,var(--glow-color,var(--accent,#64748b))) 38%,transparent) 0%,color-mix(in srgb,var(--user-accent,var(--glow-color,var(--accent,#64748b))) 15%,transparent) 38%,transparent 86%)!important;border-color:color-mix(in srgb,var(--user-accent,var(--glow-color,var(--accent,#64748b))) 58%,transparent)!important}.wiki-clear-history{margin-left:auto;padding:7px 12px;border-radius:var(--r-md);border:1px solid var(--c-line);background:transparent;color:var(--c-muted);font:inherit;font-size:var(--fs-sm);cursor:pointer}.wiki-clear-history:hover{color:var(--c-text);border-color:var(--accent,#8ab4ff)}.cabin-panel-head{display:flex;align-items:center;gap:10px}.wiki-theme-pop{display:none;position:fixed;z-index:3000;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-lg);background:var(--surface,#111827);border:1px solid var(--c-line);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--c-text)}.wiki-theme-pop.open{display:flex}.wiki-theme-pop-label{font-size:var(--fs-sm);color:var(--c-muted)}.wiki-theme-pop .theme-switcher{display:flex!important;gap:6px;margin:0;padding:0;background:none;border:0}.wiki-theme-pop .theme-switcher button{width:38px;height:38px;padding:0;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:inherit;font-size:var(--fs-lg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.wiki-theme-pop .theme-switcher button.active{border-color:var(--accent,#8ab4ff);box-shadow:inset 0 0 0 1px var(--accent,#8ab4ff)}#favoritesSection #recentVisitsList>.character-item.cabin-media-card.cabin-media-card,#favoritesSection #favoritesList .favorite-category-items>.character-item.cabin-media-card.cabin-media-card{height:auto!important;min-height:0!important;max-height:none!important;justify-content:flex-start!important;gap:0!important}#favoritesSection #recentVisitsList>.character-item.cabin-media-card.cabin-media-card .character-name.card-title,#favoritesSection #favoritesList .favorite-category-items>.character-item.cabin-media-card.cabin-media-card .character-name.card-title{margin:auto auto 0!important;padding-top:6px!important}#favoritesSection #recentVisitsList>.character-item.cabin-media-card.cabin-media-card .card-meta-right,#favoritesSection #favoritesList .favorite-category-items>.character-item.cabin-media-card.cabin-media-card .card-meta-right{margin:0 auto auto!important;padding-top:4px!important;padding-bottom:2px!important}</style><script id="wiki-cabin-redesign-script" data-wk-inline-js="1784">
+/* wk-static-js v1116: wiki-cabin-redesign-script */
+
+(function(){ var $$ = __wkU.qa; var $ = __wkU.q;
+if(window.__wikiCabinRedesign)return;window.__wikiCabinRedesign=1;
+var TK='onePieceWikiVisitTimesV1';
+try{ if(typeof recordRecentVisit==='function'&&!recordRecentVisit.__w){
+  var orig=recordRecentVisit,w=function(t,i){try{var m=JSON.parse(localStorage.getItem(TK)||'{}');m[t+':'+i]=Date.now();localStorage.setItem(TK,JSON.stringify(m));}catch(e){}return orig.apply(this,arguments);};
+  w.__w=1;window.recordRecentVisit=w;} }catch(e){}
+
+
+function ago(ts){var d=(Date.now()-ts)/1000;if(d<60)return'только что';if(d<3600)return Math.floor(d/60)+' мин назад';if(d<86400)return Math.floor(d/3600)+' ч назад';if(d<172800)return'вчера';return Math.floor(d/86400)+' дн назад';}
+var sec=$('#favoritesSection');if(!sec)return;
+// шестерёнка для темы: окно живёт в <body>, чтобы шапка его не обрезала
+var hero=$('.cabin-hero',sec),ctl=hero&&$('.cabin-theme-control',hero);
+if(hero&&ctl&&!$('.wiki-theme-gear',hero)){
+  var g=document.createElement('button');g.type='button';g.className='wiki-theme-gear';g.title='Тема оформления';g.setAttribute('aria-label','Тема оформления');g.setAttribute('aria-expanded','false');g.textContent='⚙';
+  hero.appendChild(g);
+  var pop=document.createElement('div');pop.className='wiki-theme-pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Тема оформления');
+  var lab=document.createElement('span');lab.className='wiki-theme-pop-label';lab.textContent='Тема';pop.appendChild(lab);
+  var sw=$('.theme-switcher',ctl);if(sw)pop.appendChild(sw);
+  document.body.appendChild(pop);
+  var close=function(){pop.classList.remove('open');g.setAttribute('aria-expanded','false');};
+  g.addEventListener('click',function(e){e.stopPropagation();if(pop.classList.contains('open'))return close();
+    pop.classList.add('open');g.setAttribute('aria-expanded','true');
+    var r=g.getBoundingClientRect(),w=pop.offsetWidth;
+    pop.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px';pop.style.top=(r.bottom+8)+'px';});
+  document.addEventListener('click',function(e){if(!pop.contains(e.target))close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  window.addEventListener('resize',close);window.addEventListener('scroll',close,{passive:true});
+}
+// блок «Продолжить»
+var strip=document.createElement('section');strip.className='wiki-continue';strip.setAttribute('aria-label','Продолжить');
+var anchor=$('.cabin-search-block',sec)||$('.cabin-subnav',sec);
+if(anchor)anchor.parentNode.insertBefore(strip,$('.cabin-subnav',sec)||anchor.nextSibling);
+var sig='';
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function buildStrip(){
+  var items=[],card=$('#recentVisitsList>.character-item'),arc=$('.voyage-arcs .voyage-arc');
+  if(card){var t=$('.card-title,.character-name',card),im=$('img',card);
+    items.push({k:'v',label:'Продолжить',title:t?t.textContent.trim():'Последняя статья',img:im?im.getAttribute('src'):'',icon:'📖',sub:''});}
+  if(arc){var n=$('.voyage-arc-name',arc),r=$('.voyage-arc-range',arc);
+    items.push({k:'a',label:arc.getAttribute('data-status')==='current'?'Текущая арка':'Следующая арка',title:n?n.textContent.trim():'',img:'',icon:'🧭',sub:r?r.textContent.trim():''});}
+  var ns=JSON.stringify(items);if(ns===sig)return;sig=ns;
+  strip.innerHTML=items.map(function(it){return '<button type="button" class="wiki-continue-card" data-wk="'+it.k+'"><span class="wiki-continue-thumb">'+(it.img?'<img src="'+esc(it.img)+'" alt="">':it.icon)+'</span><span class="wiki-continue-text"><small>'+esc(it.label)+'</small><strong>'+esc(it.title)+'</strong>'+(it.sub?'<span>'+esc(it.sub)+'</span>':'')+'</span><span class="wiki-continue-go" aria-hidden="true">→</span></button>';}).join('');
+}
+strip.addEventListener('click',function(e){var b=e.target.closest('.wiki-continue-card');if(!b)return;
+  var t=b.getAttribute('data-wk')==='v'?$('#recentVisitsList>.character-item'):$('.voyage-arcs .voyage-arc .voyage-arc-open');if(t)t.click();});
+// превью в папках избранного
+function stacks(){$$('.favorite-category-group',sec).forEach(function(gp){
+  var f=$('.favorite-category-folder',gp);if(!f||$('.wiki-fav-stack',f))return;
+  var imgs=$$('.favorite-category-items img',gp).slice(0,4);if(!imgs.length)return;
+  var st=document.createElement('span');st.className='wiki-fav-stack';st.setAttribute('aria-hidden','true');
+  imgs.forEach(function(i){var c=document.createElement('img');c.src=i.currentSrc||i.src;c.alt='';c.loading='lazy';c.onerror=function(){c.remove();};st.appendChild(c);});
+  var meta=$('.card-meta-right',f);f.insertBefore(st,meta||f.lastChild);});}
+// время посещений
+function times(){var m={};try{m=JSON.parse(localStorage.getItem(TK)||'{}');}catch(e){}
+  $$('#recentVisitsList>.character-item').forEach(function(c){var b=$('[data-favorite-type]',c);if(!b)return;
+    var ts=m[b.getAttribute('data-favorite-type')+':'+b.getAttribute('data-favorite-id')];if(!ts)return;
+    var l=$('.wiki-visit-time',c),txt=ago(ts);
+    if(!l){l=document.createElement('span');l.className='wiki-visit-time';c.appendChild(l);}if(l.parentNode!==c)c.appendChild(l);
+    if(l.textContent!==txt)l.textContent=txt;});}
+// очистка истории
+function clearBtn(){var h=$('#cabinPaneHistory .cabin-panel-head');if(!h)return;
+  /* Кнопка могла попасть в HTML из сохранённой страницы — тогда обработчика у неё нет. Подключаем один раз. */
+  var b=$('.wiki-clear-history',h);
+  if(!b){b=document.createElement('button');b.type='button';b.className='wiki-clear-history';b.textContent='Очистить';h.appendChild(b);}
+  if(!b.__wkB){b.__wkB=1;b.addEventListener('click',function(){if(!confirm('Очистить историю посещений?'))return;
+    try{recentVisits=[];saveRecentVisits();renderRecentVisits();localStorage.removeItem(TK);}catch(e){console.warn(e);}});}
+  var empty=false;try{empty=!(Array.isArray(recentVisits)&&recentVisits.length);}catch(e){}
+  if(b.disabled!==empty)b.disabled=empty;}
+function tidy(){$$('#recentVisitsList .card-title').forEach(function(t){
+  if(t.children.length)return;var x=t.textContent,m=x.match(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u);
+  if(m&&x.slice(m[0].length).trim())t.textContent=x.slice(m[0].length);});}
+var raf=0;
+function refresh(){raf=0;try{tidy();buildStrip();stacks();times();clearBtn();}catch(e){console.warn('cabin',e);}}
+new MutationObserver(function(ms){
+  if(ms.every(function(m){return strip.contains(m.target);}))return;
+  if(!raf)raf=requestAnimationFrame(refresh);
+}).observe(sec,{childList:true,subtree:true});
+refresh();
+})();
+
+</script><style>#wikiStoryTools{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--c-line);display:flex;flex-direction:column;gap:12px}.wst-here{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 2px 0;margin:0 0 12px}.wst-here-t{font-size:var(--fs-sm);color:var(--c-muted);margin-right:4px}.wst-btn,.wst-chip,.wst-here button,.wst-seg button,.wst-saga-nav button{font:inherit;font-size:var(--fs-sm);color:var(--c-text);background:var(--surface-2,#1f2937);border:1px solid var(--c-line);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;transition:background-color .15s,border-color .15s}.wst-btn:hover,.wst-chip:hover,.wst-here button:hover,.wst-seg button:hover,.wst-saga-nav button:hover{border-color:var(--accent,#8ab4ff);background:var(--surface-hover,#273449)}.wst-chip.on,.wst-btn.on,.wst-seg button.on,.wst-here button.primary{border-color:var(--accent,#8ab4ff);background:color-mix(in srgb,var(--accent,#8ab4ff) 22%,transparent)}.wst-stats{display:flex;flex-wrap:wrap;gap:6px}.wst-stats .stat{font-size:var(--fs-sm);padding:4px 10px}.wst-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wst-sep{width:1px;height:22px;background:var(--c-line);margin:0 4px}.wst-panel{padding:12px;border:1px solid var(--c-line);border-radius:var(--r-lg);background:var(--surface,#111827)}.wst-panel[hidden]{display:none}.wst-conv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.wst-conv input[type=text]{flex:1 1 150px;min-width:0;padding:8px 12px;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:var(--c-text);font:inherit;font-size:var(--fs-sm)}.wst-seg{display:inline-flex;gap:4px}.wst-out{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm)}.wst-out .res{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border-radius:var(--r-md);background:var(--surface-2,#1f2937)}.wst-out .muted,.wst-note{color:var(--c-muted);font-size:var(--fs-sm)}.wst-ta{width:100%;min-height:72px;margin-top:8px;padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--c-line);background:var(--surface-2,#1f2937);color:var(--c-text);font:inherit;font-size:var(--fs-sm);resize:vertical}.wst-saga-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:6px;overflow-x:auto;padding:6px 0;background:var(--page-bg,#111827);scrollbar-width:thin}.wst-saga-nav:empty{display:none}.wst-saga-nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px}.wst-saga-nav i{width:9px;height:9px;border-radius:50%;background:var(--c,#64748b)}.wst-empty{padding:14px;text-align:center;color:var(--c-muted)}.wst-hide{display:none!important}.wtl{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}.wtl-saga{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}.wtl-lab{font-size:var(--fs-xs);color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtl-row{display:flex;gap:2px;align-items:flex-end}.wtl-b{height:34px;padding:0;border:1px solid var(--c,#64748b);border-radius:6px;background:color-mix(in srgb,var(--c,#64748b) 55%,transparent);cursor:pointer;min-width:10px}.wtl-b[data-k="filler"]{background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--c,#64748b) 55%,transparent) 4px 8px);border-style:dashed}.wtl-b[data-st="done"]{opacity:.45}.wtl-b[data-st="current"]{outline:2px solid var(--accent,#8ab4ff);outline-offset:1px}#storyList .story-saga-item{position:relative}.wiki-story-ov{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}.wso-dot{position:absolute;left:6px;top:7px;width:8px;height:8px;border-radius:50%}.wso-dot.done{background:var(--c-ok)}.wso-dot.current{background:var(--accent,#8ab4ff);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#8ab4ff) 30%,transparent)}.wso-bars{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:1px}.wso-bars b{display:block;height:3px;background:rgba(255,255,255,.1)}.wso-bars b i{display:block;height:100%}.wso-bars b.m i{background:#72b9e4}.wso-bars b.a i{background:#f1b85b}#storyList .story-saga-item[data-wiki-state="done"]{opacity:.82}#storyList .story-saga-item[data-wiki-state="done"]:hover{opacity:1}#storyList .story-saga-item[data-wiki-state="current"]{outline:1.5px solid var(--accent,#8ab4ff);outline-offset:-1px}#storyList .story-saga-item[data-wiki-kind="filler"]{border-style:dashed!important}@keyframes wstFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--accent,#8ab4ff)}}#storyList .story-saga-item.wst-flash{animation:wstFlash 1.4s ease}@media (prefers-reduced-motion:reduce){#storyList .story-saga-item.wst-flash{animation:none}}.wst-groups{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-end}.wst-g{display:flex;flex-direction:column;gap:6px}.wst-gl{font-size:var(--fs-xs);color:var(--c-muted);letter-spacing:.04em;text-transform:none}.wst-segc{display:inline-flex;flex-wrap:wrap;border:1px solid var(--c-line);border-radius:var(--r-pill);overflow:hidden;background:var(--surface-2,#1f2937)}.wst-segc .wst-chip{border:0;border-radius:0;background:transparent;padding:7px 14px}.wst-segc .wst-chip+.wst-chip{border-left:1px solid var(--c-line)}.wst-segc .wst-chip.on{background:color-mix(in srgb,var(--accent,#8ab4ff) 28%,transparent)}.wst-switch{display:inline-flex;align-items:center;gap:8px}.wst-switch i{position:relative;width:30px;height:18px;border-radius:var(--r-pill);background:var(--c-line);transition:background-color .15s}.wst-switch i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:translate .15s}.wst-switch.on i{background:var(--accent,#8ab4ff)}.wst-switch.on i::after{translate:12px 0}.wst-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:var(--r-pill);background:var(--accent,#8ab4ff);color:#0b1120;font-size:var(--fs-xs);font-weight:700}.wst-active{margin-left:auto}</style><script id="wiki-story-tools-script" data-wk-inline-js="1784">
+/* wk-static-js v1115: wiki-story-tools-script */
+
+(function(){ var $$ = __wkU.qa; var $ = __wkU.q;
+if(window.__wikiStoryTools)return;window.__wikiStoryTools=1;
+var sec=document.getElementById('storySection');if(!sec)return;
+
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function visArcs(){try{return storyArcs.filter(function(a){return !(window.__wikiIsSpoilerActive?window.__wikiIsSpoilerActive(a,'story'):a.__wikiSpoiler);});}catch(e){return [];}}
+function prog(k){try{return storyOngoingProgressValue(k)||0;}catch(e){return 0;}}
+function segs(v){try{return parseStoryRangeSegments(v)||[];}catch(e){return [];}}
+function cnt(g){return g.reduce(function(s,r){return s+r.end-r.start+1;},0);}
+function cov(g,p){return g.reduce(function(s,r){return s+Math.max(0,Math.min(r.end,p)-r.start+1);},0);}
+function fmt(g){if(!g.length)return '—';var a=g[0].start,b=g[g.length-1].end;return (a===b?a:a+'–'+b)+(g.length>1?' (с пропусками)':'');}
+var S={},order=[],maxSize=1,F={k:'all',unf:false},panel='',mode='c';
+function info(a){var cs=segs(a.chapters),es=segs(a.episodes),mt=cnt(cs),at=cnt(es),mc=(window.__wikiIsArcSkipped&&window.__wikiIsArcSkipped(a.id,'manga'))?0:cov(cs,prog('chapter')),ac=(window.__wikiIsArcSkipped&&window.__wikiIsArcSkipped(a.id,'anime'))?0:cov(es,prog('episode')),t=[];
+  if(!a.movie){if(mt)t.push([mc,mt]);if(at)t.push([ac,at]);}
+  var st='none';if(t.length){st=t.every(function(x){return x[0]>=x[1];})?'done':(t.some(function(x){return x[0]>0;})?'current':'upcoming');}
+  return {a:a,cs:cs,es:es,mt:mt,at:at,mc:mc,ac:ac,st:st,mp:mt?mc/mt:null,ap:at?ac/at:null,size:mt||Math.round(at*0.7)};}
+function compute(){S={};order=[];maxSize=1;visArcs().forEach(function(a){var i=info(a);S[a.id]=i;order.push(i);if(!a.movie&&i.size>maxSize)maxSize=i.size;});}
+function rowId(r){var id=r.getAttribute('data-story-arc-id');if(id)return id;var m=(r.getAttribute('onclick')||'').match(/openStoryArticle\('([^']+)'/);return m?m[1]:'';}
+function bars(mp,ap){var h='';if(mp!=null)h+='<b class="m"><i style="width:'+Math.round(mp*100)+'%"></i></b>';if(ap!=null)h+='<b class="a"><i style="width:'+Math.round(ap*100)+'%"></i></b>';return h?'<span class="wso-bars">'+h+'</span>':'';}
+function pct(x){return x==null?'':Math.round(x*100)+'%';}
+function setOv(el,sig,html){var ov=$('.wiki-story-ov',el);if(!ov){ov=document.createElement('span');ov.className='wiki-story-ov';ov.setAttribute('aria-hidden','true');el.appendChild(ov);}
+  if(ov.getAttribute('data-sig')!==sig){ov.setAttribute('data-sig',sig);ov.innerHTML=html;}}
+function decorate(){
+  $$('#storyList .story-arc-child .story-saga-item').forEach(function(r){var i=S[rowId(r)];if(!i)return;
+    r.setAttribute('data-wiki-state',i.st);r.setAttribute('data-wiki-kind',i.a.filler?'filler':(i.a.movie?'movie':'canon'));
+    var tip=[];if(i.mp!=null)tip.push('📖 '+pct(i.mp));if(i.ap!=null)tip.push('📺 '+pct(i.ap));
+    r.removeAttribute('title');
+    var dot=(i.st==='done'||i.st==='current')?'<i class="wso-dot '+i.st+'"></i>':'';
+    // Верхняя полоска размера арки убрана; оставляем только индикатор состояния.
+    setOv(r,i.st+'|'+pct(i.mp)+'|'+pct(i.ap),dot);});
+  $$('#storyList .story-saga-folder').forEach(function(f){var n=f.getAttribute('data-story-saga'),mt=0,mc=0,at=0,ac=0;
+    order.forEach(function(i){if(!i.a.movie&&(i.a.saga||'Без саги')===n){mt+=i.mt;mc+=i.mc;at+=i.at;ac+=i.ac;}});
+    var ov=$('.wiki-story-ov',f);if(ov)ov.remove();});
+}
+function passes(i){var a=i.a;if(F.k==='canon'&&(a.filler||a.movie))return false;if(F.k==='filler'&&!a.filler)return false;if(F.k==='movie'&&!a.movie)return false;if(F.k==='key'&&!a.key)return false;if(F.unf&&i.st==='done')return false;return true;}
+function active(){return F.k!=='all'||F.unf;}
+function applyFilter(){
+  $$('#storyList .story-arc-child').forEach(function(sh){var r=$('.story-saga-item',sh),i=r&&S[rowId(r)];sh.classList.toggle('wst-hide',!!(active()&&i&&!passes(i)));});
+  var any=false;$$('#storyList .story-saga-group').forEach(function(g){var sh=$$('.story-arc-child',g),vis=sh.some(function(x){return !x.classList.contains('wst-hide');});any=any||vis;g.classList.toggle('wst-hide',active()&&sh.length>0&&!vis);});
+  var em=$('.wst-empty',tools);em.hidden=!(active()&&!any&&$('#storyList .story-saga-group'));
+  /* В режиме одной саги другие саги скрыты, поэтому проверяем, осталось ли что-то именно на экране. */
+  var lst=document.getElementById('storyList'), note=document.getElementById('wkStoryFilterEmpty');
+  if(lst){
+    var shown=$$('#storyList .story-arc-child').some(function(x){return x.offsetParent!==null;});
+    var need=active()&&!shown&&$$('#storyList .story-arc-child').length>0;
+    if(need&&!note){note=document.createElement('div');note.id='wkStoryFilterEmpty';note.className='wk-story-fempty';note.innerHTML='<p>Под выбранные фильтры здесь ничего не подходит.</p><button type="button" class="wst-btn">Сбросить фильтры</button>';note.querySelector('button').addEventListener('click',function(){F.k='all';F.unf=false;filtersChanged();});lst.parentNode.insertBefore(note,lst.nextSibling);}
+    if(note)note.hidden=!need;
+  }
+}
+function expand(names){try{names.forEach(function(n){storyExpandedSagas.add(n);});renderStoryAccordionFinal();if(typeof syncUrl==='function')syncUrl();}catch(e){}}
+function goArc(id){var i=S[id];if(!i)return;var sg=i.a.saga||'Без саги';try{if(!storyExpandedSagas.has(sg))expand([sg]);}catch(e){}
+  requestAnimationFrame(function(){var r=$$('#storyList .story-saga-item').filter(function(x){return rowId(x)===id;})[0];if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('wst-flash');setTimeout(function(){r.classList.remove('wst-flash');},1500);}});}
+function goSaga(n){try{if(!storyExpandedSagas.has(n))expand([n]);}catch(e){}
+  requestAnimationFrame(function(){var f=$$('#storyList .story-saga-folder').filter(function(x){return x.getAttribute('data-story-saga')===n;})[0];if(f)f.scrollIntoView({behavior:'smooth',block:'start'});});}
+function trackArc(kind){var p=prog(kind),k=kind==='chapter'?'cs':'es';if(!p)return null;
+  var c=order.filter(function(i){return !i.a.movie&&i[k].length;}).sort(function(a,b){return a[k][0].start-b[k][0].start;});
+  return c.filter(function(i){return i[k][i[k].length-1].end>=p;})[0]||null;}
+function here0(){var m=trackArc('chapter'),a=trackArc('episode'),cur=order.filter(function(i){return i.st==='current';})[0]||order.filter(function(i){return i.st==='upcoming';})[0],h='<span class="wst-here-t">Вы здесь</span>';
+  if(!prog('chapter')&&!prog('episode'))return h+'<span class="wst-note">Прогресс не задан — укажите его в настройках спойлеров.</span>';
+  if(m)h+='<button type="button" data-act="arc" data-id="'+esc(m.a.id)+'">📖 Гл. '+prog('chapter')+' · '+esc(m.a.name)+'</button>';
+  if(a)h+='<button type="button" data-act="arc" data-id="'+esc(a.a.id)+'">📺 Сер. '+prog('episode')+' · '+esc(a.a.name)+'</button>';
+  if(cur)h+='<button type="button" class="primary" data-act="arc" data-id="'+esc(cur.a.id)+'">К текущей арке →</button>';return h;}
+function here(){var h=here0();if(active()){var nm={canon:'Канон',filler:'Филлеры',movie:'Фильмы',key:'Ключевые'},t=[];if(F.k!=='all')t.push(nm[F.k]);if(F.unf)t.push('без пройденного');h+='<button type="button" class="wst-active" data-act="reset">Фильтр: '+t.join(' · ')+' ✕</button>';}return h;}
+function badge(){var b=document.getElementById('storyFiltersButton');if(!b)return;var n=(F.k!=='all'?1:0)+(F.unf?1:0),x=b.querySelector('.wst-badge');if(!n){if(x)x.remove();return;}if(!x){x=document.createElement('span');x.className='wst-badge';b.appendChild(x);}x.textContent=n;}
+function color(n){var f=$$('#storyList .story-saga-folder').filter(function(x){return x.getAttribute('data-story-saga')===n;})[0];
+  var c=f?getComputedStyle(f).getPropertyValue('--story-accent').trim():'';return c||'#64748b';}
+function sagas(){var o=[],seen={};visArcs().forEach(function(a){var n=a.saga&&a.saga!=='Нет'?a.saga:'Без саги';if(!seen[n]){seen[n]=1;o.push(n);}});return o;}
+function nav(){}
+function stats(){}
+function convert(m,n){var k=m==='c'?'cs':'es',out=[];
+  order.forEach(function(i){if(i.a.movie)return;i[k].forEach(function(r){if(n>=r.start&&n<=r.end&&out.indexOf(i)<0)out.push(i);});});
+  if(!out.length)return '<div class="muted">Номер не найден в заполненных арках (арки без диапазонов не учитываются).</div>';
+  return out.map(function(i){var o=m==='c'?i.es:i.cs;return '<div class="res"><strong>'+esc(i.a.name)+'</strong><span class="muted">'+esc(i.a.saga||'')+'</span><span>📖 гл. '+fmt(i.cs)+'</span><span>📺 сер. '+fmt(i.es)+'</span><button type="button" class="wst-btn" data-act="arc" data-id="'+esc(i.a.id)+'">Показать в списке</button></div>';}).join('');}
+function merge(r){r.sort(function(a,b){return a.start-b.start||a.end-b.end;});var o=[];r.forEach(function(x){var l=o[o.length-1];if(l&&x.start<=l.end+1)l.end=Math.max(l.end,x.end);else o.push({start:x.start,end:x.end});});return o;}
+function nofill(upTo){var ok=[],all=0,fl=0,miss=0,pe=prog('episode');
+  order.forEach(function(i){if(i.a.movie)return;if(!i.es.length){miss++;return;}all+=i.at;if(i.a.filler)fl+=i.at;else i.es.forEach(function(r){ok.push({start:r.start,end:r.end});});});
+  var g=merge(ok);if(upTo&&pe)g=g.map(function(r){return {start:r.start,end:Math.min(r.end,pe)};}).filter(function(r){return r.end>=r.start;});
+  return {text:g.map(function(r){return r.start===r.end?r.start:r.start+'-'+r.end;}).join(', '),n:cnt(g),all:all,fl:fl,miss:miss};}
+function copy(t,ta){try{navigator.clipboard.writeText(t).catch(function(){ta.select();document.execCommand('copy');});}catch(e){ta.select();try{document.execCommand('copy');}catch(_){}}}
+var tlSig='';function tl(){var by={},names=[];order.forEach(function(i){if(i.a.movie)return;var n=i.a.saga||'Без саги';if(!by[n]){by[n]=[];names.push(n);}by[n].push(i);});
+  var sig=order.map(function(i){return i.a.id+i.st;}).join();if(sig===tlSig)return;tlSig=sig;
+  $('.wtl',tools).innerHTML=names.map(function(n){var c=color(n);return '<div class="wtl-saga"><div class="wtl-lab">'+esc(n)+'</div><div class="wtl-row">'+by[n].map(function(i){return '<button type="button" class="wtl-b" style="width:'+Math.max(10,Math.round(i.size*2))+'px;--c:'+esc(c)+'" data-act="arc" data-id="'+esc(i.a.id)+'" data-st="'+i.st+'" data-k="'+(i.a.filler?'filler':'canon')+'" title="'+esc(i.a.name)+(i.mt?' · гл. '+i.mt:'')+(i.at?' · сер. '+i.at:'')+'"></button>';}).join('')+'</div></div>';}).join('');}
+// каркас
+/* Сохранённый снимок страницы уже содержит неактивные копии этих блоков — убираем их, чтобы не было дублей. */
+Array.prototype.forEach.call(document.querySelectorAll('#wikiStoryTools,#wikiStoryHere'),function(n){n.remove();});
+var tools=document.createElement('div');tools.id='wikiStoryTools';
+tools.innerHTML='<div class="wst-groups">'+'<div class="wst-g"><div class="wst-gl">Тип арок</div><div class="wst-segc"><button class="wst-chip on" data-k="all">Все</button><button class="wst-chip" data-k="canon">Канон</button><button class="wst-chip" data-k="filler">Филлеры</button><button class="wst-chip" data-k="movie">Фильмы</button><button class="wst-chip" data-k="key">Ключевые</button></div></div>'+'<div class="wst-g"><div class="wst-gl">Прогресс</div><button class="wst-chip wst-switch" data-unf="1" aria-pressed="false"><i></i>Скрыть пройденное</button></div>'+'<div class="wst-g"><div class="wst-gl">Инструменты</div><div class="wst-row"><button class="wst-btn" data-p="conv">Глава ⇄ серия</button><button class="wst-btn" data-p="nofill">🎞 Серии без филлеров</button></div></div>'+'</div>'+'<div class="wst-panel" data-pn="conv" hidden><div class="wst-conv"><span class="wst-seg"><button type="button" data-m="c" class="on">Глава</button><button type="button" data-m="e">Серия</button></span><input type="text" inputmode="numeric" placeholder="Номер, например 105" aria-label="Номер главы или серии"><button type="button" class="wst-btn" data-act="conv">Найти</button></div><div class="wst-out"></div></div>'+'<div class="wst-panel" data-pn="nofill" hidden><div class="wst-row"><label class="wst-note"><input type="checkbox" data-act="upto"> Только до моей серии</label><button type="button" class="wst-btn" data-act="copy">Копировать</button></div><textarea class="wst-ta" readonly aria-label="Серии без филлеров"></textarea><div class="wst-note wst-nf-note"></div></div>'+''+'<div class="wst-empty" hidden>Нет арок под выбранный фильтр.</div>';
+var anchor=$('#storyFiltersPanel',sec)||$('#storyList',sec);if(!anchor)return;
+var hereBox=document.createElement('div');hereBox.className='wst-here';hereBox.id='wikiStoryHere';anchor.parentNode.insertBefore(hereBox,anchor);
+if(anchor.id==='storyFiltersPanel')anchor.appendChild(tools);else anchor.parentNode.insertBefore(tools,anchor);
+var hereEl=hereBox,inp=$('.wst-conv input',tools),out=$('.wst-out',tools),ta=$('.wst-ta',tools);
+function runConv(){var n=parseInt(inp.value,10);out.innerHTML=n>0?convert(mode,n):'<div class="muted">Введите номер.</div>';}
+function runNofill(){var r=nofill($('[data-act="upto"]',tools).checked);ta.value=r.text||'—';
+  $('.wst-nf-note',tools).textContent='Серий в списке: '+r.n+' из '+r.all+' (филлеров исключено: '+r.fl+').'+(r.miss?' Арок без данных об эпизодах пока не учтено: '+r.miss+'.':'');}
+function showPanel(p){panel=(panel===p)?'':p;$$('.wst-panel',tools).forEach(function(x){x.hidden=x.getAttribute('data-pn')!==panel;});$$('[data-p]',tools).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===panel);});
+  if(panel==='nofill')runNofill();if(panel==='conv')inp.focus();}
+function onTools(e){var b=e.target.closest('button');if(!b||!(tools.contains(b)||hereBox.contains(b)))return;
+  var act=b.getAttribute('data-act');
+  if(b.hasAttribute('data-p'))return showPanel(b.getAttribute('data-p'));
+  if(b.hasAttribute('data-k')&&b.classList.contains('wst-chip')){F.k=b.getAttribute('data-k');filtersChanged();return;}
+  if(b.hasAttribute('data-unf')){F.unf=!F.unf;filtersChanged();return;}
+  if(b.hasAttribute('data-m')){mode=b.getAttribute('data-m');$$('.wst-seg button',tools).forEach(function(x){x.classList.toggle('on',x===b);});if(inp.value)runConv();return;}
+  if(act==='conv')return runConv();
+  if(act==='arc')return goArc(b.getAttribute('data-id'));
+  if(act==='saga')return goSaga(b.getAttribute('data-n'));
+  if(act==='reset'){F.k='all';F.unf=false;return filtersChanged();}
+  if(act==='copy')return copy(ta.value,ta);}
+tools.addEventListener('click',onTools);hereBox.addEventListener('click',onTools);
+tools.addEventListener('change',function(e){if(e.target.getAttribute('data-act')==='upto')runNofill();});
+inp.addEventListener('keydown',function(e){if(e.key==='Enter')runConv();});
+function filtersChanged(){$$('.wst-chip[data-k]',tools).forEach(function(c){c.classList.toggle('on',c.getAttribute('data-k')===F.k);});
+  var u=$('[data-unf]',tools);u.classList.toggle('on',F.unf);u.setAttribute('aria-pressed',F.unf?'true':'false');
+  if(active()){var set={};order.forEach(function(i){if(passes(i))set[i.a.saga||'Без саги']=1;});expand(Object.keys(set));}applyFilter();hereEl.innerHTML=here();badge();}
+// поиск по номеру в строке поиска
+var si=document.getElementById('storySearch');
+if(si)si.addEventListener('input',function(){var v=si.value,m=v.match(/^\s*(гл|глава|ch|chapter)\.?\s*(\d+)\s*$/i),e2=v.match(/^\s*(сер|серия|эп|эпизод|ep|episode)\.?\s*(\d+)\s*$/i);
+  var hit=m?['c',m[2]]:(e2?['e',e2[2]]:null);if(!hit)return;mode=hit[0];$$('.wst-seg button',tools).forEach(function(x){x.classList.toggle('on',x.getAttribute('data-m')===mode);});
+  var fp=document.getElementById('storyFiltersPanel');if(fp&&fp.hidden&&typeof toggleSectionFilters==='function')toggleSectionFilters('story');if(panel!=='conv')showPanel('conv');inp.value=hit[1];runConv();});
+// обновление
+var raf=0,pSig='';
+function refresh(){raf=0;try{compute();hereEl.innerHTML=here();stats();decorate();applyFilter();nav();if(panel==='nofill')runNofill();
+  // Не раскрываем сагу автоматически при открытии вкладки «Сюжет».
+  }catch(e){console.warn('story-tools',e);}try{lsMo&&lsMo.takeRecords();}catch(e){}}
+function sched(){if(!raf)raf=requestAnimationFrame(refresh);}
+var ls=$('#storyList');var lsMo=null;if(ls){lsMo=new MutationObserver(function(rs){if(rs.every(function(r){return r.target.closest&&r.target.closest('.sg-nav,.sg-head');}))return;sched();});lsMo.observe(ls,{childList:true,subtree:true});}
+var st0=$('#storyStats');if(st0)new MutationObserver(sched).observe(st0,{childList:true,subtree:true,characterData:true});
+function chk(){var p=prog('chapter')+'|'+prog('episode');if(p!==pSig){pSig=p;tlSig='';sched();}}
+document.addEventListener('click',function(){setTimeout(chk,350);},true);document.addEventListener('visibilitychange',chk);window.addEventListener('storage',chk);
+pSig=prog('chapter')+'|'+prog('episode');refresh();
+})();
+
+</script><style>.wiki-editor-panel{overflow:clip!important}.wiki-editor-footer{position:sticky!important;bottom:0;z-index:5;background:#111827;padding-bottom:12px!important;box-shadow:0 -12px 18px -12px rgba(0,0,0,.7)}.wk-draft{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin:0 0 12px;border:1px solid #854d0e;background:#42200655;border-radius:var(--r-sm);color:#fde68a;font-size:var(--fs-sm)}.wk-draft span{flex:1 1 220px}.wk-hint{display:block;color:#94a3b8;font-size:var(--fs-xs);line-height:1.4;margin-top:5px}.wk-overlap{display:block;color:var(--c-warn);font-size:var(--fs-xs);line-height:1.4;margin-top:5px}.wk-export{margin-left:12px;font-size:var(--fs-xs);color:#94a3b8;font-weight:400}.wk-export.warn{color:var(--c-warn)}#wkToasts{position:fixed;left:50%;bottom:88px;translate:-50% 0;z-index:10050;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,520px)}.wk-toast.ok{border-color:#166534;color:#bbf7d0}.wk-toast.err{border-color:#7f1d1d;color:#fecaca}@keyframes wkIn{from{opacity:0;translate:0 8px}}@media (prefers-reduced-motion:reduce){.wk-toast{animation:none}}</style><script id="wiki-editor-tools-script" data-wk-inline-js="1784">
+/* wk-static-js v1116: wiki-editor-tools-script */
+
+(function(){ var $$ = __wkU.qa; var $ = __wkU.q;
+if(window.__wikiEditorTools)return;window.__wikiEditorTools=1;
+var DK='onePieceWikiEditorDraftV1',EK='onePieceWikiLastExportV1',UK='onePieceWikiUnexportedV1';
+
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function overlayOpen(){var o=document.getElementById('wikiEditorOverlay');return !!(o&&o.classList.contains('open'));}
+function isDirty(){var d=document.getElementById('wikiEditorDirtyState');return !!(d&&d.classList.contains('dirty'));}
+// уведомления вместо alert
+var box=document.createElement('div');box.id='wkToasts';box.setAttribute('aria-live','polite');document.body.appendChild(box);
+function toast(m,k){var t=document.createElement('div');t.className='wk-toast '+(k||'');t.textContent=m;box.appendChild(t);setTimeout(function(){t.remove();},m.length>140?9000:5000);}
+var origAlert=window.alert;
+window.alert=function(m){if(overlayOpen()){m=String(m);toast(m,/не удалось|ошиб|не может|не создан|уже используется|заполни/i.test(m)?'err':(/сохранен/i.test(m)?'ok':''));return;}return origAlert.apply(window,arguments);};
+// защита от потери и горячие клавиши
+window.addEventListener('beforeunload',function(e){if(overlayOpen()&&isDirty()){e.preventDefault();e.returnValue='';}});
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.code==='KeyS'||e.key==='s'||e.key==='S')&&overlayOpen()){
+    var b=document.getElementById('wikiEditorSave');if(b){e.preventDefault();b.click();}}});
+// напоминание об экспорте
+function ago(ts){var d=Math.floor((Date.now()-ts)/86400000);return d<1?'сегодня':(d===1?'вчера':d+' дн. назад');}
+function exportInfo(){var h=$('.wiki-editor-head h2');if(!h)return;var el=$('#wkExportInfo');if(!el){el=document.createElement('span');el.id='wkExportInfo';el.className='wk-export';h.insertAdjacentElement('afterend',el);}
+  var ts=Number(ls(EK)||0),un=ls(UK)==='1',txt,warn=false;
+  if(!ts){txt='💾 Экспорт ещё не делали';warn=true;}else{txt='💾 Экспорт: '+ago(ts);warn=(Date.now()-ts)>7*86400000;}
+  if(un){txt+=' · есть изменения без экспорта';warn=true;}
+  if(el.textContent!==txt)el.textContent=txt;if(el.classList.contains('warn')!==warn)el.classList.toggle('warn',warn);}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#wikiEditorExport,#wikiEditorExportHTML,#wikiEditorSave');if(!b)return;
+  if(b.id==='wikiEditorSave'){setTimeout(function(){if(!isDirty()){ls(UK,'1');baseline=read(host());exportInfo();}},450);}
+  else{ls(EK,String(Date.now()));ls(UK,'0');exportInfo();}},true);
+// работа с полями формы
+function host(){return document.getElementById('wikiEditorForm');}
+function fields(h){return $$('[data-field]',h).filter(function(el){return el.type!=='hidden';});}
+function read(h){var o={};if(!h)return o;fields(h).forEach(function(el){var k=el.getAttribute('data-field');o[k]=el.type==='checkbox'?el.checked:(el.multiple?[].slice.call(el.selectedOptions).map(function(x){return x.value;}):el.value);});return o;}
+function write(h,vals){Object.keys(vals).forEach(function(k){var el=$('[data-field="'+k+'"]',h);if(!el||el.type==='hidden')return;var v=vals[k];
+  if(el.type==='checkbox')el.checked=!!v;else if(el.multiple){[].forEach.call(el.options,function(o){o.selected=v.indexOf(o.value)>=0;});}else el.value=v;
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});}
+var baseline={},origId='',timer=0;
+function saveDraft(){var h=host();if(!h||!$('[data-wk-init]',h))return;
+  if(isDirty()){var d=read(h);ls(DK,JSON.stringify({id:origId,ts:Date.now(),values:d}));}
+  else{try{var cur=JSON.parse(ls(DK)||'null');if(cur&&cur.id===origId)ls(DK,null);}catch(e){}}
+  var r=$('[data-wk-reset]',h);if(r)r.disabled=!isDirty();}
+function onEdit(){clearTimeout(timer);timer=setTimeout(saveDraft,1200);var r=$('[data-wk-reset]',host());if(r)setTimeout(function(){r.disabled=!isDirty();},50);}
+// кириллица -> ID
+var TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+function slug(t){return String(t).toLowerCase().split('').map(function(c){return TR[c]!==undefined?TR[c]:c;}).join('').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40);}
+// пересечения диапазонов
+function segs(v){try{return parseStoryRangeSegments(v)||[];}catch(e){return [];}}
+function overlaps(h,key){var inp=$('[data-field="'+key+'"]',h),note=$('[data-wk-overlap="'+key+'"]',h);if(!inp||!note)return;
+  var mine=segs(inp.value),res=[];
+  try{storyArcs.forEach(function(a){if(String(a.id)===origId||a.movie)return;var th=segs(a[key]);
+    mine.forEach(function(m){th.forEach(function(t){var s0=Math.max(m.start,t.start),e0=Math.min(m.end,t.end);if(s0<=e0)res.push('«'+a.name+'» ('+(s0===e0?s0:s0+'–'+e0)+')');});});});}catch(e){}
+  var u=res.filter(function(x,i){return res.indexOf(x)===i;});
+  note.textContent=u.length?'⚠ Пересекается с: '+u.slice(0,3).join(', ')+(u.length>3?' и ещё '+(u.length-3):''):'';}
+// картинки: вставка и перетаскивание
+function toUri(file,cb){if(file&&file.type==='image/gif'&&window.__wkGifFile){window.__wkGifFile(file,cb);return;}var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/webp',.8);if(u.indexOf('image/webp')<0)u=c.toDataURL('image/jpeg',.8);cb(u);};im.onerror=function(){toast('Не удалось прочитать изображение.','err');};im.src=r.result;};r.readAsDataURL(file);}
+function takeImage(el,file){if(!file||!/^image\//.test(file.type))return false;toUri(file,function(u){el.value=u;el.dispatchEvent(new Event('input',{bubbles:true}));
+  toast('Изображение вставлено ('+Math.round(u.length/1370)+' КБ). Оно хранится в браузере, поэтому лучше небольшие картинки.',u.length>200000?'err':'ok');});return true;}
+var IMG=['person_link','image','reward_image'];
+function initForm(){var h=host();if(!h||$('[data-wk-init]',h))return;
+  var mk=document.createElement('span');mk.hidden=true;mk.setAttribute('data-wk-init','1');h.insertBefore(mk,h.firstChild);
+  baseline=read(h);var idEl=$('[data-field="id"]',h);origId=idEl?String(idEl.value):'';
+  // ID для новых записей из названия
+  if(idEl&&/^[a-z]+_new\d*$/i.test(origId)){idEl.setAttribute('data-wk-auto','1');idEl.setAttribute('data-wk-prefix',origId.split('_')[0]);}
+  // сброс правок
+  var fa=$('.wiki-editor-footer-actions',h);if(fa&&!$('[data-wk-reset]',fa)){var rb=document.createElement('button');rb.type='button';rb.className='wiki-editor-btn';rb.setAttribute('data-wk-reset','1');rb.textContent='↩ Сбросить правки';rb.disabled=!isDirty();fa.insertBefore(rb,fa.firstChild);}
+  // пересечения
+  if($('[data-field="chapters"]',h)){['chapters','episodes'].forEach(function(k){var cn=$('[data-story-range-count="'+k+'"]',h);if(!cn)return;var n=document.createElement('small');n.className='wk-overlap';n.setAttribute('data-wk-overlap',k);cn.insertAdjacentElement('afterend',n);overlaps(h,k);});}
+  // подсказки к полям картинок
+  IMG.forEach(function(k){var el=$('[data-field="'+k+'"]',h);if(!el||$('.wk-hint',el.parentNode))return;var s=document.createElement('small');s.className='wk-hint';s.textContent='Можно вставить картинку из буфера (Ctrl+V) или перетащить файл на поле.';el.insertAdjacentElement('afterend',s);});
+  // черновик
+  try{var d=JSON.parse(ls(DK)||'null');
+    if(d&&d.id===origId&&JSON.stringify(d.values)!==JSON.stringify(baseline)){
+      var b=document.createElement('div');b.className='wk-draft';var t=new Date(d.ts);
+      b.innerHTML='<span>Найден несохранённый черновик от '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+' ('+ago(d.ts)+').</span><button type="button" class="wiki-editor-btn primary" data-wk-restore>Восстановить</button><button type="button" class="wiki-editor-btn" data-wk-discard>Отбросить</button>';
+      h.insertBefore(b,mk.nextSibling);}}catch(e){}
+}
+function wire(){var h=host();if(!h||h.__wk)return;h.__wk=1;
+  new MutationObserver(function(){initForm();}).observe(h,{childList:true});
+  h.addEventListener('input',function(e){var t=e.target;onEdit();
+    if(t.getAttribute&&t.getAttribute('data-field')==='name'){var id=$('[data-field="id"]',h);if(id&&id.getAttribute('data-wk-auto')==='1'){var sl=slug(t.value);if(sl){id.value=id.getAttribute('data-wk-prefix')+'_'+sl;id.dispatchEvent(new Event('input',{bubbles:true}));}}}
+    if(t.getAttribute&&t.getAttribute('data-field')==='id'&&e.isTrusted)t.setAttribute('data-wk-auto','0');
+    var k=t.getAttribute&&t.getAttribute('data-field');if(k==='chapters'||k==='episodes')overlaps(h,k);});
+  h.addEventListener('change',onEdit);
+  h.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-wk-restore')){try{var d=JSON.parse(ls(DK));write(h,d.values);toast('Черновик восстановлен.','ok');}catch(x){}var bn=b.closest('.wk-draft');if(bn)bn.remove();}
+    else if(b.hasAttribute('data-wk-discard')){ls(DK,null);var bn2=b.closest('.wk-draft');if(bn2)bn2.remove();}
+    else if(b.hasAttribute('data-wk-reset')){if(!isDirty())return;if(!confirm('Вернуть поля к последнему сохранённому состоянию?'))return;write(h,baseline);ls(DK,null);toast('Правки сброшены.');}});
+  h.addEventListener('paste',function(e){var t=e.target;if(!t.getAttribute||IMG.indexOf(t.getAttribute('data-field'))<0)return;var f=null;[].forEach.call((e.clipboardData&&e.clipboardData.files)||[],function(x){if(!f&&/^image\//.test(x.type))f=x;});if(f&&takeImage(t,f))e.preventDefault();});
+  h.addEventListener('dragover',function(e){var t=e.target;if(t.getAttribute&&IMG.indexOf(t.getAttribute('data-field'))>=0)e.preventDefault();});
+  h.addEventListener('drop',function(e){var t=e.target;if(!t.getAttribute||IMG.indexOf(t.getAttribute('data-field'))<0)return;var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&takeImage(t,f))e.preventDefault();});
+  initForm();exportInfo();}
+wire();
+new MutationObserver(function(){wire();exportInfo();}).observe(document.body,{childList:true});
+setInterval(function(){if(overlayOpen())exportInfo();},60000);
+})();
+
+</script><link id="wk-static-style1116-11" rel="stylesheet" href="./assets/css/v1116/wk-static-style1116-11.css" data-wk-static-css="1116" data-wk-original-no-id="1">
 <script id="story-article-photo-support" src="./assets/js/v1116/story-article-photo-support.js" data-wk-static-js="1116"></script>
 <link id="wk-static-style1116-12" rel="stylesheet" href="./assets/css/v1116/wk-static-style1116-12.css" data-wk-static-css="1116" data-wk-original-no-id="1">
 <script id="cabin-storyline-vertical-timeline" src="./assets/js/v1115/cabin-storyline-vertical-timeline.js" data-wk-static-js="1115"></script>

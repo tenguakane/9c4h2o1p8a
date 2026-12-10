@@ -18,6 +18,8 @@ SPECS = (
     ('wk-deck-timeline', 'data-wk-deck-build', '__wkDeckBuild'),
 )
 
+INLINE_UI = ('story-useful-cabin-card-view-logic', 'cabin-new-experience-logic', 'useful-article-images-and-view-fix-script', 'cabin-progress-dashboard-feature', 'wiki-collection-arc-statistics', 'wiki-cabin-redesign-script', 'wiki-story-tools-script', 'wiki-editor-tools-script')
+
 def fail(message):
     raise ValueError(message)
 
@@ -46,7 +48,7 @@ class Tags(HTMLParser):
     def __init__(self): super().__init__(); self.scripts={}
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
-        if tag=='script' and a.get('id') in {s[0] for s in SPECS}:
+        if tag=='script' and a.get('id') in ({s[0] for s in SPECS} | set(INLINE_UI)):
             if a['id'] in self.scripts: fail('Duplicate script id: '+a['id'])
             self.scripts[a['id']]=a
 
@@ -72,6 +74,13 @@ def main():
             if not re.search(r'const\s+WIKI_VERSION\s*=\s*String\(window\.__wkSiteVersion',match[1]): fail('WIKI_VERSION must be derived from the page')
             if re.search(r'assets/js/v\d+/wk-encyclopedia1116\.js',h): fail('External encyclopedia reference')
         print(f'OK {name} inline (site {site})')
+    if site >= 1784:
+        for name in INLINE_UI:
+            a=tags.scripts.get(name,{})
+            if not a or 'src' in a or 'data-wk-static-js' in a or a.get('data-wk-inline-js')!='1784':
+                fail('UI runtime must be inline: '+name)
+            match=re.search(r'<script\b[^>]*\bid="'+re.escape(name)+r'"[^>]*>([\s\S]*?)</script\s*>',h,re.I)
+            if not match or not match[1].strip(): fail('Missing inline UI body: '+name)
     if args.out:
         changed={}
         for p in src.paths():
