@@ -1,0 +1,23 @@
+name: Build and validate v1777 museum
+on:
+  push:
+    branches: [draft-v1777-artifact-museum]
+    paths: ['tools/apply-v1777-museum.cjs', '.github/workflows/v1777-build.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and validate museum changes
+        run: |
+          test "$(git hash-object index.html)" = 04e7c11d4637b79defd136c7623f16136048e5e8
+          node tools/apply-v1777-museum.cjs
+      - name: Commit verified HTML
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1777 museum visibility'
+          git push origin HEAD:draft-v1777-artifact-museum
