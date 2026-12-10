@@ -1,0 +1,26 @@
+name: Build and validate v1774 pets
+on:
+  push:
+    branches: [v1774-intermediate-pets]
+    paths:
+      - 'tools/apply-v1774.cjs'
+      - '.github/workflows/v1774-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and apply update
+        run: |
+          test "$(git hash-object index.html)" = a9a283a9b4c19c77df20e73fde7de02291d5903a
+          node tools/apply-v1774.cjs index.html
+          test "$(git hash-object index.html)" = ab4b080678ce2bb955c52c18ef65a74b5e81e68d
+      - name: Commit verified index
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1774 intermediate pet integration'
+          git push origin HEAD:v1774-intermediate-pets
