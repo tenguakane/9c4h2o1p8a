@@ -11239,4 +11239,4 @@ function createAccentQueue1202(run, env) {
 
 
 /* Independent resource revision; set only after the module executes. */
-window.__wkEncyclopediaBuild = "1721";
+window.__wkEncyclopediaBuild = "1781";
