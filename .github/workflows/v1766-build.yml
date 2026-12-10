@@ -1,0 +1,25 @@
+name: Apply v1766 rat skin patch
+on:
+  push:
+    branches: [v1766-rat-skins]
+    paths:
+      - 'tools/apply-v1766.cjs'
+      - '.github/workflows/v1766-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test "$(git hash-object index.html)" = 2ca4b2dc43fded6be184175259a37506f8a85ee1
+          node tools/apply-v1766.cjs index.html
+          test "$(git hash-object index.html)" = bbc5cae174991d6fbbe38d21f17a235eac5079d0
+          test "$(find assets/webp/pets/skins/rat -name '*.webp' | wc -l)" -eq 10
+          test "$(find assets/webp/pets/skins/cat -name '*.webp' | wc -l)" -eq 10
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1766 rat skin integration'
+          git push origin HEAD:v1766-rat-skins
