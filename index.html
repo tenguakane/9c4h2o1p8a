@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:10.12.2026 · 1763-->
+<!--wk-ver:10.12.2026 · 1764-->
+<!-- v1764: styled full-back editor and persistent live previews. -->
 <!-- v1763: author full-back sets, seven image URLs, role-limited editor. -->
 <!-- v1760: daily reward dialog and manual entry on the home scene. -->
 <!-- v1759: unified island balance, compatible cloud validation and deterministic timer migrations. -->
@@ -8079,20 +8080,42 @@ window.__wkFxSelfTest = function () {
   function fbEditor1763(){
     if(!fbActor1763(true))return '';
     var q=FBD1763||fbDraft1763(),labels=['Обычная','Редкая','Эпическая','Легендарная','Пламенная','Голографическая','Негативная'];
-    var fields=FBKEY1763.map(function(k,i){var u=fbUrl1763(q.urls[k]);return '<label style="display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;margin:8px 0"><img data-fb-preview="'+k+'" '+(u?'src="'+esc(u)+'"':'hidden')+' alt="" referrerpolicy="no-referrer" style="width:62px;aspect-ratio:2/3;object-fit:contain;background:#151923;border-radius:5px"><span>'+labels[i]+'<input type="url" data-fb-url="'+k+'" placeholder="https://…" value="'+esc(q.urls[k]||'')+'" style="width:100%"></span></label>';}).join('');
-    var rows=FB1763.map(function(x){return '<div><b>'+esc(x.n)+'</b> · '+fmtB(x.price)+' <button type="button" class="wk-tx-btn" data-fb-edit="'+esc(x.id)+'">Изменить</button></div>';}).join('');
-    return '<section class="wk-full-unlock-form" data-fb-form><h3 class="wk-dk-h">'+(q.id?'Изменение цельной рубашки':'Добавить цельную рубашку')+'</h3><p class="wk-sh-hint">Семь прямых HTTPS-ссылок. Покупка открывает все качества. Изображения хранятся по ссылкам.</p><label>Название <input maxlength="40" data-fb-field="n" value="'+esc(q.n)+'"></label><label>Цена, белли <input type="number" min="1000" max="10000000" data-fb-field="price" value="'+q.price+'"></label><label>Глава манги <input type="number" min="0" max="99999" data-fb-field="ch" value="'+q.ch+'"></label><label>Серия аниме <input type="number" min="0" max="99999" data-fb-field="ep" value="'+q.ep+'"></label>'+fields+'<button type="button" class="wk-tx-btn pri" data-fb-save>Проверить и сохранить</button> <button type="button" class="wk-tx-btn" data-fb-reset>Новый набор</button><p data-fb-status role="status"></p>'+rows+'</section>';
+    var head='<div class="wk-fb1764-meta"><label class="wk-fb1764-name"><span>Название</span><input type="text" maxlength="40" data-fb-field="n" value="'+esc(q.n)+'" placeholder="Название набора"></label><label><span>Цена, белли</span><input type="number" min="1000" max="10000000" data-fb-field="price" value="'+(Number.isFinite(q.price)?q.price:'')+'"></label><label><span>Глава манги</span><input type="number" min="0" max="99999" data-fb-field="ch" value="'+(Number.isFinite(q.ch)?q.ch:'')+'"></label><label><span>Серия аниме</span><input type="number" min="0" max="99999" data-fb-field="ep" value="'+(Number.isFinite(q.ep)?q.ep:'')+'"></label></div>';
+    var fields=FBKEY1763.map(function(k,i){
+      var raw=q.urls[k]||'',u=fbUrl1763(raw),state=u?'loading':raw.trim()?'invalid':'empty',msg=u?'Загрузка…':raw.trim()?'Нужна HTTPS-ссылка':'Нет изображения';
+      return '<div class="wk-fb1764-row" data-fb-state="'+state+'" data-fb-quality="'+k+'"><div class="wk-fb1764-preview"><img data-fb-preview="'+k+'" '+(u?'src="'+esc(u)+'"':'')+' alt="'+labels[i]+'" referrerpolicy="no-referrer" decoding="async"><span class="wk-fb1764-placeholder" aria-hidden="true">◇</span></div><div class="wk-fb1764-field"><label><span class="wk-fb1764-quality">'+labels[i]+'</span><input type="url" data-fb-url="'+k+'" placeholder="https://…" value="'+esc(raw)+'" spellcheck="false" autocomplete="off"></label><small data-fb-message aria-live="polite">'+msg+'</small></div></div>';
+    }).join('');
+    var rows=FB1763.map(function(x){return '<div class="wk-fb1764-existing-row"><span><b>'+esc(x.n)+'</b><small>'+fmtB(x.price)+'</small></span><button type="button" class="wk-tx-btn" data-fb-edit="'+esc(x.id)+'">Изменить</button></div>';}).join('');
+    return '<section class="wk-fb1764" data-fb-form><h3 class="wk-dk-h">'+(q.id?'Изменение цельной рубашки':'Добавить цельную рубашку')+'</h3><p class="wk-sh-hint">Семь прямых HTTPS-ссылок. Покупка открывает все качества. Изображения хранятся по ссылкам.</p>'+head+'<p class="wk-fb1764-note">0 — без ограничения. При двух условиях достаточно одного.</p><div class="wk-fb1764-list">'+fields+'</div><div class="wk-fb1764-actions"><button type="button" class="wk-tx-btn pri" data-fb-save>Проверить и сохранить</button><button type="button" class="wk-tx-btn" data-fb-reset>Новый набор</button></div><p data-fb-status role="status"></p>'+(rows?'<div class="wk-fb1764-existing"><h4>Добавленные наборы</h4>'+rows+'</div>':'')+'</section>';
   }
   function fbReadForm1763(form){
     var q=fbDraft1763();q.id=FBD1763?FBD1763.id:'';
     form.querySelectorAll('[data-fb-field]').forEach(function(el){var k=el.dataset.fbField;q[k]=k==='n'?el.value:(el.value===''?NaN:Number(el.value));});
     form.querySelectorAll('[data-fb-url]').forEach(function(el){q.urls[el.dataset.fbUrl]=el.value;});return q;
   }
+  function fbPreviewState1764(row,state,msg){
+    if(!row)return;row.dataset.fbState=state;var note=row.querySelector('[data-fb-message]');if(note)note.textContent=msg;
+  }
+  function fbPreviewUpdate1764(input){
+    var row=input.closest('[data-fb-quality]'),im=row&&row.querySelector('[data-fb-preview]');if(!im)return;
+    var raw=input.value.trim(),u=fbUrl1763(raw);
+    if(!u){im.removeAttribute('src');fbPreviewState1764(row,raw?'invalid':'empty',raw?'Нужна HTTPS-ссылка':'Нет изображения');return;}
+    if(im.getAttribute('src')===u&&row.dataset.fbState==='ready')return;
+    fbPreviewState1764(row,'loading','Загрузка…');im.setAttribute('src',u);
+    if(im.complete&&im.naturalWidth>0)fbPreviewState1764(row,'ready','Изображение загружено · '+im.naturalWidth+' × '+im.naturalHeight);
+  }
   document.addEventListener('input',function(e){
     var t=e.target,form=t.closest&&t.closest('[data-fb-form]');if(!form||!fbActor1763(true))return;
-    FBD1763=fbReadForm1763(form);
-    if(t.hasAttribute('data-fb-url')){var p=form.querySelector('[data-fb-preview="'+t.dataset.fbUrl+'"]'),u=fbUrl1763(t.value);if(u){p.src=u;p.hidden=false;}else{p.removeAttribute('src');p.hidden=true;}}
+    FBD1763=fbReadForm1763(form);if(t.hasAttribute('data-fb-url'))fbPreviewUpdate1764(t);
   });
+  function fbPreviewEvent1764(e){
+    var im=e.target;if(!im||!im.matches||!im.matches('[data-fb-form] [data-fb-preview]')||!im.getAttribute('src'))return;
+    var row=im.closest('[data-fb-quality]');if(!row)return;
+    if(e.type==='load'&&im.naturalWidth>0)fbPreviewState1764(row,'ready','Изображение загружено · '+im.naturalWidth+' × '+im.naturalHeight);
+    else if(e.type==='error')fbPreviewState1764(row,'error','Не удалось загрузить изображение. Проверь ссылку.');
+  }
+  document.addEventListener('load',fbPreviewEvent1764,true);
+  document.addEventListener('error',fbPreviewEvent1764,true);
   function fbImage1763(url){
     return new Promise(function(resolve,reject){var im=new Image(),settled=false,timer=setTimeout(function(){done(false);},12000);
       function done(ok){if(settled)return;settled=true;clearTimeout(timer);im.onload=im.onerror=null;if(ok)resolve(true);else reject(new Error('Недоступное изображение'));}
@@ -31015,5 +31038,35 @@ d.addEventListener('click',function(e){const target=e.target.closest?.('#wikiEdi
 let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}function schedule(){if(!frame)frame=w.requestAnimationFrame(scan);}new MutationObserver(schedule).observe(d.documentElement,{childList:true,subtree:true});scan();
 })(window,document);
 </script>
+<style id="wk-full-back-editor1764">
+html body .wk-bkx-admin .wk-fb1764{display:block;min-width:0;max-width:100%;box-sizing:border-box;margin:14px 0 18px;padding:14px;border:1px solid var(--c-line,#334155);border-radius:14px;background:rgba(17,24,39,.42)}
+html body .wk-fb1764 .wk-fb1764-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:12px 0 6px}
+html body .wk-fb1764 .wk-fb1764-name{grid-column:1/-1}
+html body .wk-fb1764 label{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px;min-width:0;margin:0;padding:0;align-items:start;text-align:left}
+html body .wk-fb1764 label>span{display:block;min-width:0;font-weight:600;color:var(--c-text,#e5e7eb);overflow-wrap:anywhere}
+html body .wk-fb1764 input:is([type=text],[type=number],[type=url]){display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:40px;box-sizing:border-box;margin:0!important;padding:9px 11px;font:inherit;color:var(--c-text,#e5e7eb);background:rgba(8,11,20,.7);border:1px solid rgba(148,163,184,.3);border-radius:var(--r-md,9px);outline:none;transition:border-color .15s,box-shadow .15s}
+html body .wk-fb1764 input::placeholder{color:#9aa6bb}
+html body .wk-fb1764 input:focus-visible{border-color:#a78bfa;box-shadow:0 0 0 2px rgba(167,139,250,.22)}
+html body .wk-fb1764 .wk-fb1764-note{margin:6px 0 14px;color:var(--c-muted,#9aa6bb);font-size:12px}
+html body .wk-fb1764 .wk-fb1764-list{display:grid;gap:8px;min-width:0}
+html body .wk-fb1764 .wk-fb1764-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(8,11,20,.24);--fb-accent:#aab5c3}
+html body .wk-fb1764 [data-fb-quality=rare]{--fb-accent:#75b6ff}html body .wk-fb1764 [data-fb-quality=epic]{--fb-accent:#c4a1ff}html body .wk-fb1764 [data-fb-quality=legendary]{--fb-accent:#f0ca75}html body .wk-fb1764 [data-fb-quality=gold]{--fb-accent:#ffab6a}html body .wk-fb1764 [data-fb-quality=holo]{--fb-accent:#8be5d3}html body .wk-fb1764 [data-fb-quality=neg]{--fb-accent:#a0baff}
+html body .wk-fb1764 .wk-fb1764-quality{color:var(--fb-accent);font-weight:700}
+html body .wk-fb1764 .wk-fb1764-field{min-width:0}
+html body .wk-fb1764 .wk-fb1764-preview{position:relative;width:100%;aspect-ratio:185/265;overflow:hidden;display:grid;place-items:center;box-sizing:border-box;border:1px dashed var(--fb-accent);border-radius:9px;background:rgba(8,11,20,.6)}
+html body .wk-fb1764 .wk-fb1764-preview img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;visibility:hidden;border:0;margin:0;transform:none;filter:none}
+html body .wk-fb1764 .wk-fb1764-placeholder{font-size:26px;color:var(--fb-accent);opacity:.65}
+html body .wk-fb1764 [data-fb-state=ready] .wk-fb1764-preview{border-style:solid}
+html body .wk-fb1764 [data-fb-state=ready] .wk-fb1764-preview img{visibility:visible}
+html body .wk-fb1764 [data-fb-state=ready] .wk-fb1764-placeholder{visibility:hidden}
+html body .wk-fb1764 [data-fb-message]{display:block;min-height:1.3em;margin-top:6px;font-size:12px;color:var(--c-muted,#9aa6bb);overflow-wrap:anywhere}
+html body .wk-fb1764 [data-fb-state=ready] [data-fb-message]{color:#8ad5a4}html body .wk-fb1764 :is([data-fb-state=invalid],[data-fb-state=error]) [data-fb-message]{color:#f6a4a4}
+html body .wk-fb1764 .wk-fb1764-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+html body .wk-fb1764 [data-fb-status]{margin:8px 0 0;overflow-wrap:anywhere}
+html body .wk-fb1764 .wk-fb1764-existing{border-top:1px solid var(--c-line,#334155);margin-top:14px;padding-top:10px}
+html body .wk-fb1764 .wk-fb1764-existing-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+html body .wk-fb1764 .wk-fb1764-existing-row span{min-width:0;overflow-wrap:anywhere}html body .wk-fb1764 .wk-fb1764-existing-row small{display:block;color:var(--c-muted,#9aa6bb)}
+@media(max-width:480px){html body .wk-bkx-admin .wk-fb1764{padding:9px}html body .wk-fb1764 .wk-fb1764-row{grid-template-columns:58px minmax(0,1fr);gap:8px;padding:8px}}
+</style>
 </body></html>
 
