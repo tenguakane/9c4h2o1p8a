@@ -99,3 +99,11 @@ console.log('Atomic cloud: source hash, patched syntax and fail-closed tamper te
 const inline1786 = ["wiki-tilt", "wiki-card-fx", "wiki-medal-fx", "wiki-gyro", "wiki-settings", "wiki-title-font", "wiki-title-style-v1-js", "wiki-card-style-v1-js", "wiki-fx-groups", "wiki-bolt-v1-js", "wiki-fx-v5-js"];
 for(const id of inline1786){const part=script(id);assert.ok(!part.attrs.src&&!part.attrs["data-wk-static-js"]);assert.equal(part.attrs["data-wk-inline-js"],"1786");assert.ok(part.body.trim());new vm.Script(part.body,{filename:id+".js"});}
 console.log("Inline settings and effects: "+inline1786.length);
+
+// v1787: Friends tops and atomic navigation.
+const inline1787=["wk-profile-js", "wk-mobile-live1236", "wk-panorama1300"];
+for(const id of inline1787){const part=script(id);assert.equal(part.attrs["data-wk-inline-js"],"1787");assert.ok(!part.attrs.src);new vm.Script(part.body,{filename:id+".js"});}
+assert.match(script("wiki-cabin-extra-tabs").body,/data-top-person1787/);
+assert.doesNotMatch(script("wiki-cabin-extra-tabs").body,/key: 'tops', icon:/);
+assert.match(deck.body,/__wkRenderFriendTops1787/);
+console.log("Friends tops navigation: inline syntax and route checks OK");
