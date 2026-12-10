@@ -1,0 +1,46 @@
+name: Build and validate v1780 artifacts
+on:
+  push:
+    branches: [v1780-artifacts]
+    paths: ['tools/apply-v1780.cjs', '.github/workflows/v1780-build.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate artwork and update HTML
+        run: |
+          test "$(git hash-object index.html)" = 6e493ae8328b069ee1a4f114226c67e0d0dddb17
+          test "$(git hash-object assets/webp/artifacts/little-garden/amber_egg.webp)" = 01c6a7d38850a46d083173c1055b88982a88b748
+          test "$(git hash-object assets/webp/artifacts/little-garden/ritual_drum.webp)" = c9d2336523d3c6fee47d0f3ee901866af36539d4
+          test "$(git hash-object assets/webp/artifacts/drum/polar_elixir.webp)" = 79e6911d9908cb8a725035609ee30af44938de6f
+          test "$(git hash-object assets/webp/artifacts/drum/winter_censer.webp)" = 9507658eddb677ea4814545212b05611bf2ffe62
+          test "$(git hash-object assets/webp/artifacts/alabasta/eclipse_astrolabe.webp)" = adb4ceb1a122b5adea7bce81c98fe922b9e4d06f
+          test "$(git hash-object assets/webp/artifacts/alabasta/sun_chalice.webp)" = 9f72961023aa626e48993ef8215d25389688c53a
+          test "$(git hash-object assets/webp/artifacts/skypiea/celestial_harp.webp)" = 9dbd903d810c8bcd31e60f7df8c99efb9b88430c
+          test "$(git hash-object assets/webp/artifacts/skypiea/storm_sphere.webp)" = c7ca2926066c5d7d40010848fd29d8138383e5f9
+          node tools/apply-v1780.cjs
+      - name: Archive release
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnePiece_update_v1780
+          path: |
+            index.html
+            assets/webp/artifacts/little-garden/amber_egg.webp
+            assets/webp/artifacts/little-garden/ritual_drum.webp
+            assets/webp/artifacts/drum/polar_elixir.webp
+            assets/webp/artifacts/drum/winter_censer.webp
+            assets/webp/artifacts/alabasta/eclipse_astrolabe.webp
+            assets/webp/artifacts/alabasta/sun_chalice.webp
+            assets/webp/artifacts/skypiea/celestial_harp.webp
+            assets/webp/artifacts/skypiea/storm_sphere.webp
+          retention-days: 30
+      - name: Commit verified HTML
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1780 mystical artifact catalog'
+          git push origin HEAD:v1780-artifacts
