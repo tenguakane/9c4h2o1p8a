@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:10.12.2026 · 1774-->
+<!--wk-ver:10.12.2026 · 1775-->
+<!-- v1775: route-specific material profiles, guaranteed primary resource and transparent voyage cards. -->
 <!-- v1774: three intermediate rare pets with individual bonus values. -->
 <!-- v1773: red-eyed, plumper albino dove artwork. -->
 <!-- v1772: six weaker purchasable starter pets and legendary white dove. -->
@@ -19584,6 +19585,32 @@ function shpPirateFmtDelta1742(n){return (n>0?'+':n<0?'−':'')+Math.round(Math.
     return '<details class="wk-shp-fold wk-pt1451" data-fk="piratetrophies1451"'+(typeof SHP_FOLDO!=='undefined'&&SHP_FOLDO.piratetrophies1451?' open':'')+'>'+summary+'<div class="wk-pt-body1451"><p>Коллекция '+unique+' / 4 · учитываются завершённые рейсы, начатые с v1451.</p><div class="wk-pt-progress1451" role="progressbar" aria-label="Трофеи" aria-valuemin="0" aria-valuemax="4" aria-valuenow="'+unique+'"><i style="width:'+unique*25+'%"></i></div><div class="wk-pt-stats1451">'+stats+'</div><div class="wk-pt-grid1451">'+cards+'</div><h4>Тактики: успехи / попытки</h4><div class="wk-pt-tactics1451">'+tactics+'</div><small>Автоматических решений: '+cnt('auto')+'. Трофеи коллекционные; не продаются и не дают боевых бонусов. Автоплавания учитываются при завершении рейса.</small></div></details>';
   }
   function shpWhaleSalvage1770(mats,pb){var added=0;if(!pb||pb.fx!=='salvage1770')return added;var v=Math.max(0,Math.min(.24,+pb.v||0));Object.keys(mats).forEach(function(k){var n=Math.max(0,Math.round(mats[k]*v));mats[k]+=n;added+=n;});return added;}
+  /* v1775: each route has a primary and secondary ordinary resource. One base draw is guaranteed primary; other draws use weights 4:2:1. Bronze retains the existing ship restriction. */
+  var SHP_ROUTE_MATS1775={
+    coast:['wood','tar'],isles:['rope','canvas'],trade:['iron','canvas'],grand:['wood','rope'],gl_drum:['iron','tar'],newworld:['canvas','bronze'],gl_alab:['canvas','rope'],gl_sky:['bronze','iron'],
+    wreck:['wood','rope'],cove:['tar','iron'],fish:['rope','canvas'],sunken:['iron','bronze'],reef:['iron','rope'],ghost:['canvas','tar'],lumber:['wood','tar'],lighthouse:['tar','iron'],storm:['canvas','wood'],shipyard:['wood','rope'],lagoon:['rope','canvas'],market:['canvas','iron'],fort:['iron','bronze'],oyster:['bronze','iron'],stash:['iron','canvas'],jelly:['canvas','rope'],crab:['rope','wood'],watch:['iron','tar']
+  };
+  function shpRouteMatProfile1775(r,t){
+    var pool=SHP_MAT_BASE.filter(function(m){return m!=='bronze'||t>=2;}),p=SHP_ROUTE_MATS1775[r&&(r.dr?r.k:r.id)]||['wood','rope'];
+    var main=p.filter(function(m){return pool.indexOf(m)>=0;});
+    if(!main.length)main=[pool[0]];
+    if(main.length===1)main.push(pool.find(function(m){return m!==main[0]&&m!=='bronze';}));
+    return {main:main[0],secondary:main[1],pool:pool,weights:pool.map(function(m){return m===main[0]?4:m===main[1]?2:1;})};
+  }
+  function shpRouteMatPick1775(r,t,roll,guaranteed,enabled){
+    var p=shpRouteMatProfile1775(r,t);
+    if(!enabled)return p.pool[Math.min(p.pool.length-1,Math.floor(roll*p.pool.length))];
+    if(guaranteed)return p.main;
+    var total=p.weights.reduce(function(a,b){return a+b;},0),x=roll*total;
+    for(var i=0;i<p.pool.length;i++){x-=p.weights[i];if(x<0)return p.pool[i];}
+    return p.pool[p.pool.length-1];
+  }
+  function shpRouteMatMeta1775(r,t){
+    var p=shpRouteMatProfile1775(r,t),rare=SHP_RMAT[r.id];
+    function chip(m,cls,label){return '<span class="wk-vq-mat1775 '+cls+'">'+shpIco(m,17)+'<span>'+esc(SHP_MAT[m].n)+'</span>'+(label?'<b>'+label+'</b>':'')+'</span>';}
+    return '<span class="wk-vq-mats1775" aria-label="Специализация добычи"><span class="wk-vq-matlead1775">Добыча:</span>'+chip(p.main,'primary','гарант.')+chip(p.secondary,'secondary','чаще')+(rare?chip(rare,'rare','85%'):'')+'<span class="wk-vq-matlow1775">Реже: '+p.pool.filter(function(m){return m!==p.main&&m!==p.secondary;}).map(function(m){return esc(SHP_MAT[m].n.toLowerCase());}).join(', ')+'</span></span>';
+  }
+
   function shpVoyRes(sh, t, vy, pirateOnly1448) {
     var attacks1448 = [];
     var r = SHP_ROUTES.filter(function (q) { return q.id === vy.r; })[0] || SHP_ROUTES[0], rnd = shpRng('voy|' + vy.id), cb = vy.cb || {}; if (vy.h && r.dr) r = Object.assign({}, r, { h: vy.h });
@@ -19591,7 +19618,7 @@ function shpPirateFmtDelta1742(n){return (n>0?'+':n<0?'−':'')+Math.round(Math.
     var fight = function (base0, lbl, win, lose, gain, loss, hw, hl) { var ch = Math.min(.95, base0 + (cb.gun || 0)), ok = rnd() < ch; ev.push({ g: ok, t: lbl + ': ' + (ok ? win : lose) }); mul += ok ? gain : -loss; dmg += ok ? hw : hl; };
     var regional1179 = vy.events1179 ? shpRng('regional1179|' + vy.id) : null;
     var noteF = false, xm = [], pk = function (arr) { return arr[Math.floor(rnd() * arr.length)]; }, RS = SHP_RSPEV[r.id] || [];
-    var xmat = function () { var pool = t >= 2 ? SHP_MAT_BASE : SHP_MAT_BASE.filter(function (m) { return m !== 'bronze'; }), m = pool[Math.floor(rnd() * pool.length)], q = Math.max(1, Math.round(SHP_MSCALE[t] * (r.h / 4) * (m === 'bronze' ? .1 : .35))); xm.push({ m: m, q: q }); };
+    var xmat = function () { var pool = t >= 2 ? SHP_MAT_BASE : SHP_MAT_BASE.filter(function (m) { return m !== 'bronze'; }), m = shpRouteMatPick1775(r,t,rnd(),false,vy.mat1775===1), q = Math.max(1, Math.round(SHP_MSCALE[t] * (r.h / 4) * (m === 'bronze' ? .1 : .35))); xm.push({ m: m, q: q }); };
     for (var i = 0; i < r.ev; i++) {
       var x = rnd(), risky = x < r.risk * (1 - (pb.fx === 'risk' ? pb.v : 0));
       if (RS.length && rnd() < .22) { var se = RS[risky ? 1 : 0]; if(regional1179)se=shpRegional1179(r,risky,se,regional1179); ev.push({ g: se.g, t: se.t }); mul += se.mul || 0; dmg += se.dmg || 0; continue; }
@@ -19646,7 +19673,7 @@ function shpPirateFmtDelta1742(n){return (n>0?'+':n<0?'−':'')+Math.round(Math.
     }
     var belli = Math.max(0, Math.round((base * (.85 + rnd() * .3) * Math.max(.3, mul) + bonus) / 10) * 10);
     var mats = {}, pool = t >= 2 ? SHP_MAT_BASE : SHP_MAT_BASE.filter(function (m) { return m !== 'bronze'; }), nk = 1 + Math.floor(rnd() * Math.min(3, r.ev + 1));
-    for (var j = 0; j < nk; j++) { var m = pool[Math.floor(rnd() * pool.length)], q = SHP_MSCALE[t] * (r.h / 4) * (.5 + rnd() * .5); if (m === 'bronze') q /= 4; q = Math.max(1, Math.round(q * (1 + (cb.bos || 0)))); mats[m] = (mats[m] || 0) + q; }
+    for (var j = 0; j < nk; j++) { var m = shpRouteMatPick1775(r,t,rnd(),j===0,vy.mat1775===1), q = SHP_MSCALE[t] * (r.h / 4) * (.5 + rnd() * .5); if (m === 'bronze') q /= 4; q = Math.max(1, Math.round(q * (1 + (cb.bos || 0)))); mats[m] = (mats[m] || 0) + q; }
     xm.forEach(function (q) { mats[q.m] = (mats[q.m] || 0) + q.q; });
     if (r.mm) Object.keys(mats).forEach(function (m) { mats[m] = Math.max(1, Math.round(mats[m] * r.mm)); });
     var RM = SHP_RMAT[r.id]; if (RM && rnd() < .85) { var rq = Math.max(1, Math.round(SHP_MSCALE[t] * (r.h / 4) * .2 * (.6 + rnd() * .8) * (1 + (cb.bos || 0)))); mats[RM] = (mats[RM] || 0) + rq; }
@@ -21486,7 +21513,7 @@ function shpEncHTML(st, sh) {
         var r = SHP_ROUTES.filter(function (q) { return q.id === au && !q.gl && t >= q.min; })[0];
         if (!r) { delete sh.au[t]; ch = true; break; }
         var dur = Math.round(shpVoyH(r, shpCrewB(st, 'nav', t)) * shpPerksOf1750(sh,t).time * 3600000);
-        vs[t] = { crew1455: shpCrewSnapshot1455(st,sh,t), econ1178: 1, events1179: 1, pirates1448: 1, pirates1449: 1, pirates1450: 1, pirates1451: 1, perks1750: 1, level1453: shpLevelOf1453(sh,t), r: r.id, t0: tc, t1: tc + dur, id: tc.toString(36) + Math.floor(Math.random() * 1e6).toString(36), cb: { cook: shpCrewB(st, 'cook', t), gun: shpCrewB(st, 'gun', t), bos: shpCrewB(st, 'bos', t), nav: shpCrewB(st, 'nav', t) }, pb: shpPetFx(sh, t), au: 1 }; ch = true;
+        vs[t] = { crew1455: shpCrewSnapshot1455(st,sh,t), econ1178: 1, events1179: 1, pirates1448: 1, pirates1449: 1, pirates1450: 1, pirates1451: 1, perks1750: 1, mat1775: 1, level1453: shpLevelOf1453(sh,t), r: r.id, t0: tc, t1: tc + dur, id: tc.toString(36) + Math.floor(Math.random() * 1e6).toString(36), cb: { cook: shpCrewB(st, 'cook', t), gun: shpCrewB(st, 'gun', t), bos: shpCrewB(st, 'bos', t), nav: shpCrewB(st, 'nav', t) }, pb: shpPetFx(sh, t), au: 1 }; ch = true;
       }
     }
     return ch;
@@ -22469,7 +22496,7 @@ function shpEncHTML(st, sh) {
     if(Number.isFinite(SHP_BPCH[q.id]))extras.push('Чертёж '+Math.round(SHP_BPCH[q.id]*100)+'%');
     if(Object.prototype.hasOwnProperty.call(SHP_FRCH,q.id))extras.push('Плод · базовый шанс '+Math.round(SHP_FRCH[q.id]*100)+'%');
     extras.push('Трофеи '+Math.round((SHP_LOOTCH[q.id]||[0])[0]*100)+'%');
-    return '<span class="wk-vq-main1358">'+shpVoyChip1357(dur,'time')+shpVoyChip1357(risk,q.risk<=0?'safe':q.risk<.35?'risk-low':'risk-high')+'<span class="wk-vq-income1358" title="Ориентир до событий'+(q.dr?', при номинальном времени':'')+'">'+fmtArt1183(money)+' <small>до событий'+(q.dr?' · ном.':'')+'</small></span></span><small class="wk-vq-odds1358">'+esc(extras.join(' · '))+'</small>';
+    return '<span class="wk-vq-main1358">'+shpVoyChip1357(dur,'time')+shpVoyChip1357(risk,q.risk<=0?'safe':q.risk<.35?'risk-low':'risk-high')+'<span class="wk-vq-income1358" title="Ориентир до событий'+(q.dr?', при номинальном времени':'')+'">'+fmtArt1183(money)+' <small>до событий'+(q.dr?' · ном.':'')+'</small></span></span><small class="wk-vq-odds1358">'+esc(extras.join(' · '))+'</small>'+shpRouteMatMeta1775(q,t);
   }
   function shpVoyReward1358(label,value,cls){return '<span class="wk-vq-reward1358 '+(cls||'')+'"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></span>';}
   function shpVoyBossMeta1357(b,hrs){return '<span class="wk-vq-main1358">'+shpVoyChip1357(shpDur(hrs*3600000),'time')+shpVoyChip1357('1 раз в день','daily')+'</span>';}
@@ -22487,7 +22514,7 @@ function shpEncHTML(st, sh) {
       var ok = t >= q.min, on = q.id === sel;
       var body = ok
         ? shpVoyRouteMeta1357(q,t,st)+(gl?shpBossTag(sh,q.id):'')+(hp>=SHP_HPMIN ? shpVoyHints1351(sh,v,q.id,null,tasks) : '')
-        : '<small class="wk-vq-routeDesc1357">Нужен корабль побольше: '+esc(SHP_T[q.min].n.toLowerCase())+'</small>';
+        : '<small class="wk-vq-routeDesc1357">Нужен корабль побольше: '+esc(SHP_T[q.min].n.toLowerCase())+'</small>'+shpRouteMatMeta1775(q,q.min);
       return '<button type="button" class="wk-shp-rtb'+(on ? ' on' : '')+(q.dr ? ' is-daily1357':'')+'" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="wk-vq-routeWrap1356">'+shpVoyRouteArtHTML1356(q)+'<span class="wk-vq-routeBody1356"><span class="wk-vq-routeHead1357"><b>' + esc(q.n) + '</b>' + (q.dr ? '<em class="wk-shp-dr">Сегодня</em>' : '') + '</span>' + body + '</span></span></button>';
     }).join('')+'</div>';
   }
@@ -22760,7 +22787,7 @@ function shpEncHTML(st, sh) {
       var nav = shpCrewB(st, 'nav', t), t0 = Date.now(), insF = SHP_INS[rk] ? shpInsFee(t, r) : 0;
       if (insF && b0 < insF) { txToast('Не хватает белли на страховку'); return true; }
       var dh = r.dr ? Math.round(r.h * (.55 + Math.random() * .9) * 12) / 12 : 0;
-      vs[t] = { crew1455: shpCrewSnapshot1455(st,sh,t), econ1178: 1, events1179: 1, events1180: 1, pirates1448: 1, pirates1449: 1, pirates1450: 1, pirates1451: 1, perks1750: 1, level1453: shpLevelOf1453(sh,t), r: r.id, t0: t0, t1: t0 + Math.round((dh ? dh * (1 - nav) : shpVoyH(r, nav)) * shpPerksOf1750(sh,t).time * 3600000), id: t0.toString(36) + Math.floor(Math.random() * 1e6).toString(36), cb: { cook: shpCrewB(st, 'cook', t), gun: shpCrewB(st, 'gun', t), bos: shpCrewB(st, 'bos', t) }, pb: shpPetFx(sh, t) }; if (dh) vs[t].h = dh;
+      vs[t] = { crew1455: shpCrewSnapshot1455(st,sh,t), econ1178: 1, events1179: 1, events1180: 1, pirates1448: 1, pirates1449: 1, pirates1450: 1, pirates1451: 1, perks1750: 1, mat1775: 1, level1453: shpLevelOf1453(sh,t), r: r.id, t0: t0, t1: t0 + Math.round((dh ? dh * (1 - nav) : shpVoyH(r, nav)) * shpPerksOf1750(sh,t).time * 3600000), id: t0.toString(36) + Math.floor(Math.random() * 1e6).toString(36), cb: { cook: shpCrewB(st, 'cook', t), gun: shpCrewB(st, 'gun', t), bos: shpCrewB(st, 'bos', t) }, pb: shpPetFx(sh, t) }; if (dh) vs[t].h = dh;
       Object.assign(vs[t].cb, shpCapCb(st, t));
       vs[t].cb.nav=nav;vs[t].cb.carp=shpCrewB(st,'carp',t);
       if (insF) { vs[t].ins = insF; st.belli = b0 - insF; st.spent = (st.spent || 0) + insF; track(st, 'spend', insF); shpCnt(sh, 'ins', 1); shpCnt(sh, 'insf', insF); SHP_INS[rk] = false; }
@@ -31158,5 +31185,6 @@ html body .wk-fb1764 .wk-fb1764-existing-row span{min-width:0;overflow-wrap:anyw
 @media(max-width:450px){.wk-shp-skin-grid1765{grid-template-columns:repeat(2,minmax(0,1fr))}.wk-shp-skins1765{padding:8px}}
 </style>
 <style id="wk-pet-starter1772">.wk-shp-starter1772 .wk-tx-btn{width:100%;white-space:normal;font-size:11px;margin-top:auto;padding:5px 3px;line-height:1.3}.wk-shp-starter1772{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}</style>
+<style id="wk-route-materials1775">.wk-vq-mats1775{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;margin-top:5px;font-size:11px;line-height:1.3;color:var(--c-muted,#a9b9cc)}.wk-vq-matlead1775{font-weight:600}.wk-vq-mat1775{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border:1px solid #53687c70;border-radius:5px;background:#1a293a;color:var(--c-text,#dce7f3);white-space:nowrap}.wk-vq-mat1775.primary{border-color:#5e956c;background:#23433255}.wk-vq-mat1775.primary b{color:#8cdaa0}.wk-vq-mat1775.secondary b{color:#9ecaf6}.wk-vq-mat1775.rare{border-color:#9f8357}.wk-vq-mat1775.rare b{color:#e7c47f}.wk-vq-mat1775 b{font-size:10px;font-weight:600}.wk-vq-matlow1775{font-size:10px;flex-basis:100%;color:var(--c-muted,#a9b9cc)}@media(max-width:500px){.wk-vq-mats1775{gap:3px 4px}.wk-vq-mat1775{font-size:10px}.wk-vq-matlow1775{font-size:10px;white-space:normal}}</style>
 </body></html>
 
