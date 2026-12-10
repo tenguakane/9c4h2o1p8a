@@ -1,0 +1,22 @@
+name: Apply v1765 cat skin patch
+on:
+  push:
+    branches: [v1765-cat-skins]
+    paths:
+      - 'tools/apply-v1765.cjs'
+      - '.github/workflows/v1765-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/apply-v1765.cjs index.html
+      - run: |
+          test "$(find assets/webp/pets/skins/cat -name '*.webp' | wc -l)" -eq 10
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Apply v1765 cat skin integration'
+          git push origin HEAD:v1765-cat-skins
