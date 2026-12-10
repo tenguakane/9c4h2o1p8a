@@ -107,3 +107,15 @@ assert.match(script("wiki-cabin-extra-tabs").body,/data-top-person1787/);
 assert.doesNotMatch(script("wiki-cabin-extra-tabs").body,/key: 'tops', icon:/);
 assert.match(deck.body,/__wkRenderFriendTops1787/);
 console.log("Friends tops navigation: inline syntax and route checks OK");
+
+// v1788: final pack layout only; preserve reward handling.
+const fit1788=script('wk-pack-fit1788-js');
+new vm.Script(fit1788.body,{filename:'pack-fit1788.js'});
+assert.match(html,/id="wk-pack-fit1788"/);
+const formula1788=fit1788.body.match(/function bestWidth\(n,w,h\)\{[\s\S]*?return Math.max\(32,best\);\s*\}/)[0];
+const width1788=vm.runInNewContext('('+formula1788+')');
+for(const [n,w,h] of [[7,1700,730],[7,1256,650],[7,366,650],[7,296,425],[12,366,650],[7,810,235]]){
+ const size=width1788(n,w,h), cols=Math.floor((w+8)/(size+8)), rows=Math.ceil(n/cols);
+ assert.ok(size>32 && rows*(size*4.3/3+59)+(rows-1)*8<=h+1,JSON.stringify({n,w,h,size,rows}));
+}
+console.log('Final pack fitting geometry OK');
