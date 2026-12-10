@@ -1,0 +1,104 @@
+name: Repository health
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Audit tracked files and local dependencies
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, unquote
+          from collections import defaultdict
+          import os, re, subprocess
+
+          root = Path('.')
+          raw = subprocess.check_output(['git','ls-tree','-r','-l','-z','HEAD'])
+          files = {}
+          for entry in raw.split(b'\0'):
+              if not entry:
+                  continue
+              meta, name = entry.split(b'\t',1)
+              mode, kind, sha, size = meta.split()
+              if kind == b'blob':
+                  files[os.fsdecode(name)] = int(size)
+
+          html = Path('index.html').read_text(encoding='utf-8')
+          markers = re.findall(r'<!--wk-ver:([^>]*?)-->', html)
+          # Ignore version-like strings in JavaScript; only a literal date/build comment counts.
+          markers = [m for m in markers if re.fullmatch(r'\d{2}\.\d{2}\.\d{4} · \d+', m.strip())]
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.paths = set()
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  value = a.get('src') if tag == 'script' else a.get('href') if tag == 'link' else None
+                  if not value:
+                      return
+                  u = urlsplit(value)
+                  if not u.scheme and not u.netloc and u.path and not u.path.startswith('#'):
+                      self.paths.add(os.path.normpath(unquote(u.path).lstrip('/')))
+          p = Parser()
+          p.feed(html)
+          missing = sorted(p.paths - files.keys())
+          totals = defaultdict(lambda: [0,0])
+          for name, size in files.items():
+              key = '/'.join(name.split('/')[:2]) if name.startswith('assets/') else name.split('/')[0]
+              totals[key][0] += 1
+              totals[key][1] += size
+
+          versioned = sorted(n for n in files if re.match(r'^assets/(js|css)/v\d+/', n))
+          # Candidates only: dynamic URL construction can escape literal scanning.
+          found = set(p.paths)
+          if versioned:
+              pattern = re.compile(b'|'.join(re.escape(os.fsencode(n)) for n in versioned))
+              for name in files:
+                  if not name.endswith(('.html','.js','.css','.json','.mjs','.cjs','.webmanifest')):
+                      continue
+                  data = Path(name).read_bytes()
+                  found.update(os.fsdecode(m.group()) for m in pattern.finditer(data))
+          candidates = sorted(set(versioned)-found)
+          total = sum(files.values())
+          baseline = 214955352
+          budget = 250000000
+          lines = [
+              '# Repository health',
+              f'- Site version: {markers[0] if len(markers)==1 else "invalid marker"}',
+              f'- Tracked files: {len(files):,}',
+              f'- Tracked size: {total/1e6:.2f} MB',
+              f'- Change vs. v1762 cleanup baseline: {(total-baseline)/1e6:+.2f} MB',
+              f'- Direct local script/link dependencies: {len(p.paths)}',
+              f'- Missing direct dependencies: {len(missing)}',
+              f'- Versioned JS/CSS without literal references (review only): {len(candidates)}',
+              '',
+              '| Group | Files | MB |',
+              '|---|---:|---:|',
+          ]
+          lines += [f'| {k} | {v[0]} | {v[1]/1e6:.2f} |' for k,v in sorted(totals.items())]
+          if missing:
+              lines += ['', '## Missing dependencies'] + ['- '+n for n in missing]
+          if candidates:
+              lines += ['', '## Review candidates (not safe to delete automatically)'] + ['- '+n for n in candidates[:100]]
+          if total > budget:
+              print(f'::warning::Tracked tree exceeds review threshold of {budget/1e6:.0f} MB')
+          if candidates:
+              print(f'::warning::{len(candidates)} versioned JS/CSS paths lack literal references; review dynamic uses before removing')
+          report = '\n'.join(lines)+'\n'
+          print(report)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as out:
+              out.write(report)
+          if len(markers)!=1 or missing:
+              raise SystemExit('Invalid site version marker or missing direct dependencies')
+          PY
