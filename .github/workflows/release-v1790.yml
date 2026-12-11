@@ -1,0 +1,83 @@
+name: Release v1790 real-progress pack filtering
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1790.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Patch and validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          p=Path('index.html')
+          h=p.read_text(encoding='utf-8')
+          assert subprocess.check_output(['git','hash-object','index.html'],text=True).strip()=='af4734eacb62c7613fad296f0f8a10aa7095ba63'
+          for old,new in [["    const curSP=()=>","    // v1790: real reading progress, isolated from encyclopedia audit and historical previews.\n    window.__wkWithRealDeckProgress1790=function(fn){\n        const old=wkHistoricalMoment1560,audit=spoilerAuditMode,exam=wkExamMoment1561;\n        wkHistoricalMoment1560=spoilerProgress;spoilerAuditMode=false;wkExamMoment1561=null;\n        try{return fn();}finally{wkHistoricalMoment1560=old;spoilerAuditMode=audit;wkExamMoment1561=exam;}\n    };\n    const curSP=()=>"],["  function allCards() {","  // v1790: even explicit admin collection previews cannot enter a real draw.\n  function packEligible1790(k){\n    try{\n      var type=({fruit:'fruit',useful:'useful',wanted:'reward',custom:'card'})[k.kind]||'character';\n      var raw=window.__wikiRawRecord(type,k.c.id);\n      if(!raw||String(raw.__wikiDraft)==='true'||window.__wikiIsSpoilerActive(raw,type))return false;\n      if(type==='character'){\n        if(!window.__wkRevealField1555(raw,'person_link',true))return false;\n        if(k.ri!=null){var photo=parseJSON(raw.arc_photos)[k.ri];if(!photo||!window.__wikiPhotoOpen(photo))return false;}\n      }\n      if(type==='card'&&k.arc&&k.arc.id&&!window.__wikiArcDone(k.arc.id))return false;\n      return true;\n    }catch(e){return false;}\n  }\n  function allCards() {\n    if(typeof window.__wkWithRealDeckProgress1790!=='function')return [];\n    return window.__wkWithRealDeckProgress1790(allCards1790);\n  }\n  function allCards1790() {"],["GFWRAP = gfP; try { out = allCards0(); } finally { GFWRAP = null; }","GFWRAP = gfP; try { out = allCards0(); out.forEach(function(k){k.dropBlocked1790=!packEligible1790(k);}); } finally { GFWRAP = null; }"],["!k||!k.key||k.sp||k.v||RORD.indexOf(k.r)<0","!k||!k.key||k.sp||k.dropBlocked1790!==false||k.v||RORD.indexOf(k.r)<0"],["if (k.sp) continue; n++;","if (k.sp||k.dropBlocked1790===true) continue; n++;"],["  function cardHTML(k, packFace1487) {","  function cardHTML(k, packFace1487) {\n    return window.__wkWithRealDeckProgress1790(function(){return cardHTML1790(k,packFace1487);});\n  }\n  function cardHTML1790(k, packFace1487) {"],["  function cName(k) { return k && k.c ? (k.c.name || k.c.title || k.c.id) : '—'; }","  function cName(k) { return window.__wkWithRealDeckProgress1790(function(){return k && k.c ? (k.c.name || k.c.title || k.c.id) : '—';}); }"],["<!--wk-ver:11.12.2026 · 1788-->","<!--wk-ver:11.12.2026 · 1790-->\n<!-- v1790: real story progress for card drops, independent of article preview. -->"]]:
+              assert h.count(old)==1, (old,h.count(old))
+              h=h.replace(old,new,1)
+          p.write_text(h,encoding='utf-8')
+          p=Path('tools/check-build.cjs')
+          p.write_text(p.read_text(encoding='utf-8')+"\n// v1790: verify actual progress scope and fail-closed draw pool.\nconst scope1790=js.slice(js.indexOf('window.__wkWithRealDeckProgress1790='),js.indexOf('    const curSP='));\nconst ctx1790={window:{},wkHistoricalMoment1560:{chapter:500},spoilerAuditMode:true,wkExamMoment1561:{actual:999},spoilerProgress:{chapter:10,episode:20}};\nvm.runInNewContext(scope1790,ctx1790);\nconst old1790=ctx1790.wkHistoricalMoment1560, exam1790=ctx1790.wkExamMoment1561;\nctx1790.window.__wkWithRealDeckProgress1790(()=>{assert.equal(ctx1790.wkHistoricalMoment1560,ctx1790.spoilerProgress);assert.equal(ctx1790.spoilerAuditMode,false);assert.equal(ctx1790.wkExamMoment1561,null);});\nassert.throws(()=>ctx1790.window.__wkWithRealDeckProgress1790(()=>{throw Error('test');}));\nassert.equal(ctx1790.wkHistoricalMoment1560,old1790);assert.equal(ctx1790.spoilerAuditMode,true);assert.equal(ctx1790.wkExamMoment1561,exam1790);\nconst pool1790=deck.body.slice(deck.body.indexOf('  function packPool1196('),deck.body.indexOf('  function drawPack('));\nconst filter1790=vm.runInNewContext(pool1790+';packPool1196',{RORD:['legendary','epic','rare','common']});\nconst sample1790=[{key:'safe',r:'common',dropBlocked1790:false},{key:'future',r:'legendary',dropBlocked1790:true},{key:'unknown',r:'rare'},{key:'owned-locked',r:'rare',sp:1,dropBlocked1790:false}];\nassert.equal(JSON.stringify(filter1790(sample1790,{}).map(k=>k.key)),JSON.stringify(['safe']));\nassert.match(deck.body,/k\\.dropBlocked1790=!packEligible1790\\(k\\)/);\nconsole.log('Card drops: real progress scope, restoration and fail-closed pool OK');\n",encoding='utf-8')
+          PY
+          node tools/check-build.cjs
+          python tools/onepiece_release.py .
+          git diff --check
+      - name: Browser regression desktop and mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/wk-browser playwright@1.55.0 --no-audit --no-fund
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/wk-http.log 2>&1 &
+          cat > /tmp/wk-pack1790.cjs <<'JS'
+          const {chromium}=require('/tmp/wk-browser/node_modules/playwright');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          (async()=>{
+           const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+           try {
+            let html=fs.readFileSync('index.html','utf8');
+            html=html.replace('    const curSP=()=>','    window.__test1790=(p,a,h)=>{spoilerProgress=p;spoilerAuditMode=a;wkHistoricalMoment1560=h;window.__wikiSpoilerMemoClear();};\n    const curSP=()=>');
+            html=html.replace('  window.__wkDeckKeys = function','  window.__testPool1790=()=>packPool1196(allCards(),{}).map(k=>k.key).sort();\n  window.__wkDeckKeys = function');
+            for(const viewport of [{width:1280,height:720},{width:390,height:844}]){
+             const context=await browser.newContext({viewport,serviceWorkers:'block'});
+             await context.route('**/*',r=>{const u=r.request().url();if(u==='http://127.0.0.1:8765/index.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:html});return u.startsWith('http://127.0.0.1:8765/')&&r.request().method()==='GET'?r.continue():r.abort();});
+             const page=await context.newPage();
+             await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded',timeout:90000});
+             await page.waitForFunction(()=>window.__testPool1790&&window.__test1790&&window.__wkBuildState1747&&window.__wkCloudRuntime1759,{},{timeout:45000});
+             const result=await page.evaluate(()=>{
+              const build=window.__wkBuildState1747();
+              const p={chapter:100,episode:100};window.__test1790(p,false,null);const normal=window.__testPool1790();
+              window.__test1790(p,true,null);const audit=window.__testPool1790();const restoredAudit=window.__wikiSpoilerAuditMode();
+              window.__test1790(p,false,{chapter:9999,episode:9999});const preview=window.__testPool1790();
+              window.__test1790({chapter:9999,episode:9999},false,null);const advanced=window.__testPool1790();
+              return {build,normal,audit,preview,advanced,restoredAudit};
+             });
+             assert.equal(result.build.wrongModule,false);assert.equal(result.build.wrongDeck,false);
+             assert.ok(result.normal.length>0,'Early pool is empty');assert.ok(result.advanced.length>result.normal.length,'No future cards detected');
+             assert.deepEqual(result.audit,result.normal);assert.deepEqual(result.preview,result.normal);assert.equal(result.restoredAudit,true);
+             console.log(viewport,'early',result.normal.length,'advanced',result.advanced.length,'audit and preview equal');
+             await context.close();
+            }
+           }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node /tmp/wk-pack1790.cjs
+      - name: Commit verified update
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html tools/check-build.cjs
+          git rm .github/workflows/release-v1790.yml
+          git commit -m "v1790: isolate card drops from encyclopedia spoiler previews"
+          git push origin HEAD:main
