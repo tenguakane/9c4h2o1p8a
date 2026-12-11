@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:11.12.2026 · 1791-->
+<!--wk-ver:12.12.2026 · 1793-->
+<!-- v1793: separate voyage availability from sequential base unlock messaging; preserve actual gates. -->
+<!-- v1792: full production warehouse indicators on mobile and Panorama navigation; read-only account scoped snapshots. -->
 <!-- v1791: automatic biography arc mapping with unchanged legacy storage and spoiler thresholds. -->
 <!-- v1790: real story progress for card drops, independent of article preview. -->
 <!-- v1788: fit all final pack cards within the available viewport. -->
@@ -40812,7 +40814,10 @@ function shpEncHTML(st, sh) {
   }
   function shpBaseBossReason1563(sh, id) {
     var q = shpBaseBossGate1563(sh,id);
-    return q ? 'Сначала заверши улучшение базы «' + shpBaseNm(sh,q.id) + '» до 5 уровня (' + q.level + '/5).' : '';
+    if(!q)return '';
+    // Only the immediately next base needs a concrete level requirement.
+    if(q.level<=0 || SHP_BASEORD.indexOf(id)!==SHP_BASEORD.indexOf(q.id)+1)return 'База пока недоступна по сюжету.';
+    return 'Для открытия этой базы улучши базу «' + shpBaseNm(sh,q.id) + '» до 5 уровня (' + q.level + '/5). Затем победи босса острова.';
   }
   function shpBhGo(st, sh, v, t, id, sv, repaint, ba, pane, b0) {
     var b = shpBhById(id);
@@ -41096,7 +41101,7 @@ function shpEncHTML(st, sh) {
     return '<div class="wk-vq-routeGroup1357 '+cls+'"><div class="wk-vq-subhead1357">'+esc(title)+'</div>'+list.map(function(q){
       var ok = t >= q.min, on = q.id === sel;
       var body = ok
-        ? shpVoyRouteMeta1357(q,t,st)+(gl?shpBossTag(sh,q.id):'')+(hp>=SHP_HPMIN ? shpVoyHints1351(sh,v,q.id,null,tasks) : '')
+        ? shpVoyRouteMeta1357(q,t,st)+(hp>=SHP_HPMIN ? shpVoyHints1351(sh,v,q.id,null,tasks) : '')
         : '<small class="wk-vq-routeDesc1357">Нужен корабль побольше: '+esc(SHP_T[q.min].n.toLowerCase())+'</small>'+shpRouteMatMeta1775(q,q.min);
       return '<button type="button" class="wk-shp-rtb'+(on ? ' on' : '')+(q.dr ? ' is-daily1357':'')+'" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="wk-vq-routeWrap1356">'+shpVoyRouteArtHTML1356(q)+'<span class="wk-vq-routeBody1356"><span class="wk-vq-routeHead1357"><b>' + esc(q.n) + '</b>' + (q.dr ? '<em class="wk-shp-dr">Сегодня</em>' : '') + '</span>' + body + '</span></span></button>';
     }).join('')+'</div>';
@@ -41187,7 +41192,7 @@ function shpEncHTML(st, sh) {
     }).join('') + '</div>' : '';
 
     var auto=!gl&&(shpAuOn(sh)||shpArU(sh))?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="vqauto"'+(shpStash(sh).n||SHP_FOLDO.vqauto?' open':'')+'><summary>Автоматика и автотрюм</summary>'+shpAutoPanel(st,sh,v)+'</details>':'';
-    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="wk-vq-topbar1436"><h2>'+(gl?'Галеоны':'Мой флот')+'</h2><button type="button" class="wk-tx-btn wk-vq-toggle1436'+(previews?' on':'')+'" data-tx="shipvpreview" aria-pressed="'+(previews?'true':'false')+'">'+(previews?'Скрыть предпросмотр кораблей':'Показать предпросмотр кораблей')+'</button></div><div class="wk-vq-list1351" aria-label="Выбор корабля">'+list+'</div>'+shpUnifiedMap1478(st,sh,v)+shpEncHTML(st,sh)+repairBox+status+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Подробности охоты</button></div>'+(v.lv>=5?shpFruitHTML(st,sh)+shpBossHTML(sh):'')+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'<p class="wk-sh-hint">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div>';
+    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="wk-vq-topbar1436"><h2>'+(gl?'Галеоны':'Мой флот')+'</h2><button type="button" class="wk-tx-btn wk-vq-toggle1436'+(previews?' on':'')+'" data-tx="shipvpreview" aria-pressed="'+(previews?'true':'false')+'">'+(previews?'Скрыть предпросмотр кораблей':'Показать предпросмотр кораблей')+'</button></div><div class="wk-vq-list1351" aria-label="Выбор корабля">'+list+'</div>'+shpUnifiedMap1478(st,sh,v)+shpEncHTML(st,sh)+repairBox+status+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Подробности охоты</button></div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'<p class="wk-sh-hint">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div>';
   }
   (function(){
     var css=document.createElement('style');
@@ -41217,7 +41222,7 @@ function shpEncHTML(st, sh) {
         var av = SHP_ROUTES.filter(function (q) { return t >= q.min && !!q.gl === !!gl && shpDrOk(q); }), rk = gl ? t + 'g' : t, sel = SHP_RSEL[rk] && av.some(function (q) { return q.id === SHP_RSEL[rk]; }) ? SHP_RSEL[rk] : shpAvDef(av, gl).id;
         status = '<div class="wk-shp-vy-s"><b>В порту</b><div class="wk-shp-rt">' + SHP_ROUTES.filter(function (q) { return !!q.gl === !!gl && shpDrOk(q); }).map(function (q) {
           var ok = t >= q.min, on = q.id === sel;
-          return '<button type="button" class="wk-shp-rtb' + (on ? ' on' : '') + '" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><b>' + q.n + (q.dr ? ' <em class="wk-shp-dr">на сегодня</em>' : '') + '</b>' + (gl ? shpBossTag(sh, q.id) : '') + '<small>' + (ok ? (q.dr ? shpDrTimes(q, shpNav1750(st,t)) : shpDur(shpVoyH(q, shpNav1750(st,t)) * 3600000)) + ' · ' + SHP_RISKN(q.risk) + ' · ориентир до событий: ' + fmtArt1183(Math.round(shpInsBase(t,q)*(1+shpCrewB(st,'cook',t))*(1+shpPerksOf1750(shpGet(st),t).income/100)/10)*10) + (q.dr ? ' (при номинальном времени)' : '') + (q.pack ? ' · шанс набора ' + Math.round(shpPackChance1750(q.pack,shpPerksOf1750(shpGet(st),t))*100) + '%' : '') + (q.dr ? ' · материалов ×' + String(q.mm).replace('.', ',') : '') + ' · чертёж ' + Math.round(SHP_BPCH[q.id] * 100) + '%' + ' · трофеи ' + Math.round((SHP_LOOTCH[q.id] || [0])[0] * 100) + '%' : 'нужен корабль побольше: ' + SHP_T[q.min].n.toLowerCase()) + '</small>' + (compact&&ok&&hp>=SHP_HPMIN?shpVoyHints1351(sh,v,q.id,null,tasks):'') + '</button>';
+          return '<button type="button" class="wk-shp-rtb' + (on ? ' on' : '') + '" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><b>' + q.n + (q.dr ? ' <em class="wk-shp-dr">на сегодня</em>' : '') + '</b>' + '<small>' + (ok ? (q.dr ? shpDrTimes(q, shpNav1750(st,t)) : shpDur(shpVoyH(q, shpNav1750(st,t)) * 3600000)) + ' · ' + SHP_RISKN(q.risk) + ' · ориентир до событий: ' + fmtArt1183(Math.round(shpInsBase(t,q)*(1+shpCrewB(st,'cook',t))*(1+shpPerksOf1750(shpGet(st),t).income/100)/10)*10) + (q.dr ? ' (при номинальном времени)' : '') + (q.pack ? ' · шанс набора ' + Math.round(shpPackChance1750(q.pack,shpPerksOf1750(shpGet(st),t))*100) + '%' : '') + (q.dr ? ' · материалов ×' + String(q.mm).replace('.', ',') : '') + ' · чертёж ' + Math.round(SHP_BPCH[q.id] * 100) + '%' + ' · трофеи ' + Math.round((SHP_LOOTCH[q.id] || [0])[0] * 100) + '%' : 'нужен корабль побольше: ' + SHP_T[q.min].n.toLowerCase()) + '</small>' + (compact&&ok&&hp>=SHP_HPMIN?shpVoyHints1351(sh,v,q.id,null,tasks):'') + '</button>';
         }).join('') + '</div>' + (hp < SHP_HPMIN ? '<p class="wk-shp-warn">Корпус слишком потрёпан, в море не выпустят. Нужен ремонт.</p>' : '') + '' + (hp >= SHP_HPMIN ? shpInsRow(sh, t, gl, sel) : '') + '<div class="wk-shp-vy-a"><button type="button" class="wk-tx-btn' + (hp >= SHP_HPMIN ? ' pri' : '') + '" data-tx="shipvgo" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '"' + (hp >= SHP_HPMIN ? '' : ' disabled') + '>Отплыть</button></div>' + repBtn + '</div>';
       }
       var sk = /vy-s back/.test(status) ? 'back' : (vy && +vy.t1 > now) || shpPqS(sh)[t] ? 'sail' : (sh.rep && sh.rep[t] && +sh.rep[t].t1 > now) ? 'rep' : 'idle'; vtabs.push([t, sk]);
@@ -43223,7 +43228,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
   }
   function shpBaseDevelopment1565(st,sh,id,lv,jb,now) {
     var b=shpBases(sh)[id]||{},open=shpBaseOpen(sh,id),next=SHP_BASEORD[SHP_BASEORD.indexOf(id)+1];
-    var state=!open?'Остров ещё закрыт':jb&&+jb.tr!==6?'Строится уровень '+jb.tr:lv===5?'База достигла максимального уровня':'Следующий уровень: '+(lv+1)+' · '+SHP_BLV[lv];
+    var state=!open?'База ещё не открыта':jb&&+jb.tr!==6?'Строится уровень '+jb.tr:lv===5?'База достигла максимального уровня':'Следующий уровень: '+(lv+1)+' · '+SHP_BLV[lv];
     var head='<section class="wk-base-dev1565" aria-label="Развитие базы"><div class="wk-base-dev-head1565"><b>Развитие базы</b><strong>'+lv+'/5</strong></div><div class="wk-base-dev-steps1565" aria-label="Завершённые уровни">'+SHP_BLV.map(function(n,i){return '<span class="'+(i<lv?'done':jb&&+jb.tr===i+1?'working':i===lv&&open?'next':'locked')+'" title="'+esc(n)+'">'+(i+1)+'</span>';}).join('')+'</div><small>'+esc(state)+'</small><small>Уровень повышается на 1 только после завершения основной постройки. Особые здания и мастерская не повышают уровень базы.</small>';
     if(lv){var crew=b.crew||{},roles=SHP_BROLES.filter(function(r){return r.lv<=lv;}),staff=roles.filter(function(r){return crew[r.id]&&crew[r.id].k;}).length;var learned=shpExpRoutes1402(id).filter(function(r){return r.lv<=lv&&shpExpCount1409(b,r.k)>=SHP_EXP_GOAL1409;}).length;
       head+='<div class="wk-base-dev-kpis1565"><span><small>Производство</small><b>'+shpProdSlots1396(sh,id)+'/3 ячеек</b></span><span><small>Персонал</small><b>'+staff+'/'+roles.length+' назначено</b></span><span><small>Локации</small><b>'+shpExpRoutes1402(id).filter(function(r){return r.lv<=lv;}).length+'/3 открыто</b></span></div><small>Экспедиции: '+(crew.sct&&crew.sct.k?'разведчик назначен':'нужен разведчик')+' · Раскопки: '+(crew.arc&&crew.arc.k?'археолог назначен':'нужен археолог')+', изучено локаций '+learned+'/3.</small>';
@@ -43246,7 +43251,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     if (!data) return '';
     var title = production ? 'Производство' : 'Исследования';
     var path = 'assets/webp/mobile-hub/' + (production ? 'production' : 'exploration') + '.webp';
-    var status = level ? 'База · уровень ' + level + ' из 5' : open ? 'Сначала построй базу' : (esc(shpBaseBossReason1563(sh,id)) || 'Остров закрыт · победи босса');
+    var status = level ? 'База · уровень ' + level + ' из 5' : open ? 'Сначала построй базу' : (esc(shpBaseBossReason1563(sh,id)) || 'База ещё не открыта · победи босса');
     return '<section class="wk-base-preview1395" data-base-mode1395="' + mode + '"><div class="wk-base-preview-head1395"><img src="' + path + '" alt="" width="104" height="104"><div><h3>' + title + '</h3><small>Подготовка механики</small></div></div><h4>' + esc(shpBaseNm(sh,id)) + '</h4>' + shpBaseJobHTML1396(sh,id,Date.now()) + '<p>' + status + '</p><div class="wk-base-preview-detail1395"><b>' + (production ? data[0] : 'Будущие места исследований') + '</b><p>' + (production ? data[1] : data[2]) + '</p><small>' + (production ? 'Производственные ячейки и склад появятся в следующих обновлениях.' : 'Экспедиции, находки и события будут подключены поэтапно.') + '</small></div><small>Предварительный экран. Начисления и запуск пока недоступны.</small></section>';
   }
   /* v1396: construction countdown and timestamp-based, bounded production. */
@@ -43322,7 +43327,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
   function shpProdClock1396(p){return p.count>=p.cap?'Склад заполнен · производство приостановлено':'Следующая единица через '+shpDur(p.next)+' · до заполнения '+shpDur(p.full);}
   function shpProductionHTML1396(st,sh,id){
     var now=Date.now(),lv=shpBaseLv(sh,id),n=shpProdSlots1396(sh,id),spec=SHP_PRODSPEC1397[id],src=shpProdArt1398(id),h='<section class="wk-base-preview1395" data-base-mode1395="baseProduction"><div class="wk-base-preview-head1395 wk-prod-head1398"><img src="'+src+'" alt="'+esc(spec.name)+'" width="160" height="160"><div><h3>Производство</h3><b>'+esc(spec.name)+'</b><small>'+(n?'Производственное здание · доступно':'Предпросмотр · после основания базы')+'</small></div></div><h4>'+esc(shpBaseNm(sh,id))+'</h4>'+shpBaseJobHTML1396(sh,id,now);
-    if(!n)return h+'<p>'+(shpBaseOpen(sh,id)?'Построй первую ступень базы, чтобы открыть производство.':(esc(shpBaseBossReason1563(sh,id))||'Остров закрыт · победи босса.'))+'</p></section>';
+    if(!n)return h+'<p>'+(shpBaseOpen(sh,id)?'Построй первую ступень базы, чтобы открыть производство.':(esc(shpBaseBossReason1563(sh,id))||'База ещё не открыта · победи босса.'))+'</p></section>';
     var allowed=Object.keys(spec.m).filter(function(m){return shpProdAllowed1397(sh,id,m);}),opts=allowed.map(function(m){return '<option value="'+m+'">'+esc(SHP_MAT[m].n)+' · '+shpDur(shpProdMs1399(m,shpProdLevel1399(sh,id),shpProdStaffStored1400(shpBases(sh)[id]),shpBases(sh)[id].prodBalance1754!==1))+'/ед.</option>';}).join('');h+='<div class="wk-base-preview-detail1395"><b>'+esc(spec.name)+'</b><p>'+Object.keys(spec.m).map(function(m){return esc(SHP_MAT[m].n)+(spec.m[m]>lv?' · с ур. '+spec.m[m]:'');}).join(' · ')+'</p></div>';
     h+=shpProdUpgradeHTML1399(st,sh,id,now)+shpProdStaffHTML1400(sh,id)+'<p>Уровень базы '+lv+' · открыто ячеек '+n+' из 3</p><small>Производство идёт даже вне сайта. Склад каждой ячейки — '+SHP_PROD_CAP1399[shpProdLevel1399(sh,id)]+' ед. При заполнении работа останавливается. Забирай материалы в общий склад.</small>';
     for(var i=0;i<3;i++){
@@ -43629,7 +43634,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     var h='<section class="wk-base-preview1395 wk-exp1402" data-base-mode1395="baseExplore"><div class="wk-base-preview-head1395"><img src="assets/webp/mobile-hub/exploration.webp" alt="" width="104" height="104"><div><h3>Исследования</h3><small>Наземные экспедиции · '+esc(shpBaseNm(sh,id))+'</small></div></div>'+shpBaseJobHTML1396(sh,id,now);
     h+=shpBEvCenter1411(sh,id,now);
     h+=shpMuseumButton1447(sh,id);
-    if(!lv)return h+'<div class="wk-prod-card1396"><b>'+(shpBaseOpen(sh,id)?'Сначала построй базу':(esc(shpBaseBossReason1563(sh,id))||'Остров закрыт · победи босса'))+'</b><small>Исследования открываются после завершения первой постройки.</small></div></section>';
+    if(!lv)return h+'<div class="wk-prod-card1396"><b>'+(shpBaseOpen(sh,id)?'Сначала построй базу':(esc(shpBaseBossReason1563(sh,id))||'База ещё не открыта · победи босса'))+'</b><small>Исследования открываются после завершения первой постройки.</small></div></section>';
     if(shpExpConflict1564(b))return h+'<div class="wk-prod-card1396"><b>Данные исследований требуют проверки</b><small>Обнови данные из облака. Повторный запуск заблокирован.</small></div></section>';
     var expRaw=shpExpRaw1564(b,false),digRaw=shpExpRaw1564(b,true),C=allCards(),preview=expRaw?null:shpExpStaff1440(st,sh,id,C),digTeam=digRaw?null:shpExpStaff1440(st,sh,id,C,'arc');
     h+='<div class="wk-base-line1396"><b>База · уровень '+lv+' из 5</b><small>Экспедиция: '+(expRaw?'занята':preview?'готова':'нет разведчика')+' · Раскопки: '+(digRaw?'заняты':digTeam?'готовы':'нет археолога')+'</small></div>'+shpExpProgressHTML1409(b,id);
@@ -44189,8 +44194,8 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     var isl = SHP_ROUTES.filter(function (q) { return q.gl; });
     if(v.lv<5&&shpCompactVoy1351())return '<div class="wk-vq1351 wk-vq1358"><h2>Гранд Лайн</h2><p class="wk-sh-hint">Доступен после постройки галеона (пятый корабль).</p><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="build">К постройке</button><div class="wk-vq-gl1358">'+isl.map(function(q){return '<article class="wk-vq-boss1351"><div class="wk-vq-card-top1356">'+shpVoyRouteArtHTML1356(q)+'<div class="wk-vq-card-copy1356"><b>'+esc(q.n)+'</b><small>'+esc(shpDur(q.h*3600000)+' · '+SHP_RISKN(q.risk))+'</small></div></div></article>';}).join('')+'</div></div>';
     if (v.lv < 5) return '<p class="wk-sh-hint wk-shp-intro">На Гранд Лайн выходит только галеон. Дострой пятый корабль во вкладке «Постройка», и дальние острова откроются.</p><div class="wk-gl-pv">' + isl.map(function (q) { return '<article class="wk-gl-i lock"><b>' + q.n + '</b><small>' + q.d + '</small><small>' + shpDur(q.h * 3600000) + ' · ' + SHP_RISKN(q.risk) + '</small></article>'; }).join('') + '</div>';
-    if(shpCompactVoy1351())return shpFruitHTML(st,sh)+shpCompactVoyHTML1351(st,sh,v,true)+shpBossHTML(sh);
-    return '<p class="wk-sh-hint wk-shp-intro">Гранд Лайн: пять островов. Чем дальше остров, тем богаче добыча, но и опаснее путь. Ходит сюда только галеон, а износ корпуса здесь выше. На островах можно строить базы, которые копят белли: они в строке «Базы» под флотом.</p>' + shpVoyHTML(st, sh, v, true) + shpBossHTML(sh);
+    if(shpCompactVoy1351())return shpFruitHTML(st,sh)+shpCompactVoyHTML1351(st,sh,v,true);
+    return '<p class="wk-sh-hint wk-shp-intro">Гранд Лайн: пять островов. Чем дальше остров, тем богаче добыча, но и опаснее путь. Ходит сюда только галеон, а износ корпуса здесь выше. На островах можно строить базы, которые копят белли: они в строке «Базы» под флотом.</p>' + shpVoyHTML(st, sh, v, true);
   }
   var shpPortPick1428={owner:'',by:new Map()};
   function shpPortSelection1428(lg,fs,fv){
@@ -46129,7 +46134,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   // v1384: only read a detached, account-scoped snapshot; no economy writes.
   window.__wkBaseSnapshot1384=function(options){ if(marineLite1512)return null;try{
     var st=harborData1237();if(!st)return null;var login=myLogin(),sh=shpGet(st),v=shpView(sh),unlocked=v.lv>=5;
-    var now=Date.now(),rows=unlocked?SHP_BASEORD.map(function(id){var level=shpBaseLv(sh,id),b=shpBases(sh)[id],job=shpBaseJob(sh,id),work=level?shpProdJob1399(sh,id):null,exp=level?shpExpJob1402(sh,id,false):null,dig=level?shpExpJob1402(sh,id,true):null,ready=0,active=0,full=0,slots=shpProdSlots1396(sh,id);for(var i=0;i<slots;i++){var p=shpProdState1396(sh,id,i,now);if(p){active++;ready+=p.count;if(p.count>=p.cap)full++;}}return {id:id,name:shpBaseNm(sh,id),level:level,open:shpBaseOpen(sh,id),job:!!job,jobEnd:job?+job.t1:0,jobName:job?shpBaseJobName(job):'',rate:level?Math.floor(shpBaseRate(id,level,b)):0,...(options&&options.hud1473?{storage1473:level?{stored:shpBaseAcc0(sh,id,now),capacity:shpBaseRate(id,level,b)*shpBaseCap1754(level),festival:shpBFest(sh,id,now)}:null}:{}),eventPending1411:!!(level&&shpBaseEv(sh,id,now)),production1414:level?{level:shpProdLevel1399(sh,id),slots:slots,active:active,ready:ready,full:full,end:work?work.t1:0,target:work?work.tr:0}:null,exploration1414:level?{pct:shpExpProgress1409(b,id).pct,...(options&&options.hud1473?{start1473:exp?exp.t0:0}:{}),end:exp?exp.t1:0,name:exp?('Экспедиция · '+shpExpRoute1402(id,exp.k).n):'',event:!!(exp&&shpExpEventPending1410(exp)&&now>=shpExpEventDue1410(exp)),invalid:!!(shpExpConflict1564(b)||(shpExpRaw1564(b,false)&&!exp))}:null,excavation1564:level?{start1473:dig?dig.t0:0,end:dig?dig.t1:0,name:dig?('Раскопки · '+shpExpRoute1402(id,dig.k).n):'',event:false,invalid:!!(shpExpConflict1564(b)||(shpExpRaw1564(b,true)&&!dig))}:null};}):[];
+    var now=Date.now(),rows=unlocked?SHP_BASEORD.map(function(id){var level=shpBaseLv(sh,id),b=shpBases(sh)[id],job=shpBaseJob(sh,id),work=level?shpProdJob1399(sh,id):null,exp=level?shpExpJob1402(sh,id,false):null,dig=level?shpExpJob1402(sh,id,true):null,ready=0,active=0,full=0,slots=shpProdSlots1396(sh,id);for(var i=0;i<slots;i++){var p=shpProdState1396(sh,id,i,now);if(p){active++;ready+=p.count;if(p.count>=p.cap)full++;}}return {id:id,name:shpBaseNm(sh,id),level:level,open:shpBaseOpen(sh,id),lockReason1793:shpBaseOpen(sh,id)?'':(shpBaseBossReason1563(sh,id)||'База ещё не открыта · победи босса'),job:!!job,jobEnd:job?+job.t1:0,jobName:job?shpBaseJobName(job):'',rate:level?Math.floor(shpBaseRate(id,level,b)):0,...(options&&options.hud1473?{storage1473:level?{stored:shpBaseAcc0(sh,id,now),capacity:shpBaseRate(id,level,b)*shpBaseCap1754(level),festival:shpBFest(sh,id,now)}:null}:{}),eventPending1411:!!(level&&shpBaseEv(sh,id,now)),production1414:level?{level:shpProdLevel1399(sh,id),slots:slots,active:active,ready:ready,full:full,end:work?work.t1:0,target:work?work.tr:0}:null,exploration1414:level?{pct:shpExpProgress1409(b,id).pct,...(options&&options.hud1473?{start1473:exp?exp.t0:0}:{}),end:exp?exp.t1:0,name:exp?('Экспедиция · '+shpExpRoute1402(id,exp.k).n):'',event:!!(exp&&shpExpEventPending1410(exp)&&now>=shpExpEventDue1410(exp)),invalid:!!(shpExpConflict1564(b)||(shpExpRaw1564(b,false)&&!exp))}:null,excavation1564:level?{start1473:dig?dig.t0:0,end:dig?dig.t1:0,name:dig?('Раскопки · '+shpExpRoute1402(id,dig.k).n):'',event:false,invalid:!!(shpExpConflict1564(b)||(shpExpRaw1564(b,true)&&!dig))}:null};}):[];
     return login&&CLOUD.ready&&CLOUD.login===login&&myLogin()===login?{login:login,fleetLevel:Math.min(5,v.lv),unlocked:unlocked,rows:rows}:null;
   }catch(e){return null;}};
   // Only choose a visible legacy tab/ship. The actual legacy UI opens and performs all operations.
@@ -49093,11 +49098,32 @@ function shipAppearance1425(dialog,preview,session){
   function close(){opened=false;dirty=false;owner='';collapse();art.clear();}
   return {begin,repaint,reset,commit,controls,close};
 }
-w.WKMobileHub1233=Object.freeze({...hub,shipAppearance1425});
+function productionFull1792(bases){
+  if(!bases?.unlocked||!Array.isArray(bases.rows))return 0;
+  const count=n=>Number.isFinite(n)?Math.max(0,Math.floor(n)):0;
+  return bases.rows.reduce((n,r)=>n+(r?.level>0?Math.min(count(r.production1414?.slots),count(r.production1414?.full)):0),0);
+}
+function paintBases1793(host,dock,session){
+  hub.paintBases1384(host,dock,session);
+  const snapshot=hub.readBases1384(session),cards=host.querySelectorAll('.base-list1384 > .base-row1384');
+  if(!snapshot?.unlocked||cards.length!==snapshot.rows?.length)return;
+  snapshot.rows.forEach((row,i)=>{
+    if(row.level||row.open||row.job||!row.lockReason1793)return;
+    const status=cards[i].querySelector('span');
+    if(status&&status.textContent!==row.lockReason1793)status.textContent=row.lockReason1793;
+  });
+}
+w.WKMobileHub1233=Object.freeze({...hub,shipAppearance1425,productionFull1792,paintBases1384:paintBases1793});
 })(window);
 </script>
 <style id="wk-home-background1751-css">.wk-home-group1751{grid-column:1/-1;font-weight:700;padding:5px 2px 2px;border-top:1px solid #526779}.wk-home-bg1751{pointer-events:none!important}</style>
 <script id="wk-mobile-background1240" src="./assets/js/v1554/wk-mobile-background.js?v=1554" data-wk-static-js="1554"></script>
+<style id="wk-production-badges1792">
+/* Existing red counters, positioned inside their own navigation controls. */
+[data-hub-route="bases"],[data-hub-route="baseProduction"],[data-pano="bases"],[data-pano="baseProduction"]{position:relative}
+:is([data-hub-count="baseProduction"],[data-hub-count="sceneBases1421"],[data-pano-count="baseProduction"],[data-pano-count="sceneBases1421"])[hidden]{display:none!important}
+:is([data-hub-count="baseProduction"],[data-hub-count="sceneBases1421"],[data-pano-count="baseProduction"],[data-pano-count="sceneBases1421"]):not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;min-width:16px;min-height:16px;box-sizing:border-box;white-space:nowrap;z-index:3;pointer-events:none}
+</style>
 <script id="wk-mobile-live1236" data-wk-inline-js="1787">
 /* wk-static-js v1602: wk-mobile-live1236 */
 /* v1259: persistent mobile navigation ownership. Existing game handlers remain authoritative. */
@@ -49445,7 +49471,7 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
   function badge(key,n,label){
     const count=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;
     // Keep stable dock nodes; the scene switch may recreate the harbor shortcut badge.
-    let nodes=badgeNodes1385.get(key);if(key==='sceneHarbor1421'||!nodes){nodes=Array.from(root.querySelectorAll(`[data-hub-count="${key}"]`));if(key!=='sceneHarbor1421')badgeNodes1385.set(key,nodes);}
+    let nodes=badgeNodes1385.get(key);if(['sceneHarbor1421','sceneBases1421','baseProduction'].includes(key)||!nodes){nodes=Array.from(root.querySelectorAll(`[data-hub-count="${key}"]`));if(!['sceneHarbor1421','sceneBases1421','baseProduction'].includes(key))badgeNodes1385.set(key,nodes);}
     for(const el of nodes){
       const shown=!!count;
       if(el.hidden===shown)el.hidden=!shown;
@@ -49474,8 +49500,8 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     const returned=hb?hb.returned:h?.ships?.filter(due).length,tasks=hb?hb.tasks:h?[...(h.daily||[]),...(h.weekly||[])].filter(x=>!x.claimed&&x.current>=x.total).length:0;
     badge('voyages',returned,'Корабли с завершённым плаванием или охотой');
     badge('harborTasks',tasks,'Незабранные награды Гавани');
-    const baseData1430=data?api.readBases1384(s):null;const notices=api.sceneNotices1421({returned,tasks},baseData1430);
-    badge('baseProduction',baseData1430?.rows?.reduce((n,r)=>n+(Number(r.production1414?.full)||0),0),'Заполненные склады');
+    const baseData1430=api.readBases1384(s);const notices=api.sceneNotices1421({returned,tasks},baseData1430);
+    badge('baseProduction',api.productionFull1792(baseData1430),'Заполненные склады производства');
     badge('baseExplore',baseData1430?.rows?.reduce((n,r)=>n+(r.eventPending1411?1:0)+[r.exploration1414,r.excavation1564].filter(j=>j&&!j.invalid&&(j.event||(j.end>0&&j.end<=Date.now()))).length,0),'Исследования и события');
     badge('sceneHarbor1421',notices.harbor,notices.harborDetails.join(' · '));badge('sceneBases1421',notices.bases,notices.baseDetails.join(' · '));return h;
   }
@@ -49965,7 +49991,7 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
     const selected=quickCurrent1434();
     for(const b of quickGrid1434.querySelectorAll('button')){const key=b.dataset.quick1434,cur=key===selected?'page':'false';if(b.getAttribute('aria-current')!==cur)b.setAttribute('aria-current',cur);
       b.disabled=Object.hasOwn(baseAllowed,key)&&!baseAllowed[key];
-      const badge=b.querySelector('i'),source=[...root.querySelectorAll(`[data-hub-count="${key}"]`)].find(e=>!e.hidden),value=source?.textContent||'';
+      const badge=b.querySelector('i'),badgeKey=key==='bases'?'sceneBases1421':key==='harbor'?'sceneHarbor1421':key,source=[...root.querySelectorAll(`[data-hub-count="${badgeKey}"]`)].find(e=>!e.hidden),value=source?.textContent||'';
       badge.hidden=!value;text(badge,value);if(source?.title)badge.title=source.title;else badge.removeAttribute('title');
       if(key==='pack'){const info=b.querySelector('small'),view=api.packView1333(data,ss?.login);info.hidden=false;text(info,view.state==='waiting'?view.timer:view.ready?'Готов':view.state==='reward'?'Награда':view.state==='pending'?'Продолжить':'');}
     }
@@ -50488,7 +50514,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
  const busy=()=>d.body.classList.contains('wiki-editor-open')||d.body.classList.contains('wk-pack-open')||!!d.querySelector('dialog[open],#wikiEditorOverlay.open,#wkArOv')||visible(d.querySelector('#wkDkPack .wk-dk-stage:not(.idle):not(.fin)'));
  const toast=t=>{if(w.__wkToast)w.__wkToast(t);else console.warn(t);};
  const img=k=>hub.iconPath(k)?`<img src="${hub.iconPath(k)}" alt="" draggable="false" decoding="async" loading="lazy">`:'';
- const entry=([k,t,f])=>`<button type="button" class="pano-entry" data-pano="${k}">${img(k)||'<img hidden alt="">'}<i aria-hidden="true" class="pano-fallback">${f}</i><span class="pano-entry-caption1317"><span>${t}</span>${k==='pack'?'<small data-pano-timer>--:--</small><i class="pano-pack-ready1326" hidden aria-hidden="true"></i>':''}</span>${k==='friends'?'<i class="pano-trade1324" hidden aria-hidden="true"></i>':''}${['voyages','polls','achievements','harborTasks'].includes(k)?`<i class="pano-count1328" data-pano-count="${k}" hidden aria-hidden="true"></i>`:''}${k==='polls'?'<i class="pano-completed1328" data-pano-count="quizCompleted" hidden aria-hidden="true"></i>':''}</button>`;
+ const entry=([k,t,f])=>`<button type="button" class="pano-entry" data-pano="${k}">${img(k)||'<img hidden alt="">'}<i aria-hidden="true" class="pano-fallback">${f}</i><span class="pano-entry-caption1317"><span>${t}</span>${k==='pack'?'<small data-pano-timer>--:--</small><i class="pano-pack-ready1326" hidden aria-hidden="true"></i>':''}</span>${k==='friends'?'<i class="pano-trade1324" hidden aria-hidden="true"></i>':''}${['voyages','polls','achievements','harborTasks','baseProduction'].includes(k)?`<i class="pano-count1328" data-pano-count="${k}" hidden aria-hidden="true"></i>`:''}${k==='polls'?'<i class="pano-completed1328" data-pano-count="quizCompleted" hidden aria-hidden="true"></i>':''}</button>`;
  // v1473: read-only desktop HUD. Positions/collapse are local UI preferences, never game saves.
  function mountStatusPanels1473(root,signal){
    const doc=root.ownerDocument,win=doc.defaultView,layer=doc.createElement('div');layer.className='pano-widgets1473';layer.hidden=true;root.append(layer);
@@ -50870,9 +50896,10 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
      if(data&&s?.login&&s.role!=='guest'&&data.login===s.login){
        try{const a=w.__wkMobileRewardSnapshot1239?.();if(a?.login===s.login)r=a;}catch(e){}
        try{const a=w.__wkMobileHarborBadges1283?.();if(a?.login===s.login)h=a;}catch(e){}
-       bases=hub.readBases1384(s);
        p=pendingReward1328(s);
      }
+     bases=hub.readBases1384(s);
+     badge1328('baseProduction',hub.productionFull1792(bases),'Заполненные склады производства');
      const a=badge1328('achievements',r?.achievements,'Незабранные награды за достижения'),e=badge1328('polls',r?.examPacks,'Наградные наборы за экзамены'),c=badge1328('quizCompleted',r?.quizCompleted,'Выполненные задания опросов',true),v=badge1328('voyages',h?.returned,'Корабли с завершёнными рейсами'),t=badge1328('harborTasks',h?.tasks,'Незабранные награды Гавани');
      label1328('achievements','Достижения',[a?'наград к получению: '+a:'']);label1328('polls','Опросы',[e?'наградных наборов: '+e:'',c?'выполнено заданий: '+c+'/6':'']);label1328('voyages','Плавания',[v?'завершённых рейсов: '+v:'']);const notices=hub.sceneNotices1421(h,bases);badge1328('sceneHarbor1421',notices.harbor,notices.harborDetails.join(' · '));badge1328('sceneBases1421',notices.bases,notices.baseDetails.join(' · '));label1328('harbor','Гавань',notices.harborDetails);label1328('bases','Базы',notices.baseDetails);label1328('harborTasks','Задания',[t?'наград к получению: '+t:'']);
      const resume=q('[data-pano="resumeReward"]');hideIf1339(resume,!p);if(resume.disabled!==!!data?.pendingPack)resume.disabled=!!data?.pendingPack;set(resume,p?'Продолжить: '+p.title+' · '+p.n:'');attr(resume,'title',p?(resume.disabled?'Сначала заверши обычный набор':resume.textContent):'');
