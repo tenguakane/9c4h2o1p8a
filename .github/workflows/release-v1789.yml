@@ -1,0 +1,85 @@
+name: Release v1789 catalog title fitting
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1789.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Patch and verify build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          p=Path('index.html')
+          h=p.read_text(encoding='utf-8')
+          assert subprocess.check_output(['git','hash-object','index.html'],text=True).strip()=='af4734eacb62c7613fad296f0f8a10aa7095ba63'
+          old='<!--wk-ver:11.12.2026 · 1788-->'
+          assert h.count(old)==1 and h.count('</body></html>')==1
+          h=h.replace(old,'<!--wk-ver:11.12.2026 · 1789-->\n<!-- v1789: full encyclopedia cover titles with measured font fitting. -->',1)
+          addition="<style id=\"wk-catalog-title-fit1789\">\n/* Full article titles, only in encyclopedia cover grids. Preserve card typography and badges. */\nhtml:root body :is(#characterList#characterList#characterList#characterList.character-display-grid,#fruitsList#fruitsList#fruitsList#fruitsList.fruit-display-grid,#usefulList#usefulList#usefulList#usefulList.useful-display-grid,#storyList#storyList#storyList#storyList.story-display-grid,#favoritesList#favoritesList#favoritesList#favoritesList.cabin-display-grid,#recentVisitsList#recentVisitsList#recentVisitsList#recentVisitsList.cabin-display-grid,.wk-showcase.wk-showcase.wk-showcase.wk-showcase) .card-title:not(.wk-dk-wanted .card-title):not([data-wk-pin] .card-title){\n display:block!important;box-sizing:border-box!important;min-width:0!important;max-width:100%!important;\n overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;\n -webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;\n}\nhtml:root body :is(#characterList#characterList#characterList#characterList.character-display-grid,#fruitsList#fruitsList#fruitsList#fruitsList.fruit-display-grid,#usefulList#usefulList#usefulList#usefulList.useful-display-grid,#storyList#storyList#storyList#storyList.story-display-grid,#favoritesList#favoritesList#favoritesList#favoritesList.cabin-display-grid,#recentVisitsList#recentVisitsList#recentVisitsList#recentVisitsList.cabin-display-grid,.wk-showcase.wk-showcase.wk-showcase.wk-showcase) .character-grid-content>.card-title:not([data-wk-pin] .card-title){\n align-self:stretch!important;width:auto!important;padding-left:0!important;padding-right:0!important;\n}\nhtml:root body :is(#characterList#characterList#characterList#characterList.character-display-grid,#fruitsList#fruitsList#fruitsList#fruitsList.fruit-display-grid,#usefulList#usefulList#usefulList#usefulList.useful-display-grid,#storyList#storyList#storyList#storyList.story-display-grid,#favoritesList#favoritesList#favoritesList#favoritesList.cabin-display-grid,#recentVisitsList#recentVisitsList#recentVisitsList#recentVisitsList.cabin-display-grid,.wk-showcase.wk-showcase.wk-showcase.wk-showcase) .card-title[data-wk-title-wrap1789]{\n white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;height:auto!important;\n}\n</style>\n<script id=\"wk-catalog-title-fit1789-js\">\n(function(){\n 'use strict';\n var groups='#characterList.character-display-grid,#fruitsList.fruit-display-grid,#usefulList.useful-display-grid,#storyList.story-display-grid,#favoritesList.cabin-display-grid,#recentVisitsList.cabin-display-grid,.wk-showcase';\n var selector=':is('+groups+') .card-title:not(.wk-dk-wanted .card-title):not([data-wk-pin] .card-title)';\n var states=new WeakMap(),observed=new Set(),widths=new WeakMap(),frame=0,force=false;\n function signature(el){\n  var c=getComputedStyle(el);\n  return [el.clientWidth,el.textContent,c.fontFamily,c.fontSize,c.fontWeight,c.fontStyle,c.letterSpacing,c.fontStretch,c.textTransform,c.zoom,el.style.cssText].join('|');\n }\n function fits(el){return el.scrollWidth<=el.clientWidth;}\n function fit(el,again){\n  if(!el.clientWidth||!el.getClientRects().length)return;\n  var s=states.get(el),sig=signature(el);\n  if(s&&!again&&s.sig===sig)return;\n  var prop=el.style.getPropertyValue('font-size'),priority=el.style.getPropertyPriority('font-size');\n  if(!s||prop!==s.applied||priority!==s.priority){\n   s={original:prop,originalPriority:priority};states.set(el,s);\n  }\n  if(s.original)el.style.setProperty('font-size',s.original,s.originalPriority);\n  else el.style.removeProperty('font-size');\n  el.removeAttribute('data-wk-title-wrap1789');\n  var base=parseFloat(getComputedStyle(el).fontSize);\n  if(base>0&&!fits(el)){\n   var lo=Math.min(8,base),hi=base;\n   el.style.setProperty('font-size',lo+'px','important');\n   if(fits(el)){\n    for(var i=0;i<12&&hi-lo>.125;i++){\n     var mid=(lo+hi)/2;\n     el.style.setProperty('font-size',mid+'px','important');\n     if(fits(el))lo=mid;else hi=mid;\n    }\n    el.style.setProperty('font-size',lo+'px','important');\n   }else{\n    el.style.setProperty('font-size',Math.min(10,base)+'px','important');\n    el.setAttribute('data-wk-title-wrap1789','');\n   }\n  }\n  s.applied=el.style.getPropertyValue('font-size');s.priority=el.style.getPropertyPriority('font-size');\n  s.style=el.getAttribute('style');s.sig=signature(el);\n }\n var ro=typeof ResizeObserver==='function'?new ResizeObserver(function(entries){\n  var changed=false;\n  entries.forEach(function(e){var w=e.contentRect.width;if(widths.get(e.target)!==w){widths.set(e.target,w);changed=true;}});\n  if(changed)schedule(false);\n }):null;\n function refresh(){\n  frame=0;var again=force;force=false;\n  var current=new Set(document.querySelectorAll(selector));\n  observed.forEach(function(el){\n   if(!current.has(el)){\n    if(ro)ro.unobserve(el);observed.delete(el);\n    var s=states.get(el);\n    if(s&&el.style.getPropertyValue('font-size')===s.applied){\n     if(s.original)el.style.setProperty('font-size',s.original,s.originalPriority);else el.style.removeProperty('font-size');\n    }\n    el.removeAttribute('data-wk-title-wrap1789');states.delete(el);\n   }\n  });\n  current.forEach(function(el){if(!observed.has(el)){observed.add(el);if(ro)ro.observe(el);}fit(el,again);});\n }\n function schedule(again){force=force||again===true;if(!frame)frame=requestAnimationFrame(refresh);}\n new MutationObserver(function(records){\n  for(var i=0;i<records.length;i++){\n   var m=records[i],t=m.target.nodeType===1?m.target:m.target.parentElement;\n   if(!t)continue;\n   if(m.type==='attributes'){\n    if(t===document.documentElement||t===document.body||t.matches(groups)||t.matches('.section')){schedule(true);return;}\n    if(t.matches(selector)){var s=states.get(t);if(m.attributeName!=='style'||!s||s.style!==t.getAttribute('style')){schedule(true);return;}}\n   }else if(t.closest(selector)||t.closest(groups)){schedule(false);return;}\n   else if(m.type==='childList'&&Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(function(n){return n.nodeType===1&&(n.matches(groups)||n.matches('.card-title')||n.querySelector(groups)||n.querySelector('.card-title'));})){schedule(false);return;}\n  }\n }).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','data-wk-size','data-wk-title-font','data-tfx']});\n window.addEventListener('resize',function(){schedule(true);},{passive:true});\n if(document.fonts){document.fonts.ready.then(function(){schedule(true);});document.fonts.addEventListener('loadingdone',function(){schedule(true);});}\n schedule(true);\n})();\n</script>\n"
+          p.write_text(h.replace('</body></html>',addition+'</body></html>',1),encoding='utf-8')
+          p=Path('tools/check-build.cjs')
+          p.write_text(p.read_text(encoding='utf-8')+"\n// v1789: encyclopedia titles fit without truncation; keep the runtime inline.\nconst fit1789=script('wk-catalog-title-fit1789-js');\nassert.ok(!fit1789.attrs.src);\nnew vm.Script(fit1789.body,{filename:'catalog-title-fit1789.js'});\nassert.match(html,/id=\"wk-catalog-title-fit1789\"/);\nassert.match(fit1789.body,/scrollWidth<=el.clientWidth/);\nconsole.log('Catalog title fit syntax and inline contract OK');\n",encoding='utf-8')
+          PY
+          node tools/check-build.cjs
+          python tools/onepiece_release.py .
+          git diff --check
+      - name: Check title fitting in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/wk-browser playwright@1.55.0 --no-audit --no-fund
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/wk-http.log 2>&1 &
+          cat > /tmp/wk-fit.cjs <<'JS'
+          const {chromium}=require('/tmp/wk-browser/node_modules/playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+           const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+           try {
+            for(const viewport of [{width:1280,height:720},{width:390,height:844},{width:320,height:568}]){
+             const context=await browser.newContext({viewport,serviceWorkers:'block'});
+             await context.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')&&r.request().method()==='GET'?r.continue():r.abort());
+             const page=await context.newPage();
+             await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded',timeout:90000});
+             await page.waitForFunction(()=>window.__wkBuildState1747&&window.__wkCloudRuntime1759,{},{timeout:45000});
+             const build=await page.evaluate(()=>window.__wkBuildState1747());assert.equal(build.wrongModule,false);assert.equal(build.wrongDeck,false);
+             await page.evaluate(()=>{
+              const old=document.getElementById('characterList');if(old)old.id='wkOldCharacterList1789';
+              const host=document.createElement('div');host.id='characterList';host.className='character-list character-display-grid';
+              host.style.cssText='position:fixed!important;top:0!important;left:0!important;width:100%!important;display:block!important;z-index:2147483640;background:#222!important';
+              const names=['Гумандрил','Очень длинное название статьи энциклопедии'];
+              names.forEach((name,i)=>{
+                const card=document.createElement('div');card.className='character-item character-grid-card';card.style.cssText='position:relative!important;width:'+ (i?115:185)+'px!important;height:240px!important;display:block!important';
+                card.innerHTML='<div class="character-grid-content" style="display:flex!important;flex-direction:column!important;width:100%!important;box-sizing:border-box!important;padding:10px!important"><div class="character-name card-title" style="font-size:18px!important;font-family:Arial!important;font-weight:700!important">'+name+'</div></div>';
+                host.appendChild(card);
+              });document.body.appendChild(host);
+             });
+             await page.waitForFunction(()=>{const a=document.querySelectorAll('#characterList .card-title');return a.length===2&&parseFloat(getComputedStyle(a[1]).fontSize)<18;});
+             const result=await page.evaluate(()=>Array.from(document.querySelectorAll('#characterList .card-title')).map(e=>({text:e.textContent,size:parseFloat(getComputedStyle(e).fontSize),overflow:getComputedStyle(e).textOverflow,w:e.clientWidth,scroll:e.scrollWidth})));
+             console.log(viewport,result);assert.equal(result[0].size,18);assert.equal(result[0].overflow,'clip');assert.equal(result[1].overflow,'clip');assert.ok(result[1].size<18);assert.ok(result.every(e=>e.scroll<=e.w),JSON.stringify(result));
+             await page.evaluate(()=>{document.querySelectorAll('#characterList .character-grid-card')[1].style.setProperty('width','600px','important');});
+             await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelectorAll('#characterList .card-title')[1]).fontSize)===18);
+             await context.close();
+            }
+           }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node /tmp/wk-fit.cjs
+      - name: Commit verified update
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html tools/check-build.cjs
+          git rm .github/workflows/release-v1789.yml
+          git commit -m "v1789: fit full encyclopedia article titles"
+          git push origin HEAD:main
