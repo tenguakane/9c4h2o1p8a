@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:11.12.2026 · 1788-->
+<!--wk-ver:11.12.2026 · 1790-->
+<!-- v1790: real story progress for card drops, independent of article preview. -->
 <!-- v1788: fit all final pack cards within the available viewport. -->
 <!-- v1787: personal tops moved to Friends with explicit participant selection. -->
 <!-- v1786: eleven settings and visual effect scripts inline; all other script bodies unchanged. -->
@@ -10727,6 +10728,12 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         if(!hist.chapter&&!hist.episode)return false;
         wkExamMoment1561={actual,audit};wkHistoricalMoment1560=hist;spoilerAuditMode=false;
         try{return fn();}finally{wkHistoricalMoment1560=old;spoilerAuditMode=audit;wkExamMoment1561=prev;}
+    };
+    // v1790: real reading progress, isolated from encyclopedia audit and historical previews.
+    window.__wkWithRealDeckProgress1790=function(fn){
+        const old=wkHistoricalMoment1560,audit=spoilerAuditMode,exam=wkExamMoment1561;
+        wkHistoricalMoment1560=spoilerProgress;spoilerAuditMode=false;wkExamMoment1561=null;
+        try{return fn();}finally{wkHistoricalMoment1560=old;spoilerAuditMode=audit;wkExamMoment1561=exam;}
     };
     const curSP=()=>{if(wkHistoricalMoment1560)return wkHistoricalMoment1560;if(vasDirty||(!vasActive&&vasSel&&vasLen!==storyArcs.length))vasReeval(false);return vasActive||spoilerProgress;};
     function vasArcList(){
@@ -24939,7 +24946,7 @@ window.__wkFxSelfTest = function () {
   var NEWW = 3, PITY = 10, PACKN = 7;                     // новая карта в 3 раза вероятнее; легендарная гарантирована раз в 10 наборов
   var FULLX = 2, VPITY = 3;   // полная колода: шанс особой версии у повторок ×2, и гарантия особой версии раз в 3 набора
   /* Колода «полная», когда есть все доступные сейчас базовые карточки: новых уже нет, и особые версии — единственное, за чем идти. */
-  function deckFull(S, C) { try { if (!S || !S.owned || !C || !C.length) return false; var n = 0; for (var i = 0; i < C.length; i++) { var k = C[i]; if (k.sp) continue; n++; if (!(S.owned[k.key] > 0)) return false; } return n > 0; } catch (e) { return false; } }
+  function deckFull(S, C) { try { if (!S || !S.owned || !C || !C.length) return false; var n = 0; for (var i = 0; i < C.length; i++) { var k = C[i]; if (k.sp||k.dropBlocked1790===true) continue; n++; if (!(S.owned[k.key] > 0)) return false; } return n > 0; } catch (e) { return false; } }
   function rollVar() { var r = Math.random() * 100, a = 0; for (var i = 0; i < VKEYS.length; i++) { a += VAR[VKEYS[i]].w; if (r < a) return VKEYS[i]; } return 'holo'; }
   function mkVar(k, v) { return Object.assign({}, k, { key: k.key + '#' + v, v: v, fx: VAR[v].fx, amb: '', cs: '', base: k }); }
   function canVar(k) { return (!k.kind || k.kind === 'wanted' || k.kind === 'custom') && (k.r === 'epic' || k.r === 'legendary'); }
@@ -25575,7 +25582,25 @@ window.__wkFxSelfTest = function () {
     var ce = 0; try { ce = window.__wikiCanEdit && window.__wikiCanEdit() ? 1 : 0; } catch (e) {}
     return [ACV, chars().length, arcsAll().length, listOf('fruits').length, listOf('usefulArticles').length, listOf('rewards').length, listOf('deckCards').map(function(f){var r=f.__wikiRaw||f;return [f.id,r.collection||''].join(':');}).join('|'), fillAllOn() ? 1 : 0, ce, p].join('\u0001');
   }
+  // v1790: even explicit admin collection previews cannot enter a real draw.
+  function packEligible1790(k){
+    try{
+      var type=({fruit:'fruit',useful:'useful',wanted:'reward',custom:'card'})[k.kind]||'character';
+      var raw=window.__wikiRawRecord(type,k.c.id);
+      if(!raw||String(raw.__wikiDraft)==='true'||window.__wikiIsSpoilerActive(raw,type))return false;
+      if(type==='character'){
+        if(!window.__wkRevealField1555(raw,'person_link',true))return false;
+        if(k.ri!=null){var photo=parseJSON(raw.arc_photos)[k.ri];if(!photo||!window.__wikiPhotoOpen(photo))return false;}
+      }
+      if(type==='card'&&k.arc&&k.arc.id&&!window.__wikiArcDone(k.arc.id))return false;
+      return true;
+    }catch(e){return false;}
+  }
   function allCards() {
+    if(typeof window.__wkWithRealDeckProgress1790!=='function')return [];
+    return window.__wkWithRealDeckProgress1790(allCards1790);
+  }
+  function allCards1790() {
     var sg = acSig(), ch = chars();
     if (ACM && ACM.s === sg && ACM.c === ch) {
       var g = gfSet(), same = true; for (var uk in ACM.used) if (!!g[uk] !== ACM.used[uk]) { same = false; break; }
@@ -25584,7 +25609,7 @@ window.__wkFxSelfTest = function () {
     var used = {}, out;
     var gfP = typeof Proxy === 'function' ? function (o) { return new Proxy(o, { get: function (t, k) { if (typeof k === 'string') used[k] = !!t[k]; return t[k]; } }); } : null;
     if (!gfP) used = null;
-    GFWRAP = gfP; try { out = allCards0(); } finally { GFWRAP = null; }
+    GFWRAP = gfP; try { out = allCards0(); out.forEach(function(k){k.dropBlocked1790=!packEligible1790(k);}); } finally { GFWRAP = null; }
     var gReal = gfSet();
     if (!used) { ACM = null; GF = gReal; return out.slice(); }
     GF = gReal;
@@ -25618,7 +25643,7 @@ window.__wkFxSelfTest = function () {
   function packArc1196(k) { var a=k.arc||{};return a.id||(a.name?'n:'+a.name:'_'); }
   function packPool1196(cards,o) {
     var seen=Object.create(null);return cards.filter(function(k){
-      if(!k||!k.key||k.sp||k.v||RORD.indexOf(k.r)<0||seen[k.key]||o.onlyCommon&&k.r!=='common'||o.kind&&(k.kind||'character')!==o.kind)return false;
+      if(!k||!k.key||k.sp||k.dropBlocked1790!==false||k.v||RORD.indexOf(k.r)<0||seen[k.key]||o.onlyCommon&&k.r!=='common'||o.kind&&(k.kind||'character')!==o.kind)return false;
       seen[k.key]=1;return true;
     });
   }
@@ -25820,6 +25845,9 @@ window.__wkFxSelfTest = function () {
     return h;
   }
   function cardHTML(k, packFace1487) {
+    return window.__wkWithRealDeckProgress1790(function(){return cardHTML1790(k,packFace1487);});
+  }
+  function cardHTML1790(k, packFace1487) {
     var c = k.c, u = k.u, X = Number(k.x), Y = Number(k.y), Z = Number(k.z);
     X = isFinite(X) && String(k.x) !== '' ? Math.max(0, Math.min(100, X)) : 50; Y = isFinite(Y) && String(k.y) !== '' ? Math.max(0, Math.min(100, Y)) : 50; Z = isFinite(Z) && Z >= 100 ? 100 + Math.min(150, Z - 100) * 0.4 : 100;
     if (k.kind !== 'custom') { var cX = Number(k.x), cY = Number(k.y), cZ = Number(k.z); X = isFinite(cX) && String(k.x) !== '' ? Math.max(0, Math.min(100, cX)) : 50; Y = isFinite(cY) && String(k.y) !== '' ? Math.max(0, Math.min(100, cY)) : 50; Z = isFinite(cZ) ? Math.max(100, Math.min(250, cZ)) : 100; }   /* обычные карточки: кадр 1 в 1 как у вертикальной карточки в каталоге */
@@ -27673,7 +27701,7 @@ window.__wkFxSelfTest = function () {
   function txApi() { var a = window.__wkTrades; return a && a.enabled && a.enabled() && myLogin() ? a : null; }
   function accName(login) { return ((window.__wikiAccounts || []).find(function (a) { return a && a.login === login; }) || {}).name || login; }
   function nmHTML(login) { return '<span class="wk-nm" data-l="' + esc(login) + '">' + esc(accName(login)) + '</span>'; }
-  function cName(k) { return k && k.c ? (k.c.name || k.c.title || k.c.id) : '—'; }
+  function cName(k) { return window.__wkWithRealDeckProgress1790(function(){return k && k.c ? (k.c.name || k.c.title || k.c.id) : '—';}); }
   /* v1561: never use a cached card event as a source of a public name. */
   function eventCard1561(cards,key){
     var k=cardByKey(cards,key);if(!k||k.sp||!k.c)return null;

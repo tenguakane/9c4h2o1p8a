@@ -119,3 +119,18 @@ for(const [n,w,h] of [[7,1700,730],[7,1256,650],[7,366,650],[7,296,425],[12,366,
  assert.ok(size>32 && rows*(size*4.3/3+59)+(rows-1)*8<=h+1,JSON.stringify({n,w,h,size,rows}));
 }
 console.log('Final pack fitting geometry OK');
+
+// v1790: verify actual progress scope and fail-closed draw pool.
+const scope1790=js.slice(js.indexOf('window.__wkWithRealDeckProgress1790='),js.indexOf('    const curSP='));
+const ctx1790={window:{},wkHistoricalMoment1560:{chapter:500},spoilerAuditMode:true,wkExamMoment1561:{actual:999},spoilerProgress:{chapter:10,episode:20}};
+vm.runInNewContext(scope1790,ctx1790);
+const old1790=ctx1790.wkHistoricalMoment1560, exam1790=ctx1790.wkExamMoment1561;
+ctx1790.window.__wkWithRealDeckProgress1790(()=>{assert.equal(ctx1790.wkHistoricalMoment1560,ctx1790.spoilerProgress);assert.equal(ctx1790.spoilerAuditMode,false);assert.equal(ctx1790.wkExamMoment1561,null);});
+assert.throws(()=>ctx1790.window.__wkWithRealDeckProgress1790(()=>{throw Error('test');}));
+assert.equal(ctx1790.wkHistoricalMoment1560,old1790);assert.equal(ctx1790.spoilerAuditMode,true);assert.equal(ctx1790.wkExamMoment1561,exam1790);
+const pool1790=deck.body.slice(deck.body.indexOf('  function packPool1196('),deck.body.indexOf('  function drawPack('));
+const filter1790=vm.runInNewContext(pool1790+';packPool1196',{RORD:['legendary','epic','rare','common']});
+const sample1790=[{key:'safe',r:'common',dropBlocked1790:false},{key:'future',r:'legendary',dropBlocked1790:true},{key:'unknown',r:'rare'},{key:'owned-locked',r:'rare',sp:1,dropBlocked1790:false}];
+assert.equal(JSON.stringify(filter1790(sample1790,{}).map(k=>k.key)),JSON.stringify(['safe']));
+assert.match(deck.body,/k\.dropBlocked1790=!packEligible1790\(k\)/);
+console.log('Card drops: real progress scope, restoration and fail-closed pool OK');
