@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:11.12.2026 · 1790-->
+<!--wk-ver:11.12.2026 · 1791-->
+<!-- v1791: automatic biography arc mapping with unchanged legacy storage and spoiler thresholds. -->
 <!-- v1790: real story progress for card drops, independent of article preview. -->
 <!-- v1788: fit all final pack cards within the available viewport. -->
 <!-- v1787: personal tops moved to Friends with explicit participant selection. -->
@@ -11969,7 +11970,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         host.querySelectorAll('[data-field-spoiler]:checked').forEach(el=>fieldSpoilers.push(el.dataset.fieldSpoiler));
         let photos=null;const box=host.querySelector('.wk-ap-ed');if(box?.__wkAp)photos=box.__wkAp.list();
         const look=host.__wkLook;if(look&&look.id!=null&&look.main){for(const [k,v] of [['card_style','cs'],['card_fx','fx'],['card_shine','amb']])fields[k]=look.main[v]||'';}
-        const data={format:'one-piece-editor-form-1265',type:activeType,id:String(editingId),at:new Date().toISOString(),fields,photoRows:photos,fieldSpoilers,articleSpoiler:!!host.querySelector('#wikiArticleSpoiler')?.checked};
+        const data={format:'one-piece-editor-form-1265',type:activeType,id:String(editingId),at:new Date().toISOString(),fields,photoRows:photos,biographyDrafts1791:host.querySelector('.wk-ad-ed')?.__wkBioBackup1791?.()||[],fieldSpoilers,articleSpoiler:!!host.querySelector('#wikiArticleSpoiler')?.checked};
         downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),'one_piece_unsaved_article_'+String(editingId||'draft').replace(/[^a-zA-Z0-9_-]/g,'_')+'.json');
         return true;
     }
@@ -13246,6 +13247,88 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         const number = Number(text);
         return Number.isFinite(number) && number >= 0 ? Math.round(number * multiplier) : 0;
     }
+    // v1791: biographies share the live chapter/episode resolver used by arc photos.
+    // Keep the original at_* storage and spoiler markers; untouched legacy paragraphs stay byte-for-byte intact.
+    function mountBioEditor1791(host,notify){
+        const fields=new Map(Array.from(host.querySelectorAll('textarea[data-field^="at_"]'),t=>[t.dataset.field,t]));
+        const arcs=WK_ARC_LIST.filter(a=>fields.has(a.key));if(!arcs.length)return;
+        const first=Array.from(host.querySelectorAll('.wiki-editor-section')).find(s=>/^Биография по аркам/.test(s.querySelector('h4')?.textContent||''))||fields.get(arcs[0].key).closest('.wiki-editor-section');
+        const body=first?.querySelector('.wiki-editor-section-body');if(!body||body.querySelector('.wk-ad-ed'))return;
+        const base=new Map(),initial=new Map(),rows=[];
+        for(const [key,el] of fields){
+            base.set(key,el.value);
+            const chunks=el.value.split(/\n[ \t]*\n+/).filter(s=>s.trim());initial.set(key,chunks);
+            for(const raw of chunks){
+                const part=wkBioParts(raw)[0];
+                rows.push({origin:key,manual:key,raw,ch:part?.ch?String(part.ch):'',ep:part?.ep?String(part.ep):'',t:part?.t??raw,touched:false,dateTouched:false,manualTouched:false,badCh:false,badEp:false});
+            }
+        }
+        const box=document.createElement('div');box.className='wk-ad-ed wk-bio1791';
+        const list=document.createElement('div');list.className='wk-bio-list1791';box.append(list);
+        const add=document.createElement('button');add.type='button';add.className='wk-gal-add';add.setAttribute('data-ad-add','');add.textContent='＋ Добавить описание';box.append(add);
+        const note=document.createElement('div');note.className='wk-gal-note';note.textContent='Введи главу или серию — арка определится автоматически. Если указаны обе, приоритет у главы, как у фотографий. Для описаний без номера (например, фильма) можно выбрать арку вручную. Текст открывается по прежним антиспойлерным правилам.';box.append(note);
+        const validNumber=v=>!v||(/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0);
+        function locate(p){
+            if(p.badCh||p.badEp||!validNumber(p.ch)||!validNumber(p.ep))return {key:'',message:'Укажи положительный целый номер главы или серии.'};
+            if(p.origin&&!p.dateTouched&&!p.manualTouched)return {key:p.origin};
+            if(p.ch||p.ep){const id=window.__wkArcAt(p.ch,p.ep);const a=WK_ARC_LIST.find(x=>x.id===id&&fields.has(x.key));return a?{key:a.key}:{key:'',message:'Арка не найдена. Проверь главу или серию.'};}
+            return fields.has(p.manual)?{key:p.manual}:{key:'',message:'Введи главу или серию либо выбери арку без номера.'};
+        }
+        function encode(p){
+            if(!p.touched)return p.raw;
+            const t=p.t.trim();if(!t)return '';
+            const ch=p.ch?Number(p.ch):0,ep=p.ep?Number(p.ep):0;
+            return ch||ep?'[['+(ch?'ch='+ch:'')+(ch&&ep?' ':'')+(ep?'ep='+ep:'')+']] '+t.replace(/\n[ \t]*\n+/g,'\n'):t;
+        }
+        function meaningful(p){return p.t.trim()||(!p.touched&&p.raw);}
+        function status(p){
+            const r=locate(p),a=WK_ARC_LIST.find(x=>x.key===r.key);
+            p.label.textContent=r.key?'Арка: '+(a?.name||r.key):r.message;
+            p.label.classList.toggle('wk-bio-error1791',!r.key&&!!meaningful(p));
+            p.manualBox.hidden=!!(p.ch||p.ep||p.badCh||p.badEp);
+            return r;
+        }
+        function sync(){
+            const out=new Map(Array.from(fields.keys(),k=>[k,[]]));let invalid=null;
+            for(const p of rows){
+                const r=status(p);if(!meaningful(p))continue;
+                if(!r.key){if(!invalid)invalid=p;if(p.origin)out.get(p.origin)?.push(p.raw);continue;}
+                const v=encode(p);if(v)out.get(r.key)?.push(v);
+            }
+            for(const [key,el] of fields){
+                const parts=out.get(key),old=initial.get(key);
+                const value=parts.length===old.length&&parts.every((v,i)=>v===old[i])?base.get(key):parts.join('\n\n');
+                if(el.value!==value){el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+            }
+            box.__wkBioPending1791=!!invalid;notify();return invalid;
+        }
+        box.__wkBioPending1791=false;
+        box.__wkBioValidate1791=()=>{const p=sync();if(!p)return true;first.classList.remove('collapsed');first.querySelector('[aria-expanded]')?.setAttribute('aria-expanded','true');p.node.scrollIntoView({block:'nearest'});p.node.querySelector('input')?.focus();alert('Биография не сохранена: '+locate(p).message);return false;};
+        box.__wkBioBackup1791=()=>rows.filter(p=>p.touched&&meaningful(p)&&!locate(p).key).map(p=>({arc:p.origin||'',chapter:p.ch,episode:p.ep,text:p.t}));
+        function drawRow(p){
+            const row=document.createElement('div');row.className='wk-ad-row';p.node=row;
+            row.innerHTML='<div class="wk-bio-head1791"><strong data-bio-label role="status" aria-live="polite"></strong><button type="button" data-ad-del aria-label="Убрать описание" title="Убрать описание">✕</button></div><div class="wk-ad-th wk-bio-th1791"><label>Глава<input type="number" min="1" step="1" inputmode="numeric" data-ad="ch" placeholder="Номер главы"></label><label>Серия<input type="number" min="1" step="1" inputmode="numeric" data-ad="ep" placeholder="Номер серии"></label></div><details class="wk-bio-manual1791"><summary>Описание без главы и серии</summary><label>Арка<select aria-label="Арка без главы и серии"></select></label></details><textarea data-ad="text" rows="3" placeholder="Что происходит с персонажем" aria-label="Текст биографии"></textarea>';
+            p.label=row.querySelector('[data-bio-label]');p.manualBox=row.querySelector('details');
+            const sel=row.querySelector('select');sel.add(new Option('— выбрать арку без номера —',''));
+            for(const a of arcs)sel.add(new Option(a.name,a.key));sel.value=p.manual||'';
+            const ta=row.querySelector('textarea');ta.value=p.t;
+            for(const k of ['ch','ep']){
+                const input=row.querySelector('[data-ad="'+k+'"]');input.value=p[k];
+                input.addEventListener('input',()=>{p[k]=input.value;p[k==='ch'?'badCh':'badEp']=input.validity.badInput;p.dateTouched=p.touched=true;sync();});
+                input.addEventListener('change',()=>{if(p[k]!==input.value||p[k==='ch'?'badCh':'badEp']!==input.validity.badInput){p[k]=input.value;p[k==='ch'?'badCh':'badEp']=input.validity.badInput;p.dateTouched=p.touched=true;sync();}});
+            }
+            ta.addEventListener('input',()=>{p.t=ta.value;p.touched=true;sync();});
+            sel.addEventListener('change',()=>{p.manual=sel.value;p.manualTouched=p.touched=true;sync();});
+            row.querySelector('[data-ad-del]').addEventListener('click',()=>{if(meaningful(p)&&!confirm('Убрать это описание?'))return;rows.splice(rows.indexOf(p),1);row.remove();sync();});
+            list.append(row);status(p);return row;
+        }
+        add.addEventListener('click',()=>{const p={origin:'',manual:'',raw:'',ch:'',ep:'',t:'',touched:true,dateTouched:false,manualTouched:false,badCh:false,badEp:false};rows.push(p);drawRow(p).querySelector('input').focus();});
+        rows.forEach(drawRow);
+        // Mount synchronously before the legacy v1115 observer can create its arc-first widget.
+        for(const el of fields.values())(el.closest('.wiki-editor-field')||el.parentElement)?.setAttribute('data-wk-ad-hide','1');
+        for(const sec of host.querySelectorAll('.wiki-editor-section'))if(sec!==first&&sec.querySelector('textarea[data-field^="at_"]')&&!sec.querySelector('[data-field]:not([data-field^="at_"])'))sec.setAttribute('data-wk-ad-hide','1');
+        const flds=body.querySelector('.wiki-editor-fields');if(flds)flds.style.display='none';body.append(box);
+    }
     function renderEditorForm(){
         const host=document.getElementById('wikiEditorForm');if(!host)return;
         syncPhotoArcs1243();
@@ -13718,7 +13801,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         }
         const updateDirtyIndicator=()=>{
             const state=host.querySelector('#wikiEditorDirtyState');if(!state)return;
-            let dirty=false;
+            let dirty=!!host.querySelector('.wk-ad-ed')?.__wkBioPending1791;
             host.querySelectorAll('[data-field]').forEach(el=>{
                 const k=el.dataset.field;let cur=el.type==='checkbox'?String(el.checked):(el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(','):String(el.value??''));
                 let original=fieldText(rawValue(obj,k));if(Array.isArray(rawValue(obj,k)))original=rawValue(obj,k).join(',');if(host.__wkBase&&Object.prototype.hasOwnProperty.call(host.__wkBase,k))original=host.__wkBase[k];
@@ -13768,6 +13851,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         const wkBaseId=editingId;
         setTimeout(()=>{if(String(editingId)!==String(wkBaseId)||!host.isConnected)return;if(wkTouched.__any)return;host.__wkBase=wkSnap();host.__wkBaseId=wkBaseId;updateDirtyIndicator();},450);
         updateDirtyIndicator();
+        if(activeType==='character')mountBioEditor1791(host,updateDirtyIndicator);
         host.querySelectorAll('[data-field-spoiler]').forEach(ch=>ch.addEventListener('change',()=>{const field=ch.dataset.fieldSpoiler;const val=host.querySelector(`[data-field="${field}"]`);if(ch.checked&&val&&!String(val.value||'').trim()){ch.checked=false;alert('Сначала заполни поле, затем отмечай его спойлером.');}const icon=ch.parentElement?.querySelector('span');if(icon)icon.textContent=ch.checked?'🔒':'◉';}));
         host.querySelectorAll('[data-search-select]').forEach(picker=>{
             const input=picker.querySelector('[data-search-select-input]');
@@ -13981,6 +14065,8 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         if(types.some(t=>allRecords(t).some(x=>x!==obj&&String(rawValue(x,'id')||'').trim()===newId))){alert('Такой ID уже используется. ID должен быть уникальным среди всех разделов.');return false;}
         const title=String(host.querySelector('[data-field="name"]')?.value||'').trim();
         if(['character','story','fruit','useful','card'].includes(activeType)&&!title){alert('Заполни название статьи.');return false;}
+        state.phase='biography';
+        if(activeType==='character'&&!options1243?.inline1243){syncPhotoArcs1243();const bio=host.querySelector('.wk-ad-ed');if(bio?.__wkBioValidate1791&&!bio.__wkBioValidate1791())return false;}
         state.phase='photos';
         let photos1243=null;
         if(activeType==='character'){
@@ -23703,6 +23789,10 @@ html body [data-wk-filter1572] .wk-vas-choice1573:hover,html body [data-wk-filte
 })();
 
 </script>
+<style id="wk-bio1791-css">
+.wk-bio1791,.wk-bio-list1791{display:grid;gap:10px;min-width:0}.wk-bio1791 .wk-ad-row{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--c-line,rgba(255,255,255,.14));border-radius:12px}.wk-bio1791 .wk-bio-head1791{display:flex;gap:8px;align-items:center;justify-content:space-between}.wk-bio1791 .wk-bio-head1791 strong{font-size:var(--fs-sm,14px);overflow-wrap:anywhere;min-width:0}.wk-bio1791 .wk-bio-error1791{color:#ef9b91}.wk-bio1791 .wk-bio-th1791{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wk-bio1791 label{display:grid;gap:4px;min-width:0;font-size:var(--fs-xs,12px);color:var(--c-text-soft,inherit)}.wk-bio1791 :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:inherit;padding:8px;border-radius:var(--r-md,8px);border:1px solid var(--c-line,rgba(148,163,184,.35));background:var(--c-input,rgba(15,23,42,.25));color:var(--c-text,inherit)}.wk-bio1791 textarea{resize:vertical;min-height:84px;line-height:1.45}.wk-bio1791 .wk-bio-manual1791{font-size:var(--fs-xs,12px);color:var(--c-muted,inherit)}.wk-bio1791 .wk-bio-manual1791[hidden]{display:none!important}.wk-bio1791 .wk-bio-manual1791 label{margin-top:6px}.wk-bio1791 summary{cursor:pointer}.wk-bio1791 .wk-bio-head1791 button{flex:0 0 34px}.wk-bio1791 .wk-gal-note{overflow-wrap:anywhere}
+@media(max-width:360px){.wk-bio1791 .wk-bio-th1791{grid-template-columns:minmax(0,1fr)}}
+</style>
 <style id="wk-ad-css">#wikiEditorForm [data-wk-ad-hide]{display:none!important}#wikiEditorForm .wiki-editor-field:has([data-field="ts_fruit_article_id"]){grid-column-start:1}/* Цветная линия раздела поверх шапки раздела (шапка с фоном закрывала её верхнюю часть). */#wikiEditorOverlay#wikiEditorOverlay#wikiEditorOverlay.wk-rd .wiki-editor-section::before{z-index:30!important;pointer-events:none}.wk-arcpick{position:relative}.wk-arcpick-in{width:100%;box-sizing:border-box}.wk-arcpick-list{position:absolute;z-index:50;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;background:#0e1626;border:1px solid rgba(148,163,184,.3);border-radius:var(--r-md);box-shadow:0 14px 40px rgba(0,0,0,.55);padding:4px}.wk-arcpick-list[hidden]{display:none}.wk-arcpick-list button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:var(--r-sm);padding:8px 10px;color:inherit;cursor:pointer}.wk-arcpick-list button:hover{background:rgba(148,163,184,.16)}.wk-arcpick-list small{opacity:.6;white-space:nowrap}.wk-arcpick-none{padding:10px;opacity:.7}</style>
 <style id="wk-ov-stats-css">@layer wk-redesign{@media (min-width:761px){html.wk-hdr-tight body > header .main-tab{padding-left:8px!important;padding-right:8px!important}}}@layer wk-redesign{html body #characterPagination#characterPagination#characterPagination#characterPagination .pagination-button,
 html body #fruitPagination#fruitPagination#fruitPagination#fruitPagination .pagination-button,
