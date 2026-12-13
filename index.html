@@ -17,7 +17,7 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:13.12.2026 · 1795-->
+<!--wk-ver:13.12.2026 · 1797-->
 <!-- v1793: separate voyage availability from sequential base unlock messaging; preserve actual gates. -->
 <!-- v1792: full production warehouse indicators on mobile and Panorama navigation; read-only account scoped snapshots. -->
 <!-- v1791: automatic biography arc mapping with unchanged legacy storage and spoiler thresholds. -->
@@ -546,7 +546,7 @@ window.__wkLazy=function(id,fn){
      const before=current;current=r;const u=new URL(location.href),p=u.searchParams;for(const k of ['pano','tab','cab','article','id','wkLaunch',...fields])p.delete(k);if(scenes.includes(view)){if(w.WKInterfaceMode1299?.getState()?.active==='desktop-game')p.set('pano',view);}else if(articles.includes(view)){p.set('tab',replay?.articleTab||({articles:'characters',story:'story',fruits:'fruits',rewards:'rewards',useful:'useful'}[view]));}else{p.set('tab','favorites');p.set('cab',marine.includes(view)?'shipyard':decks.includes(view)?'deck':r.cabinTab||cabin[view]||'overview');}api.merge(p);u.hash='';const st={...history.state,opWiki:true,params:Object.fromEntries(p.entries())};delete st.__wikiBaseEntry;if(u.href!==location.href)history[replay||!before?'replaceState':'pushState'](st,'',u.href);return true;},
    detail(view,detail){if(!current||pending||replay||current.view!==view)return;let changed=false;for(const k of fields){const v=detail[k];if(valid(v)){if(current[k]!==v){current[k]=v;changed=true;}}else if(Object.hasOwn(current,k)){delete current[k];changed=true;}}if(changed)api.write(false);},
    // v1514: old push workers use deck for pack notifications. Queue the mobile pack route until the cloud is ready.
-   requestPackPush(){if(!w.matchMedia('(max-width:760px)').matches)return false;if(current?.view==='pack'&&!pending)return true;replay=null;api.open('pack','home');pending={...current};w.dispatchEvent(new Event('wk-pack-push1514'));return true;},
+   requestPush(view){if(!['pack','voyages'].includes(view)||(!w.matchMedia('(max-width:760px)').matches&&view==='pack'))return false;if(current?.view===view&&(view==='pack'||current.panel==='voy')&&!pending&&!replay)return true;replay=null;api.open(view,view==='voyages'?'harbor':'home',view==='voyages'?{panel:'voy'}:{});pending={...current};w.dispatchEvent(new Event('wk-push-route1797'));return true;},
    // v1575: keep the game route and native catalog in agreement without adding a history entry.
    articleReturn(tab){if(!current)return;const view=tab==='characters'?'articles':tab;if(articles.includes(view)){current={view,scene:current.scene,articleTab:tab};pending=replay=null;}else if(tab==='favorites'){current={view:'profile',scene:current.scene,cabinTab:'favorites'};pending=replay=null;}},
    clear(){current=pending=replay=null;},
@@ -11280,8 +11280,27 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         const def=WK_REVEAL1555[String(raw.id||'')]||{};
         const txt=String(raw.reveal_rules||'').trim();if(!txt)return def;
         const old=wkRevealCache1555.get(raw);if(old&&old.txt===txt)return old.v;
-        let v=def;try{const p=JSON.parse(txt);if(p&&typeof p==='object'&&!Array.isArray(p))v={...def,...p,fields:{...def.fields,...p.fields},links:{...def.links,...p.links}};}catch(e){}
+        let v=def;
+        try{
+            const p=JSON.parse(txt);
+            if(p&&typeof p==='object'&&!Array.isArray(p)){
+                v=p.replaceDefaults===true?p:{...def,...p,fields:{...def.fields,...p.fields},links:{...def.links,...p.links}};
+            }
+        }catch(e){}
         wkRevealCache1555.set(raw,{txt,v});return v;
+    }
+    function wkEditorRevealRules(raw){
+        const stored=String(raw.reveal_rules||'');
+        if(stored.trim()){
+            try{
+                const saved=JSON.parse(stored);
+                if(!saved||typeof saved!=='object'||Array.isArray(saved))return stored;
+                for(const key of ['fields','links']){
+                    if(Object.hasOwn(saved,key)&&(!saved[key]||typeof saved[key]!=='object'||Array.isArray(saved[key])))return stored;
+                }
+            }catch(e){return stored;}
+        }
+        return JSON.stringify(wkPolicy1555(raw));
     }
     function wkGate1555(g){return !!(g&&(numericThreshold(g.ch)||numericThreshold(g.ep))&&wkReachedAt(g.ch,g.ep));}
     function wkRevealValue1555(raw,k,value){
@@ -13344,7 +13363,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             const cropKeys = activeType==='character' ? {y:'person_image_position',x:'person_image_position_x',zoom:'person_image_zoom',url:'person_link'} : (['fruit','useful','story','card'].includes(activeType) ? {y:'image_position',x:'image_position_x',zoom:'image_zoom',url:'image'} : null);
             if(cropKeys && [cropKeys.x,cropKeys.zoom].includes(k)) return '';
             if(activeType==='character' && ['person2_image_position_x','person2_image_zoom'].includes(k)) return '';
-            const val=k==='reveal_rules'&&!rawValue(obj,k)?(WK_REVEAL1555[String(rawValue(obj,'id'))]?JSON.stringify(WK_REVEAL1555[String(rawValue(obj,'id'))],null,2):''):rawValue(obj,k);const text=fieldText(val);const isLong=k==='reveal_rules'||k==='description2'||k==='description'||/^at_/.test(k)||k==='timeskip_description'||k==='ts_ship_description'||k==='ts_flag_description'||k==='crew';
+            const val=rawValue(obj,k);const text=fieldText(val);const isLong=k==='reveal_rules'||k==='description2'||k==='description'||/^at_/.test(k)||k==='timeskip_description'||k==='ts_ship_description'||k==='ts_flag_description'||k==='crew';
             const hidden=Array.isArray(obj.__wikiFieldSpoilers)&&obj.__wikiFieldSpoilers.includes(k);
             const inputType=['ka','rank','rank_total'].includes(k)?'number':'text';
             const label=(activeType==='story'&&k==='saga')?'Сага':(activeType==='card'&&k==='arc')?'Арка':(fieldLabels[k]||(/^at_/.test(k)?window.__wkArcLabel(k):k)); let control=''; let hint=k==='reveal_rules'?'fields: имя поля → {ch,ep,before}; links: ID → {ch,ep}; owners: [{ch,ep,v}]; status: [{ch,ep,hide:[…]}]. holdFields: [имена полей] — скрывать до подтверждения. Ноль означает отсутствие порога по этой ветке.':/^at_/.test(k)?'Если персонаж не делал ничего важного в этой арке — оставь пустым, раздела на странице не будет. Текст виден после прохождения арки.':(activeType==='card'&&k==='image'?'Без изображения карточка не попадёт в колоду. Подгони кадрирование ниже.':'');
@@ -13471,6 +13490,9 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
                 control=`<div class="wiki-linked-picker"><input type="text" class="wiki-linked-search" placeholder="Поиск по названию или ID…" data-linked-search><div class="wiki-linked-selected" data-linked-selected aria-live="polite"></div><div class="wiki-linked-groups">${groups}</div><small class="wiki-editor-linked-count" data-linked-count>Выбрано: ${vals.length}</small><input type="hidden" id="wikiField_${k}" data-field="${k}" value="${escapeHTMLLocal(vals.join(','))}"></div>`;
                 hint=k==='characters'?'Отметь флажками персонажей, участвующих в арке. Сохраняются их ID.':'Раскрой нужную категорию и отметь флажками статьи, которые нужно связать. Можно выбирать из нескольких категорий; сохраняются ID.';
                 if(k==='map_hide')hint='Эти статьи не появятся на карте связей этой статьи, даже если связь возникает сама (общие арки, плод, команда, награда). Обычную связь убирай в поле выше.';
+            } else if(k==='reveal_rules'){
+                const effective=wkEditorRevealRules(obj.__wikiRaw||obj);
+                control=`<textarea id="wikiField_${k}" data-field="${k}" data-effective-reveal="${escapeHTMLLocal(effective)}" data-default-reveal="${escapeHTMLLocal(JSON.stringify(WK_REVEAL1555[String(rawValue(obj,'id'))]||{}))}" rows="1">${escapeHTMLLocal(text)}</textarea>`;
             } else if(isLong){control=`<textarea id="wikiField_${k}" data-field="${k}" rows="1">${escapeHTMLLocal(text)}</textarea>`;}
             else {control=`<input id="wikiField_${k}" data-field="${k}" type="${inputType}" value="${escapeHTMLLocal(text)}" ${k==='ka'&&activeType==='reward'?'readonly title="Рассчитывается автоматически: награда / 20 000 000"':''}>`;}
             const rangeCountNote=(activeType==='story'&&k==='chapters')?`<small class="wiki-editor-hint wiki-story-range-count" data-story-range-count="chapters"></small>`:(activeType==='story'&&k==='episodes')?`<small class="wiki-editor-hint wiki-story-range-count" data-story-range-count="episodes"></small>`:'';
@@ -27277,7 +27299,15 @@ window.__wkFxSelfTest = function () {
     fs.runTransaction(h.db,async function(tx){var ref=fs.doc(h.db,'push',u),s=await tx.get(ref);if(!nCurrent1189(u,h)||!nActive()||!nPrefs1192(nGet().categories).pack||nReady1189(load())!==due||deckRev1110()!==CLOUD.rev)throw new Error('Расписание изменилось');var actual=Math.max(due,Number(s.exists()&&s.data().readyAt)||0);tx.set(ref,{readyAt:actual},{merge:true});return actual;}).then(function(actual){if(nOwner1189()===u){NP1189.ack=Date.now();NP1189.due=actual;NP1189.error='';nDraw1189();}}).catch(function(e){if(nOwner1189()===u){NP1189.sync='';NP1189.error=nError1189(e);nDraw1189();}});
   }
   // v1514: keep legacy worker/desktop route; on a phone use the dedicated pack deep link.
-  function nOpenRoute1514(route){if(marineLite1512&&route==='shipyard')return;if((route==='deck'||route==='pack')&&window.__wkLinks1415?.requestPackPush())return;if(route==='shipyard'&&window.wkOpenShipTab)window.wkOpenShipTab();else if(window.wkOpenDeckTab)window.wkOpenDeckTab();}
+  function nOpenRoute1514(route,kind){
+    if(route==='voyages'||/^(voyage|expedition)(-|_|$)/i.test(kind||'')){
+      if(!marineLite1512)window.__wkLinks1415?.requestPush('voyages');
+      return;
+    }
+    if(route==='shipyard'){if(!marineLite1512)window.wkOpenShipTab?.();return;}
+    if((route==='deck'||route==='pack')&&window.__wkLinks1415?.requestPush('pack'))return;
+    window.wkOpenDeckTab?.();
+  }
   function nShow1189(title,body,tag,route,readyAt){if(marineLite1512&&route==='shipyard')return Promise.resolve(false);return pushReg().then(function(reg){return reg.showNotification(title,{body:body,tag:tag,icon:'./icon-192.png',data:{route:route,readyAt:readyAt||0}});}).catch(function(e){if(!nSupp()||nPerm()!=='granted')throw e;var n=new Notification(title,{body:body,tag:tag});n.onclick=function(){window.focus();nOpenRoute1514(route);n.close();};});}
   function nPackReceipt1193(reg,u,due){return new Promise(function(resolve){if(!reg.active||typeof MessageChannel==='undefined'){resolve(false);return;}var ch,tm,finished=false;function end(ok){if(finished)return;finished=true;if(tm)clearTimeout(tm);if(ch)ch.port1.close();resolve(!!ok);}try{ch=new MessageChannel();ch.port1.onmessage=function(e){var d=e.data||{};end(d.kind==='wk-push-status1189'&&d.match===true);};tm=setTimeout(function(){end(false);},1500);reg.active.postMessage({kind:'wk-push-status1189',uid:u,readyAt:due},[ch.port2]);}catch(e){end(false);}});}
   function nFire(){NT=0;if(!nActive()||!nPrefs1192(nGet().categories).pack||NP1189.fire)return;var u=nOwner1189(),st=load(),o=nGet();if(st.__fake||!st.last||leftMs(st)>0||o.sent===st.last)return;
@@ -27300,7 +27330,7 @@ window.__wkFxSelfTest = function () {
   window.addEventListener('wiki:cloud-ready',nWake1189);window.addEventListener('wk-deck-changed',function(){nReset1189(nOwner1189());nWake1189();});window.addEventListener('online',nWake1189);window.addEventListener('pageshow',nWake1189);window.addEventListener('focus',function(){nWake1189();if(nWant())nListRefresh1192();});
   document.addEventListener('visibilitychange',function(){if(!document.hidden){try{document.title=document.title.replace(/^● /,'');if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});}catch(e){}nWake1189();}});
   window.addEventListener('wiki:cloud-logout',function(){var h=window.__wkFirebase&&window.__wkFirebase(),b=nRead1189(NK+':binding');if(h&&h.app&&b.uid&&!NP1189.off){NP1189.off=true;var wait=NP1189.busy||Promise.resolve();wait.then(function(){return import(PUSH_SDK+'firebase-messaging.js');}).then(function(m){if(nRead1189(NK+':binding').uid!==b.uid)return;return m.deleteToken(m.getMessaging(h.app)).then(function(){nWrite1189(NK+':binding',{});});}).catch(function(){}).finally(function(){NP1189.off=false;nWake1189();});}nReset1189('');var d=document.getElementById('wkPushDialog1189');if(d)d.close();});
-  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.kind==='wk-push-open1189'){nOpenRoute1514(d.route);}if(d.kind==='wk-push-received1189'){NP1189.receipt=+d.at||0;nDraw1189();}});
+  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.kind==='wk-push-open1189'){nOpenRoute1514(d.route,d.notificationKind);}if(d.kind==='wk-push-received1189'){NP1189.receipt=+d.at||0;nDraw1189();}});
   setTimeout(nWake1189,1500);setInterval(function(){if(!document.hidden){nWake1189();if(nWant()&&Date.now()-NP1189.listAck>=300000)nListRefresh1192();}},60000);
   function freePackTime1262(ms){var n=Math.min(3599,Math.max(1,Math.ceil(ms/1000)));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
   function ctaHTML(st) {
@@ -49666,9 +49696,8 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
   // Explicit deep links and browser navigation must not be covered by the hub.
   w.addEventListener('popstate',()=>{if(!media.matches)return;w.__wkMobileDeckNav1259?.closeFleet?.(true);w.__wkGameRouteChosen1259=false;pending1248=null;clearPackModal();wantHome=false;routeToken++;hide();w.__wkHubBootDone1258?.();w.setTimeout(update,100);});
   w.addEventListener('wk-deck-changed',update);w.addEventListener('wk-exam-pack-change1149',update);d.addEventListener('wk-avatars-changed',update);w.addEventListener('storage',update);d.addEventListener('visibilitychange',()=>{reconcilePack1271();reconcileShell1271();reconcileHomeClock1289();if(!d.hidden)update();});
-  // v1514: pack pushes are queued through the normal pack deep-link lifecycle.
-  w.addEventListener('wk-pack-push1514',()=>{if(media.matches)update();});
-  w.navigator.serviceWorker?.addEventListener('message',e=>{if(media.matches&&e.data?.kind==='wk-push-open1189'&&!['deck','pack'].includes(e.data.route)){if(e.data.route==='shipyard'&&w.WKMobileLite1512?.active())return;w.__wkLinks1415?.clear();w.__wkMobileDeckNav1259?.closeFleet?.(false);clearPackModal();wantHome=false;routeToken++;hide();}});
+  w.addEventListener('wk-push-route1797',()=>{if(media.matches)update();});
+  w.navigator.serviceWorker?.addEventListener('message',e=>{if(media.matches&&e.data?.kind==='wk-push-open1189'&&!['deck','pack','voyages'].includes(e.data.route)&&!/^(voyage|expedition)(-|_|$)/i.test(e.data.notificationKind||'')){if(e.data.route==='shipyard'&&w.WKMobileLite1512?.active())return;w.__wkLinks1415?.clear();w.__wkMobileDeckNav1259?.closeFleet?.(false);clearPackModal();wantHome=false;routeToken++;hide();}});
   // v1289: remove the idle home poll in background and on desktop.
   let homeClock1289=null;
   function reconcileHomeClock1289(){
@@ -51144,6 +51173,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
      }finally{l.finish();}}
    function history1327(){const next=w.__wkLinks1415?.pending()?null:urlScene1327();leave();if(next){wantHome=true;scene=returnScene=next;w.__wkPanoScene1327=next;paintScene();updateBack();}queueSync();return !!next;}
    w.__wkPanoHistory1327=history1327;
+   on(w,'wk-push-route1797',queueSync);
    if(w.navigator.serviceWorker)on(w.navigator.serviceWorker,'message',e=>{if(e.data?.kind==='wk-push-open1189'){w.__wkLinks1415?.clear();leave();}},{capture:true});
    function cleanup(){if(disposed)return;disposed=true;clearHarborArt1329();endBoot1327();if(w.__wkPanoHistory1327===history1327)delete w.__wkPanoHistory1327;if(w.__wkPanoScene1327||urlScene1327())w.__wkPanoRouteWrite1327?.(null,'fallback');clearFleet1324(true);if(w.__wkPanoramaPerf1314===perfView)delete w.__wkPanoramaPerf1314;keyHelp?.remove();keyHelp=null;keyHelpTrigger=null;socialNav.remove();profileNav.remove();journeyNavs.forEach(nav=>nav.remove());restoreShip1321();shipNav.remove();harborNav.remove();quizNav.remove();packClear();packNav.remove();cancelRoute();stopClock();if(frame!==null)w.cancelAnimationFrame(frame);frame=null;loginObserver?.disconnect();articleObserver.disconnect();articleNav.remove();deckNav.remove();d.body.classList.remove('wk-pano-articles1304');background?.destroy();restore();root.remove();back.remove();persistent1388.remove();}
    signal.addEventListener('abort',cleanup,{once:true});cleanupReady=true;partialNodes.length=0;partialDisposers.length=0;w.__wkPanoramaPerf1314=perfView;paintScene();updateBack();watchLogin();sync();return cleanup;
@@ -51987,14 +52017,14 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), obj=x=>x&&typeof x==
 function el(tag,cls,text){const n=d.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
 function mount(h){if(mounted.has(h))return;const field=h.closest('[data-editor-field="reveal_rules"]');if(!field)return;
 const box=el('details','wk-reveal1749'),summary=el('summary','', 'Настройки раскрытия по сюжету'),body=el('div','wk-rv-body');box.append(summary,body);field.append(box);h.hidden=true;h.classList.add('wk-rv-source');const top=field.querySelector('.wiki-editor-field-topline');if(top)top.hidden=true;Array.from(field.children).filter(n=>n.classList.contains('wiki-editor-hint')).forEach(n=>n.hidden=true);
-const initial=h.value;let policy;try{policy=initial.trim()?JSON.parse(initial):{};if(!obj(policy)||['fields','links'].some(k=>own(policy,k)&&(!obj(policy[k])||Object.values(policy[k]).some(g=>!obj(g))))||['owners','status'].some(k=>own(policy,k)&&(!Array.isArray(policy[k])||policy[k].some(g=>!obj(g))))||['holdFields','holdLinks'].some(k=>own(policy,k)&&(!Array.isArray(policy[k])||policy[k].some(g=>typeof g!=='string')))||Object.values(policy.fields||{}).some(g=>own(g,'stages')&&(!Array.isArray(g.stages)||g.stages.some(x=>!obj(x)))))throw Error();}catch(e){body.append(el('p','wk-rv-error','Сохранённые правила повреждены. Они оставлены без изменений.'));const reset=el('button','wk-rv-btn','Сбросить повреждённые правила');reset.type='button';reset.onclick=()=>{if(!w.confirm('Сбросить повреждённые правила? Встроенные ограничения будут сохранены.'))return;h.value='';box.remove();mounted.delete(h);mount(h);h.dispatchEvent(new Event('input',{bubbles:true}));h.dispatchEvent(new Event('change',{bubbles:true}));};body.append(reset);mounted.set(h,{box});return;}
+const initial=h.dataset.effectiveReveal??h.value;let policy;try{policy=initial.trim()?JSON.parse(initial):{};if(!obj(policy)||['fields','links'].some(k=>own(policy,k)&&(!obj(policy[k])||Object.values(policy[k]).some(g=>!obj(g))))||['owners','status'].some(k=>own(policy,k)&&(!Array.isArray(policy[k])||policy[k].some(g=>!obj(g))))||['holdFields','holdLinks'].some(k=>own(policy,k)&&(!Array.isArray(policy[k])||policy[k].some(g=>typeof g!=='string')))||Object.values(policy.fields||{}).some(g=>own(g,'stages')&&(!Array.isArray(g.stages)||g.stages.some(x=>!obj(x)))))throw Error();}catch(e){body.append(el('p','wk-rv-error','Сохранённые правила повреждены. Они оставлены без изменений.'));const reset=el('button','wk-rv-btn','Сбросить повреждённые правила');reset.type='button';reset.onclick=()=>{if(!w.confirm('Сбросить повреждённые правила? Встроенные ограничения будут сохранены.'))return;h.value=h.dataset.defaultReveal||'';h.dataset.effectiveReveal=h.value;box.remove();mounted.delete(h);mount(h);h.dispatchEvent(new Event('input',{bubbles:true}));h.dispatchEvent(new Event('change',{bubbles:true}));};body.append(reset);mounted.set(h,{box});return;}
 const fields=Object.entries(obj(policy.fields)?policy.fields:{}).map(([k,v])=>({k,g:v})),links=Object.entries(obj(policy.links)?policy.links:{}).map(([k,v])=>({k,g:v}));
 const form=h.closest('#wikiEditorForm'), labels={...names};form.querySelectorAll('[data-editor-field]').forEach(x=>{const k=x.dataset.editorField,l=x.querySelector('.wiki-editor-field-topline label');if(k&&l&&!labels[k]&&k!=='reveal_rules')labels[k]=l.textContent.trim();});
 let records=[];try{records=typeof w.__wkInlineList==='function'?w.__wkInlineList():[];}catch(e){}const articles=new Map(records.filter(r=>r.id).map(r=>[String(r.id),String(r.name||r.id)]));
 const suffix=Math.random().toString(36).slice(2),listId='wk-rv-articles-'+suffix,fieldId='wk-rv-fields-'+suffix;
 const dl=el('datalist');dl.id=listId;for(const [id,title] of articles){const op=el('option');op.value=id;op.label=title;dl.append(op);const byName=el('option');byName.value=title+' — '+id;byName.label=id;dl.append(byName);}const fl=el('datalist');fl.id=fieldId;for(const [k,v] of Object.entries(labels)){const op=el('option');op.value=k;op.label=v;fl.append(op);}box.append(dl,fl);
 const intro=el('p','wk-rv-note','Информация открывается после указанной главы ИЛИ серии. Пустое поле означает, что этот способ открытия не задан. Изменения сохраняются вместе со статьёй.');const error=el('p','wk-rv-error');error.hidden=true;
-function sync(){const p={...policy};let issues=[];
+function sync(){const p={...policy,replaceDefaults:true};let issues=[];
 for(const [key,rows] of [['fields',fields],['links',links]]){if(rows.length||own(policy,key)){const out=Object.create(null);for(const r of rows){const k=String(r.k||'').trim();if(!k||own(out,k)||['__proto__','constructor','prototype'].includes(k)){issues.push('Укажи уникальные поля и статьи.');continue;}out[k]=r.g;}p[key]=out;}}
 const gates=[...fields.map(r=>r.g),...links.map(r=>r.g),...arr(p.owners),...arr(p.status),...fields.flatMap(r=>arr(r.g?.stages))];if(gates.some(g=>!obj(g)||![g.ch,g.ep].every(n=>n==null||n===''||(/^\d+$/.test(String(n))&&Number(n)>=0))||!(Number(g.ch)>0||Number(g.ep)>0)))issues.push('Для каждого правила нужна положительная глава или серия.');
 for(const k of ['holdFields','holdLinks'])if(arr(p[k]).some(x=>!String(x).trim()))issues.push('Заполни все постоянные ограничения.');if(arr(p.owners).some(x=>!String(x.v||'').trim()))issues.push('Укажи владельца в каждом этапе.');if(arr(p.status).some(x=>!arr(x.hide).some(s=>String(s).trim())))issues.push('Укажи хотя бы один статус в каждом правиле.');
@@ -52014,7 +52044,7 @@ function renderField(card,r,draw){if(!obj(r.g))r.g={};const g=r.g;card.append(pi
 const stages=arr(g.stages);if(!own(g,'stages')){const push=stages.push.bind(stages);stages.push=(...items)=>{g.stages=stages;return push(...items);};}card.append(group('Промежуточный этап','Меняет значение до окончательного раскрытия. Этапы применяются в указанном порядке.',stages,(c,s)=>{c.append(gate(s),valueControl('Значение на этом этапе',s,'v',r.k));},()=>({ch:'',ep:'',v:''})));}
 function ensure(k){return arr(policy[k]);}const owners=ensure('owners'),status=ensure('status'),holds=ensure('holdFields'),holdLinks=ensure('holdLinks');
 // Attach optional arrays only when changed; empty owners has special runtime meaning.
-function optionalGroup(key,title,note,rows,fn,add){const section=group(title,note,rows,fn,add);if(key==='owners')section.append(button('Использовать обычного владельца / встроенные правила',()=>{rows.splice(0);delete policy.owners;const push=Array.prototype.push.bind(rows);rows.push=(...items)=>{policy.owners=rows;return push(...items);};sync();const host=section.querySelector('.wk-rv-rows');host.replaceChildren(el('p','wk-rv-empty','Нет правил'));section.querySelector('summary').textContent=title+' · 0';}));return section;}
+function optionalGroup(key,title,note,rows,fn,add){const section=group(title,note,rows,fn,add);if(key==='owners')section.append(button('Использовать владельца из статьи',()=>{rows.splice(0);delete policy.owners;const push=Array.prototype.push.bind(rows);rows.push=(...items)=>{policy.owners=rows;return push(...items);};sync();const host=section.querySelector('.wk-rv-rows');host.replaceChildren(el('p','wk-rv-empty','Нет правил'));section.querySelector('summary').textContent=title+' · 0';}));return section;}
 body.append(intro,error,group('Параметры статьи','Имя, фото, описание и другие сведения, которые меняются по сюжету.',fields,renderField,()=>({k:'',g:{ch:'',ep:'',before:''}})),group('Связанные статьи','Скрывать связь с выбранной статьёй до нужного момента.',links,(c,r)=>{if(!obj(r.g))r.g={};c.append(picker('Связанная статья',r.k,v=>{r.k=v;sync();},'article'),gate(r.g));},()=>({k:'',g:{ch:'',ep:''}})));
 // Bind array references lazily using accessors on local policy; avoid changing absent keys on mount.
 function bindArray(key,rows){if(own(policy,key))return;const prior=rows.push.bind(rows);rows.push=(...items)=>{policy[key]=rows;return prior(...items);};}
@@ -52022,7 +52052,7 @@ for(const [k,r] of [['owners',owners],['status',status],['holdFields',holds],['h
 body.append(optionalGroup('owners','Владельцы плода','Последний достигнутый этап определяет владельца. Этапы идут в порядке сюжета.',owners,(c,g)=>{c.append(gate(g),picker('Владелец',g.v,v=>{g.v=v;sync();},'article'));},()=>({ch:'',ep:'',v:''})),optionalGroup('status','Статусы','Перечисленные статусы скрыты до достижения порога.',status,(c,g)=>{c.append(gate(g),input('Скрываемые статусы (по одному на строку)',arr(g.hide).join('\n'),v=>{g.hide=v.split('\n').map(s=>s.trim()).filter(Boolean);sync();},{multi:true}));},()=>({ch:'',ep:'',hide:[]})));
 function holdGroup(key,title,note,rows,kind){const section=el('details','wk-rv-group');section.open=rows.length>0;const heading=el('summary','',title+' · '+rows.length);section.append(heading,el('p','wk-rv-note',note));const host=el('div','wk-rv-rows');section.append(host);function draw(){heading.textContent=title+' · '+rows.length;host.replaceChildren();if(!rows.length)host.append(el('p','wk-rv-empty','Нет ограничений'));rows.forEach((v,i)=>{const row=el('div','wk-rv-hold');row.append(picker(kind==='field'?'Параметр':'Статья',v,x=>{rows[i]=x;sync();},kind),button('Удалить',()=>{rows.splice(i,1);sync();draw();},'wk-rv-btn wk-rv-remove'));host.append(row);});}section.append(button('+ Добавить',()=>{rows.push('');sync();draw();}));draw();return section;}
 body.append(holdGroup('holdFields','Скрывать параметры постоянно','До ручного снятия ограничения редактором.',holds,'field'),holdGroup('holdLinks','Скрывать связи постоянно','До ручного снятия ограничения редактором.',holdLinks,'article'));
-const check=el('label','wk-rv-check'),non=el('input');non.type='checkbox';non.checked=!!policy.nonFruit;non.onchange=()=>{policy.nonFruit=non.checked;sync();};check.append(non,el('span','','Не подтверждённый дьявольский плод (исключить из вопросов о плодах)'));body.append(check,el('p','wk-rv-note','Встроенные правила защиты сохраняются: удаление встроенного порога возвращает исходное ограничение. Изменить его можно, указав новый порог для того же параметра или связи.'));
+const check=el('label','wk-rv-check'),non=el('input');non.type='checkbox';non.checked=!!policy.nonFruit;non.onchange=()=>{policy.nonFruit=non.checked;sync();};check.append(non,el('span','','Не подтверждённый дьявольский плод (исключить из вопросов о плодах)'));body.append(check,el('p','wk-rv-note','Здесь показаны действующие правила этой статьи. Изменённые правила сохраняются вместе со статьёй. Удалённое правило после сохранения не восстанавливается.'));
 summary.textContent='Настройки раскрытия по сюжету · '+(fields.length+links.length+owners.length+status.length+holds.length+holdLinks.length)+' правил';mounted.set(h,{box});
 }
 d.addEventListener('click',function(e){const target=e.target.closest?.('#wikiEditorSave');if(!target)return;const h=d.querySelector(SEL),m=h&&mounted.get(h);if(!m)return;const error=m.box.querySelector('.wk-rv-error:not([hidden])');if(error&&h.value.trim()){e.preventDefault();e.stopImmediatePropagation();m.box.open=true;error.scrollIntoView({block:'center',behavior:'smooth'});error.setAttribute('tabindex','-1');error.focus({preventScroll:true});}},true);
