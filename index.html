@@ -17,7 +17,7 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:13.12.2026 · 1798-->
+<!--wk-ver:14.12.2026 · 1799-->
 <!-- v1798: localized rat cosmetic alpha cleanup and cache refresh; no gameplay or save changes. -->
 <!-- v1793: separate voyage availability from sequential base unlock messaging; preserve actual gates. -->
 <!-- v1792: full production warehouse indicators on mobile and Panorama navigation; read-only account scoped snapshots. -->
@@ -25086,7 +25086,7 @@ window.__wkFxSelfTest = function () {
     try{Object.defineProperty(v,'__owner1199',{value:CLOUD.login||myLogin(),configurable:true});Object.defineProperty(v,'__epoch1199',{value:CLOUD.epoch1083||0,configurable:true});}catch(e){}return shpLegendMark1657(cleanSH(v));
   }
   /* ===== Колода в облаке: tops/{uid}.deck. Правило одно: пишем только поверх той версии, которую видели; иначе действие отклоняется. ===== */
-  var CLOUD_KEYS = ['packs', 'pity', 'vpity', 'last', 'open', 'owned', 'tr', 'got', 'show', 'showLift1326', 'showCap', 'cos', 'frame', 'bg', 'alb', 'back', 'orn', 'hold', 'ev', 'belli', 'ach', 'achB', 'daily', 'shield', 'bless', 'pig', 'ttl', 'inc', 'incD', 'incLog', 'spent', 'bought', 'crafted', 'sold', 'qpay', 'want', 'pages', 'pick', 'achOpen', 'feedSeen', 'maxBuy', 'mk', 'sld', 'spd', 'vBoost', 'lk', 'dl', 'pigX', 'pigE', 'avf', 'nkc', 'qsw', 'prof', 'auto', 'autoN', 'autoOff', 'autoLog','autoSeen','bgt','ship','exam','crf','mapColor','voyPacks1216','quizTasks1227','freePackHistory1260'];
+  var CLOUD_KEYS = ['packs', 'pity', 'vpity', 'last', 'open', 'owned', 'tr', 'got', 'show', 'showLift1326', 'showCap', 'cos', 'frame', 'bg', 'alb', 'back', 'orn', 'hold', 'ev', 'belli', 'ach', 'achB', 'daily', 'shield', 'bless', 'pig', 'ttl', 'inc', 'incD', 'incLog', 'spent', 'bought', 'crafted', 'sold', 'qpay', 'want', 'pages', 'pick', 'achOpen', 'feedSeen', 'maxBuy', 'mk', 'sld', 'spd', 'vBoost', 'lk', 'dl', 'pigX', 'pigE', 'avf', 'nkc', 'qsw', 'prof', 'auto', 'autoN', 'autoOff', 'autoLog','autoSeen','bgt','ship','exam','crf','mapColor','voyPacks1216','quizTasks1227','freePackHistory1260','packQueue1799'];
   /* v671: оформление (рубашка, орнамент, фон...) и любые неотправленные изменения не должны пропадать при перезагрузке или конфликте */
   var COSM = ['back', 'orn', 'bgt', 'bg', 'frame', 'alb', 'avf', 'nkc', 'mapColor'], PEND_K = 'wkDeckPendV1';
   function cosmOf(o) { var r = {}; if (o && typeof o === 'object') COSM.forEach(function (k) { if (o[k] !== undefined) r[k] = o[k]; }); return r; }
@@ -27366,7 +27366,10 @@ window.__wkFxSelfTest = function () {
   function sealedHTML() {
     var w = WRP[DK.sealed] || WRP.free, kd = WRP[DK.sealed] ? DK.sealed : 'free';
     return '<div class="wk-dk-stage sealed">' + (isTestPack1393(DK.pack)?'<p class="wk-test-label1393">Тестовый набор · без наград</p>':'') + wrapHTML(kd, false, ' data-tear role="button" tabindex="0" aria-label="Упаковка «' + w.n + '». Проведи по линии отрыва или нажми Enter, чтобы открыть"', true) +
-      '<p class="wk-wrp-hint">Проведи пальцем по пунктиру вверху, чтобы разорвать упаковку</p><button type="button" class="wk-dk-ghost wk-wrp-skip" data-act="tear">Открыть без свайпа</button><button type="button" class="wk-dk-ghost wk-dk-skip" data-act="skip" title="Показать сразу итоговый список">Пропустить просмотр</button></div>';
+      '<p class="wk-wrp-hint">Проведи пальцем по пунктиру вверху, чтобы разорвать упаковку</p><button type="button" class="wk-dk-ghost wk-wrp-skip" data-act="tear">Открыть без свайпа</button><button type="button" class="wk-dk-ghost wk-dk-skip" data-act="skip" title="Показать сразу итоговый список">Открыть все</button>' + packSceneLabel1799() + '</div>';
+  }
+  function packSceneLabel1799() {
+    return '<label class="wk-ar-cs"><input type="checkbox" data-pack-scenes1799'+(packScenes1799()?' checked':'')+'> Катсцены</label>';
   }
   function wrapTilt(pane) {
     if (pane.__wTilt) return; pane.__wTilt = 1;
@@ -27396,6 +27399,9 @@ window.__wkFxSelfTest = function () {
   function tearBind(pane) {
     alSwipe(pane); wrapTilt(pane);
     if (pane.__tearB) return; pane.__tearB = 1;
+    pane.addEventListener('change',function(e){
+      if(e.target.matches('[data-pack-scenes1799]'))packScenePreference1799(e.target.checked);
+    });
     var drag = null;
     pane.addEventListener('pointerdown', function (e) {
       var w = e.target.closest && e.target.closest('.wk-wrp'); if (!w || w.__torn) return;
@@ -27508,11 +27514,37 @@ window.__wkFxSelfTest = function () {
   }
   function packHTML(cards, st) {
     if (DK.pack && DK.sealed) return sealedHTML();
-    if (!DK.pack) return '<div class="wk-dk-stage idle"><div class="wk-dk-idlewrp">' + wrapHTML('free', true, '', true) + '</div><div class="wk-dk-ct"><b>Набор карточек</b><p>' + PACKN + ' карточек: персонажи в арках, плоды, полезные статьи и плакаты розыска. Набор можно открывать раз в час. В каждом есть хотя бы одна редкая или лучше.</p>' + (deckFull(st, cards) ? '<p class="wk-dk-fullnote"><b>Колода полная.</b> Повторки чаще превращаются в особые версии, а раз в ' + VPITY + ' набора особая версия гарантирована.</p>' : '') + '</div><div class="wk-dk-cta" id="wkDkCta">' + ctaHTML(st) + testButton1393(st) + '<div class="wk-dk-nt" id="wkDkNt">' + notifyHTML() + '</div>' + autoHTML(st) + '</div></div>';
-    var q=seqState1389(st);q.cards1401=cards;var i=DK.pack.findIndex(function(x,n){return !q.seen.has(n);});
-    if(i<0)return '<div class="wk-dk-stage fin wk-seq-result1389"><div class="wk-seq-count1389">'+(isTestPack1393(DK.pack)?'Тест завершён (без наград) · ':'Набор открыт · ')+DK.pack.length+' '+plCards(DK.pack.length)+'</div><div class="wk-dk-row">'+DK.pack.map(function(x,n){return seqCard1389(cards,x,n,false);}).join('')+'</div>'+seqNotes1389(cards,DK.pack)+'<div class="wk-dk-cta"><button type="button" class="wk-dk-open" data-act="done">Закрыть</button></div></div>';
-    var x=DK.pack[i], k=cardByKey(cards,x.key), note=x.v&&VAR[x.v]?'<p class="wk-dk-convnote">Повторка «'+esc(k?k.c.name:'')+'» стала картой «'+VAR[x.v].n+'»!</p>':'';
-    return '<div class="wk-dk-stage wk-seq1389" data-seq1389="'+i+'"><div class="wk-seq-count1389" aria-live="polite">'+(isTestPack1393(DK.pack)?'Тест · ':'')+'Карта '+(q.seen.size+1)+' из '+DK.pack.length+seqMeta1424(cards,x)+'</div><div class="wk-dk-row wk-seq-stack1390">'+seqStack1390(DK.pack.length-q.seen.size-1)+seqCard1389(cards,x,i,true)+'</div>'+seqBadges1430(cards,x)+note+'<p class="wk-seq-hint1389">Смахни карту влево или вправо либо нажми на неё</p><div class="wk-dk-cta"><button type="button" class="wk-dk-open" data-seqnext1389>'+(q.seen.size+1===DK.pack.length?'Показать итог':'Следующая карта')+'</button><button type="button" class="wk-dk-ghost wk-dk-skip" data-act="skip">Пропустить просмотр</button></div></div>';
+    if (!DK.pack) return '<div class="wk-dk-stage idle"><div class="wk-dk-idlewrp">' + wrapHTML('free', true, '', true) + '</div><div class="wk-dk-ct"><b>Набор карточек</b><p>' + PACKN + ' карточек: персонажи в арках, плоды, полезные статьи и плакаты розыска. Набор можно открывать раз в час. В каждом есть хотя бы одна редкая или лучше.</p>' + (deckFull(st, cards) ? '<p class="wk-dk-fullnote"><b>Колода полная.</b> Повторки чаще превращаются в особые версии, а раз в ' + VPITY + ' набора особая версия гарантирована.</p>' : '') + '</div><div class="wk-dk-cta" id="wkDkCta">' + ctaHTML(st) + testButton1393(st) + (arPackKind1252(st.achOpen)?'<button type="button" class="wk-dk-ghost" data-act="resume-reward1799">Продолжить наградной набор</button>':'') + '<div class="wk-dk-nt" id="wkDkNt">' + notifyHTML() + '</div>' + autoHTML(st) + '</div></div>';
+    return '<div class="wk-dk-stage wk-seq1389"><div class="wk-dk-cta"><button type="button" class="wk-dk-open" data-resume-pack1799>Продолжить открытие</button></div></div>';
+  }
+  function packScenes1799() {
+    try { return localStorage.getItem('wkPackScenes1799') !== 'off'; } catch(e) { return packScenesFallback1799; }
+  }
+  var packScenesFallback1799 = true;
+  function packScenePreference1799(on) {
+    packScenesFallback1799 = on;
+    try { localStorage.setItem('wkPackScenes1799', on ? 'on' : 'off'); } catch(e) {}
+  }
+  function packCopyKey1799(x) { return x.v ? x.key + '#' + x.v : x.key; }
+  function packFresh1799(x) { return x.v ? x.vNew : x.isNew; }
+  function packSale1799(cards, state, pack) {
+    var repeats = new Map(), reserved = reservedMap(state);
+    pack.forEach(function(x) {
+      if ((x.v ? x.vNew : x.isNew) !== false) return;
+      var key = packCopyKey1799(x);
+      repeats.set(key, (repeats.get(key) || 0) + 1);
+    });
+    var pairs = [], count = 0, amount = 0;
+    repeats.forEach(function(n, key) {
+      var card = cardByKey(cards, key);
+      var available = Math.min(n, freeCnt(state, key, reserved) - 1);
+      if (!card || available < 1) return;
+      pairs.push({k:card, n:available});
+      count += available;
+      amount += available * sellVal(card);
+    });
+    return {pairs:pairs, count:count, amount:amount};
+
   }
   // Decorative backs only: never inspect the unrevealed entries or their rarities.
   function seqStack1390(remaining){
@@ -27546,34 +27578,10 @@ window.__wkFxSelfTest = function () {
     return '<div class="wk-pk on r-'+k.r+(vv?' is-var v-'+vv:'')+(active&&cmpOn()?' wk-pack-cmp1424':'')+(active?'':' wk-pack-result1487')+'"'+attr+' style="--i:'+i+'"><div class="wk-pk-in"><div class="wk-pk-fr">'+cardHTML(kk,true)+'</div></div>'+(active?'':seqFinalBadges1487(k,vv,fresh))+'</div>';
   }
   function seqMatch1389(open,pack){return !!(open&&Array.isArray(open.pk)&&open.pk.length===pack.length&&open.pk.every(function(x,i){var y=pack[i];return y&&x.key===y.key&&(x.v||'')===(y.v||'')&&!!x.isNew===!!y.isNew&&!!x.vNew===!!y.vNew;}));}
-  function seqState1389(st){
-    var q=DK.seq1389, pack=DK.pack;
-    if(!q||q.pack!==pack||q.login!==myLogin()||q.epoch!==(CLOUD.epoch1083||0)){
-      if(q&&q.cancel)q.cancel();
-      var saved=!isTestPack1393(pack)&&seqMatch1389(st.open,pack)&&Array.isArray(st.open.fl)?st.open.fl:[];
-      q=DK.seq1389={pack:pack,login:myLogin(),epoch:CLOUD.epoch1083||0,seen:new Set(saved.filter(function(i){return Number.isInteger(i)&&i>=0&&i<pack.length;})),scenes:new Set(),busy:false,cancel:null};
-    }
-    DK.flipped=q.seen.size;return q;
-  }
-  function seqLive1389(q){return q&&DK.seq1389===q&&DK.pack===q.pack&&q.login===myLogin()&&q.epoch===(CLOUD.epoch1083||0);}
-  function seqCommit1389(q,indices){
-    if(!seqLive1389(q)|| (isTestPack1393(q.pack)&&!isDima()))return false;
-    var S=load(),seen=new Set(q.seen);indices.forEach(function(i){seen.add(i);});
-    if(!S.__fake&&!isTestPack1393(q.pack)){
-      if(!seqMatch1389(S.open,q.pack))return false;
-      (S.open.fl||[]).forEach(function(i){if(Number.isInteger(i)&&i>=0&&i<q.pack.length)seen.add(i);});
-      var complete=seen.size===q.pack.length;
-      if(complete)delete S.open;else S.open.fl=Array.from(seen).sort(function(a,b){return a-b;});
-      save(S);var after=load();
-      if(!seqLive1389(q)|| (complete?!!after.open:!seqMatch1389(after.open,q.pack)||!Array.from(seen).every(function(i){return (after.open.fl||[]).indexOf(i)>=0;})))return false;
-    }
-    q.seen=seen;DK.flipped=seen.size;return true;
-  }
   function seqMotion1389(){return !(window.__wkMobileNoMotion&&window.__wkMobileNoMotion())&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
   function seqPaint1389(pane,focus){
     var host=pane.querySelector('#wkDkPack');if(!host||!DK.pack)return;
-    var st=load(),q=seqState1389(st);host.innerHTML=packHTML(q.cards1401||allCards(),st);seqMount1389(pane,focus);
-    if(host.querySelector('.wk-seq-result1389'))finish(pane);
+    var st=load();host.innerHTML=packHTML(allCards(),st);seqMount1389(pane,focus);
   }
   // Shared gestures for ordinary and reward packs. Hidden faces are never mounted.
   function seqReset1391(el){
@@ -27643,26 +27651,22 @@ window.__wkFxSelfTest = function () {
     var k=cardByKey(cards,pack[i].key),url=k&&k.u;if(typeof url!=='string'||!url)return;
     setTimeout(function(){if(!alive())return;var img=new Image();img.decoding='async';img.src=url;if(img.decode)img.decode().catch(function(){});},50);
   }
-  function seqMount1389(pane,focus){
-    var stage=pane.querySelector('#wkDkPack .wk-seq1389');if(!stage||stage.__seq1389||!DK.pack)return;
-    var q=seqState1389(load()), el=stage.querySelector('[data-seqcard1389]'),i=Number(stage.dataset.seq1389),next=stage.querySelector('[data-seqnext1389]');
-    if(!el||!Number.isInteger(i))return;stage.__seq1389=true;
-    function valid(){return stage.isConnected&&seqLive1389(q)&&!q.seen.has(i);}
-    function lock(on){stage.classList.toggle('is-busy1389',on);next.disabled=on;el.setAttribute('aria-disabled',String(on));var skip=stage.querySelector('[data-act="skip"]');if(skip)skip.disabled=on;}
-    function advance(dir){if(!valid()||q.busy)return;q.busy=true;lock(true);
-      // Animate first; synchronous cloud/local serialization must not delay the first frame.
-      function done(){if(!seqLive1389(q))return;if(!seqCommit1389(q,[i])){q.busy=false;lock(false);seqReset1391(el);txToast('Не удалось сохранить просмотр. Повтори после синхронизации.');return;}q.busy=false;if(pane.isConnected&&pane.querySelector('#wkDkPack :is(.wk-seq1389,.wk-seq-result1389)'))seqPaint1389(pane,true);}
-      seqLeave1391(el,dir,done);
+  function seqMount1389(pane) {
+    var resume = pane.querySelector('#wkDkPack [data-resume-pack1799]');
+    if (!resume || resume.__pack1799 || !DK.pack || DK.sealed) return;
+    var state = load(), test = isTestPack1393(DK.pack), preview = test || state.__fake, open = state.open;
+    if (preview && !isDima()) return;
+    if (preview && (!DK.preview1799 || DK.preview1799.pk !== DK.pack)) DK.preview1799 = {pk:DK.pack, fl:[]};
+    if (preview) open = DK.preview1799;
+    if (!open || !seqMatch1389(open, DK.pack)) return;
+    resume.__pack1799 = true;
+    function show() {
+      if (resume.isConnected && DK.pack && seqMatch1389(open, DK.pack)) {
+        arRevealAchievement1251(open, {pane:pane, pack:DK.pack, preview:preview, test:test, all:DK.showAll1799===DK.pack});
+      }
     }
-    next.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();advance(-1);});
-    seqBind1391(el,function(){return q.busy||!valid();},advance);
-    if(focus)el.focus({preventScroll:true});
-    seqWarm1401(q.cards1401,q.pack,q.pack.findIndex(function(x,j){return j!==i&&!q.seen.has(j);}),valid);
-    if(q.busy){lock(true);return;}
-    if(seqMotion1389()&&!q.scenes.has(i)&&csEligible1145(el)){
-      q.busy=true;lock(true);q.scenes.add(i);
-      q.cancel=cutscene(pane,el,function(){q.cancel=null;if(!seqLive1389(q))return;q.busy=false;var current=pane.querySelector('#wkDkPack .wk-seq1389');if(current===stage){lock(false);el.focus({preventScroll:true});}else if(current){seqPaint1389(pane,true);}},true);
-    }
+    resume.addEventListener('click', show);
+    show();
   }
   function tick(pane) {
     if (!pane.isConnected || pane.hidden) { clearInterval(DK.timer); DK.timer = 0; return; }
@@ -28029,7 +28033,14 @@ window.__wkFxSelfTest = function () {
     if(tr[id])throw mkErr1194('trade-legacy');
     if(mode==='accept'){
       txCards1195(st,t.want,true);if(t.item&&/^x:(key|warrant)$/.test(t.item)&&st.pick)throw mkErr1194('trade-pick');
-      t.want.forEach(function(k){addCard(st,k,-1);});t.give.forEach(function(k){addCard(st,k,1);st.got=st.got||{};st.got[k]=Date.now();logPull(st,C,k,t.gift?'gift':'trade');});if(t.item)giftApply(st,t.item,C);tr[id]='to';
+      t.want.forEach(function(k){addCard(st,k,-1);});
+      var giftPack=[];
+      t.give.forEach(function(k){
+        if(t.pack&&t.gift)giftPack.push({key:k,isNew:!st.owned[k]});
+        addCard(st,k,1);st.got=st.got||{};st.got[k]=Date.now();logPull(st,C,k,t.gift?'gift':'trade');
+      });
+      if(giftPack.length)queuePack1799(st,'gift','Подарочный набор',giftPack,id);
+      if(t.item)giftApply(st,t.item,C);tr[id]='to';
     }else if(mode==='settle'){
       if(!t.pack){txCards1195(st,t.give,false);t.give.forEach(function(k){addCard(st,k,-1);});}t.want.forEach(function(k){addCard(st,k,1);st.got=st.got||{};st.got[k]=Date.now();logPull(st,C,k,'trade');});tr[id]='from';delete tr['r:'+id];
     }else if(mode==='refund'||mode==='cancel'||mode==='release'){txRefund1195(st,t);tr[id]=t.pack?'ref':'cancel';delete tr['r:'+id];}
@@ -28418,7 +28429,9 @@ window.__wkFxSelfTest = function () {
   function txAction(pane,a,id,btn){
     var api=txApi(),t=TX.trades.filter(function(x){return x.id===id;})[0];if(!api||!t||['accept','decline','cancel'].indexOf(a)<0||TX.busy[id])return;
     var m=pane.querySelector('[data-msg="'+id+'"]');TX.busy[id]=1;btn.disabled=true;if(m)m.textContent='Сохраняю…';
-    txAtomic1195(api,a,t).then(function(){if(a==='accept')txToast(t.gift?'Подарок от '+esc(accName(t.from))+' теперь в твоей колоде':'Обмен с '+esc(accName(t.from))+' состоялся');if(pane.isConnected)renderDeck(pane);refreshTrades(pane,true);},function(e){btn.disabled=false;if(m)m.textContent=txMsg1195(e);refreshTrades(pane,true);}).finally(function(){delete TX.busy[id];});
+    txAtomic1195(api,a,t).then(function(){if(a==='accept')txToast(t.gift?'Подарок от '+esc(accName(t.from))+' теперь в твоей колоде':'Обмен с '+esc(accName(t.from))+' состоялся');if(pane.isConnected)renderDeck(pane);
+      if(a==='accept'&&load().achOpen?.giftToken1799===t.id&&!DK.pack&&!load().open)arReveal();
+      refreshTrades(pane,true);},function(e){btn.disabled=false;if(m)m.textContent=txMsg1195(e);refreshTrades(pane,true);}).finally(function(){delete TX.busy[id];});
   }
   function txPaneClick(pane, e) {
     var b = e.target.closest && e.target.closest('[data-tx]'); if (!b || b.disabled || !pane.contains(b)) return false;
@@ -39667,7 +39680,7 @@ function shpEncHTML(st, sh) {
     if(e.ctx1180&&d<0){st.spent=(+st.spent||0)-d;track(st,'spend',-d);}
     if (o.m) { var pool = SHP_MAT_BASE.filter(function (m) { return m !== 'bronze'; }), m = pool[Math.floor(rnd() * pool.length)], qn = Math.max(1, Math.round(e.b / 9000)); inv[m] = (inv[m] || 0) + qn; txt += ' В трюм: ' + SHP_MAT[m].n.toLowerCase() + ' ×' + qn + '.'; }
     if (o.h) { sh.hp = sh.hp || {};var hp0=shpHp(sh,e.t); sh.hp[e.t] = Math.max(0, Math.min(100, hp0 + o.h));var change=e.ctx1180?sh.hp[e.t]-hp0:o.h; txt += change < 0 ? ' Корпус потерял ' + (-change) + ' прочности.' : change>0?' Корпус окреп на ' + change + '.':' Прочность не изменилась.'; }
-    if (o.pk) { if(e.ctx1180){var C=allCards(),pk=drawPack(C,st,{shop:true}),now=Date.now();luckSafe1198(st,C,pk,{shop:true},'voyage');st.got=st.got||{};pk.forEach(function(x){x.isNew=!st.owned[x.key];addCard(st,x.key,1);st.got[x.key]=now;logPull(st,C,x.key,'voyage');});if(pk.length){st.packs=(st.packs||0)+1;txt+=' Получено карточек: '+pk.length+'.';}else txt+=' Нет доступных карточек для набора.';}else{voyPackGrant1216(st,1); txt += ' Набор карточек сохранён для открытия.';} }
+    if (o.pk) { if(e.ctx1180){var C=allCards(),pk=drawPack(C,st,{shop:true}),now=Date.now();luckSafe1198(st,C,pk,{shop:true},'voyage');st.got=st.got||{};pk.forEach(function(x){x.isNew=!st.owned[x.key];addCard(st,x.key,1);st.got[x.key]=now;logPull(st,C,x.key,'voyage');});if(pk.length){st.packs=(st.packs||0)+1;queuePack1799(st,'voyage','Находка в плавании',pk,saveToken1199());txt+=' Получено карточек: '+pk.length+'.';}else txt+=' Нет доступных карточек для набора.';}else{voyPackGrant1216(st,1); txt += ' Набор карточек сохранён для открытия.';} }
     if (o.note) { var nt = shpNoteDrop(st, sh, shpNoteReg(e.r), 'e|' + e.at, true); if (nt) txt += ' ' + nt.txt; }
     if (q.hunt) { shpCnt(sh, 'hnt', 1); if (o.hw) { shpCnt(sh, 'hntw', 1); shpGazAdd(sh, 'Ты одолел охотника за головами: ' + q.t.replace(/^(Охотник|Охотница|Бывший дозорный|Стрелок|Капитан) /, '')); } }
     if (o.adj) { sh.badj = (+sh.badj || 0) + o.adj; txt += ' Очки розыска ' + (o.adj > 0 ? '+' : '−') + Math.abs(o.adj) + '.'; shpBtyCheck(sh); }
@@ -45060,7 +45073,7 @@ if (a === 'bgtexdel') {
     if (!shop) { S.pity = gotL ? 0 : Math.min(PITY-1,packPity1196(S.pity,PITY)+1); S.last = Date.now(); S.vBoost = 0; S.vpity = full && !madeVar ? Math.min(VPITY-1,packPity1196(S.vpity,VPITY)+1) : 0; }
     S.packs++;
     var now = Date.now(); S.got = S.got || {}; pk.forEach(function (x) { S.got[x.v ? x.key + '#' + x.v : x.key] = now; });
-    S.open = { pk: pk.map(function (x) { return { key: x.key, isNew: !!x.isNew, v: x.v || '', vNew: !!x.vNew }; }), fl: [], shop: !!shop }; if(!shop&&!automatic)freeHistoryRecord1260(S,pk,historyStart1260); save(S);
+    S.open = { pk: pk.map(function (x) { return { key: x.key, isNew: !!x.isNew, v: x.v || '', vNew: !!x.vNew }; }), fl: [], shop: !!shop, packToken1799:saveToken1199() }; if(!shop&&!automatic)freeHistoryRecord1260(S,pk,historyStart1260); save(S);
     DK.pack = pk; DK.packAt = Date.now(); DK.flipped = 0; DK.sealed = DK.sealKind || 'free'; DK.sealKind = '';
   }
   /* ---- витрина ---- */
@@ -45214,9 +45227,8 @@ if (a === 'bgtexdel') {
   }
   function cvShow(pane, i) { var c = pane && pane.querySelector('.wk-dk-cv[data-cv="' + i + '"]'); if (c) c.hidden = false; }
   function skipAll(pane){
-    if(!DK.pack)return;var q=seqState1389(load());if(q.busy)return;
-    if(!seqCommit1389(q,q.pack.map(function(x,i){return i;}))){txToast('Не удалось сохранить просмотр. Повтори после синхронизации.');return;}
-    DK.sealed='';seqPaint1389(pane,true);
+    if(!DK.pack)return;
+    DK.showAll1799=DK.pack;DK.sealed='';seqPaint1389(pane,true);
   }
 
   /* ======== Наборы за достижения ======== */
@@ -45333,9 +45345,15 @@ if (a === 'bgtexdel') {
     arDecorate(); arReveal();
     } catch (err) { txToast('Не удалось забрать награды: ' + (err && err.message || err)); }
   }
-  function arAchievement1251(o){return !!(o&&Array.isArray(o.pk)&&o.pk.length&&!o.examToken1149&&!o.voyToken1216&&(o.achToken1251||o.note!=='ежедневная награда'));}
-  function arPackKind1252(o){if(!o||!Array.isArray(o.pk)||!o.pk.length)return '';if(o.examToken1149)return 'exam';if(o.voyToken1216)return 'voyage';if(o.dailyToken1253||o.note==='ежедневная награда')return 'daily';return arAchievement1251(o)?'achievement':'';}
-  var AR_SOURCE1253={achievement:{title:'Набор за достижения',token:'achToken1251'},voyage:{title:'Набор из плавания',token:'voyToken1216'},exam:{title:'Набор за экзамен',token:'examToken1149'},daily:{title:'Набор за вход',token:'dailyToken1253'}};
+  function arAchievement1251(o){return !!(o&&Array.isArray(o.pk)&&o.pk.length&&!o.examToken1149&&!o.voyToken1216&&!o.giftToken1799&&(o.achToken1251||o.note!=='ежедневная награда'));}
+  function arPackKind1252(o){if(!o||!Array.isArray(o.pk)||!o.pk.length)return '';if(o.giftToken1799)return 'gift';if(o.examToken1149)return 'exam';if(o.voyToken1216)return 'voyage';if(o.dailyToken1253||o.note==='ежедневная награда')return 'daily';return arAchievement1251(o)?'achievement':'';}
+  var AR_SOURCE1253={gift:{title:'Подарочный набор',token:'giftToken1799'},achievement:{title:'Набор за достижения',token:'achToken1251'},voyage:{title:'Набор из плавания',token:'voyToken1216'},exam:{title:'Набор за экзамен',token:'examToken1149'},daily:{title:'Набор за вход',token:'dailyToken1253'}};
+  function queuePack1799(st,kind,title,pk,token){
+    var open={title:title,note:title,pk:pk,fl:[]};
+    open[AR_SOURCE1253[kind].token]=token;
+    if(!st.achOpen||!arPackKind1252(st.achOpen))st.achOpen=open;
+    else (st.packQueue1799||(st.packQueue1799=[])).push(open);
+  }
   function arResume1253(){
     if(!examCan1149())return false;
     var st=load();if(st.__fake||!arPackKind1252(st.achOpen))return false;
@@ -45347,94 +45365,138 @@ if (a === 'bgtexdel') {
   window.__wkMobileRewardPending1253=function(){var s=harborData1237(),k=s&&arPackKind1252(s.achOpen);return k?{login:myLogin(),kind:k,title:AR_SOURCE1253[k].title,n:s.achOpen.pk.length}:null;};
   function arMobile1251(){return !!(window.matchMedia&&window.matchMedia('(max-width:760px)').matches);}
   /* v1253: shared reward presentation for achievements, voyages, exams and daily login. Never draw or grant cards here. */
-  function arRevealAchievement1251(O){
-    var kind=arPackKind1252(O);if(!kind||document.getElementById('wkArOv')||!examCan1149())return;
-    var sourceTitle=AR_SOURCE1253[kind].title,tokenField=AR_SOURCE1253[kind].token;
-    var login=myLogin(),epoch=CLOUD.epoch1083||0,token=O[tokenField]||'',signature=JSON.stringify([O.title,O.note,O.pk,O.bel]),busy=false,seq=false,drag=null,closed=false,cancelScene=null;
-    var C=allCards(),ov=document.createElement('div'),oldFocus=document.activeElement;
+  function arRevealAchievement1251(O, deck){
+    var kind=deck?(deck.test?'preview':O.shop?'shop':'free'):arPackKind1252(O), preview=!!(deck&&deck.preview);
+    if(!kind||document.getElementById('wkArOv')||(!preview&&!examCan1149()))return;
+    var field=deck?'open':'achOpen';
+    var sourceTitle=deck?(deck.test?'Тестовый набор':O.shop?'Набор из магазина':'Бесплатный набор'):AR_SOURCE1253[kind].title;
+    var tokenField=deck?'packToken1799':AR_SOURCE1253[kind].token;
+    var login=myLogin(),epoch=CLOUD.epoch1083||0,token=O[tokenField]||'',signature=JSON.stringify([O.title,O.note,O.pk,O.bel]),busy=false,drag=null,closed=false,cancelScene=null;
+    var C=kind==='gift'?allCards().filter(packEligible1790):allCards(),ov=document.createElement('div'),oldFocus=document.activeElement;
     ov.id='wkArOv';ov.className='wk-tx-ov wk-ar-ov wk-ar-pack1251';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',sourceTitle);ov.dataset.rewardSource=kind;
-    function owner(){return login===myLogin()&&epoch===(CLOUD.epoch1083||0)&&CLOUD.login===login;}
-    function same(s){var a=s&&s.achOpen;return owner()&&!s.__fake&&arPackKind1252(a)===kind&&(token?a[tokenField]===token:!a[tokenField]&&JSON.stringify([a.title,a.note,a.pk,a.bel])===signature);}
-    function current(){var s=load();return same(s)?s:null;}
-    function write(fn,check){var s=current();if(!s||!examCan1149())return false;fn(s.achOpen,s);save(s);var after=load();return owner()&&check(after);}
+    function owner(){return login===myLogin()&&epoch===(CLOUD.epoch1083||0)&&(preview?isDima():CLOUD.login===login);}
+    function same(s){
+      var a=s&&s[field];
+      if(!owner()||!a||(!preview&&s.__fake)||(deck?DK.pack!==deck.pack:arPackKind1252(a)!==kind))return false;
+      if(token)return a[tokenField]===token;
+      return !a[tokenField]&&(deck?seqMatch1389(a,O.pk):JSON.stringify([a.title,a.note,a.pk,a.bel])===signature);
+    }
+    function snapshot(){return preview?{open:DK.preview1799}:load();}
+    function current(){var s=snapshot();return same(s)?s:null;}
+    function write(fn,check){
+      var s=current();if(!s||(!preview&&!examCan1149()))return false;
+      fn(s[field],s);
+      if(preview)DK.preview1799=s.open;else save(s);
+      return owner()&&check(snapshot());
+    }
     function flipped(a,i){return Array.isArray(a.fl)&&a.fl.indexOf(i)>=0;}
     function doneCount(a){return a.pk.reduce(function(n,x,i){return n+(flipped(a,i)?1:0);},0);}
-    function progress(){var s=current();if(!s)return;var n=doneCount(s.achOpen),counter=ov.querySelector('[data-ar-count1251]'),done=ov.querySelector('[data-ar1251="done"]'),all=ov.querySelector('[data-ar1251="all"]');if(counter)counter.textContent=n+' / '+O.pk.length;if(done)done.disabled=n!==O.pk.length||busy||seq;if(all)all.disabled=n===O.pk.length||busy||seq;}
+    function progress(){var s=current();if(!s)return;var n=doneCount(s[field]),counter=ov.querySelector('[data-ar-count1251]'),done=ov.querySelector('[data-ar1251="done"]'),all=ov.querySelector('[data-ar1251="all"]');if(counter)counter.textContent=n+' / '+O.pk.length;if(done)done.disabled=n!==O.pk.length||busy;if(all)all.disabled=n===O.pk.length||busy;}
     function detach(){if(closed)return;closed=true;if(cancelScene)cancelScene();ov.remove();document.removeEventListener('keydown',key,true);window.removeEventListener('wk-deck-changed',changed);window.removeEventListener('storage',changed);clearInterval(watch);if(oldFocus&&oldFocus.isConnected)oldFocus.focus();}
-    function close(keep){if(busy||seq)return;if(!keep){var s=current();if(!s||doneCount(s.achOpen)!==O.pk.length)return;if(!write(function(a,state){delete state.achOpen;},function(a){return !a.achOpen;})){txToast('Завершение не сохранено. Можно продолжить позже.');return;}}AR.reopened=1;detach();arDecorate();window.dispatchEvent(new Event('wk-exam-pack-change1149'));voyPackRefresh1216();}
-    function changed(){if(closed)return;if(!owner()){detach();return;}if(busy||seq||!ov.isConnected)return;var s=current();if(!s){detach();return;}var a=s.achOpen,i=a.pk.findIndex(function(x,j){return !flipped(a,j);});if((a.torn1251||(a.fl||[]).length)&&i!==shown1390)renderCards();}
+    function close(keep){
+      if(busy||(deck&&keep))return;
+      if(!keep){
+        var s=current();if(!s||doneCount(s[field])!==O.pk.length)return;
+        busy=true;
+        var queued=!deck&&s.packQueue1799?.[0];
+        var saved=write(function(a,state){
+          delete state[field];
+          if(!deck&&Array.isArray(state.packQueue1799)&&state.packQueue1799.length){
+            state.achOpen=state.packQueue1799.shift();
+            if(!state.packQueue1799.length)delete state.packQueue1799;
+          }
+        },function(a){return queued?JSON.stringify(a[field])===JSON.stringify(queued):!a[field];});
+        busy=false;
+        if(!saved){
+          txToast('Завершение не сохранено. Можно продолжить позже.');return;
+        }
+      }
+      AR.reopened=1;
+      if(deck)DK.showAll1799=null;
+      detach();
+      if(deck&&!keep){DK.preview1799=null;finish(deck.pane,true);}
+      arDecorate();window.dispatchEvent(new Event('wk-exam-pack-change1149'));voyPackRefresh1216();
+    }
+    function sell(){
+      if(busy||preview)return;
+      var initial=current(), receipt=initial&&initial[field].sold1799;
+      if(!initial||receipt||doneCount(initial[field])!==O.pk.length)return;
+      var expected=packSale1799(C,initial,initial[field].pk);
+      if(!expected.count)return;
+      busy=true;lock1390(true);
+      ov.querySelector('[data-ar1251="sell"]').textContent='Проверяю колоду…';
+      function commit(ok,why){
+        if(closed)return;
+        busy=false;
+        if(!current()){detach();return;}
+        if(!ok){renderCards();txToast(deckCheckMessage1214(why));return;}
+        var latest=current(), a=latest[field], sale=packSale1799(C,latest,a.pk);
+        if(a.sold1799||doneCount(a)!==O.pk.length||sale.amount!==expected.amount||sale.count!==expected.count||
+           sale.pairs.some(function(pair,i){return pair.k.key!==expected.pairs[i].k.key||pair.n!==expected.pairs[i].n;})){
+          renderCards();txToast('Состав доступных повторов изменился. Проверь новый итог.');return;
+        }
+        busy=true;
+        var id=saveToken1199(), saved=write(function(open,state){
+          open.sold1799={id:id,count:sale.count,amount:sellKeys(state,sale.pairs)};
+        },function(state){return same(state)&&state[field].sold1799?.id===id;});
+        busy=false;
+        renderCards();
+        if(!saved)txToast('Продажа не подтверждена. Проверь состояние колоды.');
+      }
+      deckSync(null,function(ch,ok,why){commit(ok,why);},false,'manual1214');
+    }
+    function changed(){if(closed)return;if(!owner()){detach();return;}if(busy||!ov.isConnected)return;var s=current();if(!s){detach();return;}var a=s[field],i=a.pk.findIndex(function(x,j){return !flipped(a,j);});if((deck||a.torn1251||(a.fl||[]).length)&&i!==shown1390)renderCards();}
     var scenes1390=new Set(),shown1390=-2;
-    function renderCards(){var s=current();if(!s){detach();return;}var a=s.achOpen,n=doneCount(a),i=a.pk.findIndex(function(x,j){return !flipped(a,j);}),body=ov.querySelector('.wk-ar-body'),controls=ov.querySelector('.wk-ar-controls1251');
+    function renderCards(playScene){var s=current();if(!s){detach();return;}var a=s[field],n=doneCount(a),i=a.pk.findIndex(function(x,j){return !flipped(a,j);}),body=ov.querySelector('.wk-ar-body'),controls=ov.querySelector('.wk-ar-controls1251');
       shown1390=i;ov.classList.remove('is-sealed1251');ov.classList.toggle('is-seq1390',i>=0);
-      if(i<0){body.innerHTML='<div class="wk-dk-stage fin wk-seq-result1389"><p class="wk-seq-count1389">Набор открыт</p><div class="wk-dk-row wk-ar-row">'+a.pk.map(function(x,j){return seqCard1389(C,x,j,false);}).join('')+'</div>'+seqNotes1389(C,a.pk)+'</div>';controls.innerHTML='<button type="button" class="wk-tx-btn pri" data-ar1251="done">В коллекцию</button><button type="button" class="wk-tx-btn" data-ar1251="later">Позже</button>';progress();controls.querySelector('[data-ar1251="done"]').focus();return;}
+      if(i<0){
+        ov.classList.add('is-result1799');
+        var fresh=a.pk.filter(packFresh1799).length, sold=a.sold1799;
+        var sale=preview||sold?null:packSale1799(C,s,a.pk);
+        body.innerHTML='<div class="wk-dk-stage fin wk-seq-result1389"><p class="wk-seq-count1389">Новых: '+fresh+' · Повторов: '+(a.pk.length-fresh)+'</p><div class="wk-dk-row wk-ar-row">'+a.pk.map(function(x,j){return seqCard1389(C,x,j,false);}).join('')+'</div></div>';
+        controls.innerHTML=packSceneLabel1799()+
+          (sold?'<p class="wk-pack-sold1799" role="status">Продано: '+sold.count+' · +'+fmtB(sold.amount)+'</p>':
+            sale&&sale.count?'<button type="button" class="wk-tx-btn" data-ar1251="sell">Продать повторы ('+sale.count+') · '+fmtB(sale.amount)+'</button>':'')+
+          '<button type="button" class="wk-tx-btn pri" data-ar1251="done">Закрыть'+(sale&&sale.count?' и оставить повторы':'')+'</button>';
+        progress();controls.querySelector('[data-ar1251="done"]').focus({preventScroll:true});return;
+      }
+      ov.classList.remove('is-result1799');
       body.innerHTML='<div class="wk-dk-stage wk-seq1389" data-ar-index1390="'+i+'"><p class="wk-seq-count1389">Карта '+(n+1)+' из '+a.pk.length+seqMeta1424(C,a.pk[i])+'</p><div class="wk-dk-row wk-seq-stack1390">'+seqStack1390(a.pk.length-n-1)+seqCard1389(C,a.pk[i],i,true)+'</div>'+seqBadges1430(C,a.pk[i])+'<p class="wk-seq-hint1389">Смахни карту влево или вправо либо нажми на неё</p></div>';
-      controls.innerHTML='<label class="wk-ar-cs"><input type="checkbox" id="wkArCs"'+(a.cs?' checked':'')+'> Катсцены для новых легенд</label><button type="button" class="wk-tx-btn pri" data-ar1251="next">'+(n+1===a.pk.length?'Показать итог':'Следующая карта')+'</button><button type="button" class="wk-tx-btn" data-ar1251="all">Пропустить просмотр</button><button type="button" class="wk-tx-btn" data-ar1251="later">Позже</button>';
+      controls.innerHTML=packSceneLabel1799()+'<button type="button" class="wk-tx-btn pri" data-ar1251="next">'+(n+1===a.pk.length?'Показать итог':'Следующая карта')+'</button><button type="button" class="wk-tx-btn" data-ar1251="all">Открыть все</button>'+(deck?'':'<button type="button" class="wk-tx-btn" data-ar1251="later">Позже</button>');
       var el=body.querySelector('[data-seqcard1389]');el.__wkx=a.pk[i];el.focus({preventScroll:true});bindCard1390(el,i);progress();seqWarm1401(C,a.pk,a.pk.findIndex(function(x,j){return j!==i&&!flipped(a,j);}),function(){return !closed&&el.isConnected;});
-      if(a.cs&&seqMotion1389()&&!scenes1390.has(i)&&csEligible1145(el)){scenes1390.add(i);busy=true;lock1390(true);cancelScene=cutscene(null,el,function(){cancelScene=null;if(closed)return;busy=false;if(!current()){detach();return;}var a=current().achOpen;if(a.pk.findIndex(function(x,j){return !flipped(a,j);})!==i){renderCards();return;}lock1390(false);progress();el.focus({preventScroll:true});},true);}
+      if(playScene!==false&&packScenes1799()&&seqMotion1389()&&!scenes1390.has(i)&&csEligible1145(el)){scenes1390.add(i);busy=true;lock1390(true);cancelScene=cutscene(null,el,function(){cancelScene=null;if(closed)return;busy=false;if(!current()){detach();return;}var a=current()[field];if(a.pk.findIndex(function(x,j){return !flipped(a,j);})!==i){renderCards();return;}lock1390(false);progress();el.focus({preventScroll:true});},true);}
     }
     function lock1390(on){ov.querySelectorAll('.wk-ar-controls1251 button,.wk-ar-controls1251 input').forEach(function(b){b.disabled=on;});var el=ov.querySelector('[data-seqcard1389]');if(el)el.setAttribute('aria-disabled',String(on));}
-    function advance1390(dir){if(closed||busy||seq)return;var s=current(),el=ov.querySelector('[data-seqcard1389]');if(!s||!el)return;var i=Number(el.dataset.i),first=s.achOpen.pk.findIndex(function(x,j){return !flipped(s.achOpen,j);});if(i!==first){renderCards();return;}busy=true;lock1390(true);
-      function done(){if(closed)return;var latest=current();if(!latest){detach();return;}if(latest.achOpen.pk.findIndex(function(x,j){return !flipped(latest.achOpen,j);})!==i){busy=false;renderCards();return;}if(!write(function(a){if(!Array.isArray(a.fl))a.fl=[];if(!flipped(a,i))a.fl.push(i);},function(s){return same(s)&&flipped(s.achOpen,i);})){busy=false;lock1390(false);seqReset1391(el);progress();txToast('Не удалось сохранить просмотр карточки. Попробуй ещё раз.');return;}busy=false;renderCards();}
+    function advance1390(dir){if(closed||busy)return;var s=current(),el=ov.querySelector('[data-seqcard1389]');if(!s||!el)return;var i=Number(el.dataset.i),first=s[field].pk.findIndex(function(x,j){return !flipped(s[field],j);});if(i!==first){renderCards();return;}busy=true;lock1390(true);
+      function done(){if(closed)return;var latest=current();if(!latest){detach();return;}if(latest[field].pk.findIndex(function(x,j){return !flipped(latest[field],j);})!==i){busy=false;renderCards();return;}if(!write(function(a){if(!Array.isArray(a.fl))a.fl=[];if(!flipped(a,i))a.fl.push(i);},function(s){return same(s)&&flipped(s[field],i);})){busy=false;lock1390(false);seqReset1391(el);progress();txToast('Не удалось сохранить просмотр карточки. Попробуй ещё раз.');return;}busy=false;renderCards();}
       seqLeave1391(el,dir,done);
     }
-    function bindCard1390(el,i){seqBind1391(el,function(){return busy||closed||seq||!el.isConnected;},advance1390);}
+    function bindCard1390(el,i){seqBind1391(el,function(){return busy||closed||!el.isConnected;},advance1390);}
     function tear(){if(busy||closed||!current())return;var wrapper=ov.querySelector('.wk-wrp');if(!wrapper||wrapper.__torn)return;
       busy=true;wrapper.__torn=1;wrapper.style.setProperty('--p',1);wrapper.classList.add('torn');ov.querySelectorAll('button').forEach(function(b){b.disabled=true;});
       // Same tear transition and original foil artwork as the ordinary free pack.
-      setTimeout(function(){if(closed)return;if(!current()){detach();return;}var ok=write(function(a){a.torn1251=true;},function(s){return same(s)&&s.achOpen.torn1251===true;});busy=false;if(closed)return;if(!ok){txToast('Не удалось сохранить состояние упаковки. Попробуй ещё раз.');renderSeal();return;}renderCards();},(window.__wkMobileNoMotion&&window.__wkMobileNoMotion())||window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:450);
+      setTimeout(function(){if(closed)return;if(!current()){detach();return;}var ok=write(function(a){a.torn1251=true;},function(s){return same(s)&&s[field].torn1251===true;});busy=false;if(closed)return;if(!ok){txToast('Не удалось сохранить состояние упаковки. Попробуй ещё раз.');renderSeal();return;}renderCards();},(window.__wkMobileNoMotion&&window.__wkMobileNoMotion())||window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:450);
     }
-    function renderSeal(){shown1390=-2;var mobile=arMobile1251();ov.classList.add('is-sealed1251');ov.querySelector('.wk-ar-body').innerHTML='<div class="wk-dk-stage sealed">'+wrapHTML('free',false,' data-tear role="button" tabindex="0" aria-label="Разорвать упаковку наградного набора"',true)+'<p class="wk-wrp-hint">'+(mobile?'Проведи пальцем по пунктиру вверху, чтобы разорвать упаковку':'Зажми левую кнопку мыши и проведи по линии отрыва или нажми Enter')+'</p></div>';ov.querySelector('.wk-ar-controls1251').innerHTML='<button type="button" class="wk-tx-btn pri" data-ar1251="tear">'+(mobile?'Открыть без свайпа':'Открыть упаковку')+'</button><button type="button" class="wk-tx-btn" data-ar1251="skip">Пропустить анимацию</button><button type="button" class="wk-tx-btn" data-ar1251="later">Позже</button>';ov.querySelector('.wk-wrp').focus();}
-    function all(){if(seq||busy||closed)return;busy=true;lock1390(true);var ok=write(function(a){a.torn1251=true;a.fl=a.pk.map(function(x,i){return i;});},function(s){return same(s)&&s.achOpen.torn1251&&doneCount(s.achOpen)===O.pk.length;});busy=false;if(ok)renderCards();else{lock1390(false);progress();txToast('Не удалось сохранить просмотр набора.');}}
-    function key(e){if(closed||document.querySelector('.wk-cut'))return;if(e.key==='Tab'){var f=[].slice.call(ov.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]'));if(f.length){var i=f.indexOf(document.activeElement);if(i<0||(!e.shiftKey&&i===f.length-1)||(e.shiftKey&&i===0)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}}}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}else if((e.key==='Enter'||e.key===' ')&&ov.contains(e.target)&&e.target.closest('.wk-wrp')){e.preventDefault();e.stopPropagation();tear();}}
-    ov.innerHTML='<div class="wk-tx-box wk-ar-box"><header class="wk-tx-bh"><div><h3>'+esc(sourceTitle)+'</h3><p class="wk-ar-sub">'+esc(kind==='voyage'?(O.note||'Морская добыча'):kind==='exam'?(O.note||O.title):O.title)+' · '+O.pk.length+' '+plCards(O.pk.length)+(O.bel?' · +'+fmtB(O.bel):'')+'</p></div><span data-ar-count1251 aria-live="polite"></span></header><div class="wk-pane wk-ar-body"></div><footer class="wk-tx-bf wk-ar-controls1251"></footer></div>';
+    function renderSeal(){shown1390=-2;var mobile=arMobile1251();ov.classList.add('is-sealed1251');ov.querySelector('.wk-ar-body').innerHTML='<div class="wk-dk-stage sealed">'+wrapHTML('free',false,' data-tear role="button" tabindex="0" aria-label="Разорвать упаковку наградного набора"',true)+'<p class="wk-wrp-hint">'+(mobile?'Проведи пальцем по пунктиру вверху, чтобы разорвать упаковку':'Зажми левую кнопку мыши и проведи по линии отрыва или нажми Enter')+'</p></div>';ov.querySelector('.wk-ar-controls1251').innerHTML=packSceneLabel1799()+'<button type="button" class="wk-tx-btn pri" data-ar1251="tear">'+(mobile?'Открыть без свайпа':'Открыть упаковку')+'</button><button type="button" class="wk-tx-btn" data-ar1251="skip">Открыть все</button><button type="button" class="wk-tx-btn" data-ar1251="later">Позже</button>';ov.querySelector('.wk-wrp').focus();}
+    function all(){if(busy||closed)return;busy=true;lock1390(true);var ok=write(function(a){a.torn1251=true;a.fl=a.pk.map(function(x,i){return i;});},function(s){return same(s)&&s[field].torn1251&&doneCount(s[field])===O.pk.length;});busy=false;if(ok)renderCards();else{lock1390(false);progress();txToast('Не удалось сохранить просмотр набора.');}}
+    function key(e){if(closed||document.querySelector('.wk-cut,#wkPackInspect1439,#wkDkZoom'))return;if(e.key==='Tab'){var f=[].slice.call(ov.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]'));if(f.length){var i=f.indexOf(document.activeElement);if(i<0||(!e.shiftKey&&i===f.length-1)||(e.shiftKey&&i===0)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}}}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(shown1390!==-1);}else if(e.key==='ArrowRight'&&shown1390>=0&&ov.contains(e.target)){e.preventDefault();e.stopPropagation();advance1390(-1);}else if((e.key==='Enter'||e.key===' ')&&ov.contains(e.target)&&e.target.closest('.wk-wrp')){e.preventDefault();e.stopPropagation();tear();}}
+    ov.innerHTML='<div class="wk-tx-box wk-ar-box"><header class="wk-tx-bh"><div><h3>'+esc(sourceTitle)+'</h3><p class="wk-ar-sub">'+(deck?'':esc(kind==='voyage'?(O.note||'Морская добыча'):kind==='exam'?(O.note||O.title):O.title)+' · ')+O.pk.length+' '+plCards(O.pk.length)+(O.bel?' · +'+fmtB(O.bel):'')+'</p></div><span data-ar-count1251 aria-live="polite"></span></header><div class="wk-pane wk-ar-body"></div><footer class="wk-tx-bf wk-ar-controls1251"></footer></div>';
     document.body.appendChild(ov);AR.reopened=1;
     var watch=setInterval(changed,350);document.addEventListener('keydown',key,true);window.addEventListener('wk-deck-changed',changed);window.addEventListener('storage',changed);
-    ov.addEventListener('click',function(e){var b=e.target.closest('[data-ar1251]');if(!b)return;e.preventDefault();e.stopPropagation();var a=b.getAttribute('data-ar1251');if(a==='tear')tear();else if(a==='skip'||a==='all')all();else if(a==='later')close(true);else if(a==='done')close(false);else if(a==='next')advance1390(-1);});
-    ov.addEventListener('change',function(e){if(e.target.id==='wkArCs')write(function(a){a.cs=e.target.checked;},function(s){return same(s)&&s.achOpen.cs===e.target.checked;});});
+    ov.addEventListener('click',function(e){var b=e.target.closest('[data-ar1251]');if(!b)return;e.preventDefault();e.stopPropagation();var a=b.getAttribute('data-ar1251');if(a==='tear')tear();else if(a==='skip'||a==='all')all();else if(a==='later')close(true);else if(a==='done')close(false);else if(a==='sell')sell();else if(a==='next')advance1390(-1);});
+    ov.addEventListener('change',function(e){if(e.target.matches('[data-pack-scenes1799]'))packScenePreference1799(e.target.checked);});
     ov.addEventListener('pointerdown',function(e){var w=e.target.closest('.wk-wrp');if(!w||busy||w.__torn||e.button!==0)return;drag={w:w,x:e.clientX,width:w.getBoundingClientRect().width,id:e.pointerId};try{w.setPointerCapture(e.pointerId);}catch(er){}});
     ov.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var p=Math.max(0,Math.min(1,Math.abs(e.clientX-drag.x)/Math.max(1,drag.width*.75)));if(p>.02)e.preventDefault();drag.w.style.setProperty('--p',p.toFixed(3));drag.w.classList.toggle('pull',p>.02);if(p>=.7){drag=null;tear();}});
     function up(e){if(!drag||drag.id!==e.pointerId)return;var w=drag.w;drag=null;if(!w.__torn){w.classList.remove('pull');w.style.setProperty('--p',0);}}
     ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);wrapTilt(ov);
-    if(O.torn1251||(O.fl||[]).length)renderCards();else renderSeal();
+    if(deck?.all){DK.showAll1799=null;renderCards(false);all();}else if(deck||O.torn1251||(O.fl||[]).length)renderCards();else renderSeal();
   }
 
   function arReveal() {
-    var st = load(), O = st.achOpen; if (!O || document.getElementById('wkArOv')) return;
-    if(arPackKind1252(O)&&!st.__fake){if(DK.pack||st.open){txToast('Сначала закончи открытие обычного набора в Колоде.');return;}dlyClose1175();arRevealAchievement1251(O);return;}
-    var C = allCards(), examToken=O.examToken1149||O.voyToken1216, examLogin=myLogin(), flipping1149=false, sequence1149=false;
-    function sameExam1149(s){return !examToken||(examLogin===myLogin()&&s.achOpen&&(s.achOpen.examToken1149||s.achOpen.voyToken1216)===examToken);}
-    var items = O.pk.map(function (x, i) {
-      var k = cardByKey(C, x.key); if (!k) return '';
-      return '<div class="wk-pk r-' + k.r + (O.fl.indexOf(i) >= 0 ? ' on' : '') + '" data-ai="' + i + '"><div class="wk-pk-in"><div class="wk-pk-bk">' + backInner(k.r, '') + '</div><div class="wk-pk-fr">' + cardHTML(k) + '<em class="wk-dk-new' + (x.isNew ? '' : ' dup') + '">' + (x.isNew ? 'НОВАЯ' : 'повтор') + '</em></div></div></div>';
-    }).join('');
-    var ov = document.createElement('div'); ov.id = 'wkArOv'; ov.className = 'wk-tx-ov wk-ar-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Наградной набор');
-    ov.innerHTML = '<div class="wk-tx-box wk-ar-box"><header class="wk-tx-bh"><div><h3>' + esc(O.title) + '</h3><p class="wk-ar-sub">' + O.pk.length + ' ' + plCards(O.pk.length) + (O.bel ? ' · +' + fmtB(O.bel) : '') + (O.note ? ' · ' + esc(O.note) : '') + '</p></div></header>' +
-      '<div class="wk-pane wk-ar-body"><div class="wk-dk-stage"><div class="wk-dk-row wk-ar-row">' + items + '</div></div></div>' +
-      '<footer class="wk-tx-bf"><label class="wk-ar-cs"><input type="checkbox" id="wkArCs"' + (O.cs ? ' checked' : '') + '> Катсцены для новых легенд</label><button type="button" class="wk-tx-btn" data-ar="all">Перевернуть все</button>' + (examToken ? '<button type="button" class="wk-tx-btn" data-ar="later">Позже</button>' : '') + '<button type="button" class="wk-tx-btn pri" data-ar="done">В коллекцию</button></footer></div>';
-    document.body.appendChild(ov);
-    var pkEls = [].slice.call(ov.querySelectorAll('.wk-pk'));
-    pkEls.forEach(function (el) { el.__wkx = O.pk[Number(el.getAttribute('data-ai'))]; });
-    var mark = function (el) { var s2 = load(); if (!s2.achOpen||!sameExam1149(s2)) return; var i = Number(el.getAttribute('data-ai')); if (s2.achOpen.fl.indexOf(i) < 0) s2.achOpen.fl.push(i); if (s2.achOpen.fl.length >= s2.achOpen.pk.length) delete s2.achOpen; save(s2); };
-    var flip = function (el, after) {
-      if (el.classList.contains('on')) { if (after) after(); return; }
-      if(examToken&&flipping1149)return; if(examToken)flipping1149=true;
-      var go = function () { flipping1149=false; if(!ov.isConnected)return; el.classList.add('on'); mark(el); if (after) after(); };
-      var useCs = ov.querySelector('#wkArCs').checked;
-      if (useCs && csEligible1145(el)) cutscene(null, el, go); else go();
-    };
-    var close = function (keep) { if(examToken&&flipping1149)return; var s3 = load(); if (!keep&&s3.achOpen&&sameExam1149(s3)) { delete s3.achOpen; save(s3); } ov.remove(); document.removeEventListener('keydown', kd); if(examToken)AR.reopened=1; arDecorate(); window.dispatchEvent(new Event('wk-exam-pack-change1149')); voyPackRefresh1216(); };
-    var kd = function (e) { if (e.key === 'Escape' && !document.querySelector('.wk-cut')) close(!!examToken); };
-    document.addEventListener('keydown', kd);
-    ov.addEventListener('change', function (e) { if (e.target.id === 'wkArCs') { var s4 = load(); if (s4.achOpen&&sameExam1149(s4)) { s4.achOpen.cs = e.target.checked; save(s4); } } });
-    ov.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-ar]'), pk = e.target.closest('.wk-pk');
-      if (b) { e.preventDefault(); e.stopPropagation(); if (b.getAttribute('data-ar') === 'done') return close(); if(b.getAttribute('data-ar')==='later')return close(true);
-        if(examToken&&(sequence1149||flipping1149))return; if(examToken)sequence1149=true;
-        var l = pkEls.filter(function (x) { return !x.classList.contains('on'); }), i = 0;
-        (function next() { if (i >= l.length || !ov.isConnected) { sequence1149=false;return; } var el = l[i++]; flip(el, function () { setTimeout(next, l.length > 20 ? 60 : 200); }); })();
-        return; }
-      if (pk) { e.preventDefault(); e.stopPropagation(); if(!examToken||!sequence1149)flip(pk); }
-    });
+    var st=load(), O=st.achOpen;
+    if(st.__fake||!arPackKind1252(O)||document.getElementById('wkArOv'))return;
+    if(DK.pack||st.open){txToast('Сначала закончи открытие обычного набора в Колоде.');return;}
+    dlyClose1175();arRevealAchievement1251(O);
   }
   (function arWatch() {
     var root = document.getElementById('cabinPaneArcStats');
@@ -45617,7 +45679,7 @@ if (a === 'bgtexdel') {
           },false,'manual1214');return;
         } else if (a === 'slotflip') { var sl = t.closest('.wk-dk-slot'); if (sl) slotFlip(sl, t); }
         else if (a === 'skip') { skipAll(pane); }
-        else if (a === 'done') { finish(pane, true); }
+        else if (a === 'resume-reward1799') { arResume1253(); }
         else if (a === 'tear') { tearPack(pane); }
         else if (a === 'fr-more') { DK.frLim += 60; var ff = pane.querySelector('#wkDkFriend'); if (ff) ff.innerHTML = friendBody(); }
         else if (a === 'rules') { showRules(pane); }
@@ -45644,7 +45706,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
     }
     var C = allCards(), S = load();
     var fs0 = pane.querySelector('#wkDkStats'), fc0 = pane.querySelector('#wkDkColl'); if (fs0) fs0.innerHTML = statsBox(C, S); if (fc0) fc0.innerHTML = collHTML(C, S);
-    if (close) { if(DK.seq1389&&DK.seq1389.cancel)DK.seq1389.cancel();DK.seq1389=null; DK.pack = null; DK.sealed = ''; DK.restored = 0; if (S.open && !S.__fake) { delete S.open; save(S); } var fp0 = pane.querySelector('#wkDkPack'); if (fp0) fp0.innerHTML = packHTML(C, S); }
+    if (close) { if(DK.seq1389&&DK.seq1389.cancel)DK.seq1389.cancel();DK.seq1389=null; DK.pack = null; DK.sealed = ''; DK.restored = 0; var fp0 = pane.querySelector('#wkDkPack'); if (fp0) fp0.innerHTML = packHTML(C, S); }
   }
   window.addEventListener('wk-settings', function () {
     if (!(window.__wkMobileNoMotion && window.__wkMobileNoMotion())) return;
@@ -51799,7 +51861,7 @@ html[data-wk-mobile-shell1259]:root:root:root:root body #wkGameTop1248 #wkGameDe
       var cards = getStageCards(stage);
       if(cards.length < 2 || !stageIsFinal(stage)) return;
       if(MQ.matches)stage.classList.add('wk-pack-final1439');
-      if(MQ.matches)ensureSummaryNote(stage);
+      if(MQ.matches&&!stage.closest('#wkArOv.is-result1799'))ensureSummaryNote(stage);
       cards.forEach(bindSummaryCard);
     });
   }
@@ -52167,5 +52229,63 @@ html:root:root:root:root body :is(#wkDkPack#wkDkPack,#wkArOv#wkArOv) .wk-seq-res
  schedule();
 })();
 </script>
+<style id="wk-pack-opening1799">
+html:root:root:root:root:root:root body #wkArOv.wk-ar-pack1251 {
+  padding:8px!important;background:rgba(3,9,18,.78)!important;backdrop-filter:blur(3px);
+}
+html:root:root:root:root:root:root body #wkArOv.wk-ar-pack1251>.wk-ar-box {
+  width:min(100%,960px)!important;height:min(100%,740px)!important;max-height:100%!important;
+  border:1px solid #4a5e73!important;border-radius:14px!important;background:#142338!important;
+}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799>.wk-ar-box {height:auto!important;min-height:0!important;align-self:center!important;}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-ar-body {
+  flex:0 1 auto!important;overflow:auto!important;display:block!important;overscroll-behavior:contain;
+}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389 {
+  height:auto!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important;
+  padding:8px 0 0!important;margin:0!important;gap:8px!important;
+}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389>.wk-dk-row {
+  width:100%!important;max-width:none!important;gap:6px!important;height:auto!important;min-height:0!important;flex:0 0 auto!important;container-type:inline-size;
+}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389>.wk-dk-row>.wk-pk {
+  --pack-card-width1799:min(calc((100cqw - 36px)/7),127px,20dvh);
+  width:var(--pack-card-width1799)!important;flex:0 0 var(--pack-card-width1799)!important;
+  aspect-ratio:3/4.3!important;height:calc(var(--pack-card-width1799)*1.433333)!important;max-height:none!important;min-height:0!important;box-sizing:border-box!important;
+  margin:18px 0 19px!important;
+}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389>.wk-dk-row>.wk-pk.is-var {margin-bottom:35px!important;}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389 .wk-pack-result1487 .wk-seq-badge1429 {
+  min-height:0!important;font-size:clamp(8px,1.1vw,11px)!important;padding:2px 3px!important;line-height:1.1!important;
+}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-pack-face1487 .character-name.card-title {
+  font-size:clamp(7px,8cqw,14px)!important;
+}
+html:root:root:root:root:root:root body #wkArOv .wk-ar-controls1251 button {
+  min-height:44px!important;
+}
+html:root:root:root:root:root:root body #wkArOv .wk-ar-controls1251 [data-ar1251="done"] {
+  flex:1 0 100%!important;width:100%!important;min-height:52px!important;font-size:16px!important;
+}
+#wkArOv .wk-ar-cs,#wkDkPack .wk-ar-cs {display:inline-flex;align-items:center;gap:7px;min-height:32px;color:#e1e9f3;}
+#wkArOv .wk-pack-sold1799 {margin:0;color:#cbf0d7;font-weight:700;}
+@media(max-width:620px){
+  html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389>.wk-dk-row>.wk-pk {
+    --pack-card-width1799:min(calc((100cqw - 18px)/4),103px,16dvh);
+  }
+}
+@media(max-height:620px) and (max-width:390px){
+  html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-ar-body {
+    padding:2px 8px!important;
+  }
+  html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389>.wk-dk-row>.wk-pk {
+    --pack-card-width1799:min(calc((100cqw - 18px)/4),62px);
+  }
+  html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-ar-controls1251 .wk-ar-cs {
+    flex:0 1 auto!important;min-height:24px;
+  }
+}
+</style>
+<style>body:has(#wkArOv.wk-ar-pack1251)>.wk-tx-toast{z-index:30002!important}</style>
 </body></html>
 
