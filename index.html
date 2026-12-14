@@ -17,7 +17,15 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:14.12.2026 · 1817-->
+<!--wk-ver:14.12.2026 · 1827-->
+<!-- v1827: Task board — first steps and chains for articles, quizzes, story, deck, trading and community; sections with completed chains folded. -->
+<!-- v1824: Crew tab — skin choice inside the pet card (shared skin showcase removed), even buttons, tidy fleet table; Black fox and White dove get their own bonus values. -->
+<!-- v1823: route choice — unavailable routes and bosses hidden behind a toggle, insurance and departure under the chosen island, materials help behind a button, quieter quest marks. -->
+<!-- v1822: Card pack page redesign — compact hero, larger pack art, equal buttons in a clear order; the deck rules dialog stays above the dock and within the screen on desktop. -->
+<!-- v1821: Voyages — level and ship look as icon buttons; the level icon opens XP progress and the bonuses of every level; fleet block takes half the width on desktop. -->
+<!-- v1820: home widgets — new look; they can be moved up beside the top bar buttons (only the buttons and the profile block are off-limits, not the whole strip). -->
+<!-- v1819: when the browser storage is full, the two large article copies are stored compressed (about 5x smaller) instead of failing with cloud-local-storage-full. -->
+<!-- v1818: Bases — tidy overview cards, label pills on the mobile bases scene, «Мои базы» with one income card, compact materials, collapsed level guide, sticky photo on desktop. -->
 <!-- v1817: Voyages visuals — quiet fleet rows with progress lines, compact sailing card, two columns on wide screens, one card style, odds bars, 64px mobile rows. -->
 <!-- v1816: Voyages — less text: one-line empty sea encounters, shorter encounter card, reference sections grouped into one list, denser mobile rows. -->
 <!-- v1815: Harbor cleanup — no own-ship repeat in «Друзья», one materials store, collapsed pet skins, no duplicate wallet/heading on desktop. -->
@@ -304,14 +312,35 @@ window.__wkLazy=function(id,fn){
     }
     // v1209: cache verification must use the same representation as the storage hook.
     window.__wkSlimArticleCache1209 = slim;
+    /* v1819: если браузер говорит «места нет», большие копии статей пишутся сжатыми (LZ-String, в ~5 раз меньше)
+       и прозрачно распаковываются при чтении. Пока место есть, всё хранится как раньше — без лишней работы.
+       LZ-String 1.5.0 (c) 2013 pieroxy, MIT License, https://github.com/pieroxy/lz-string */
+    var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();
+    var LZ1819 = LZString, MARK1819 = '\u0001LZ16:', memo1819 = {}, origGet1819 = Storage.prototype.getItem;
+    function quota1819(e) { return !!e && /quota|exceed/i.test(String(e.name) + ' ' + String(e.message) + ' ' + String(e.code)); }
+    Storage.prototype.getItem = function (k) {
+      var v = origGet1819.call(this, k);
+      if (typeof v !== 'string' || v.charCodeAt(0) !== 1 || this !== window.localStorage || !KEYS[k] || v.lastIndexOf(MARK1819, 0) !== 0) return v;
+      var m = memo1819[k]; if (m && m.raw === v) return m.val;
+      var d = null; try { d = LZ1819.decompressFromUTF16(v.slice(MARK1819.length)); } catch (e) {}
+      if (typeof d !== 'string' || !d) return null;
+      memo1819[k] = { raw: v, val: d }; return d;
+    };
     Storage.prototype.setItem = function (k, v) {
       var big = this === window.localStorage && KEYS[k];
       if (big) v = slim(v);
       try { return orig.call(this, k, v); }
       catch (e) {
-        // Совсем не хватило места: облачная копия восстанавливается из облака — освобождаем её и пробуем ещё раз.
-        if (big && k !== 'wkCloudContentV1' && e && /quota/i.test(String(e.name) + String(e.message)) && this.getItem('wkCloudContentV1')) {
-          try { this.removeItem('wkCloudContentV1'); return orig.call(this, k, v); } catch (e2) {}
+        if (big && quota1819(e)) {
+          var c = null; try { c = MARK1819 + LZ1819.compressToUTF16(String(v)); } catch (ec) {}
+          if (c) {
+            try { orig.call(this, k, c); memo1819[k] = { raw: c, val: String(v) }; return; } catch (e1) {}
+            try { this.removeItem('wkSharedAvatarsV1'); orig.call(this, k, c); memo1819[k] = { raw: c, val: String(v) }; return; } catch (e2) {}
+          }
+          // Совсем не хватило места: облачная копия восстанавливается из облака — освобождаем её и пробуем ещё раз.
+          if (k !== 'wkCloudContentV1' && origGet1819.call(this, 'wkCloudContentV1') !== null) {
+            try { this.removeItem('wkCloudContentV1'); orig.call(this, k, c || v); if (c) memo1819[k] = { raw: c, val: String(v) }; return; } catch (e3) {}
+          }
         }
         throw e;
       }
@@ -30088,7 +30117,7 @@ document.addEventListener('change',function(e) {
     { k: 'parrot:green', sp: 'parrot', n: 'Зелёный попугай', r: 'c', P: { a: '#3fb25a', b: '#f1c40f', c: '#e23b3b', o: '#14511f' } },
     { k: 'parrot:blue', sp: 'parrot', n: 'Синий ара', r: 'r', P: { a: '#2e86de', b: '#f1c40f', c: '#1a4a7a', o: '#0f2f55' } },
     { k: 'parrot:rainbow', sp: 'parrot', n: 'Радужный попугай', r: 'e', P: { a: '#ff5a5a', b: '#4db8ff', c: '#ffd84d', o: '#7a2a6a', g: '#ffb6f0' } },
-    { k: 'parrot:dove', sp: 'parrot', n: 'Белый голубь', r: 'e', P: { a: '#ffffff', b: '#ece9ef', c: '#e82d3c', o: '#676575' } },
+    { k: 'parrot:dove', sp: 'parrot', n: 'Белый голубь', r: 'e', v1774: 52, P: { a: '#ffffff', b: '#ece9ef', c: '#e82d3c', o: '#676575' } },
     { k: 'monkey:brown', sp: 'monkey', n: 'Бурая обезьяна', r: 'c', P: { a: '#8a5a32', c: '#e0b48a', o: '#3b2516', e: '#111' } },
     { k: 'monkey:golden', sp: 'monkey', n: 'Золотистая обезьяна', r: 'c', P: { a: '#d9a24a', c: '#f5deb0', o: '#7a5214', e: '#111' } },
     { k: 'monkey:black', sp: 'monkey', n: 'Чёрная обезьяна', r: 'r', P: { a: '#2a2a30', c: '#c9a07a', o: '#0d0d10', e: '#fff' } },
@@ -30102,7 +30131,7 @@ document.addEventListener('change',function(e) {
     { k: 'fox:red', sp: 'fox', n: 'Рыжая лиса', r: 'c', P: { a: '#e8742a', c: '#fff4e6', o: '#6b2e0a', e: '#111', l: '#3a2418' } },
     { k: 'fox:gray', sp: 'fox', n: 'Серая лиса', r: 'c', P: { a: '#8d96a3', c: '#f2f5f8', o: '#3a414c', e: '#111', l: '#2a2f38' } },
     { k: 'fox:arctic', sp: 'fox', n: 'Белая лиса', r: 'r', P: { a: '#f4f8fb', c: '#ffffff', o: '#8a9aa8', e: '#1a2a3a', l: '#aab8c4' } },
-    { k: 'fox:black', sp: 'fox', n: 'Чёрная лиса', r: 'r', P: { a: '#2c2c36', c: '#b4bccb', o: '#0b0b10', e: '#14141a', l: '#0b0b10' } },
+    { k: 'fox:black', sp: 'fox', n: 'Чёрная лиса', r: 'r', v1774: 20, P: { a: '#2c2c36', c: '#b4bccb', o: '#0b0b10', e: '#14141a', l: '#0b0b10' } },
     { k: 'fox:azure', sp: 'fox', n: 'Лазурная лиса', r: 'e', P: { a: '#5aa8ff', c: '#e6f3ff', o: '#1a4a8a', e: '#fff', l: '#2a5aa8', g: '#8ad0ff' } },
     { k: 'whale:blue', sp: 'whale', n: 'Обычный кит', r: 'c', P: { a: '#28647b', c: '#e4effa', o: '#162c40', e: '#111' } },
     { k: 'whale:scar', sp: 'whale', n: 'Шрамованный кит', r: 'c', P: { a: '#596b84', c: '#e4effa', o: '#162c40', e: '#111' } },
@@ -35824,7 +35853,12 @@ document.addEventListener('change',function(e) {
     if (/^shipb(ld|col|dec|nm|vis|sel|sp|dsel|drs|dz|main|pal|psel|wx|ph|tw|tv|tab|ev|hire|fire|pk|fest)$/.test(a)) { if (ev) sv(st); shpBaseClick(a, b, st, sh, v, sv, ba, pane, repaint); return; }
     if (a === 'shipdueltac1181') { var k=b.getAttribute('data-k'); if(Object.prototype.hasOwnProperty.call(SHP_TACT1181,k))SHP_DTAC1181=k; if(ev)sv(st); repaint(); return; }
     if (a === 'shipduelsel') { SHP_DUELT = +b.getAttribute('data-t'); repaint(); return; }
-    if (a === 'shipduel') { if (ev) sv(st); shpDuelGo(b.getAttribute('data-l'), st, sh, v, sv, ba, pane, repaint); return; }
+    if (a === 'shipduel') { if (ev) sv(st); du26Challenge(b.getAttribute('data-l'), st, sh, v, ba, pane, repaint); return; }
+    if (a === 'shipdu26acc') { if (ev) sv(st); du26Accept(b.getAttribute('data-id'), b.getAttribute('data-k'), st, sh, v, repaint); return; }
+    if (a === 'shipdu26dec') { du26Set(b.getAttribute('data-id'), 'declined', repaint); return; }
+    if (a === 'shipdu26cancel') { du26Set(b.getAttribute('data-id'), 'cancelled', repaint); return; }
+    if (a === 'shipdu26stake') { var sk=b.getAttribute('data-v'); DU26.stake = sk === 'c' ? 'c' : du26Num(sk,0,DU26_MAXSTAKE); repaint(); return; }
+    if (a === 'shipdu26view') { du26View(+b.getAttribute('data-i') || 0); return; }
     if (a === 'shipgxbuy') {
       var gi = shpGx(sh);
       if (v.lv < 5 || gi >= 2 || shpBasesBuilt(sh) < [2, 4][gi] || shpGxJob1397(sh)) { txToast('Этот галеон пока недоступен или уже строится'); return; }
@@ -38221,6 +38255,13 @@ function shpPirateFmtDelta1742(n){return (n>0?'+':n<0?'−':'')+Math.round(Math.
     var q=shpLevelInfo1453(sh,t),vy=sh.voy&&sh.voy[t],frozen=vy&&!vy.bh&&!vy.tb&&(shpVoyLevel1453(vy)!==q.level||(q.level===10&&vy.perks1750!==1));
     return '<span class="wk-xp1452 wk-level1453" title="Бонусы рейсов фиксируются при отплытии; ремонт и охота используют текущий уровень при начале"><span class="wk-level-head1453">'+shpLevelArt1454(q.level)+'<strong>Ур. '+q.level+'</strong><b>'+q.xp.toLocaleString('ru-RU')+' XP</b></span><span class="wk-level-track1453" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+q.progress+'"><i style="width:'+q.progress+'%"></i></span><small>'+(q.level===10?'Максимальный уровень':'До ур. '+(q.level+1)+': '+q.remaining.toLocaleString('ru-RU')+' XP')+'</small><small>Выручка +'+q.income+'% · урон −'+q.defense+'%'+(frozen?' · текущий рейс: прежние бонусы':'')+'</small>'+(q.level===10?'<small class="wk-max-perks1750">'+shpMaxText1750()+'</small>':'')+'</span>';
   }
+  /* v1821: значок уровня корабля с карточкой: опыт до следующего уровня и бонусы каждого уровня (данные — из SHP_LEVEL_XP1757 и shpLevelPerks1750). */
+  function shpLvlPerkText1821(lv){var p=shpLevelPerks1750(lv);return lv===1?'Базовые параметры':lv===10?'Доход рейса +20% · урон кораблю −30% · '+shpMaxText1750():'Доход рейса +'+p.income+'% · урон кораблю −'+p.defense+'%';}
+  function shpLvlPop1821(sh,t,name){
+    var q=shpLevelInfo1453(sh,t),f=function(x){return Number(x).toLocaleString('ru-RU');};
+    var list=SHP_LEVEL_XP1757.map(function(xp,i){var lv=i+1;return '<li class="'+(lv<q.level?'is-done':lv===q.level?'is-cur':'')+'"><b>Ур. '+lv+'</b><small>'+f(xp)+' XP</small><span>'+shpLvlPerkText1821(lv)+'</span></li>';}).join('');
+    return '<details class="wk-vq-lvlpop1821"><summary class="wk-vq-lvlbtn1821" title="Уровень '+q.level+': опыт и бонусы" aria-label="Уровень корабля '+q.level+'. Показать опыт и бонусы уровней">'+shpLevelArt1454(q.level)+'<b>'+q.level+'</b></summary><div class="wk-vq-lvlcard1821" role="group" aria-label="Уровень корабля '+esc(name||'')+'"><header>'+shpLevelArt1454(q.level)+'<div><strong>'+esc(name||'')+' · уровень '+q.level+'</strong><small>'+f(q.xp)+' XP</small></div></header><span class="wk-level-track1453" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+q.progress+'"><i style="width:'+q.progress+'%"></i></span><p>'+(q.level===10?'Максимальный уровень достигнут.':'До уровня '+(q.level+1)+' осталось <b>'+f(q.remaining)+' XP</b>.')+'</p><p class="wk-vq-lvlnow1821">Сейчас: '+shpLvlPerkText1821(q.level).replace(/^Б/,'б').replace(/^Д/,'д')+'.</p><h5>Что дают уровни</h5><ol>'+list+'</ol><small class="wk-vq-lvlnote1821">Опыт даётся за рейсы, охоту и бои. Бонусы рейса фиксируются при отплытии.</small></div></details>';
+  }
   function shpXpVoyCompact1465(sh,t){
     return shpXpHTML1452(sh,t).replace('wk-level1453"','wk-level1453 wk-level-voy1465"');
   }
@@ -38515,12 +38556,23 @@ function shpPiratePanel1448(sh,t,vy,now){
     var u = k && k.u ? String(k.u) : '', x = k && k.x != null && k.x !== '' ? +k.x : 50, y = k && k.y != null && k.y !== '' ? +k.y : 30;
     return '<span class="wk-shp-pt-ph" style="width:' + sz + 'px;height:' + sz + 'px' + (u ? ';background-image:url(&quot;' + esc(u).replace(/&quot;/g, '') + '&quot;);background-position:' + (isFinite(x) ? x : 50) + '% ' + (isFinite(y) ? y : 30) + '%' : '') + '">' + (u ? '' : esc(cName(k).charAt(0))) + '</span>';
   }
+  /* v1824: облик выбирается в карточке питомца; покупка и смена — прежние команды shipcrewskin1765. */
+  function shpPetSkinPick1824(st,sh,p){
+    var sp=shpPetSkinFamily1768(p.sp),list=shpPetSkinList1766(sp);if(!list.length)return '';
+    var active=shpPetSkinId1765(sh,p.k),bel=+st.belli||0,have=list.filter(function(q){return shpPetSkinOwn1765(sh,q[0]);}).length;
+    var plural={cat:'котов',rat:'крыс',parrot:'попугаев',monkey:'обезьян',fox:'лис',whale:'китов'}[sp]||'питомцев';
+    var rows=[['','Стандартный']].concat(list).map(function(q){
+      var id=q[0],own=!id||shpPetSkinOwn1765(sh,id),on=active===id,can=own||bel>=SHP_PETSKINPRICE1765;
+      return '<button type="button" class="wk-pet-skin1824'+(on?' on':'')+(own?'':' is-locked1824')+'" data-tx="shipcrewskin1765" data-k="'+p.k+'" data-v="'+id+'" aria-pressed="'+on+'"'+(on||!can?' disabled':'')+'>'+shpPetMini(shpPetSkinApply1765(p,id))+'<b>'+esc(q[1])+'</b><small>'+(on?'Надет':own?'Надеть':fmtB(SHP_PETSKINPRICE1765))+'</small></button>';
+    }).join('');
+    return '<details class="wk-pet-skins1824"'+(window.__wkPetSkinOpen1824?' open':'')+'><summary>Сменить облик <small>'+have+' из '+list.length+'</small></summary><div class="wk-pet-skinpanel1824" role="group" aria-label="Облики питомца"><p>Купленный облик открывается навсегда для всех твоих '+plural+'. Смена бесплатна, редкость, бонус и имя не меняются. Новый облик — '+fmtB(SHP_PETSKINPRICE1765)+'.</p><div class="wk-pet-skingrid1824">'+rows+'</div></div></details>';
+  }
   /* ----- вкладка «Экипаж» ----- */
   function shpPetHTML(sh,st) {
     var v0 = shpView(sh), t0 = shpSel(sh, v0).t, pm = shpPetMap(sh), cur = shpPetOf(sh, t0), cp = cur && shpPetGet(cur), have = shpPetHave(sh).length;
     function shN(t) { return '«' + esc(shpC(sh, t).name || shpTT(t).n) + '»'; }
     var head = '<h3 class="wk-dk-h">Питомец <small class="wk-shp-achc">' + have + ' из ' + SHP_PETS.length + '</small></h3><p class="wk-sh-hint">Базовый шанс найти питомца в плаваниях: ' + SHP_ROUTES.filter(function (r) { return !r.dr; }).map(function (r) { return r.n.toLowerCase() + ' — ' + Math.round(SHP_PETCH[r.id] * 100) + '%'; }).join(', ') + '. До первой находки вида шанс удвоен в пределах общего лимита 100%. Снежная макака по-прежнему открывается в Вано. У каждого вида свой бонус, а у редких расцветок он сильнее. Повторов не бывает: каждая расцветка находится один раз. Первый обычный питомец каждого вида также доступен за 100 000 белли, его бонус на 5 процентных пунктов ниже второго. У каждого корабля флота свой питомец, а один питомец живёт на одном корабле. Выбери корабль в строке «Флот» сверху, затем питомца: бонус берётся при отплытии именно этого корабля. Питомцу можно дать имя.</p>';
-    var now = t0 == null ? '<p class="wk-sh-hint">Питомцы поселятся на корабле, когда он будет построен.</p>' : (cp ? '<div class="wk-shp-petnow">' + shpPetMini(shpPetSkinVisual1765(sh,cp)) + '<div><b>' + esc(shpPetNm(sh, cur) || cp.n) + '</b><small>' + (shpPetNm(sh, cur) ? cp.n + ' · ' : '') + 'корабль ' + shN(t0) + ' · ' + SHP_PETSP[cp.sp].t(shpPetV(cp)) + '</small></div><button type="button" class="wk-tx-btn pri" data-tx="shippetmove">Переставить на корабле</button><button type="button" class="wk-tx-btn" data-tx="shipcrewpet" data-k="' + cp.k + '">Отпустить</button></div><p class="wk-shp-nmf"><input id="wkPetNameIn" type="text" maxlength="16" value="' + esc(shpPetNm(sh, cur)) + '" placeholder="Имя питомца" aria-label="Имя питомца" autocomplete="off"><button type="button" class="wk-tx-btn pri" data-tx="shipcrewpname" data-k="' + cur + '">Назвать</button></p>' : '<p class="wk-sh-hint">На корабле ' + shN(t0) + ' пока нет питомца: выбери из найденных ниже.</p>');
+    var now = t0 == null ? '<p class="wk-sh-hint">Питомцы поселятся на корабле, когда он будет построен.</p>' : (cp ? '<div class="wk-shp-petnow wk-petnow1824">' + shpPetMini(shpPetSkinVisual1765(sh,cp)) + '<div class="wk-petnow-txt1824"><b>' + esc(shpPetNm(sh, cur) || cp.n) + '</b><small>' + (shpPetNm(sh, cur) ? esc(cp.n) + ' · ' : '') + 'корабль ' + shN(t0) + ' <em class="wk-shp-set lt-' + cp.r + '">' + SHP_PETR[cp.r].n + '</em></small><span class="wk-petnow-fx1824">' + SHP_PETSP[cp.sp].t(shpPetV(cp)) + '</span><p class="wk-shp-nmf"><input id="wkPetNameIn" type="text" maxlength="16" value="' + esc(shpPetNm(sh, cur)) + '" placeholder="Имя питомца" aria-label="Имя питомца" autocomplete="off"><button type="button" class="wk-tx-btn" data-tx="shipcrewpname" data-k="' + cur + '">Назвать</button></p></div><div class="wk-petnow-act1824">' + shpPetSkinPick1824(st,sh,cp) + '<button type="button" class="wk-tx-btn" data-tx="shippetmove">Переставить на корабле</button><button type="button" class="wk-tx-btn" data-tx="shipcrewpet" data-k="' + cp.k + '">Отпустить</button></div></div>' : '<p class="wk-sh-hint">На корабле ' + shN(t0) + ' пока нет питомца: выбери из найденных ниже.</p>');
     var fl = '', nf = shpFleetN(sh, v0);
     if (nf > 0) { for (var ft = 0; ft < nf; ft++) { var fk = shpPetOf(sh, ft), fp = fk && shpPetGet(fk); fl += '<tr' + (ft === t0 ? ' class="on"' : '') + '><td>' + shN(ft) + '</td><td>' + (fp ? esc(shpPetNm(sh, fk) || fp.n) + (shpPetNm(sh, fk) ? ' <small>(' + fp.n + ')</small>' : '') : '—') + '</td><td>' + (fp ? SHP_PETSP[fp.sp].t(shpPetV(fp)) : '') + '</td></tr>'; } now += '<table class="wk-shp-petfl"><thead><tr><th>Корабль</th><th>Питомец</th><th>Бонус</th></tr></thead><tbody>' + fl + '</tbody></table>'; }
     var rows = Object.keys(SHP_PETSP).filter(function(sp){return sp!=='snow';}).map(function (sp) {
@@ -38533,7 +38585,7 @@ function shpPiratePanel1448(sh,t,vy,now){
         return '<button type="button" class="wk-shp-it' + (on ? ' on' : '') + '" data-tx="shipcrewpet" data-k="' + p.k + '" aria-pressed="' + on + '">' + shpPetMini(shpPetSkinVisual1765(sh,p)) + '<b>' + esc(shpPetNm(sh, p.k) || p.n) + '</b><small>' + (on ? 'на этом корабле · ' : elsewhere ? 'на корабле ' + shN(pm[p.k]) + ' · ' : '') + petSpecies.t(v) + '</small>' + tag + '</button>';
       }).join('') + '</div></div>';
     }).join('');
-    return head + now + '<div class="wk-shp-pgrid">' + rows + '</div>' + shpPetSkinsHTML1765(st,sh,cur) + '<p class="wk-sh-hint wk-shp-pcr">Рисунки питомцев: лиса, снежная макака и бонсай — maxicons, Japan Flat Vectors на SVG Repo (CC BY); крыса, попугай, обезьяна и кот — Noto Emoji, Google (Apache 2.0).</p>';
+    return head + now + '<div class="wk-shp-pgrid">' + rows + '</div>' + '<p class="wk-sh-hint wk-shp-pcr">Рисунки питомцев: лиса, снежная макака и бонсай — maxicons, Japan Flat Vectors на SVG Repo (CC BY); крыса, попугай, обезьяна и кот — Noto Emoji, Google (Apache 2.0).</p>';
   }
   function shpCrewHTML(st, sh, v) {
     var C = allCards(), bel = st.belli || 0, ct = shpSel(sh, v).t, crew = shpCrewOf(sh, ct), used = {}, usedK = {};
@@ -40144,6 +40196,21 @@ function shpEncHTML(st, sh) {
   }
   /* v1461: shared learning board. Read-only tasks over existing game state; no quest payouts or save migration. */
   var SHP_GUIDE1461 = null;
+  /* v1827: показатели доски заданий вне Гавани — только чтение уже сохранённого прогресса. */
+  function shpGuideSite1827(st,sh,v){
+    var J=function(k,d){try{var x=JSON.parse(localStorage.getItem(k)||'null');return x==null?d:x;}catch(e){return d;}},n=function(x){x=+x;return Number.isFinite(x)&&x>0?x:0;},keys=function(o){return o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o):[];};
+    var viewed=J('onePieceWikiViewedV1',[]),fav=J('onePieceWikiFavorites',[]),sp=J('onePieceWikiSpoilerProgressV1',{})||{},qz=J('onePieceWikiQuizV1',{})||{},av=J('onePieceWikiAvatarV1',null);
+    viewed=Array.isArray(viewed)?viewed:[];fav=Array.isArray(fav)?fav:[];
+    var types={};viewed.forEach(function(k){var t=String(k).split(':')[0];if(t)types[t]=1;});
+    var c=0,w=0;keys(qz.days).forEach(function(d){var x=qz.days[d]||{};c+=n(x.c);w+=n(x.w);});
+    var pr=st.prof&&st.prof.pr||{},ach=keys(st.ach),sagas=ach.filter(function(k){return k.indexOf('saga-complete:')===0;}).length;
+    var show=Array.isArray(st.show)?st.show.length:0,cap=n(st.showCap),page=(Array.isArray(st.pages)?st.pages:[]).reduce(function(s,p){return s+(p&&Array.isArray(p.k)?p.k.length:0);},0);
+    var D=sh&&sh.d26&&typeof sh.d26==='object'?sh.d26:{},pets=keys(sh&&sh.pets),skins=pets.filter(function(k){return !!(sh.pets[k]&&sh.pets[k].skin1765);}).length;
+    return {views:viewed.length,types:Object.keys(types).length,fav:fav.length,spoil:(n(sp.chapter)||n(sp.episode)||n(pr.c)||n(pr.e))?1:0,daily:n(st.daily&&st.daily.n),got:keys(st.got).length,avatar:av&&(av.u||typeof av==='string')?1:0,
+      answers:c+w,correct:c,exams:keys(st.exam).filter(function(k){return st.exam[k]&&typeof st.exam[k]==='object';}).length,sagas:sagas,show:show,showFull:cap&&show>=cap?1:0,page:page,
+      bought:n(st.bought),crafted:n(st.crafted),sold:n(st.sold)?1:0,back:st.back?1:0,title:st.ttl&&st.ttl.id?1:0,trades:keys(st.tr).length,profMedals:st.prof&&Array.isArray(st.prof.ach)?st.prof.ach.length:0,ach:ach.length,
+      duels:n(D.w)+n(D.l),duelWins:n(D.w),pets:pets.length,petSkins:skins};
+  }
   function shpGuideModel1461(st,sh,v){
     var cnt=function(k){return shpBaseAchCount1412(sh,k);},m=shpAchMetrics1459(sh,v),bm=shpBaseAchMetrics1412(sh),owned=st.owned||{},bases=sh.base||{},fleet=Math.min(7,Math.max(0,shpFleetN(sh,v))),built=SHP_BASEORD.filter(function(id){return shpBaseLv(sh,id)>0;}),open=SHP_BASEORD.filter(function(id){return shpBaseOpen(sh,id);}),crewN=0,staffN=0,scouts=[],research=[],prod=[],staffBases=[];
     for(var i=0;i<fleet;i++){var cr=sh.cw&&sh.cw[i]||{};Object.values(cr).forEach(function(x){if(x&&x.k&&owned[x.k]>0)crewN++;});}
@@ -40195,33 +40262,92 @@ function shpEncHTML(st, sh) {
     var g=group('auto','Автоплавания','voyages',shpAuOn(sh),'Доведи Литл Гарден до 5 уровня.');
     step(g,'autoVoy','Заверши автоплавание','В «Плавания» выбери свободный малый корабль и маршрут, затем нажми «Отправить на автоплавание по выбранному маршруту».',cnt('auv'),1,'voy','','','.wk-au-c',0);
     step(g,'autoLoot','Забери добычу автотрюма','В «Плавания» раскрой «Автоматика и автотрюм», нажми «Забрать награду».',cnt('autoc'),1,'voy','','','[data-fk="vqauto"], .wk-au',0);
+    /* v1827: цепочки по разделам сайта вне Гавани и недостающие шаги флота и экипажа. */
+    var X=shpGuideSite1827(st,sh,v);
+    var gf=groups.find(function(x){return x.id==='fleet';}),gc=groups.find(function(x){return x.id==='crew';}),tmp;
+    if(gf){tmp={steps:[]};step(tmp,'insure','Застрахуй рейс','В «Плаваниях» выбери маршрут с риском, включи страховку под выбранным островом и отправь корабль. Страховка уменьшает потери, если рейс пойдёт плохо.',shpCntV(sh,'ins'),1,'voy','','','.wk-vq-list1351',0,fleet>0,'Сначала построй лодку.');gf.steps.splice(2,0,tmp.steps[0]);
+      tmp={steps:[]};step(tmp,'brig','Построй бриг','На вкладке «Флот» дострой корабли до брига — третьего уровня флота. С брига открываются дуэли с другими игроками.',Math.min(v.lv,3),3,'build','','','.wk-shp-sp',0,fleet>0,'Сначала построй лодку.');gf.steps.splice(gf.steps.length-1,0,tmp.steps[0]);}
+    if(gc){tmp={steps:[]};step(tmp,'pet','Заведи питомца','В «Экипаже» купи одного из стартовых питомцев и посели его на корабль. Каждый питомец даёт свой бонус.',X.pets,1,'crew','','','.wk-shp-petnow, .wk-shp-pet',crewShip,fleet>0,'Сначала построй лодку.');gc.steps.push(tmp.steps[0]);
+      tmp={steps:[]};step(tmp,'petSkin','Смени облик питомца','В карточке питомца нажми «Сменить облик» и выбери новый вариант. Облик меняет только внешний вид.',X.petSkins,1,'crew','','','.wk-petnow1824',crewShip,X.pets>0,'Сначала заведи питомца.');gc.steps.push(tmp.steps[0]);}
+    function site(g,id,t,d,cur,max,view,extra,ready,why){g.steps.push({id:id,title:t,description:d,current:Math.min(max,Math.max(0,Number(cur)||0)),total:max,tab:'site',view:view,extra:extra||null,detail:'',island:'',target:'',ship:0,ready:ready!==false,why:why||''});}
+    var hb=function(g,id,t,d,cur,max,tab,target,ready,why){step(g,id,t,d,cur,max,tab,'','',target,0,ready,why);};
+    g=group('start','Первые шаги','home',true,'');
+    site(g,'s_read','Открой первую статью','В разделе «Статьи» выбери любого персонажа, дьявольский плод или полезную статью и открой её.',X.views,1,'articles');
+    site(g,'s_spoil','Укажи, докуда ты дошёл','В «Прогрессе» впиши последнюю прочитанную главу манги или последний просмотренный эпизод аниме. От этого зависит, какие спойлеры сайт скрывает.',X.spoil,1,'progress');
+    site(g,'s_daily','Забери ежедневную награду','На главном экране нажми «Ежедневная награда». Награды за вход копятся, пропущенные дни прогресс не обнуляют.',X.daily,1,'home');
+    site(g,'s_pack','Открой первый набор карт','В «Наборе карт» открой бесплатный набор: в нём семь карточек персонажей, плодов и статей. Новый бесплатный набор появляется раз в час.',X.got,1,'pack');
+    site(g,'s_avatar','Поставь фото профиля','Открой профиль и выбери фото. Его увидят другие участники в рейтингах, обменах и дуэлях.',X.avatar,1,'profile');
+    hb(g,'s_ship','Построй первый корабль','Перейди в Гавань, на вкладку «Флот», выбери детали лодки и запусти строительство.',fleet,1,'build','.wk-shp-sp');
+    g=group('read','Читатель','articles',true,'');
+    site(g,'r_10','Прочитай 10 статей','Открывай статьи о персонажах, плодах, арках и наградах. Статья засчитывается при открытии.',X.views,10,'articles');
+    site(g,'r_types','Загляни в четыре раздела','Прочитай хотя бы по одной статье в четырёх разных разделах: персонажи, сюжет, плоды, награды, полезные статьи.',X.types,4,'articles');
+    site(g,'r_fav','Добавь 5 статей в избранное','В открытой статье нажми звёздочку. Избранное собрано в профиле, к нему удобно возвращаться.',X.fav,5,'articles');
+    site(g,'r_50','Прочитай 50 статей','Продолжай читать: за прочитанные статьи открываются достижения и титулы.',X.views,50,'articles');
+    site(g,'r_250','Прочитай 250 статей','Большая цель для знатока мира One Piece.',X.views,250,'articles');
+    g=group('quiz','Викторины и экзамены','polls',true,'');
+    site(g,'q_10','Ответь на 10 вопросов','В «Опросах» начни викторину и ответь на вопросы по статьям сайта. За верные ответы начисляются белли.',X.answers,10,'polls');
+    site(g,'q_50','Дай 50 верных ответов','Играй в викторины в разных категориях. Статистика ответов собрана на вкладке «Статистика».',X.correct,50,'polls');
+    site(g,'q_exam','Сдай первый экзамен по арке','В «Опросах» открой «Экзамены», выбери уже пройденную арку и ответь на вопросы. За сданный экзамен дают белли и наборы карт.',X.exams,1,'polls',{panel:'exam'});
+    site(g,'q_exam5','Сдай экзамены по пяти аркам','Сдавай экзамены по мере продвижения по сюжету: каждая арка сдаётся отдельно.',X.exams,5,'polls',{panel:'exam'});
+    g=group('story','Путь по сюжету','progress',true,'');
+    site(g,'p_saga1','Заверши первую сагу','Отмечай прогресс в «Прогрессе»: когда глава или эпизод дойдёт до конца саги, засчитается медаль.',X.sagas,1,'progress');
+    site(g,'p_saga3','Заверши три саги','Шкала в «Прогрессе» показывает, сколько осталось до конца текущей саги.',X.sagas,3,'progress');
+    site(g,'p_saga6','Заверши шесть саг','Половина пути к Финальной саге.',X.sagas,6,'progress');
+    g=group('deck','Коллекционер','deck',true,'');
+    site(g,'d_25','Собери 25 карточек','Открывай наборы карт. Новые карточки выпадают чаще, чем повторки.',X.got,25,'pack');
+    site(g,'d_show','Выставь карточку на витрину','В «Колоде» открой витрину и выбери карточки, которые увидят другие участники.',X.show,1,'deck');
+    site(g,'d_page','Собери свою подборку','В «Колоде» создай подборку и добавь в неё хотя бы одну карточку.',X.page,1,'deck');
+    site(g,'d_100','Собери 100 карточек','Чем больше карточек, тем больше достижений коллекции и титулов.',X.got,100,'deck');
+    site(g,'d_showFull','Заполни витрину целиком','Выставь на витрину столько карточек, сколько в ней мест. Дополнительные места продаются в магазине оформления.',X.showFull,1,'deck');
+    site(g,'d_300','Собери 300 карточек','Большая коллекция: проверяй альбом по аркам, чтобы видеть пробелы.',X.got,300,'deck');
+    g=group('trade','Торговля и переработка','deck',X.got>0,'Сначала открой первый набор карт.');
+    site(g,'t_buy','Купи набор у торговца','В «Наборе карт» купи набор за белли. В день у торговца пять наборов.',X.bought,1,'pack');
+    site(g,'t_craft','Переработай повторки','В «Колоде» открой переработку: из повторок одной редкости получается карточка редкостью выше. Шанс указан на кнопке, после неудачи он растёт.',X.crafted,1,'deck');
+    site(g,'t_sell','Продай лишние карточки','Продай повторки в «Колоде» или выставь карточку на рынок участников и получи белли.',X.sold,1,'deck');
+    site(g,'t_style','Смени рубашку колоды','В «Колоде» выбери рубашку карточек. Новые рубашки покупаются за белли.',X.back,1,'deck');
+    site(g,'t_title','Выбери титул','Титулы открываются за достижения. Выбери титул в «Колоде»: он виден рядом с именем.',X.title,1,'deck');
+    g=group('social','Команда и дуэли','friends',true,'');
+    site(g,'c_trade','Предложи обмен','В «Друзьях» найди карточку у другого участника и нажми «Предложить обмен». Можно и подарить карточку.',X.trades,1,'friends',null,X.got>0,'Сначала открой первый набор карт.');
+    site(g,'c_medal','Выставь медаль в профиле','В профиле выбери медали, которые увидят другие участники.',X.profMedals,1,'profile');
+    site(g,'c_ach5','Получи 5 достижений','Достижения выдаются за чтение, коллекцию, экономику и Гавань. Ближайшие цели видны в «Достижениях».',X.ach,5,'achievements');
+    hb(g,'c_duel','Проведи дуэль','В Гавани на вкладке «Дуэли» выбери тактику и ставку и брось вызов. Бой начнётся, когда соперник примет вызов.',X.duels,1,'duel','.wk-du-g',v.lv>SHP_DUEL_MIN_T,'Для дуэлей нужен бриг.');
+    hb(g,'c_duelWin','Выиграй дуэль','Подбирай тактику против привычек соперника: у каждой тактики есть сильная и слабая сторона.',X.duelWins,1,'duel','.wk-du-g',v.lv>SHP_DUEL_MIN_T,'Для дуэлей нужен бриг.');
+    site(g,'c_ach25','Получи 25 достижений','Медали собраны в «Достижениях» по разделам сайта.',X.ach,25,'achievements');
+    var SEC1827={start:'Начало',read:'Статьи',quiz:'Статьи',story:'Статьи',deck:'Колода',trade:'Колода',fleet:'Гавань',pirates:'Гавань',crew:'Гавань',auto:'Гавань',bases:'Базы',production:'Базы',research:'Базы',staff:'Базы',social:'Сообщество'};
+    groups.forEach(function(x){x.sec=SEC1827[x.id]||'Гавань';});
     return groups.map(function(g){g.steps.forEach(function(s){s.done=s.current>=s.total;});g.done=g.steps.filter(function(s){return s.done;}).length;g.next=g.steps.find(function(s){return !s.done;})||null;return g;});
   }
   function shpGuideButton1461(s,g){return '<button type="button" class="wk-tx-btn pri" data-tx="shipguide1461" data-guide-id1461="'+esc(s.id)+'"'+(g.ready&&s.ready?'':' disabled')+'>Перейти к действию</button>';}
+  function shpGuideCard1827(g){var s=g.next,open=g.ready&&s&&s.ready;return '<article class="wk-guide-card1461'+(!g.ready?' locked':'')+(s?'':' done')+'"><header><b>'+esc(g.title)+'</b><span>'+g.done+' / '+g.steps.length+'</span></header>'+shpBar(g.done,g.steps.length)+(s?'<small class="wk-guide-status1461">'+(open?'СЛЕДУЮЩИЙ ШАГ':'ПОКА ЗАКРЫТО')+'</small><h3>'+esc(s.title)+'</h3><p>'+esc(s.description)+'</p><small>Прогресс: '+s.current+' / '+s.total+'</small>'+(!open?'<p class="wk-guide-lock1461">'+esc(g.ready?s.why:g.why)+'</p>':'')+shpGuideButton1461(s,g):'<h3>Цепочка выполнена</h3><p>Все шаги пройдены. Инструкции остаются в списке шагов.</p>')+'<details><summary>Все шаги ('+g.steps.length+')</summary>'+g.steps.map(function(x){return '<div class="wk-guide-step1461'+(x.done?' ok':'')+'"><b>'+(x.done?'✓ ':'')+esc(x.title)+'</b><small>'+x.current+' / '+x.total+'</small><p>'+esc(x.description)+'</p></div>';}).join('')+'</details></article>';}
   function shpGuideHTML1461(st,sh,v){
-    var gs=shpGuideModel1461(st,sh,v),total=gs.reduce(function(n,g){return n+g.steps.length;},0),done=gs.reduce(function(n,g){return n+g.done;},0);
-    return '<section class="wk-guide1461" aria-label="Общая доска заданий"><div class="wk-guide-head1461"><div><h2>Общая доска заданий</h2><p>Учебные цепочки · выбери следующую цель</p></div><strong>'+done+' / '+total+'</strong></div>'+shpBar(done,total)+'<p class="wk-guide-note1461">Задания выполняются по фактическому прогрессу. Уже достигнутые условия учитываются автоматически. Учебные шаги не выдают дополнительных денежных наград.</p><div class="wk-guide-grid1461">'+gs.map(function(g){var s=g.next,open=g.ready&&s&&s.ready;return '<article class="wk-guide-card1461'+(!g.ready?' locked':'')+'"><header><b>'+esc(g.title)+'</b><span>'+g.done+' / '+g.steps.length+'</span></header>'+shpBar(g.done,g.steps.length)+(s?'<small class="wk-guide-status1461">'+(open?'СЛЕДУЮЩИЙ ШАГ':'ПОКА ЗАКРЫТО')+'</small><h3>'+esc(s.title)+'</h3><p>'+esc(s.description)+'</p><small>Прогресс: '+s.current+' / '+s.total+'</small>'+(!open?'<p class="wk-guide-lock1461">'+esc(g.ready?s.why:g.why)+'</p>':'')+shpGuideButton1461(s,g):'<h3>Цепочка выполнена</h3><p>Все условия этой категории достигнуты. Инструкции доступны для повторного просмотра.</p>')+'<details><summary>Все шаги ('+g.steps.length+')</summary>'+g.steps.map(function(x){return '<div class="wk-guide-step1461"><b>'+(x.done?'✓ ':'')+esc(x.title)+'</b><small>'+x.current+' / '+x.total+'</small><p>'+esc(x.description)+'</p></div>';}).join('')+'</details></article>';}).join('')+'</div><p class="wk-guide-note1461">Сюжетные цели и регулярные задания находятся ниже. Учебные цепочки колоды, статей, опросов и других разделов будут подключены на следующих этапах.</p></section>';
+    /* v1827: доска сгруппирована по разделам сайта; пройденные цепочки свёрнуты. */
+    var gs=shpGuideModel1461(st,sh,v),total=gs.reduce(function(n,g){return n+g.steps.length;},0),done=gs.reduce(function(n,g){return n+g.done;},0),secs=[];
+    gs.forEach(function(g){var s=secs.find(function(x){return x.n===g.sec;});if(!s)secs.push(s={n:g.sec,g:[]});s.g.push(g);});var ORD=['Начало','Статьи','Колода','Гавань','Базы','Сообщество'];secs.sort(function(a,b){return ORD.indexOf(a.n)-ORD.indexOf(b.n);});
+    var body=secs.map(function(S){var act=S.g.filter(function(g){return g.next;}).sort(function(a,b){return (b.ready?1:0)-(a.ready?1:0);}),fin=S.g.filter(function(g){return !g.next;}),sd=S.g.reduce(function(n,g){return n+g.done;},0),st2=S.g.reduce(function(n,g){return n+g.steps.length;},0);
+      return '<section class="wk-guide-sec1827'+(act.length?'':' all')+'"><h3 class="wk-guide-sech1827"><span>'+esc(S.n)+'</span><small>'+sd+' / '+st2+'</small></h3>'+(act.length?'<div class="wk-guide-grid1461">'+act.map(shpGuideCard1827).join('')+'</div>':'<p class="wk-guide-alldone1827">Все цепочки раздела пройдены.</p>')+(fin.length?'<details class="wk-guide-fin1827"><summary>Пройдено: '+fin.map(function(g){return esc(g.title);}).join(', ')+'</summary><div class="wk-guide-grid1461">'+fin.map(shpGuideCard1827).join('')+'</div></details>':'')+'</section>';}).join('');
+    return '<section class="wk-guide1461" aria-label="Общая доска заданий"><div class="wk-guide-head1461"><div><h2>Общая доска заданий</h2><p>Учебные цепочки по всем разделам сайта</p></div><strong>'+done+' / '+total+'</strong></div>'+shpBar(done,total)+'<p class="wk-guide-note1461">Шаги засчитываются по фактическому прогрессу, уже сделанное отмечается само. Кнопка «Перейти к действию» открывает нужный раздел. Учебные шаги не дают отдельных наград.</p>'+body+'</section>';
   }
   function shpGuideStrip1461(){var q=SHP_GUIDE1461;if(SHP_ADM||!q||q.login!==myLogin()||SHP_ST==='quest'||SHP_ST!==q.tab||(q.island&&SHP_VB!==q.island))return '';return '<aside class="wk-guide-return1461"><div><b>Учебное задание: '+esc(q.title)+'</b><p>'+esc(q.description)+'</p></div><button type="button" class="wk-tx-btn" data-tx="shipguideback1461">К доске заданий</button></aside>';}
   function shpGuideGo1461(b,st,sh,v,repaint){
     var id=b.getAttribute('data-guide-id1461'),groups=shpGuideModel1461(st,sh,v),g=groups.find(function(g){return g.next&&g.next.id===id;}),s=g&&g.next;if(!s||!g.ready||!s.ready||SHP_ADM)return;
+    if(s.view){var L=window.__wkLinks1415;SHP_GUIDE1461=null;if(L&&L.open(s.view,'home',s.extra||{})){try{window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}catch(e){}}return;}
     SHP_GUIDE1461=Object.assign({login:myLogin()},s);SHP_ST=s.tab;SHP_SECL[shpSecOf(s.tab)]=s.tab;SHP_VB=s.island||'';SHP_PICK='';SHP_G=null;SHP_FLV=false;SHP_DUO=null;SHP_BPK='';
     if(s.island){SHP_BSEL=s.island;SHP_BTAB=s.detail;}else{SHP_SEL=s.ship;if(s.tab==='voy')SHP_VSEL.n=s.ship;}
     if(s.target==='.wk-pt1451')SHP_FOLDO.piratetrophies1451=1;if(s.id==='autoLoot')SHP_FOLDO.vqauto=1;
-    var l=window.__wkLinks1415,r=l&&l.current();if(r&&l.marine(r.view)){var view=s.island?(s.detail==='staff'?'baseStaff':s.detail==='baseProduction'?'baseProduction':s.detail==='baseExplore'?'baseExplore':'baseManage'):s.tab==='crew'?'crew':s.tab==='build'?'fleet':'voyages';l.open(view,s.island?'bases':'harbor',{panel:s.tab,...(s.island?{island:s.island,detail:s.detail}:{ship:String(s.ship)})});}
+    var l=window.__wkLinks1415,r=l&&l.current();if(r&&l.marine(r.view)){var view=s.island?(s.detail==='staff'?'baseStaff':s.detail==='baseProduction'?'baseProduction':s.detail==='baseExplore'?'baseExplore':'baseManage'):s.tab==='crew'?'crew':s.tab==='duel'?'duel':s.tab==='quest'?'harborTasks':s.tab==='build'?'fleet':'voyages';l.open(view,s.island?'bases':'harbor',{panel:s.tab,...(s.island?{island:s.island,detail:s.detail}:{ship:String(s.ship)})});}
     repaint();var marker=SHP_GUIDE1461;requestAnimationFrame(function(){if(marker!==SHP_GUIDE1461||SHP_ST!==marker.tab||marker.login!==myLogin())return;var root=document.getElementById('wkCabinPaneDeck');if(!root||!root.getClientRects().length)return;var nodes=Array.from(root.querySelectorAll(marker.target||'.wk-shp-sp')),el=nodes.find(function(n){return n.getClientRects().length&&!n.closest('[hidden]');});if(!el){el=root.querySelector('.wk-guide-return1461');}if(!el)return;if(el.tagName==='DETAILS')el.open=true;el.classList.add('wk-guide-target1461');el.scrollIntoView({block:'center',behavior:'auto'});setTimeout(function(){el.classList.remove('wk-guide-target1461');},3500);});
   }
   function shpQuestHTML(st, sh, v) {
-    var S = shpQState(sh, v), h = (SHP_ADM?'':shpGuideHTML1461(st,sh,v))+'<h2 class="wk-dk-h">Сюжетные и регулярные задания</h2><p class="wk-sh-hint wk-shp-intro">Путь к Ван Пис и задания дня и недели.</p>';
+    /* v1825: сначала задания дня и недели, затем «Путь к Ван Пис», общая доска — ниже. */
+    var S = shpQState(sh, v), h = '<div class="wk-qreg1825">' + (v.lv >= 1 ? shpQHTML(sh, sh.dq, false, v) + shpQHTML(sh, sh.wq, true, v) : '<p class="wk-sh-hint">Ежедневные и еженедельные задания появятся после постройки первого корабля.</p>') + '</div><h2 class="wk-dk-h wk-qpath1825">Путь к Ван Пис</h2>';
     h += '<div class="wk-ql"><div class="wk-ql-h"><span>Путь к Ван Пис</span><b>' + S.n + ' из ' + S.all.length + '</b></div>' + shpBar(S.n, S.all.length) + '</div>';
     if (S.cur) {
       var q = S.cur.q;
       h += '<section class="wk-qc"><span class="wk-qk">ТЕКУЩАЯ ЦЕЛЬ</span><h3>' + esc(q.t) + '</h3><p>' + esc(q.d) + '</p>' + shpBar(S.cur.cur, S.cur.max) + '<div class="wk-qm"><span>' + S.cur.cur + ' из ' + S.cur.max + '</span><span class="wk-qrw">Награда: ' + esc(q.rw) + '</span></div><button type="button" class="wk-tx-btn pri" data-tx="shipst" data-t="' + q.go + '">Перейти: ' + (shpCompactVoy1351()&&q.go==='gl'?'Рейсы и боссы':SHP_TABNM[q.go] || '') + '</button>' + (S.next ? '<small class="wk-qn">После этого: ' + esc(S.next.q.t) + '</small>' : '') + '</section>';
     } else h += '<section class="wk-qc done"><span class="wk-qk">ПУТЬ ПРОЙДЕН</span><h3>Ван Пис найден</h3><p>Все главные цели выполнены. Продолжай учебные цепочки, регулярные задания и достижения.</p></section>';
-    if (v.lv >= 1) h += shpQHTML(sh, sh.dq, false, v) + shpQHTML(sh, sh.wq, true, v);
-    else h += '<p class="wk-sh-hint">Ежедневные и еженедельные задания появятся после постройки первого корабля.</p>';
     var dn = S.all.filter(function (x) { return x.done; });
     if (dn.length) h += '<details class="wk-qdn"><summary>Выполненные цели: ' + dn.length + '</summary><ul>' + dn.map(function (x) { return '<li>' + esc(x.q.t) + '</li>'; }).join('') + '</ul></details>';
+    h += SHP_ADM ? '' : shpGuideHTML1461(st, sh, v);
     return h;
   }
   function shpQClick(a, b, st, sh, v, sv, ba, pane, repaint) {
@@ -41107,7 +41233,7 @@ function shpEncHTML(st, sh) {
     return '<article class="wk-bh-lock1479"><b>'+esc(name)+'</b><small class="wk-shp-warn">'+esc(row.why.join(' '))+'</small>'+(details||'')+'</article>';
   }
   function shpBhGroups1479(rows,render,shipLabel){
-    var out=rows.some(function(row){return row.tier===0;})?'':'<p class="wk-sh-hint">Для выбранного корабля сейчас нет доступных боссов. Причины указаны ниже.</p>',tier=-1,sea=-1,arc='',known={};
+    var out=rows.some(function(row){return row.tier===0;})?'':'<p class="wk-sh-hint">Для выбранного корабля сейчас нет доступных боссов.</p>',tier=-1,sea=-1,arc='',known={};
     rows.forEach(function(row){if(row.opened||row.dz)known[row.arc]=true;});
     rows.forEach(function(row){
       if(row.tier!==tier){
@@ -41115,7 +41241,7 @@ function shpEncHTML(st, sh) {
         tier=row.tier;sea=-1;arc='';
         var title=tier===0?'Доступны для выбранного корабля':tier===1?'Доступны другим кораблям':'Пока недоступны';
         var count=rows.filter(function(x){return x.tier===tier;}).length;
-        out+='<section class="wk-bh-group1479'+(tier===2?' is-locked':'')+'"><h4 class="wk-bh-tier1479">'+title+' <small>'+count+'</small></h4>'+(tier===0&&shipLabel?'<small class="wk-bh-selected1479">'+esc(shipLabel)+'</small>':'');
+        out+='<section class="wk-bh-group1479'+(tier===2?' is-locked':tier===1?' is-other1823':'')+'"><h4 class="wk-bh-tier1479">'+title+' <small>'+count+'</small></h4>'+(tier===0&&shipLabel?'<small class="wk-bh-selected1479">'+esc(shipLabel)+'</small>':'');
       }
       if(row.sea!==sea){
         if(sea!==-1)out+='</div></div>';
@@ -41237,7 +41363,7 @@ function shpEncHTML(st, sh) {
       if(g.id==='gl1'&&boss.base==='grand')out.push('Путь к Ван Пис: первая победа откроет остров для базы');
       else if(['base2','base3','base4'].includes(g.id))out.push('Путь к Ван Пис: победа откроет место для новой базы');
     }
-    return out.length?'<span class="wk-vq-hints1351">'+out.map(function(x){return '<small>'+esc(x)+'</small>';}).join('')+'</span>':'';
+    return out.length?'<span class="wk-vq-hints1351 wk-vq-task1823" title="'+esc(out.join('\n'))+'" aria-label="'+esc('Засчитается: '+out.join('; '))+'"><i aria-hidden="true">✓</i>'+(out.length>1?'Засчитается в заданиях: '+out.length:'Засчитается в задании')+'</span>':'';
   }
 
   function shpVoyRouteArt1356(q){
@@ -41279,6 +41405,13 @@ function shpEncHTML(st, sh) {
     if(b.base&&!shpBossDead(sh,b.base))r.push(shpVoyReward1358('Первая победа','Открытие базы','base'));
     return '<div class="wk-vq-rewards1358" aria-label="Награды при победе">'+r.join('')+'</div>';
   }
+  /* v1823: переключатель недоступных, справка по материалам и место для действий у выбранного острова */
+  var SHP_VQACT1823='',SHP_VQACTUSED1823=false;
+  function shpLockTog1823(n){if(!n)return '';var on=!!window.__wkVqLocked1823;return '<button type="button" class="wk-vq-locktog1823" data-vqlock1823="'+n+'" aria-pressed="'+on+'">'+(on?'Скрыть недоступные':'Показать недоступные · '+n)+'</button>';}
+  function shpMatHelp1823(t){
+    var rows=SHP_ROUTES.filter(function(q){return !q.dr;}).map(function(q){var p=shpRouteMatProfile1775(q,t),rare=SHP_RMAT[q.id]&&SHP_MAT[SHP_RMAT[q.id]];return '<li><b>'+esc(q.n)+'</b><span>Гарантированно: '+esc(SHP_MAT[p.main].n)+' · чаще: '+esc(SHP_MAT[p.secondary].n)+(rare?' · уникальный: '+esc(rare.n)+' (85%)':'')+'</span></li>';}).join('');
+    return '<details class="wk-vq-help1823"'+(window.__wkVqHelp1823?' open':'')+'><summary>Справка по материалам</summary><div class="wk-vq-helpcard1823" role="group" aria-label="Справка по материалам"><p>Материалы нужны для постройки и ремонта кораблей и для развития баз. Каждый рейс приносит один материал гарантированно, второй — чаще остальных, прочие — реже. Ежедневные рейсы меняются каждый день, их добыча указана в карточке рейса. Запасы — во вкладке «Флот → Материалы».</p><h4>Обычные материалы по маршрутам</h4><ul>'+rows+'</ul>'+shpRareMatGuide1776(t)+'</div></details>';
+  }
   function shpVoyRouteGroup1357(list,title,cls,t,gl,hp,sh,v,tasks,st,sel){
     if(!list.length)return '';
     return '<div class="wk-vq-routeGroup1357 '+cls+'"><div class="wk-vq-subhead1357">'+esc(title)+'</div>'+list.map(function(q){
@@ -41286,7 +41419,7 @@ function shpEncHTML(st, sh) {
       var body = ok
         ? shpVoyRouteMeta1357(q,t,st)+(hp>=SHP_HPMIN ? shpVoyHints1351(sh,v,q.id,null,tasks) : '')
         : '<small class="wk-vq-routeDesc1357">Нужен корабль побольше: '+esc(SHP_T[q.min].n.toLowerCase())+'</small>'+shpRouteMatMeta1775(q,q.min);
-      return '<button type="button" class="wk-shp-rtb'+(on ? ' on' : '')+(q.dr ? ' is-daily1357':'')+'" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="wk-vq-routeWrap1356">'+shpVoyRouteArtHTML1356(q)+'<span class="wk-vq-routeBody1356"><span class="wk-vq-routeHead1357"><b>' + esc(q.n) + '</b>' + (q.dr ? '<em class="wk-shp-dr">Сегодня</em>' : '') + '</span>' + body + '</span></span></button>';
+      return '<button type="button" class="wk-shp-rtb'+(on ? ' on' : '')+(q.dr ? ' is-daily1357':'')+'" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="wk-vq-routeWrap1356">'+shpVoyRouteArtHTML1356(q)+'<span class="wk-vq-routeBody1356"><span class="wk-vq-routeHead1357"><b>' + esc(q.n) + '</b>' + (q.dr ? '<em class="wk-shp-dr">Сегодня</em>' : '') + '</span>' + body + '</span></span></button>' + (on && ok && SHP_VQACT1823 && !SHP_VQACTUSED1823 ? (SHP_VQACTUSED1823 = true, SHP_VQACT1823) : '');
     }).join('')+'</div>';
   }
   function shpVoyBossChoices1351(st,sh,v,t,tasks){
@@ -41295,9 +41428,9 @@ function shpEncHTML(st, sh) {
       if(row.tier!==0)return shpBhLocked1479(row,(row.opened||row.dz)&&row.zone&&!shpBaseBossGate1563(sh,b.base)?'<details class="wk-shp-fold" data-fk="vqbosslocked:'+esc(b.id)+'"'+(SHP_FOLDO['vqbosslocked:'+b.id]?' open':'')+'><summary>Время и награды</summary>'+shpVoyBossMeta1357(b,hrs)+shpVoyBossRewards1358(b,sh)+'</details>':'');
       var dz=row.dz,why='',can=true,plan=shpBhPlan1182(st,sh,t,b,!!dz);
       var top='<div class="wk-vq-card-top1356">'+shpVoyBossArtHTML1356(b,dz)+'<div class="wk-vq-card-copy1356"><b>'+esc(shpBhNm(b,dz))+'</b>'+shpVoyBossMeta1357(b,hrs)+'</div></div>';
-      return '<article class="wk-vq-boss1351">'+top+shpVoyBossRewards1358(b,sh,!dz)+(can?shpVoyHints1351(sh,v,null,b,tasks)+'<details class="wk-shp-fold" data-fk="vqboss:'+esc(b.id)+'"'+(SHP_FOLDO['vqboss:'+b.id]?' open':'')+'><summary>Угроза и подробности</summary><small>'+esc(dz?SHP_DZD:b.d)+'</small>'+shpBhThreatHTML1182(b,!!dz)+shpBhShipHTML1182(b,plan,SHP_BHINS)+'<small>При поражении добычи нет. '+(b.base&&!shpBossDead(sh,b.base)?'Первая победа открывает базу.':'')+'</small></details><button type="button" class="wk-tx-btn pri" data-tx="shipvbh" data-b="'+esc(b.id)+'" data-t="'+t+'">На охоту · '+Math.round(plan.p*100)+'%'+(SHP_BHINS?' · '+fmtB(shpBhInsFee(b)):'')+'</button>':'<small class="wk-shp-warn">'+esc(why)+'</small>')+'</article>';
+      return '<article class="wk-vq-boss1351">'+top+shpVoyBossRewards1358(b,sh,!dz)+(can?shpVoyHints1351(sh,v,null,b,tasks)+'<details class="wk-shp-fold" data-fk="vqboss:'+esc(b.id)+'"'+(SHP_FOLDO['vqboss:'+b.id]?' open':'')+'><summary>Угроза и подробности</summary><small>'+esc(dz?SHP_DZD:b.d)+'</small>'+shpBhThreatHTML1182(b,!!dz)+shpBhShipHTML1182(b,plan,SHP_BHINS)+'<small>При поражении добычи нет. '+(b.base&&!shpBossDead(sh,b.base)?'Первая победа открывает базу.':'')+'</small></details><div class="wk-vq-act1823 is-boss1823">'+shpBhInsRow(sh)+'<button type="button" class="wk-tx-btn pri" data-tx="shipvbh" data-b="'+esc(b.id)+'" data-t="'+t+'">На охоту · '+Math.round(plan.p*100)+'%'+(SHP_BHINS?' · '+fmtB(shpBhInsFee(b)):'')+'</button></div>':'<small class="wk-shp-warn">'+esc(why)+'</small>')+'</article>';
     },shpC(sh,t).name||shpTT(t).n);
-    return shpBhInsRow(sh)+(cards||'<p class="wk-sh-hint">Пока нет открытых по сюжету боссов.</p>');
+    return (cards||'<p class="wk-sh-hint">Пока нет открытых по сюжету боссов.</p>');
   }
   var SHP_VQPREVIEW_KEY1436 = "wkShipVoyPreview1436";
   function shpVoyPreviewKey1436(){
@@ -41350,7 +41483,7 @@ function shpEncHTML(st, sh) {
       var statusHtml='<span class="wk-vq-time1351" data-state="'+x.state+'"><small>'+labels[x.state]+'</small>'+(timed?'<strong data-shp-end="'+x.end+'">'+shpDur(x.end-now)+'</strong>':harborDue1283(x.state)?'<strong>Готово</strong>':'')+'</span>';
       var detailHtml=x.detail?'<span class="wk-vq-destination1438"><small>'+routeLabel+'</small><b>'+esc(x.detail)+'</b></span>':'<span class="wk-vq-destination1438 is-empty1475"><small>Маршрут</small><b>—</b></span>';
       var prog1817=(timed&&x.start>0&&x.end>x.start)?'<span class="wk-vq-prog1817" aria-hidden="true"><i data-shp-pb="'+x.start+':'+x.end+'" style="width:'+Math.max(0,Math.min(100,(now-x.start)/(x.end-x.start)*100)).toFixed(1)+'%"></i></span>':harborDue1283(x.state)?'<span class="wk-vq-prog1817 is-done1817" aria-hidden="true"><i style="width:100%"></i></span>':'';
-      return '<div class="wk-vq-entry1438 wk-vq-flat1477'+(x.id===t?' is-current1475':'')+(previews?' has-preview1436':'')+'"><button type="button" class="wk-vq-row1351'+(x.id===t?' on':'')+'" aria-pressed="'+(x.id===t)+'" data-tx="shipvsw" data-gl="'+(gl?'1':'')+'" data-t="'+x.id+'">'+(previews?'<span class="wk-vq-previewSlot1475">'+preview+'</span>':'')+'<span class="wk-vq-copy1436"><b>'+esc(x.name)+'</b><small>'+esc(shpTT(x.id).n)+'</small></span><span class="wk-vq-hpSlot1477"><em class="wk-vq-hp1436 '+hpTone+'">Прочность '+rowHp+'%</em></span>'+shpXpVoyCompact1465(sh,x.id)+detailHtml+statusHtml+prog1817+'</button><button type="button" class="wk-tx-btn wk-vq-look1438" data-tx="shipvlook1438" data-t="'+x.id+'" aria-label="Оформление: '+esc(x.name)+'">Оформление</button></div>';
+      return '<div class="wk-vq-entry1438 wk-vq-flat1477'+(x.id===t?' is-current1475':'')+(previews?' has-preview1436':'')+'"><button type="button" class="wk-vq-row1351'+(x.id===t?' on':'')+'" aria-pressed="'+(x.id===t)+'" data-tx="shipvsw" data-gl="'+(gl?'1':'')+'" data-t="'+x.id+'">'+(previews?'<span class="wk-vq-previewSlot1475">'+preview+'</span>':'')+'<span class="wk-vq-copy1436"><b>'+esc(x.name)+'</b><small>'+esc(shpTT(x.id).n)+'</small></span><span class="wk-vq-hpSlot1477"><em class="wk-vq-hp1436 '+hpTone+'">Прочность '+rowHp+'%</em></span>'+detailHtml+statusHtml+prog1817+'</button><span class="wk-vq-tools1821">'+shpLvlPop1821(sh,x.id,x.name)+'<button type="button" class="wk-tx-btn wk-vq-look1438 wk-vq-icon1821" data-tx="shipvlook1438" data-t="'+x.id+'" title="Оформление" aria-label="Оформление: '+esc(x.name)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.8-.9-1.6-.1-2.4.8-.8 2-.6 3.2-.6A4.5 4.5 0 0 0 21 11.7C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.6" cy="7.3" r="1.2"/></svg></button></span></div>';
     }).join('');
     if(selected.state==='idle'){
       if (hp < 100) repairBox = shpRepairHTML1143(st, sh, t, hp, now);
@@ -41358,8 +41491,8 @@ function shpEncHTML(st, sh) {
       var routeGrand=!!chosen.gl,rk=routeGrand?t+'g':t;SHP_RSEL[rk]=sel;
       var allNear=SHP_ROUTES.filter(function(q){return !q.gl&&shpDrOk(q);}),regularNear=allNear.filter(function(q){return !q.dr;}),dailyNear=allNear.filter(function(q){return q.dr;});
       var far=t>=4?SHP_ROUTES.filter(function(q){return !!q.gl&&t>=q.min&&shpDrOk(q);}):[];
-      status='<div class="wk-shp-vy-s">'+(hp>=SHP_HPMIN?shpInsRow(sh,t,routeGrand,sel):'')+shpRareMatGuide1776(t)+'<div class="wk-shp-rt wk-vq-routes1356">'+shpVoyRouteGroup1357(regularNear,'Обычные рейсы','is-regular',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(dailyNear,'Ежедневные рейсы','is-daily',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(far,'Гранд Лайн · дальние острова','is-regular wk-vq-grand1476',t,true,hp,sh,v,tasks,st,sel)+'</div>'+(hp<SHP_HPMIN?'<p class="wk-shp-warn">Корпус слишком потрёпан, в море не выпустят. Нужен ремонт.</p>':'')+'<div class="wk-shp-vy-a"><button type="button" class="wk-tx-btn'+(hp>=SHP_HPMIN?' pri':'')+' wk-vq-go1357" data-tx="shipvgo" data-gl="'+(routeGrand?1:'')+'" data-t="'+t+'"'+(hp>=SHP_HPMIN?'':' disabled')+'>Отплыть: '+esc(chosen.n)+'</button></div></div>';
-      status='<div class="wk-vq-choices1351"><section><h3>Маршруты</h3>'+status+shpAutoCard(st,sh,t,false,vy,hp)+'</section><section><h3>Боссы</h3>'+shpVoyBossChoices1351(st,sh,v,t,tasks)+'</section></div>';
+      SHP_VQACT1823='<div class="wk-vq-act1823">'+(hp>=SHP_HPMIN?shpInsRow(sh,t,routeGrand,sel):'<p class="wk-shp-warn">Корпус слишком потрёпан, в море не выпустят. Нужен ремонт.</p>')+'<button type="button" class="wk-tx-btn'+(hp>=SHP_HPMIN?' pri':'')+' wk-vq-go1357" data-tx="shipvgo" data-gl="'+(routeGrand?1:'')+'" data-t="'+t+'"'+(hp>=SHP_HPMIN?'':' disabled')+'>Отплыть: '+esc(chosen.n)+'</button></div>';SHP_VQACTUSED1823=false;var routesH1823=shpVoyRouteGroup1357(regularNear,'Обычные рейсы','is-regular',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(dailyNear,'Ежедневные рейсы','is-daily',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(far,'Гранд Лайн · дальние острова','is-regular wk-vq-grand1476',t,true,hp,sh,v,tasks,st,sel);status='<div class="wk-shp-vy-s"><div class="wk-shp-rt wk-vq-routes1356">'+routesH1823+'</div>'+(SHP_VQACTUSED1823?'':SHP_VQACT1823)+'</div>';SHP_VQACT1823='';var lockedR1823=allNear.filter(function(q){return t<q.min;}).length;
+      var bossH1823=shpVoyBossChoices1351(st,sh,v,t,tasks),lockedB1823=(bossH1823.match(/class="wk-bh-lock1479"/g)||[]).length;status='<div class="wk-vq-choices1351'+(window.__wkVqLocked1823?' show-locked1823':'')+'"><section><div class="wk-vq-sechead1823"><h3>Маршруты</h3>'+shpMatHelp1823(t)+shpLockTog1823(lockedR1823)+'</div>'+status+shpAutoCard(st,sh,t,false,vy,hp)+'</section><section><div class="wk-vq-sechead1823"><h3>Боссы</h3>'+shpLockTog1823(lockedB1823)+'</div>'+bossH1823+'</section></div>';
     }else{
       var act='';
       if(selected.state==='returned'||selected.state==='huntReady'){var blockUnload=selected.state==='returned'&&shpPiratePendingChoice1742(sh,t,vy,now);act='<button type="button" class="wk-tx-btn pri" data-tx="shipvcol" data-t="'+t+'"'+(blockUnload?' disabled':'')+'>'+(selected.state==='returned'?'Разгрузить трюм':'Узнать итог боя')+'</button>'+(blockUnload?'<small class="wk-shp-warn">Сначала выбери тактику для морского столкновения ниже.</small>':'');}
@@ -43413,12 +43546,12 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
   function shpBaseDevelopment1565(st,sh,id,lv,jb,now) {
     var b=shpBases(sh)[id]||{},open=shpBaseOpen(sh,id),next=SHP_BASEORD[SHP_BASEORD.indexOf(id)+1];
     var state=!open?'База ещё не открыта':jb&&+jb.tr!==6?'Строится уровень '+jb.tr:lv===5?'База достигла максимального уровня':'Следующий уровень: '+(lv+1)+' · '+SHP_BLV[lv];
-    var head='<section class="wk-base-dev1565" aria-label="Развитие базы"><div class="wk-base-dev-head1565"><b>Развитие базы</b><strong>'+lv+'/5</strong></div><div class="wk-base-dev-steps1565" aria-label="Завершённые уровни">'+SHP_BLV.map(function(n,i){return '<span class="'+(i<lv?'done':jb&&+jb.tr===i+1?'working':i===lv&&open?'next':'locked')+'" title="'+esc(n)+'">'+(i+1)+'</span>';}).join('')+'</div><small>'+esc(state)+'</small><small>Уровень повышается на 1 только после завершения основной постройки. Особые здания и мастерская не повышают уровень базы.</small>';
+    var head='<section class="wk-base-dev1565" aria-label="Развитие базы"><div class="wk-base-dev-head1565"><b>Развитие базы</b><strong>'+lv+'/5</strong></div><div class="wk-base-dev-steps1565" aria-label="Завершённые уровни">'+SHP_BLV.map(function(n,i){return '<span class="'+(i<lv?'done':jb&&+jb.tr===i+1?'working':i===lv&&open?'next':'locked')+'" title="'+esc(n)+'">'+(i+1)+'</span>';}).join('')+'</div>'+(open&&!jb&&lv<5?'':'<small>'+esc(state)+'</small>');
     if(lv){var crew=b.crew||{},roles=SHP_BROLES.filter(function(r){return r.lv<=lv;}),staff=roles.filter(function(r){return crew[r.id]&&crew[r.id].k;}).length;var learned=shpExpRoutes1402(id).filter(function(r){return r.lv<=lv&&shpExpCount1409(b,r.k)>=SHP_EXP_GOAL1409;}).length;
       head+='<div class="wk-base-dev-kpis1565"><span><small>Производство</small><b>'+shpProdSlots1396(sh,id)+'/3 ячеек</b></span><span><small>Персонал</small><b>'+staff+'/'+roles.length+' назначено</b></span><span><small>Локации</small><b>'+shpExpRoutes1402(id).filter(function(r){return r.lv<=lv;}).length+'/3 открыто</b></span></div><small>Экспедиции: '+(crew.sct&&crew.sct.k?'разведчик назначен':'нужен разведчик')+' · Раскопки: '+(crew.arc&&crew.arc.k?'археолог назначен':'нужен археолог')+', изучено локаций '+learned+'/3.</small>';
     }
     if(next&&lv===5){var reason=shpBaseBossReason1563(sh,next);head+='<small>'+esc(reason||('Условие уровней для босса следующей базы («'+shpBaseNm(sh,next)+'») выполнено.'))+'</small>';}
-    return head+'<details class="wk-base-dev-plan1565" open><summary>Что открывается на каждом уровне</summary>'+SHP_BLV.map(function(name,i){var level=i+1,done=level<=lv,active=!!jb&&+jb.tr===level,available=open&&!jb&&level===lv+1,cls=done?'done':active?'working':available?'next':'locked';var cost=shpBaseCost(id,level),money=cost.b?fmtB(cost.b):'0 ฿';return '<div class="wk-base-dev-level1565 '+cls+'"><div class="wk-base-dev-head1565"><b>'+level+'. '+esc(name)+'</b><small>'+(done?'Построено':active?'Строится':available?'Следующая ступень':'Закрыто')+'</small></div><small>'+esc(SHP_BBLD[i])+' · '+fmtB(shpBaseRate(id,level,null))+'/ч базовый доход</small><div class="wk-base-dev-features1565">'+shpBaseLevelFeatures1565(id,level).map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>'+(!done&&!active?'<details class="wk-base-dev-cost1565"><summary>Стоимость: '+money+' · '+shpBuildTime1565(shpBaseJobMs(id,level,null))+' без бонусов</summary><small>'+esc(shpBmats(cost))+'</small></details>':'')+'</div>';}).join('')+'</details></section>';
+    return head+'<details class="wk-base-dev-plan1565"'+(window.__wkDevPlanOpen1818?' open':'')+'><summary>Что открывается на каждом уровне</summary><small class="wk-base-dev-note1818">Уровень повышается на 1 только после завершения основной постройки. Особые здания и мастерская не повышают уровень базы.</small>'+SHP_BLV.map(function(name,i){var level=i+1,done=level<=lv,active=!!jb&&+jb.tr===level,available=open&&!jb&&level===lv+1,cls=done?'done':active?'working':available?'next':'locked';var cost=shpBaseCost(id,level),money=cost.b?fmtB(cost.b):'0 ฿';return '<div class="wk-base-dev-level1565 '+cls+'"><div class="wk-base-dev-head1565"><b>'+level+'. '+esc(name)+'</b><small>'+(done?'Построено':active?'Строится':available?'Следующая ступень':'Закрыто')+'</small></div><small>'+esc(SHP_BBLD[i])+' · '+fmtB(shpBaseRate(id,level,null))+'/ч базовый доход</small><div class="wk-base-dev-features1565">'+shpBaseLevelFeatures1565(id,level).map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>'+(!done&&!active?'<details class="wk-base-dev-cost1565"><summary>Стоимость: '+money+' · '+shpBuildTime1565(shpBaseJobMs(id,level,null))+' без бонусов</summary><small>'+esc(shpBmats(cost))+'</small></details>':'')+'</div>';}).join('')+'</details></section>';
   }
   function shpBaseListHTML(sh, id, lv, jb, jp) {
     return '<div class="wk-bs-d"><small>Постройки (' + lv + ' из 5):</small>' + SHP_BBLD.map(function (n, i) {
@@ -43861,12 +43994,12 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       if (!lv && !shpBaseOpen(sh, q.id)) body = '<small>' + (SHP_BOSS[q.id] ? (shpBaseBossReason1563(sh,q.id)?esc(shpBaseBossReason1563(sh,q.id)):'Сначала победи босса острова: «' + esc(shpBossNm(q.id)) + '». Охота на него идёт во вкладке «Боссы».') : 'Сначала доплыви сюда и разгрузи трюм: тогда здесь можно будет обосноваться.') + '</small>';
       else {
         var b = shpBases(sh)[q.id], rate = shpBaseRate(q.id, Math.max(1, lv));
-        var stat = (lv ? '<b>' + SHP_BLV[lv - 1] + '</b><small>Доход: ' + fmtB(shpBaseRate(q.id, lv, b)) + ' в час, склад до ' + shpBaseCap1754(lv) + ' ч (' + fmtB(shpBaseRate(q.id, lv, b) * shpBaseCap1754(lv)) + ')</small><div class="wk-shp-bar"><i data-bs-bar="' + q.id + '" style="width:' + Math.min(100, (now - b.at) / 3600000 / shpBaseCap1754(lv) * 100).toFixed(1) + '%"></i></div><small>Накоплено: <b data-bs-acc="' + q.id + '">' + fmtB(shpBaseAcc(sh, q.id, now)) + '</b></small>' + shpFestHTML(sh, q.id, lv, b, now, st) : '<b>Базы пока нет</b><small>Построй лагерь, и остров начнёт приносить белли.</small>');
-        var act = '<div class="wk-shp-vy-a">' + (lv ? '<button type="button" class="wk-tx-btn pri" data-tx="shipbcol" data-i="' + q.id + '">Забрать доход</button>' : '') + '</div>';
+        var stat = (lv ? '<b class="wk-bs-lvn1818">' + SHP_BLV[lv - 1] + '</b><div class="wk-bs-inc1818"><div class="wk-bs-inc-row1818"><span><small>Доход в час</small><b>' + fmtB(shpBaseRate(q.id, lv, b)) + '</b></span><span><small>Накоплено</small><b data-bs-acc="' + q.id + '">' + fmtB(shpBaseAcc(sh, q.id, now)) + '</b></span><button type="button" class="wk-tx-btn pri" data-tx="shipbcol" data-i="' + q.id + '">Забрать доход</button></div><div class="wk-shp-bar"><i data-bs-bar="' + q.id + '" style="width:' + Math.min(100, (now - b.at) / 3600000 / shpBaseCap1754(lv) * 100).toFixed(1) + '%"></i></div><small>Склад копит до ' + shpBaseCap1754(lv) + ' ч дохода: ' + fmtB(shpBaseRate(q.id, lv, b) * shpBaseCap1754(lv)) + '</small></div>' + shpFestHTML(sh, q.id, lv, b, now, st) : '<b>Базы пока нет</b><small>Построй лагерь, и остров начнёт приносить белли.</small>');
+        var act = ''; /* v1818: «Забрать доход» — в карточке дохода */
         if(nxt){var ms1565=shpBaseJobMs(q.id,lv+1,st),baseMs1565=shpBaseJobMs(q.id,lv+1,null);
           act+='<section class="wk-base-dev1565 wk-base-next1565"><div class="wk-base-dev-head1565"><b>Следующий уровень: '+(lv+1)+'/5</b><strong>'+esc(SHP_BLV[lv])+'</strong></div><small>Основная постройка: '+esc(SHP_BBLD[lv])+'</small>';
           if(jb&&+jb.tr===lv+1)act+='<small>Стройка уже оплачена. Уровень повысится после завершения (таймер выше).</small>';
-          else {act+='<div class="wk-base-dev-head1565"><span>Стоимость: <b>'+fmtB(nxt.b)+'</b></span><span>Время: <b>'+shpBuildTime1565(ms1565)+'</b></span></div>'+(ms1565<baseMs1565?'<small>Без бонусов: '+shpBuildTime1565(baseMs1565)+'</small>':'')+'<small>'+ (jb?'Сначала заверши текущую стройку.':can?'Все ресурсы есть. Можно начинать.':'Не хватает ресурсов или белли.')+'</small>'+shpBaseBuy1394(sh,inv,nxt,st.belli||0)+'<button type="button" class="wk-tx-btn pri" data-tx="shipbld" data-i="'+q.id+'"'+(can&&!jb?'':' disabled')+'>'+(jb?'Строительство занято':'Построить · уровень '+(lv+1))+'</button>';}
+          else {act+='<div class="wk-base-dev-head1565"><span>Стоимость: <b>'+fmtB(nxt.b)+'</b></span><span>Время: <b>'+shpBuildTime1565(ms1565)+'</b></span></div>'+(ms1565<baseMs1565?'<small>Без бонусов: '+shpBuildTime1565(baseMs1565)+'</small>':'')+(jb?'<small>Сначала заверши текущую стройку.</small>':can?'<small class="wk-base-ready1818">Все ресурсы есть. Можно начинать.</small>':'')+shpBaseBuy1394(sh,inv,nxt,st.belli||0)+'<button type="button" class="wk-tx-btn pri" data-tx="shipbld" data-i="'+q.id+'"'+(can&&!jb?'':' disabled')+'>'+(jb?'Строительство занято':'Построить · уровень '+(lv+1))+'</button>';}
           act+='</section>';
         }else act+='<small>Основное развитие завершено: 5/5. Особые здания, мастерская и исследования развиваются отдельно.</small>';
 
@@ -43877,13 +44010,13 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
         var tabH = tabsL.length > 1 && tab ? shpBackHTML('shipbtab', tabsL.filter(function (t) { return t[0] === tab; })[0][1], 'К разделам базы') : '';
         var dev1565=tab===''||tab==='build'?shpBaseDevelopment1565(st,sh,q.id,lv,jb,now):'';
         var pn = tab === '' ? act + shpBaseMenu(sh, q.id, lv, tabsL) + dev1565 : tab === 'look' ? shpBaseMainHTML(sh, q.id, lv, inv, st.belli || 0) + shpBaseTowerHTML(sh, q.id, lv, inv, st.belli || 0) : tab === 'paint' ? shpBasePaintHTML(sh, q.id, lv) : tab === 'dec' ? shpBaseDecInfo(shpBases(sh)[q.id]) + shpBaseDecHTML(sh, q.id, lv, inv, st.belli || 0) : (tab === 'wx' || tab === 'ph') ? shpBaseWxHTML(sh, q.id) : tab === 'staff' ? shpBaseStaffHTML(st, sh, q.id, lv) : tab === 'ev' ? shpBaseEvHTML(sh, q.id) : act + dev1565 + (lv ? shpBaseSpecHTML(sh, q.id, lv, jb, jp, inv, st.belli || 0, st) : '');
-        body = shpBaseJobHTML1396(sh,q.id,now) + stat + (lv ? '<button type="button" class="wk-bs-nm" data-tx="shipbnm" data-i="' + q.id + '">✎ ' + (shpBases(sh)[q.id].nm ? 'Переименовать' : 'Назвать базу') + '</button>' : '') + (lv && !shpCompactVoy1351() ? shpBaseEvCard(sh, q.id, now) : '') + tabH + pn;
+        body = shpBaseJobHTML1396(sh,q.id,now) + stat + '' + (lv && !shpCompactVoy1351() ? shpBaseEvCard(sh, q.id, now) : '') + tabH + pn;
       }
       if(!lv&&!shpBaseOpen(sh,q.id))body+=shpBaseDevelopment1565(st,sh,q.id,lv,jb,now);
-      cards += '<article class="wk-bs wk-shp-dz' + (lv || jb ? ' on' : '') + '"><div class="wk-shp-dpv">' + shpSizeBar('base', SHP_BMINI) + '<div class="wk-shp-scene' + (SHP_BMINI ? ' wk-shp-bmini' : '') + '">' + shpBaseBig(q.id, lv, (shpBases(sh)[q.id] || {}).dec, shpBaseJobArg(sh, q.id, now), (shpBases(sh)[q.id] || {}).sp, (shpBases(sh)[q.id] || {}).ds, shpBases(sh)[q.id]).replace('class="wk-bs-svg"', 'class="wk-bs-svg" data-bs-sc="' + q.id + '"') + '</div></div><div class="wk-shp-dop wk-bs-b"><h4>' + esc(shpBaseNm(sh, q.id)) + (lv ? ' <span>ур. ' + lv + '</span>' : '') + '</h4>' + (lv && shpBases(sh)[q.id].nm ? '<small class="wk-bs-isl">' + q.n + ' · ' + SHP_BTHEME[q.id].toLowerCase() + '</small>' : '') + body + '</div></article>';
+      cards += '<article class="wk-bs wk-shp-dz' + (lv || jb ? ' on' : '') + '"><div class="wk-shp-dpv">' + shpSizeBar('base', SHP_BMINI) + '<div class="wk-shp-scene' + (SHP_BMINI ? ' wk-shp-bmini' : '') + '">' + shpBaseBig(q.id, lv, (shpBases(sh)[q.id] || {}).dec, shpBaseJobArg(sh, q.id, now), (shpBases(sh)[q.id] || {}).sp, (shpBases(sh)[q.id] || {}).ds, shpBases(sh)[q.id]).replace('class="wk-bs-svg"', 'class="wk-bs-svg" data-bs-sc="' + q.id + '"') + '</div></div><div class="wk-shp-dop wk-bs-b"><h4>' + esc(shpBaseNm(sh, q.id)) + (lv ? ' <span>ур. ' + lv + '</span><button type="button" class="wk-bs-nm wk-bs-nm1818" data-tx="shipbnm" data-i="' + q.id + '" title="' + (shpBases(sh)[q.id].nm ? 'Переименовать' : 'Назвать базу') + '" aria-label="' + (shpBases(sh)[q.id].nm ? 'Переименовать базу' : 'Назвать базу') + '">✎</button>' : '') + '</h4>' + (lv && shpBases(sh)[q.id].nm ? '<small class="wk-bs-isl">' + q.n + ' · ' + SHP_BTHEME[q.id].toLowerCase() + '</small>' : '') + body + '</div></article>';
     });
     var chips = '<div class="wk-bs-d wk-bs-sel">' + SHP_BASEORD.map(function (k) { var r = SHP_ROUTES.filter(function (x) { return x.id === k; })[0], l = shpBaseLv(sh, k); return '<button type="button" class="wk-bs-dn' + (k === selId ? ' cur' : '') + '" data-tx="shipbsel" data-i="' + k + '">' + (l || shpBaseJob(sh, k) ? '' : (shpBaseOpen(sh, k) ? '' : '🔒 ')) + esc(shpBaseNm(sh, k)) + (l ? ' · ур. ' + l : '') + (shpBaseJob(sh, k) ? ' ⏳' : '') + (shpFestOn(shpBases(sh)[k], now) ? ' 🎪' : '') + (shpBaseEv(sh, k, now) ? ' <em>●</em>' : '') + '</button>'; }).join('') + '</div>';
-    return '<h3 class="wk-dk-h">Базы на островах</h3><p class="wk-sh-hint">Первая база — на Литл Гардене, её открывает победа над Мистером Три. Следующие — Драм, Алабаста и Скайпия — открываются по порядку. Перед охотой на босса каждой следующей базы дострой все предыдущие до 5 уровня. Чем дальше база, тем дороже её строить. База сама копит белли: от 24 до 72 часов в зависимости от уровня (24 / 36 / 48 / 60 / 72 ч), потом склад полный и приходится заглядывать. Чем выше уровень и дальше остров, тем больше доход. </p><div class="wk-bs-tot"><span>Сейчас на складах:</span> <b data-bs-tot="1">' + fmtB(tot) + '</b> <button type="button" class="wk-tx-btn" data-tx="shipbcol" data-i="*"' + (tot ? '' : ' disabled') + '>Забрать всё</button></div><div class="wk-bs-g">' + cards + '</div>';
+    return '<p class="wk-sh-hint">Первая база — на Литл Гардене, её открывает победа над Мистером Три. Следующие — Драм, Алабаста и Скайпия — открываются по порядку. Перед охотой на босса каждой следующей базы дострой все предыдущие до 5 уровня. Чем дальше база, тем дороже её строить. База сама копит белли: от 24 до 72 часов в зависимости от уровня (24 / 36 / 48 / 60 / 72 ч), потом склад полный и приходится заглядывать. Чем выше уровень и дальше остров, тем больше доход. </p>' + (SHP_BASEORD.filter(function (k) { return shpBaseLv(sh, k) > 0; }).length > 1 ? '<div class="wk-bs-tot"><span>Сейчас на складах:</span> <b data-bs-tot="1">' + fmtB(tot) + '</b> <button type="button" class="wk-tx-btn" data-tx="shipbcol" data-i="*"' + (tot ? '' : ' disabled') + '>Забрать всё</button></div>' : '') + '<div class="wk-bs-g">' + cards + '</div>';
   }
   function shpBaseClick(a, b, st, sh, v, sv, ba, pane, repaint) {
     shpStaffSync(st, sh);
@@ -44345,34 +44478,194 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     try { shpDuelShow1104(shpDuelScene1138(sh,duelMine,fs,duelFoe,login),[accName(me)||'Ты',accName(login)],[shpGShipN(sh,duelMine),shpGShipN(fs,duelFoe)],pat,sh.dlast); } catch(e) { console.warn('duel1104 presentation',e); }
     txToast((win ? 'Победа в дуэли над ' : 'Поражение в дуэли от ') + esc(accName(login)) + (win ? ': +' + fmtB(reward) + ', ' : ', ') + (pts >= 0 ? '+' : '') + pts + ' очков');
   }
+  /* v1826: дуэли по вызову. Вызывающий выбирает тактику и ставку и отправляет вызов; соперник видит вызов (но не тактику),
+     выбирает свою тактику и принимает — бой считается один раз из данных вызова и одинаково у обоих.
+     Документы — коллекция duels/{id}; каждый игрок меняет только своё сохранение (ставка, очки, история). */
+  var DU26={docs:{},offs:null,uid:'',busy:{},stake:0,custom:'',note:{},err:'',sig:'',ready:false};
+  var DU26_STAKES=[0,1000,5000,10000,50000],DU26_TTL=86400000,DU26_MAXSTAKE=10000000;
+  function du26Fb(){try{var h=window.__wkFirebase&&window.__wkFirebase(),u=h&&h.auth&&h.auth.currentUser;if(!h||!h.fb||!h.fb.fs||!h.db||!h.me||!u||h.me.role==='guest'||u.uid!==h.me.uid||h.me.login!==myLogin())return null;return {fs:h.fb.fs,db:h.db,uid:u.uid,mail:String(u.email||'').toLowerCase(),login:h.me.login};}catch(e){return null;}}
+  function du26CanWrite(){return !window.__wkPhoneReadOnly&&!window.__wkStale;}
+  function du26Mail(l){return String(l||'').toLowerCase()+'@op-wiki.app';}
+  function du26Hex(n){var a=new Uint8Array(n);try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);}return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+  function du26Keys(){return Object.keys(SHP_TACT1181);}
+  function du26Hide(tac,salt){var k=du26Keys(),i=Math.max(0,k.indexOf(tac));return (i+parseInt(String(salt).slice(0,2),16))%3;}
+  function du26Show(n,salt){var k=du26Keys(),i=((Math.round(+n||0)-parseInt(String(salt).slice(0,2),16))%3+3)%3;return k[i]||'fire';}
+  function du26Num(x,lo,hi){x=Math.round(+x||0);return Math.max(lo,Math.min(hi,x));}
+  function du26State(sh){var d=sh.d26;if(!d||typeof d!=='object'||Array.isArray(d))d=sh.d26={p:0,w:0,l:0,st:0,best:0,h:[],z:{},day:{d:'',n:0}};if(!Array.isArray(d.h))d.h=[];if(!d.z||typeof d.z!=='object'||Array.isArray(d.z))d.z={};if(!d.day||typeof d.day!=='object')d.day={d:'',n:0};['p','w','l','st','best'].forEach(function(k){d[k]=Math.max(0,Math.round(+d[k]||0));});return d;}
+  function du26Snap(sh,owned,t){var r=shpDuelRating1181(sh,owned,t);return {t:du26Num(r.t,0,999),k:{fire:du26Num(r.skills.fire,0,8),maneuver:du26Num(r.skills.maneuver,0,8),guard:du26Num(r.skills.guard,0,8)},s:t,n:String(shpGShipN(sh,t)||'').slice(0,40)};}
+  /* Один и тот же результат у обоих игроков: только данные вызова и общий посев. */
+  function du26Resolve(d){
+    var a=d.fromRating||{},b=d.toRating||{},ft=du26Show(d.fromTac,d.salt),tt=SHP_TACT1181[d.toTac]?d.toTac:'fire',ak=a.k||{},bk=b.k||{};
+    var edge=SHP_TACT1181[ft].beats===tt?8:SHP_TACT1181[tt].beats===ft?-8:0;
+    var diff=du26Num(a.t,0,999)-du26Num(b.t,0,999)+du26Num(ak[ft],0,8)-du26Num(bk[tt],0,8)+edge,p=Math.max(.3,Math.min(.7,.5+diff/250));
+    var sim=shpDuelSim1181(p,shpRng('duel1826|'+d.id+'|'+d.salt+'|'+d.toNonce));
+    return {p:p,fromWin:!!sim.w,frames:sim.frames,ft:ft,tt:tt,edge:edge};
+  }
+  function du26Mine(frames,role){return frames.map(function(f){return role==='a'?{winner:f.winner,loser:f.loser,damage:f.damage,hp:f.hp.slice(),source:f.source,extra:false}:{winner:1-f.winner,loser:1-f.loser,damage:f.damage,hp:[f.hp[1],f.hp[0]],source:f.source,extra:false};});}
+  /* Применить завершённый вызов к своему сохранению (один раз). */
+  function du26Apply(d){
+    var me=myLogin(),role=d.from===me?'a':d.to===me?'b':'';if(!role)return null;
+    var st=load();if(!st||st.__fake||st.__owner1199!==undefined&&st.__owner1199!==me)return null;var sh=st.ship;if(!sh||typeof sh!=='object')return null;
+    var D=du26State(sh),z=D.z[d.id],stake=du26Num(d.stake,0,DU26_MAXSTAKE),now=Date.now(),out=null;
+    if(z&&z.done)return null;
+    if(d.status==='done'){
+      if(!d.salt||!d.toNonce||!d.fromRating||!d.toRating)return null;
+      var r=du26Resolve(d),win=role==='a'?r.fromWin:!r.fromWin,p=role==='a'?r.p:1-r.p,mine=role==='a'?d.fromRating:d.toRating,foe=role==='a'?d.toRating:d.fromRating;
+      var pts=win?Math.round(20+(1-p)*20):-Math.round(10+p*10),old=D.p;D.p=Math.max(0,old+pts);pts=D.p-old;
+      if(win){D.w++;D.st++;D.best=Math.max(D.best,D.st);}else{D.l++;D.st=0;}
+      var day=shpDay();D.day={d:day,n:(D.day.d===day?+D.day.n||0:0)+1};
+      var money=0;
+      /* ставка вызывающего списана при отправке вызова; если списание не сохранилось, расчёт идёт без него */
+      var esc0=!!(z&&z.e);
+      if(stake){if(role==='a'){if(win){money=stake;st.belli=(+st.belli||0)+stake*(esc0?2:1);income(st,'duel',stake);}else{money=-stake;if(!esc0){st.belli=Math.max(0,(+st.belli||0)-stake);st.spent=(+st.spent||0)+stake;track(st,'spend',stake);}}}
+                else{if(win){money=stake;st.belli=(+st.belli||0)+stake;income(st,'duel',stake);}else{money=-stake;st.belli=Math.max(0,(+st.belli||0)-stake);st.spent=(+st.spent||0)+stake;track(st,'spend',stake);}}}
+      /* прежние счётчики нужны только достижениям верфи */
+      shpCnt(sh,win?'dw':'dls',1);if(win&&du26Num(foe.t,0,999)>du26Num(mine.t,0,999)+10)shpCnt(sh,'dup',1);sh.dst=win?(+sh.dst||0)+1:0;sh.dbest=Math.max(+sh.dbest||0,sh.dst);sh.dp=Math.max(0,(+sh.dp||0)+pts);if(win){var dwt=du26Num(mine.s,0,9);sh.dws=sh.dws&&typeof sh.dws==='object'?sh.dws:{};sh.dws[dwt]=(+sh.dws[dwt]||0)+1;}
+      var myTac=role==='a'?r.ft:r.tt,foeTac=role==='a'?r.tt:r.ft,frames=du26Mine(r.frames,role);
+      D.h.unshift({id:d.id,o:role==='a'?d.to:d.from,w:win?1:0,p:Math.round(p*100),pts:pts,m:money,mt:myTac,ot:foeTac,ms:mine.s,os:foe.s,mn:mine.n||'',on:foe.n||'',at:now,fr:frames});D.h=D.h.slice(0,10);
+      sh.dlast={o:role==='a'?d.to:d.from,w:win?1:0,p:Math.round(p*100),pts:pts,b:money>0?money:0,at:now};
+      D.z[d.id]={done:1,at:now};out={win:win,pts:pts,money:money,h:D.h[0]};
+    }else if(d.status==='declined'||d.status==='cancelled'||d.status==='expired'||(d.status==='pending'&&now>(+d.expiresMs||0)+60000)){
+      if(role!=='a')return null;
+      if(z&&z.e&&stake){st.belli=(+st.belli||0)+stake;}
+      D.z[d.id]={done:1,at:now};out={refund:z&&z.e?stake:0,status:d.status};
+    }else return null;
+    Object.keys(D.z).forEach(function(k){if(D.z[k]&&D.z[k].done&&now-(+D.z[k].at||0)>30*86400000)delete D.z[k];});
+    save(st);try{shpAchCheck(st);}catch(e){}
+    return out;
+  }
+  function du26Err(e){var c=String(e&&(e.code||e.message)||'');DU26.err=/permission/.test(c)?'rules':'net';DU26.ready=true;du26Paint();}
+  function du26Stop(){if(DU26.offs)DU26.offs.forEach(function(f){try{f();}catch(e){}});DU26.offs=null;DU26.docs={};DU26.ready=false;DU26.err='';}
+  function du26Watch(){
+    var f=du26Fb(),key=f?f.uid:'';if(key===DU26.uid)return;du26Stop();DU26.uid=key;if(!f)return;
+    var C=f.fs.collection(f.db,'duels'),maps=[{},{}],got=[false,false];
+    function sink(i){return function(s){var m={};s.forEach(function(x){var d=x.data()||{};d.id=x.id;m[x.id]=d;});maps[i]=m;got[i]=true;DU26.docs=Object.assign({},maps[0],maps[1]);if(got[0]&&got[1]){DU26.ready=true;DU26.err='';}du26Process();};}
+    try{DU26.offs=[f.fs.onSnapshot(f.fs.query(C,f.fs.where('toEmail','==',f.mail)),sink(0),du26Err),f.fs.onSnapshot(f.fs.query(C,f.fs.where('fromEmail','==',f.mail)),sink(1),du26Err)];}catch(e){du26Err(e);}
+  }
+  function du26Process(){
+    var f=du26Fb(),me=myLogin(),now=Date.now();if(!f||!me)return;
+    if(!DU26.reset){var st0=load();if(st0&&!st0.__fake&&st0.ship&&typeof st0.ship==='object'){DU26.reset=1;if(du26Reset(st0)&&du26CanWrite())save(st0);}}
+    Object.keys(DU26.docs).forEach(function(id){
+      var d=DU26.docs[id];if(!d||DU26.busy[id])return;
+      var mineA=d.from===me,mineB=d.to===me,terminal=d.status==='done'||d.status==='declined'||d.status==='cancelled'||d.status==='expired';
+      if(mineA&&d.status==='pending'&&now>(+d.expiresMs||0)+60000&&du26CanWrite()){DU26.busy[id]=1;f.fs.updateDoc(f.fs.doc(f.db,'duels',id),{status:'expired'}).catch(function(){}).then(function(){delete DU26.busy[id];});return;}
+      if(terminal&&(mineA||mineB)){
+        var res=du26Apply(d);
+        if(res&&mineA){
+          if(d.status==='done')du26Toast(id,res.win?'Победа в дуэли с '+esc(accName(d.to))+'!':'Поражение в дуэли с '+esc(accName(d.to)),(res.pts>=0?'+':'')+res.pts+' очков'+(res.money?' · '+(res.money>0?'+':'−')+fmtB(Math.abs(res.money)):''),'Посмотреть бой',function(){du26View(0);});
+          else if(d.status==='declined')du26Toast(id,esc(accName(d.to))+' отказался от дуэли',res.refund?'Ставка '+fmtB(res.refund)+' вернулась.':'');
+          else if(d.status==='expired')du26Toast(id,'Вызов '+esc(accName(d.to))+' истёк',res.refund?'Ставка '+fmtB(res.refund)+' вернулась.':'');
+        }
+        if(mineA&&du26CanWrite()&&!DU26.busy[id]){var st=load(),z=st&&st.ship&&st.ship.d26&&st.ship.d26.z&&st.ship.d26.z[id];if(z&&z.done){DU26.busy[id]=1;f.fs.deleteDoc(f.fs.doc(f.db,'duels',id)).catch(function(){}).then(function(){delete DU26.busy[id];});}}
+      }
+      if(mineB&&d.status==='pending'&&now<(+d.expiresMs||0))du26Toast('in:'+id,'⚔ '+esc(accName(d.from))+' вызывает тебя на дуэль',(du26Num(d.stake,0,DU26_MAXSTAKE)?'Ставка '+fmtB(du26Num(d.stake,0,DU26_MAXSTAKE))+' · ':'Без ставки · ')+'выбери тактику и прими бой','Ответить',du26Go,true);
+    });
+    Object.keys(DU26.note).forEach(function(k){if(k.indexOf('in:')===0){var d=DU26.docs[k.slice(3)];if(!d||d.status!=='pending'||Date.now()>=+d.expiresMs)du26Unnote(k);}});
+    du26Paint();du26Badge();
+  }
+  function du26Incoming(){var me=myLogin(),now=Date.now();return Object.keys(DU26.docs).map(function(k){return DU26.docs[k];}).filter(function(d){return d&&d.to===me&&d.status==='pending'&&now<(+d.expiresMs||0);}).sort(function(a,b){return (+a.createdAt||0)-(+b.createdAt||0);});}
+  function du26Outgoing(){var me=myLogin(),now=Date.now();return Object.keys(DU26.docs).map(function(k){return DU26.docs[k];}).filter(function(d){return d&&d.from===me&&d.status==='pending'&&now<(+d.expiresMs||0)+60000;});}
+  function du26Paint(){var sig=JSON.stringify([DU26.ready,DU26.err,Object.keys(DU26.docs).map(function(k){var d=DU26.docs[k];return k+':'+d.status;}).sort()]);if(sig===DU26.sig)return;DU26.sig=sig;if(SHP_ST==='duel'&&document.querySelector('.wk-du26')){try{shpRepaint();}catch(e){}}}
+  function du26Badge(){var n=du26Incoming().length;document.querySelectorAll('[data-pano="duel"],[data-hub-route="duel"]').forEach(function(b){var i=b.querySelector('.wk-du26-badge');if(!n){if(i)i.remove();return;}if(!i){i=document.createElement('i');i.className=b.hasAttribute('data-pano')?'pano-count1328 wk-du26-badge':'wk-du26-badge';i.title='Вызовы на дуэль';i.setAttribute('aria-hidden','true');b.appendChild(i);}i.textContent=String(n);});}
+  function du26Go(){
+    var l=window.__wkLinks1415;
+    try{if(l&&l.open&&l.open('duel','harbor',{panel:'duel'})){window.dispatchEvent(new Event('wk-push-route1797'));}}catch(e){}
+    setTimeout(function(){if(!document.querySelector('.wk-du26')){var u=new URL(location.href);u.search='?tab=favorites&cab=shipyard&view=duel&scene=harbor&panel=duel';location.href=u.toString();}},1600);
+  }
+  function du26Host(){var h=document.getElementById('wkDuNote1826');if(!h){h=document.createElement('div');h.id='wkDuNote1826';h.setAttribute('aria-live','polite');document.body.appendChild(h);}return h;}
+  function du26Unnote(k){var c=document.querySelector('[data-du26-note="'+CSS.escape(k)+'"]');if(c)c.remove();delete DU26.note[k];}
+  function du26Toast(k,title,text,action,fn,sticky){
+    if(DU26.note[k])return;if(sticky&&SHP_ST==='duel'&&document.querySelector('.wk-du26'))return;DU26.note[k]=1;var c=document.createElement('div');c.className='wk-du26-note'+(sticky?' is-sticky':'');c.setAttribute('data-du26-note',k);c.setAttribute('role','status');
+    c.innerHTML='<b>'+title+'</b>'+(text?'<small>'+text+'</small>':'')+'<div>'+(action?'<button type="button" class="wk-tx-btn pri" data-du26-act>'+esc(action)+'</button>':'')+'<button type="button" class="wk-tx-btn" data-du26-close>'+(sticky?'Позже':'Закрыть')+'</button></div>';
+    var act=c.querySelector('[data-du26-act]');if(act)act.addEventListener('click',function(){if(!sticky)c.remove();fn();});
+    c.querySelector('[data-du26-close]').addEventListener('click',function(){c.remove();});
+    du26Host().appendChild(c);if(!sticky)setTimeout(function(){if(c.isConnected)c.remove();},20000);
+  }
+  function du26Challenge(login,st,sh,v,ba,pane,repaint){
+    if(document.getElementById('wkDuel1104'))return;var why=shpCanSocial();if(why){txToast(why);return;}
+    var f=du26Fb();if(!f||!DU26.ready){txToast('Нет связи с облаком: вызов отправить нельзя');return;}if(DU26.err==='rules'){txToast('Облако пока не принимает дуэли: нужно опубликовать правила для дуэлей');return;}if(!du26CanWrite()){txToast('В режиме только для чтения вызывать на дуэль нельзя');return;}
+    var me=myLogin(),fs=shpFriendShip(login);if(!login||login===me||!fs){txToast('Соперник не найден');return;}
+    if(v.lv<=SHP_DUEL_MIN_T||shpView(fs).lv<=SHP_DUEL_MIN_T){txToast('Для дуэли обоим игрокам нужен бриг или корабль более высокого класса');return;}
+    if(du26Outgoing().some(function(d){return d.to===login;})){txToast('Вызов этому сопернику уже отправлен');return;}
+    var t=shpDuelPick1181(sh,v,st.owned),blocked=t==null?'Нет корабля для дуэли':shpDuelReady1181(sh,t);if(blocked){txToast(blocked);return;}
+    var stake=du26StakeNow();if(stake<0){txToast('Ставка: целое число от 0 до '+fmtB(DU26_MAXSTAKE));return;}var b0=+st.belli||0;if(b0<stake){txToast('Не хватает белли для ставки');return;}
+    if(DU26.busy['new:'+login])return;DU26.busy['new:'+login]=1;
+    var salt=du26Hex(8),now=Date.now(),ref=f.fs.doc(f.fs.collection(f.db,'duels')),id=ref.id;
+    var data={v:1826,from:me,fromUid:f.uid,fromEmail:f.mail,fromName:String(accName(me)||me).slice(0,40),to:login,toEmail:du26Mail(login),toName:String(accName(login)||login).slice(0,40),status:'pending',createdAt:now,expiresMs:now+DU26_TTL,stake:stake,fromTac:du26Hide(SHP_DTAC1181,salt),salt:salt,fromRating:du26Snap(sh,st.owned,t)};
+    f.fs.setDoc(ref,data).then(function(){
+      var st2=load();if(!st2||st2.__fake)return;var D=du26State(st2.ship);if(stake){st2.belli=Math.max(0,(+st2.belli||0)-stake);st2.spent=(+st2.spent||0)+stake;track(st2,'spend',stake);}D.z[id]={r:'a',s:stake,e:stake?1:0,at:Date.now()};save(st2);
+      DU26.docs[id]=Object.assign({id:id},data);repaint();if(stake)ba(pane,b0);txToast('Вызов отправлен: '+esc(accName(login))+'. Он увидит его и выберет свою тактику.');
+    }).catch(function(e){txToast(/permission/.test(String(e&&e.code))?'Облако не принимает дуэли: нужно опубликовать правила для дуэлей':'Не удалось отправить вызов. Попробуй ещё раз.');}).then(function(){delete DU26.busy['new:'+login];});
+  }
+  function du26Accept(id,tac,st,sh,v,repaint){
+    if(document.getElementById('wkDuel1104'))return;var f=du26Fb();if(!f||!du26CanWrite()){txToast('Нет связи с облаком: ответить на вызов нельзя');return;}
+    var d=DU26.docs[id];if(!d||d.status!=='pending'||d.to!==myLogin()||Date.now()>=+d.expiresMs){txToast('Этот вызов уже недоступен');return;}
+    if(!SHP_TACT1181[tac]||DU26.busy[id])return;
+    var stake=du26Num(d.stake,0,DU26_MAXSTAKE);if((+st.belli||0)<stake){txToast('Не хватает белли, чтобы принять ставку '+fmtB(stake));return;}
+    var t=shpDuelPick1181(sh,v,st.owned),blocked=t==null?'Нет корабля для дуэли':shpDuelReady1181(sh,t);if(blocked){txToast(blocked);return;}
+    var nonce=du26Hex(8),snap=du26Snap(sh,st.owned,t),patch={status:'done',toTac:tac,toNonce:nonce,toRating:snap,doneAt:Date.now()},ref=f.fs.doc(f.db,'duels',id);
+    DU26.busy[id]=1;
+    f.fs.runTransaction(f.db,function(tx){return tx.get(ref).then(function(s){var x=s.exists()?s.data():null;if(!x||x.status!=='pending'||x.toEmail!==f.mail||Date.now()>=+x.expiresMs)throw new Error('duel-gone');tx.update(ref,patch);return Object.assign({id:id},x,patch);});})
+    .then(function(full){delete DU26.busy[id];DU26.docs[id]=full;var res=du26Apply(full);du26Unnote('in:'+id);repaint();if(res&&res.h)du26ShowEntry(res.h);})
+    .catch(function(e){delete DU26.busy[id];txToast(String(e&&e.message)==='duel-gone'?'Вызов уже отменён или истёк':/permission/.test(String(e&&e.code))?'Облако не принимает дуэли: нужно опубликовать правила для дуэлей':'Не удалось принять вызов. Попробуй ещё раз.');});
+  }
+  function du26Set(id,status,repaint){
+    var f=du26Fb(),d=DU26.docs[id];if(!f||!d||d.status!=='pending'||!du26CanWrite()||DU26.busy[id])return;
+    var me=myLogin();if(status==='declined'&&d.to!==me||status==='cancelled'&&d.from!==me)return;
+    DU26.busy[id]=1;f.fs.updateDoc(f.fs.doc(f.db,'duels',id),{status:status}).then(function(){delete DU26.busy[id];du26Unnote('in:'+id);txToast(status==='declined'?'Вызов отклонён':'Вызов отменён, ставка вернётся');repaint();}).catch(function(){delete DU26.busy[id];txToast('Не получилось. Попробуй ещё раз.');});
+  }
+  function du26StakeNow(){if(DU26.stake!=='c')return du26Num(DU26.stake,0,DU26_MAXSTAKE);var x=String(DU26.custom||'').replace(/\s+/g,'');if(!/^\d+$/.test(x))return -1;var n=+x;return n>DU26_MAXSTAKE?-1:n;}
+  function du26ShowEntry(h){
+    try{var st=load(),sh=JSON.parse(JSON.stringify(st.ship)),me=myLogin(),names=[accName(me)||'Ты',accName(h.o)||h.o],fs=shpFriendShip(h.o),ms=du26Num(h.ms,SHP_DUEL_MIN_T,6),os=du26Num(h.os,SHP_DUEL_MIN_T,6);
+      if(!fs||shpView(fs).lv<=os){fs={lv:Math.min(5,os+1),gx:Math.max(0,os-4),c:{}};fs.c[os]={name:(h.on||'Корабль соперника').replace(/[«»]/g,''),paint:{hull:'#59352b',sail:'#a9423b',flag:'#a9423b'}};}else fs=JSON.parse(JSON.stringify(fs));
+      if(shpView(sh).lv<=ms)ms=shpDuelPick1181(sh,shpView(sh),st.owned)||SHP_DUEL_MIN_T;
+      var frames=h.fr||[],result={w:h.w?1:0,pts:h.pts,b:h.m>0?h.m:0,frames1181:frames,t:frames.map(function(f,i){return 'Раунд '+(i+1)+': '+(f.winner===0?'твой точный залп':'точный залп соперника')+' · −'+f.damage+' боевого здоровья';})};
+      shpDuelShow1104(shpDuelScene1138(sh,ms,fs,os,h.o,names),names,[h.mn||shpGShipN(sh,ms),h.on||shpGShipN(fs,os)],frames.map(function(f){return f.winner===0?1:0;}),result);
+    }catch(e){console.warn('duel1826 show',e);txToast('Не удалось показать бой');}
+  }
+  function du26View(i){var st=load(),D=st&&st.ship&&st.ship.d26,h=D&&Array.isArray(D.h)&&D.h[i];if(h)du26ShowEntry(h);}
+  function du26Left(ms){var m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин';}
+  /* однократный сброс прежних результатов дуэлей: история, очки, серии и рейтинг */
+  function du26Reset(st){var sh=st&&st.ship;if(!sh||typeof sh!=='object'||sh.d26)return false;du26State(sh);delete sh.dl;delete sh.dlast;delete sh.dday;return true;}
+  document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='wkDu26Stake'){DU26.custom=t.value;DU26.stake='c';document.querySelectorAll('[data-tx="shipdu26stake"]').forEach(function(b){var on=b.getAttribute('data-v')==='c';b.classList.toggle('pri',on);b.setAttribute('aria-pressed',String(on));});}},true);
+  setInterval(function(){if(marineLite1512)return;du26Watch();if(DU26.uid)du26Process();},6000);
+  setTimeout(du26Watch,2500);
   function shpDuelHTML(st, sh, v) {
     var me = myLogin();
     if (v.lv <= SHP_DUEL_MIN_T) return '<p class="wk-sh-hint wk-shp-intro">Дуэли открываются с брига (третий уровень флота). Дострой его во вкладке «Постройка».</p>'+(shpCompactVoy1351()?'<button type="button" class="wk-tx-btn" data-tx="shipst" data-t="build">К постройке флота</button>':'');
     if (!me) return '<p class="wk-sh-hint wk-shp-intro">Дуэли работают через облако: войди под своим именем, чтобы бросать вызов другим мореходам.</p>';
-    shpFrEnsure(); var by = DK.frData, dt = shpDuelPick1181(sh,v,st.owned), mine = shpDuelRating1181(sh,st.owned,dt), blocked=shpDuelReady1181(sh,dt), dd = shpDuelDay(sh), W = shpCntV(sh, 'dw'), L = shpCntV(sh, 'dls');
-    var stats = '<div class="wk-mp-stats"><div class="wk-mp-st"><small>Очки дуэлей</small><b>' + (+sh.dp || 0) + '</b></div><div class="wk-mp-st"><small>Победы / поражения</small><b>' + W + ' / ' + L + '</b></div><div class="wk-mp-st"><small>Серия побед</small><b>' + (+sh.dst || 0) + '</b></div><div class="wk-mp-st"><small>Дуэлей сегодня</small><b>' + dd + '</b></div></div>';
-    var how = '<p class="wk-sh-hint">Бой до четырёх попаданий (4–7 раундов). Каждый залп наносит 25 условного боевого урона. Сила зависит от экипажа, опыта, боссов, класса и состояния корабля. Шанс победы ограничен 30–70%. Прочность после дуэли не меняется. Можно сражаться во время плавания, охоты и экспедиции: маршрут, время возвращения и добыча сохраняются. Для вызова нужна прочность не ниже 35% и отсутствие активного ремонта. Количество дуэлей не ограничено, можно повторно вызывать одного соперника.</p>';
-    var last = sh.dlast && sh.dlast.t ? '<div class="wk-du-last ' + (sh.dlast.w ? 'w' : 'l') + '"><b>' + (sh.dlast.w ? 'Победа над ' : 'Поражение от ') + esc(accName(sh.dlast.o)) + '</b><small>шансы были ' + sh.dlast.p + '% · ' + (sh.dlast.pts >= 0 ? '+' : '') + sh.dlast.pts + ' очков' + (sh.dlast.b ? ' · +' + fmtB(sh.dlast.b) : '') + (sh.dlast.tactics1181&&SHP_TACT1181[sh.dlast.tactics1181[0]]?' · '+esc(SHP_TACT1181[sh.dlast.tactics1181[0]].n):'')+'</small><ul>' + sh.dlast.t.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '';
-    var list = '', recv = '', board = '';
+    shpFrEnsure(); du26Watch();
+    var by = DK.frData, dt = shpDuelPick1181(sh,v,st.owned), mine = shpDuelRating1181(sh,st.owned,dt), blocked=shpDuelReady1181(sh,dt), D = sh.d26 && typeof sh.d26 === 'object' ? sh.d26 : {p:0,w:0,l:0,st:0,h:[],day:{}}, today = shpDay(), dd = D.day && D.day.d === today ? +D.day.n || 0 : 0;
+    var cloudOff = !DU26.ready ? 'Подключаюсь к облаку дуэлей…' : DU26.err === 'rules' ? 'Облако пока не принимает дуэли: администратору нужно опубликовать правила для коллекции duels.' : DU26.err ? 'Нет связи с облаком дуэлей. Вызовы появятся, когда связь восстановится.' : '';
+    var stats = '<div class="wk-mp-stats"><div class="wk-mp-st"><small>Очки дуэлей</small><b>' + (+D.p || 0) + '</b></div><div class="wk-mp-st"><small>Победы / поражения</small><b>' + (+D.w || 0) + ' / ' + (+D.l || 0) + '</b></div><div class="wk-mp-st"><small>Серия побед</small><b>' + (+D.st || 0) + '</b></div><div class="wk-mp-st"><small>Дуэлей сегодня</small><b>' + dd + '</b></div></div>';
+    var inc = du26Incoming(), out = du26Outgoing(), now = Date.now();
+    var incH = inc.length ? '<section class="wk-du26-in" aria-label="Вызовы тебе"><h3 class="wk-dk-h">Вызовы тебе <small class="wk-shp-achc">' + inc.length + '</small></h3>' + inc.map(function (d) {
+      var stake = du26Num(d.stake, 0, DU26_MAXSTAKE), fr = d.fromRating || {}, poor = (+st.belli || 0) < stake;
+      return '<article class="wk-du26-card"><header><b>' + esc(accName(d.from) || d.fromName || d.from) + '</b><span class="wk-du26-stake">' + (stake ? 'Ставка ' + fmtB(stake) : 'Без ставки') + '</span></header><small>Корабль ' + esc(fr.n || '—') + ' · сила ' + du26Num(fr.t, 0, 999) + ' · твоя сила ' + mine.t + ' · ответить: ' + du26Left(+d.expiresMs - now) + '</small><p>Тактику соперника ты не видишь. Выбери свою — бой начнётся сразу.</p><div class="wk-du26-tacs" role="group" aria-label="Принять вызов с тактикой">' + Object.keys(SHP_TACT1181).map(function (k) { var t = SHP_TACT1181[k]; return '<button type="button" class="wk-tx-btn" data-tx="shipdu26acc" data-id="' + esc(d.id) + '" data-k="' + k + '"' + (blocked || poor ? ' disabled' : '') + '><b>' + t.n + '</b><small>' + t.d + ' · бонус +' + mine.skills[k] + '</small></button>'; }).join('') + '</div>' + (blocked ? '<small class="wk-shp-warn">' + esc(blocked) + '</small>' : poor ? '<small class="wk-shp-warn">Не хватает белли, чтобы принять ставку.</small>' : '') + '<button type="button" class="wk-tx-btn wk-du26-dec" data-tx="shipdu26dec" data-id="' + esc(d.id) + '">Отказаться</button></article>';
+    }).join('') + '</section>' : '';
+    var galN = shpFleetN(sh, v), galC = '';
+    for (var gi = SHP_DUEL_MIN_T; gi < galN; gi++) { var gp = shpDuelRating1181(sh,st.owned,gi); galC += '<button type="button" class="wk-shp-fl' + (gi === dt ? ' on' : '') + '" data-tx="shipduelsel" data-t="' + gi + '" aria-pressed="' + (gi === dt) + '">' + esc(shpGShipN(sh, gi)) + ' <small>сила ' + gp.t + (shpDuelReady1181(sh,gi)?' · '+esc(shpDuelReady1181(sh,gi)):(shpDuelSeaStatus1217(sh,gi)?' · '+esc(shpDuelSeaStatus1217(sh,gi)):''))+'</small></button>'; }
+    var duelPick = '<div class="wk-shp-fleet" role="group" aria-label="Корабль для дуэли"><span class="wk-shp-fl-t">В дуэли:</span>' + galC + '</div>';
+    var sv = DU26.stake, stakeH = '<section class="wk-du26-stakes"><b>Ставка</b><small>Белли списываются при отправке вызова. Победитель забирает обе ставки, при отказе или истечении срока ставка возвращается.</small><div role="group" aria-label="Ставка">' + DU26_STAKES.map(function (n) { var on = sv !== 'c' && +sv === n; return '<button type="button" class="wk-tx-btn' + (on ? ' pri' : '') + '" data-tx="shipdu26stake" data-v="' + n + '" aria-pressed="' + on + '">' + (n ? fmtB(n) : 'Без ставки') + '</button>'; }).join('') + '<label class="wk-du26-own"><span>Своя</span><input id="wkDu26Stake" type="text" inputmode="numeric" maxlength="8" placeholder="сумма" value="' + esc(DU26.custom || '') + '" aria-label="Своя ставка"></label></div></section>';
+    var how = '<p class="wk-sh-hint">Как проходит дуэль: выбери корабль, тактику и ставку и брось вызов. Соперник получит уведомление и 24 часа на ответ. Твою тактику он не видит: он выбирает свою и принимает бой — бой сразу считается для обоих. Исход зависит от силы кораблей и экипажа, тактик (у каждой есть сильная и слабая сторона) и случая: шанс победы всегда от 30 до 70%. Бой до четырёх попаданий. Прочность кораблей не меняется, плавания и экспедиции продолжаются.</p>';
+    var list = '', board = '', hist = '';
     if (!by) list = '<p class="wk-dk-fnote">Загружаю корабли участников…</p>';
     else {
       var ls = Object.keys(by).filter(function (lg) { var fs = lg !== me && shpFriendShip(lg); return fs && shpView(fs).lv > SHP_DUEL_MIN_T; }).map(function (lg) { var fs = shpFriendShip(lg); return { lg: lg, fs: fs, pw: shpDuelBest1181(fs,shpView(fs),by[lg].deck && by[lg].deck.owned,false) }; });
       ls.sort(function (a, b) { return b.pw.t - a.pw.t; });
+      var stakeNow = du26StakeNow();
       list = ls.length ? '<div class="wk-du-g">' + ls.map(function (x) {
-        var cd = sh.dl && sh.dl[x.lg], plan=shpDuelPlan1181(mine,x.pw,SHP_DTAC1181),p=plan.p, off = !!blocked;
-        return '<article class="wk-du"><div><b>' + esc(accName(x.lg)) + '</b><small>сила ' + x.pw.t + ' · очки ' + (+x.fs.dp || 0) + (cd ? ' · между вами ' + (+cd.w || 0) + ':' + (+cd.l || 0) : '') + '</small><small>шансы на победу: <b>' + Math.round(p * 100) + '%</b> · '+esc(SHP_TACT1181[plan.foe].n)+' · '+(plan.edge>0?'преимущество':plan.edge<0?'невыгодная тактика':'равная тактика')+'</small></div><button type="button" class="wk-tx-btn' + (off ? '' : ' pri') + '" data-tx="shipduel" data-l="' + esc(x.lg) + '"' + (off ? ' disabled' : '') + '>' + (blocked?'Корабль недоступен':(cd&&cd.n?'Вызвать снова':'Вызвать')) + '</button></article>';
+        var pend = out.find(function (d) { return d.to === x.lg; }), fd = x.fs.d26 && typeof x.fs.d26 === 'object' ? x.fs.d26 : null;
+        var act = pend ? '<span class="wk-du26-wait">Вызов отправлен · ' + du26Left(+pend.expiresMs - now) + '</span><button type="button" class="wk-tx-btn" data-tx="shipdu26cancel" data-id="' + esc(pend.id) + '">Отменить</button>' : '<button type="button" class="wk-tx-btn' + (blocked || cloudOff ? '' : ' pri') + '" data-tx="shipduel" data-l="' + esc(x.lg) + '"' + (blocked || cloudOff ? ' disabled' : '') + '>' + (blocked ? 'Корабль недоступен' : 'Вызвать' + (stakeNow > 0 ? ' · ' + fmtB(stakeNow) : '')) + '</button>';
+        return '<article class="wk-du"><div><b>' + esc(accName(x.lg)) + '</b><small>сила ' + x.pw.t + ' · очки ' + (fd ? +fd.p || 0 : 0) + '</small></div><div class="wk-du26-act">' + act + '</div></article>';
       }).join('') + '</div>' : '<p class="wk-dk-fnote">Пока ни у кого из участников нет брига или корабля более высокого класса. Бросать вызов некому.</p>';
-      var rv = []; Object.keys(by).forEach(function (lg) { var fs = lg !== me && shpFriendShip(lg), x = fs && fs.dl && fs.dl[me]; if (x && x.at && Date.now() - x.at < 3 * 86400000) rv.push({ lg: lg, x: x }); });
-      rv.sort(function (a, b) { return b.x.at - a.x.at; });
-      if (rv.length) recv = '<h3 class="wk-dk-h">Вызовы тебе за последние дни</h3><div class="wk-du-rv">' + rv.slice(0, 6).map(function (r) { return '<small>' + esc(accName(r.lg)) + ' вызвал(а) тебя на дуэль, и ' + (r.x.lw ? 'победил(а)' : 'проиграл(а)') + '.</small>'; }).join('') + '</div>';
-      var pl = [{ lg: me, s: sh, mine: 1 }]; Object.keys(by).forEach(function (lg) { var fs = lg !== me && shpFriendShip(lg); if (fs) pl.push({ lg: lg, s: fs }); });
-      pl = pl.filter(function (x) { return shpCntV(x.s, 'dw') + shpCntV(x.s, 'dls') > 0; }).sort(function (a, b) { return (+b.s.dp || 0) - (+a.s.dp || 0) || shpCntV(b.s, 'dw') - shpCntV(a.s, 'dw'); });
-      if (pl.length) board = '<h3 class="wk-dk-h">Рейтинг дуэлянтов</h3><table class="wk-mp-tb"><thead><tr><th>#</th><th>Мореход</th><th>Очки</th><th>Победы</th><th>Поражения</th><th>Доля побед</th></tr></thead><tbody>' + pl.slice(0, 15).map(function (x, i) { var w = shpCntV(x.s, 'dw'), l = shpCntV(x.s, 'dls'); return '<tr' + (x.mine ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + (x.mine ? 'ты' : esc(accName(x.lg))) + '</td><td>' + (+x.s.dp || 0) + '</td><td>' + w + '</td><td>' + l + '</td><td>' + Math.round(w / Math.max(1, w + l) * 100) + '%</td></tr>'; }).join('') + '</tbody></table>';
+      var pl = [{ lg: me, d: D, mine: 1 }]; Object.keys(by).forEach(function (lg) { var fs = lg !== me && shpFriendShip(lg); if (fs && fs.d26 && typeof fs.d26 === 'object') pl.push({ lg: lg, d: fs.d26 }); });
+      pl = pl.filter(function (x) { return (+x.d.w || 0) + (+x.d.l || 0) > 0; }).sort(function (a, b) { return (+b.d.p || 0) - (+a.d.p || 0) || (+b.d.w || 0) - (+a.d.w || 0); });
+      board = '<h3 class="wk-dk-h">Рейтинг дуэлянтов</h3>' + (pl.length ? '<table class="wk-mp-tb"><thead><tr><th>#</th><th>Мореход</th><th>Очки</th><th>Победы</th><th>Поражения</th><th>Доля побед</th></tr></thead><tbody>' + pl.slice(0, 15).map(function (x, i) { var w = +x.d.w || 0, l = +x.d.l || 0; return '<tr' + (x.mine ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + (x.mine ? 'ты' : esc(accName(x.lg))) + '</td><td>' + (+x.d.p || 0) + '</td><td>' + w + '</td><td>' + l + '</td><td>' + Math.round(w / Math.max(1, w + l) * 100) + '%</td></tr>'; }).join('') + '</tbody></table>' : '<p class="wk-dk-fnote">Рейтинг начат заново: здесь появятся мореходы после первых дуэлей по новым правилам.</p>');
     }
-    var galN = shpFleetN(sh, v), galC = '';
-    for (var gi = SHP_DUEL_MIN_T; gi < galN; gi++) { var gp = shpDuelRating1181(sh,st.owned,gi); galC += '<button type="button" class="wk-shp-fl' + (gi === dt ? ' on' : '') + '" data-tx="shipduelsel" data-t="' + gi + '" aria-pressed="' + (gi === dt) + '">' + esc(shpGShipN(sh, gi)) + ' <small>сила ' + gp.t + (shpDuelReady1181(sh,gi)?' · '+esc(shpDuelReady1181(sh,gi)):(shpDuelSeaStatus1217(sh,gi)?' · '+esc(shpDuelSeaStatus1217(sh,gi)):''))+'</small></button>'; }
-    var duelPick = '<div class="wk-shp-fleet" role="group" aria-label="Корабль для дуэли"><span class="wk-shp-fl-t">В дуэли:</span>' + galC + '</div><p class="wk-sh-hint">В дуэли участвует выбранный корабль (с брига) и его экипаж. Соперник выставляет свой самый сильный корабль, даже если он в море.</p>';
-    return '<p class="wk-sh-hint wk-shp-intro">Морские дуэли: бросай вызов другим мореходам и поднимайся в рейтинге.</p>' + stats + duelPick + shpDuelTactics1181(mine,blocked) + how + last + '<h3 class="wk-dk-h">Соперники</h3>' + list + recv + board;
+    var H = Array.isArray(D.h) ? D.h : [];
+    if (H.length) hist = '<h3 class="wk-dk-h">Последние дуэли</h3><div class="wk-du26-hist">' + H.map(function (h, i) { return '<article class="wk-du26-res ' + (h.w ? 'w' : 'l') + '"><div><b>' + (h.w ? 'Победа над ' : 'Поражение от ') + esc(accName(h.o)) + '</b><small>' + new Date(h.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · шансы ' + h.p + '% · ' + (h.pts >= 0 ? '+' : '') + h.pts + ' очков' + (h.m ? ' · ' + (h.m > 0 ? '+' : '−') + fmtB(Math.abs(h.m)) : '') + '</small><small>Твоя тактика: ' + esc((SHP_TACT1181[h.mt] || {}).n || '—') + ' · у соперника: ' + esc((SHP_TACT1181[h.ot] || {}).n || '—') + '</small></div><button type="button" class="wk-tx-btn" data-tx="shipdu26view" data-i="' + i + '">Посмотреть бой</button></article>'; }).join('') + '</div>';
+    return '<div class="wk-du26"><p class="wk-sh-hint wk-shp-intro">Морские дуэли: брось вызов, выбери тактику — соперник ответит своей.</p>' + (cloudOff ? '<p class="wk-shp-warn wk-du26-off">' + esc(cloudOff) + '</p>' : '') + incH + stats + duelPick + shpDuelTactics1181(mine,blocked) + stakeH + how + '<h3 class="wk-dk-h">Соперники</h3>' + list + hist + board + '</div>';
   }
   function shpGlHTML(st, sh, v) {
     var isl = SHP_ROUTES.filter(function (q) { return q.gl; });
@@ -49340,6 +49633,7 @@ function paintBases1793(host,dock,session){
   hub.paintBases1384(host,dock,session);
   const snapshot=hub.readBases1384(session),cards=host.querySelectorAll('.base-list1384 > .base-row1384');
   if(!snapshot?.unlocked||cards.length!==snapshot.rows?.length)return;
+  snapshot.rows.forEach((row,i)=>{const c=cards[i],s=row.job?'job':row.level?'built':row.open?'open':'locked';if(c.dataset.state1818!==s)c.dataset.state1818=s;const t=c.querySelector(':scope>span');if(t&&!t.classList.contains('base-status1818'))t.classList.add('base-status1818');});
   snapshot.rows.forEach((row,i)=>{
     if(row.level||row.open||row.job||!row.lockReason1793)return;
     const status=cards[i].querySelector('span');
@@ -50754,14 +51048,14 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
    const clamp=(n)=>Math.max(0,Math.min(1,n)), listen=(el,k,fn)=>el.addEventListener(k,fn,{signal});
    const make=(tag,cls,txt)=>{const el=doc.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
    const button=(cls,txt,label)=>{const b=make('button',cls,txt);b.type='button';b.title=label;b.setAttribute('aria-label',label);return b;};
-   let state={},key=null,drag=null,serial=0,rows=[],lastSig='',data=null;
+   let state={},key=null,drag=null,serial=0,rows=[],lastSig='',data=null,obst1820=[];
    const panels={};
    function save(){if(!key)return;try{win.localStorage.setItem(key,JSON.stringify(state));}catch(e){}}
    function load(next){if(next===key)return;finish();key=next;let raw={};try{raw=JSON.parse(win.localStorage.getItem(key)||'{}')||{};}catch(e){}state={};for(const id of Object.keys(defaults)){const p=raw[id]||{},f=defaults[id];state[id]={x:Number.isFinite(p.x)?clamp(p.x):f.x,y:Number.isFinite(p.y)?clamp(p.y):f.y,collapsed:p.collapsed===true};applyCollapsed(id);}lastSig='';data=null;rows=[];}
    function applyCollapsed(id){const p=panels[id],c=state[id].collapsed;p.body.hidden=c;p.panel.dataset.collapsed=String(c);p.toggle.textContent=c?'+':'−';p.toggle.setAttribute('aria-expanded',String(!c));p.toggle.title=(c?'Развернуть: ':'Свернуть: ')+p.title;p.toggle.setAttribute('aria-label',p.toggle.title);}
    function limits(p){return [Math.max(0,layer.clientWidth-p.offsetWidth),Math.max(0,layer.clientHeight-p.offsetHeight)];}
-   function place(id){if(layer.hidden||root.hidden||!state[id])return;const p=panels[id].panel,[mx,my]=limits(p);p.style.left=Math.round(mx*state[id].x)+'px';p.style.top=Math.round(my*state[id].y)+'px';}
-   function layout(){if(layer.hidden||root.hidden)return;const r=root.getBoundingClientRect(),top=root.querySelector('.pano-top').getBoundingClientRect(),dock=root.querySelector('.pano-dock-wrap').getBoundingClientRect();const pad=12,y=Math.max(pad,top.bottom-r.top+10),bottom=Math.max(0,r.bottom-dock.top+10);layer.style.inset=`${y}px ${pad}px ${bottom}px ${pad}px`;for(const id of Object.keys(panels))place(id);}
+   function place(id){if(layer.hidden||root.hidden||!state[id])return;const p=panels[id].panel,[mx,my]=limits(p),x=Math.round(mx*state[id].x),pw=p.offsetWidth;let t=Math.round(my*state[id].y);for(const o of obst1820)if(x<o.r&&x+pw>o.l&&t<o.b)t=Math.ceil(o.b);p.style.left=x+'px';p.style.top=Math.min(t,my)+'px';}
+   function layout(){if(layer.hidden||root.hidden)return;const r=root.getBoundingClientRect(),topEl=root.querySelector('.pano-top'),top=topEl.getBoundingClientRect(),dock=root.querySelector('.pano-dock-wrap').getBoundingClientRect();const pad=12,y=Math.max(pad,top.top-r.top),bottom=Math.max(0,r.bottom-dock.top+10);layer.style.inset=`${y}px ${pad}px ${bottom}px ${pad}px`;const L=layer.getBoundingClientRect();obst1820=[...topEl.children].map(el=>el.getBoundingClientRect()).filter(b=>b.width>0&&b.height>0).map(b=>({l:b.left-L.left-10,r:b.right-L.left+10,b:b.bottom-L.top+12}));for(const id of Object.keys(panels))place(id);}
    function raise(p){p.style.zIndex=String(++serial);}
    function finish(){if(!drag)return;const {handle,pointer}=drag;drag=null;if(handle.hasPointerCapture?.(pointer))try{handle.releasePointerCapture(pointer);}catch(e){}save();}
    function install(id,title,existing){const panel=existing||make('aside','pano-side');panel.classList.add('pano-widget1473');panel.setAttribute('aria-label',title);const h=make('div','pano-widget-head1473'),grip=button('pano-widget-grip1473','⠿','Переместить: '+title+' (стрелки клавиатуры или перетаскивание)'),heading=existing?.querySelector('h2')||make('h2','',title);heading.textContent=title;const reset=button('pano-widget-reset1473','↺','Вернуть панель на исходное место: '+title),toggle=button('pano-widget-toggle1473','−','Свернуть: '+title),body=make('div','pano-widget-body1473');body.id='pano-widget-body1473-'+id;toggle.setAttribute('aria-controls',body.id);for(const el of [...panel.childNodes])if(el!==heading)body.append(el);h.append(grip,heading,reset,toggle);panel.replaceChildren(h,body);layer.append(panel);panels[id]={panel,body,toggle,title};state[id]={...defaults[id]};applyCollapsed(id);
@@ -52789,6 +53083,415 @@ html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351>.wk-vq-prev
 
 html body .wk-vq1351 .wk-vq-row1351>span{overflow-wrap:normal!important;word-break:normal!important}
 html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351>.wk-level1453{max-width:180px}
+</style>
+<style id="wk-bases1818">/* v1818: «Базы». Только оформление: обзор баз аккуратнее, подписи сцены на подложке, в «Моих базах» одна карточка дохода, компактные материалы, свёрнутый справочник уровней, фото базы не уезжает на ПК. */
+
+/* Обзор баз — сцена «Базы» на ПК и «Состояние» на телефоне */
+html body .base-row1384[data-state1818]{grid-template-columns:minmax(0,1fr) auto!important;column-gap:10px!important;row-gap:4px!important;align-content:start}
+html body .base-row1384[data-state1818]>b{grid-column:1;font-size:16px;font-weight:800}
+html body .base-row1384[data-state1818]>.base-status1818{grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(227,189,117,.16);color:#f1d398;border:1px solid rgba(227,189,117,.38);white-space:nowrap}
+html body .base-row1384[data-state1818]>small{grid-column:1/-1}
+html body .base-row1384[data-state1818="job"]>.base-status1818{background:rgba(115,184,255,.16);color:#bfe4ff;border-color:rgba(115,184,255,.4)}
+html body .base-row1384[data-state1818="open"]>.base-status1818{background:rgba(74,222,128,.14);color:#9ff0bb;border-color:rgba(74,222,128,.4)}
+html body .base-row1384[data-state1818="locked"]{background:rgba(8,18,30,.45)!important;border-style:dashed!important;opacity:.82}
+html body .base-row1384[data-state1818="locked"]>b::before{content:"🔒 ";font-size:13px}
+html body .base-row1384[data-state1818="locked"]>.base-status1818{grid-column:1/-1;grid-row:auto;justify-self:start;white-space:normal;padding:0;border:0;background:none;color:#b9c6d4;font-weight:500;font-size:13px;line-height:1.4}
+html body .base-row1384[data-state1818] .base-event1411-notice{justify-self:start;padding:2px 9px;border-radius:999px;background:rgba(227,189,117,.14);border:1px solid rgba(227,189,117,.35)}
+html body :is(#wkPanorama1300,#wkPanoPersistent1388) .base-row1384:is([data-state1818="built"],[data-state1818="job"]){grid-column:1/-1}
+
+/* Телефон: подписи входов сцены «Базы» на подложке, как на главной */
+@media (max-width:760px){
+  html body #wkHub1236[data-scene="bases"] :is(.hub-scene,.hub-desktop1430) .hub-entry>.hub-label{display:block!important;width:max-content!important;max-width:none!important;margin:3px auto 0!important;padding:2px 8px 3px!important;border-radius:999px!important;background:rgba(9,15,27,.66)!important;box-shadow:0 0 0 1px rgba(233,206,148,.22),0 2px 6px rgba(0,0,0,.35)!important;text-shadow:none!important;-webkit-text-stroke:0!important;overflow:visible!important}
+}
+
+/* «Мои базы» */
+html body #wkCabinPaneDeck .wk-bs .wk-shp-dop>h4{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-nm1818{margin-left:auto;min-width:32px;min-height:32px;padding:0 8px!important;border-radius:8px;border:1px solid rgba(148,163,184,.3)!important;background:transparent!important;color:#c7d3e0!important;font-size:14px!important;line-height:1}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-nm1818:is(:hover,:focus-visible){background:rgba(148,163,184,.12)!important}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-lvn1818{display:block;margin:2px 0 8px;color:#f1d398;font-size:15px}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc1818{display:grid;gap:8px;padding:12px;border-radius:12px;border:1px solid rgba(227,189,117,.35);background:rgba(227,189,117,.06);margin:0 0 10px}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc-row1818{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:6px 18px}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc-row1818>span{display:grid;gap:2px}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc-row1818>span>small{font-size:12px;color:#9fb3c8}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc-row1818>span>b{font-size:18px;font-variant-numeric:tabular-nums}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc-row1818>button{justify-self:end;margin:0!important}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc1818>.wk-shp-bar{margin:0!important}
+html body #wkCabinPaneDeck .wk-bs .wk-bs-inc1818>small{font-size:12px;color:#9fb3c8}
+@media (max-width:520px){html body #wkCabinPaneDeck .wk-bs .wk-bs-inc-row1818{grid-template-columns:1fr 1fr}html body #wkCabinPaneDeck .wk-bs .wk-bs-inc-row1818>button{grid-column:1/-1;justify-self:stretch}}
+
+/* фото базы: компактная панель и «липкая» колонка на ПК */
+html body #wkCabinPaneDeck .wk-bs .wk-shp-sizebar{gap:6px!important;margin-bottom:8px!important;flex-wrap:wrap}
+html body #wkCabinPaneDeck .wk-bs .wk-shp-sizebar :is(button,.wk-tx-btn){min-height:30px!important;padding:4px 10px!important;font-size:12px!important}
+@media (min-width:900px){html body #wkCabinPaneDeck .wk-bs.wk-shp-dz>.wk-shp-dpv{position:sticky;top:12px;align-self:start}}
+
+/* следующий уровень: материалы сеткой, нехватка — первой */
+html body #wkCabinPaneDeck .wk-base-mats1394{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 10px!important}
+html body #wkCabinPaneDeck .wk-base-mat1394{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:0!important;min-width:0}
+html body #wkCabinPaneDeck .wk-base-mat1394>span:first-child{min-width:0;flex:1 1 auto}
+html body #wkCabinPaneDeck .wk-base-mat1394>small.ok{display:none!important}
+html body #wkCabinPaneDeck .wk-base-mat1394:has(>small.no){order:-1}
+html body #wkCabinPaneDeck .wk-base-mat1394>small.no{flex-basis:100%;margin-top:-2px;font-size:12px}
+html body #wkCabinPaneDeck .wk-base-ready1818{color:#8ee3a8!important}
+
+/* разделы базы — ровная сетка */
+html body #wkCabinPaneDeck .wk-bs .wk-shp-menu{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px!important}
+html body #wkCabinPaneDeck .wk-bs .wk-shp-menu>button{min-height:72px!important;height:auto!important;margin:0!important;text-align:left;align-items:flex-start;justify-content:center}
+
+/* развитие базы: справочник свёрнут */
+html body #wkCabinPaneDeck .wk-base-dev-plan1565>.wk-base-dev-note1818{display:block;margin:6px 0 8px;font-size:12px;color:#9fb3c8}
+html body #wkCabinPaneDeck .wk-base-dev-plan1565>summary{cursor:pointer;padding:8px 0}
+html body #wkCabinPaneDeck .wk-base-dev-kpis1565 :is(small,b){overflow-wrap:normal!important;word-break:normal!important;hyphens:auto}
+</style>
+<script id="wk-bases1818-js">(function(d){d.addEventListener('toggle',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('wk-base-dev-plan1565'))window.__wkDevPlanOpen1818=!!t.open;},true);})(document);</script>
+<style id="wk-pano-widgets1820">/* v1820: виджеты главной — новый вид. Стекло, тонкая шапка, служебные кнопки проявляются при наведении, статусы кораблей цветными точками. */
+html body #wkPanorama1300 .pano-widgets1473 .pano-side.pano-widget1473{width:min(300px,calc((100% - 24px)/3))!important;background:linear-gradient(180deg,rgba(18,31,50,.9),rgba(9,17,30,.88))!important;-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15);border:1px solid rgba(233,206,148,.26)!important;border-radius:14px!important;box-shadow:0 12px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473{gap:4px!important;padding:8px 8px 8px 12px!important;min-height:0!important;border-bottom:1px solid rgba(233,206,148,.14)!important;cursor:grab}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 h2{font:800 14px/1.2 system-ui,sans-serif!important;color:#f4e3bd!important;letter-spacing:.01em!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 button{flex:0 0 26px!important;width:26px!important;height:26px!important;border:0!important;background:transparent!important;color:#9fb3c8!important;border-radius:7px!important;font-size:14px!important;transition:opacity .15s,background-color .15s}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 button:is(:hover,:focus-visible){background:rgba(255,255,255,.09)!important;color:#f4e3bd!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 .pano-widget-grip1473{order:-1;flex-basis:18px!important;width:18px!important;margin-left:-6px;color:#c8ad78!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 :is(.pano-widget-grip1473,.pano-widget-reset1473){opacity:0}
+html body #wkPanorama1300 .pano-widget1473:is(:hover,:focus-within) .pano-widget-head1473 :is(.pano-widget-grip1473,.pano-widget-reset1473){opacity:1}
+@media (hover:none){html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 :is(.pano-widget-grip1473,.pano-widget-reset1473){opacity:1}}
+html body #wkPanorama1300 .pano-widget1473[data-collapsed=true] .pano-widget-head1473{border-bottom:0!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-body1473{gap:8px!important;padding:10px 10px 12px!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-body1473>p{margin:0 2px!important;font-size:12px!important;color:#9fb3c8!important;line-height:1.3}
+
+/* корабли: точка состояния, время справа */
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-list1317{gap:2px!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-list1317 button.pano-crew-row1317{grid-template-columns:8px minmax(0,1fr) auto!important;gap:9px!important;padding:7px 8px!important;border:0!important;border-radius:8px!important;background:transparent!important;font-size:13px!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-list1317 button.pano-crew-row1317::before{content:"";width:8px;height:8px;border-radius:50%;background:#64748b;box-shadow:0 0 0 3px rgba(100,116,139,.18)}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-list1317 button.pano-crew-row1317:hover{background:rgba(255,255,255,.07)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317 .pano-crew-name1317{font-weight:600;color:#eef2f6}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317 .pano-crew-time1317{font-size:12.5px;font-weight:700;color:#c7d3e0}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317:is([data-status="sail"],[data-status="waiting"])::before{background:#73b8ff!important;box-shadow:0 0 0 3px rgba(115,184,255,.2)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317[data-status="hunt"]::before{background:#f87171!important;box-shadow:0 0 0 3px rgba(248,113,113,.2)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317[data-status="expedition"]::before{background:#a78bfa!important;box-shadow:0 0 0 3px rgba(167,139,250,.2)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317[data-status="repair"]::before{background:#f0b46b!important;box-shadow:0 0 0 3px rgba(240,180,107,.2)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317:is([data-status="returned"],[data-status="huntReady"],[data-status="expeditionReady"])::before{background:#e3bd75!important;box-shadow:0 0 0 3px rgba(227,189,117,.25)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-crew-row1317:is([data-status="returned"],[data-status="huntReady"],[data-status="expeditionReady"]) .pano-crew-time1317{color:#f1d398!important}
+
+/* базы и исследования: карточки строк */
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-list1473{gap:6px!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473{gap:5px!important;padding:8px 10px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:10px!important;background:rgba(255,255,255,.035)!important;text-align:left}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473:hover{background:rgba(255,255,255,.07)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473[data-ready=true]{border-color:rgba(227,189,117,.4)!important;background:rgba(227,189,117,.07)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-line1473{font-size:13px!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-line1473 b{font-weight:700;color:#eef2f6}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-line1473 strong{font-size:12.5px!important;color:#c7d3e0!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473[data-ready=true] .pano-widget-line1473 strong{color:#f1d398!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473 progress{height:4px!important;border-radius:99px!important;background:rgba(148,163,184,.2)!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473 progress::-webkit-progress-bar{background:rgba(148,163,184,.2)!important;border-radius:99px}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473 progress::-webkit-progress-value{background:#73b8ff!important;border-radius:99px}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473 progress::-moz-progress-bar{background:#73b8ff;border-radius:99px}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473[data-ready=true] progress::-webkit-progress-value{background:#e3bd75!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473[data-ready=true] progress::-moz-progress-bar{background:#e3bd75}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-row1473 small{font-size:11.5px!important;color:#9fb3c8!important;overflow-wrap:normal!important}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-open1473{justify-self:end!important;min-height:0!important;padding:4px 6px!important;border:0!important;background:transparent!important;color:#e3bd75!important;font-size:12.5px!important;font-weight:700}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-open1473::after{content:" ›"}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-open1473:not(:disabled):hover{color:#f6dda4!important;text-decoration:underline}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 h2{text-align:left!important;justify-self:start}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473{position:relative}
+html body #wkPanorama1300 .pano-widget1473 .pano-widget-head1473 .pano-widget-grip1473{position:absolute!important;left:2px;top:50%;transform:translateY(-50%);margin:0!important;width:14px!important;flex:none!important}
+</style>
+<style id="wk-voy-icons1821">/* v1821: «Плавания» — уровень и оформление стали значками справа от строки; уровень открывает карточку с опытом и бонусами всех уровней; блок флота на ПК — половина ширины. */
+@container vq1817 (min-width:1100px){html body .wk-vq-cols1817{grid-template-columns:minmax(0,1fr) minmax(340px,1fr)!important}}
+
+html body .wk-vq1351 .wk-vq-entry1438{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;overflow:visible!important;position:relative!important}
+html body .wk-vq1351 .wk-vq-tools1821{display:flex;align-items:center;gap:6px}
+html body .wk-vq1351 .wk-vq-tools1821 :is(.wk-vq-icon1821,.wk-vq-lvlbtn1821){display:grid!important;place-items:center;position:relative;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid rgba(148,163,184,.3)!important;border-radius:10px!important;background:rgba(255,255,255,.03)!important;color:#c7d3e0!important;cursor:pointer;box-shadow:none!important;transition:border-color .15s,background-color .15s,color .15s}
+html body .wk-vq1351 .wk-vq-tools1821 :is(.wk-vq-icon1821,.wk-vq-lvlbtn1821):is(:hover,:focus-visible){border-color:rgba(227,189,117,.6)!important;background:rgba(227,189,117,.1)!important;color:#f1d398!important}
+html body .wk-vq1351 .wk-vq-tools1821 .wk-vq-icon1821 svg{width:19px;height:19px}
+html body .wk-vq1351 details.wk-vq-lvlpop1821{position:static;margin:0}
+html body .wk-vq1351 .wk-vq-lvlbtn1821{list-style:none}
+html body .wk-vq1351 .wk-vq-lvlbtn1821::-webkit-details-marker{display:none}
+html body .wk-vq1351 .wk-vq-lvlbtn1821::marker{content:""}
+html body .wk-vq1351 .wk-vq-lvlbtn1821 img{width:28px;height:28px;object-fit:contain}
+html body .wk-vq1351 .wk-vq-lvlbtn1821>b{position:absolute;right:-5px;bottom:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#e3bd75;color:#1a1208;font:800 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b1524}
+html body .wk-vq1351 details.wk-vq-lvlpop1821[open]>.wk-vq-lvlbtn1821{border-color:rgba(227,189,117,.75)!important;background:rgba(227,189,117,.14)!important}
+
+html body .wk-vq1351 .wk-vq-lvlcard1821{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:grid;gap:8px;width:min(360px,88vw);max-height:min(70vh,540px);overflow:auto;padding:14px;border:1px solid rgba(227,189,117,.45);border-radius:14px;background:#0e1a2b;box-shadow:0 18px 44px rgba(0,0,0,.55);text-align:left;cursor:default;color:#e6edf4;overscroll-behavior:contain}
+html body .wk-vq1351 .wk-vq-lvlcard1821>header{display:flex;align-items:center;gap:10px}
+html body .wk-vq1351 .wk-vq-lvlcard1821>header img{width:44px;height:44px;object-fit:contain}
+html body .wk-vq1351 .wk-vq-lvlcard1821>header strong{display:block;font-size:16px;color:#f4e3bd}
+html body .wk-vq1351 .wk-vq-lvlcard1821>header small{font-size:12.5px;color:#9fb3c8;font-variant-numeric:tabular-nums}
+html body .wk-vq1351 .wk-vq-lvlcard1821 .wk-level-track1453{display:block;height:6px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden}
+html body .wk-vq1351 .wk-vq-lvlcard1821 .wk-level-track1453>i{display:block;height:100%;background:#e3bd75;border-radius:999px}
+html body .wk-vq1351 .wk-vq-lvlcard1821 p{margin:0;font-size:13px;line-height:1.4}
+html body .wk-vq1351 .wk-vq-lvlcard1821 p b{color:#f1d398}
+html body .wk-vq1351 .wk-vq-lvlcard1821 .wk-vq-lvlnow1821{color:#b8c6d6;font-size:12.5px}
+html body .wk-vq1351 .wk-vq-lvlcard1821>h5{margin:4px 0 0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9fb3c8}
+html body .wk-vq1351 .wk-vq-lvlcard1821 ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li{display:grid;grid-template-columns:48px 72px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;font-size:12.5px;line-height:1.35}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li b{color:#e6edf4}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li small{color:#9fb3c8;font-variant-numeric:tabular-nums}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li span{color:#c7d3e0}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li.is-done{opacity:.6}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li.is-done b::after{content:" ✓";color:#8ee3a8}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li.is-cur{background:rgba(227,189,117,.12);box-shadow:inset 0 0 0 1px rgba(227,189,117,.4)}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li.is-cur b{color:#f1d398}
+html body .wk-vq1351 .wk-vq-lvlcard1821 .wk-vq-lvlnote1821{font-size:12px;color:#8ea3b8}
+
+/* строки без колонки уровня */
+html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436)>.wk-vq-row1351{grid-template-columns:minmax(110px,1fr) minmax(0,1.3fr) minmax(100px,auto)!important;grid-template-areas:"copy dest time" "hp dest time"!important}
+html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351{grid-template-columns:minmax(88px,116px) minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-areas:"img copy dest time" "img hp dest time"!important}
+@container vqlist1817 (max-width:560px){
+ html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436)>.wk-vq-row1351{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"copy time" "dest time" "hp hp"!important}
+ html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351{grid-template-columns:80px minmax(0,1fr) auto!important;grid-template-areas:"img copy time" "img dest time" "img hp hp"!important}
+ html body .wk-vq1351 .wk-vq-entry1438{gap:6px!important}
+ html body .wk-vq1351 .wk-vq-tools1821{gap:4px}
+ html body .wk-vq1351 .wk-vq-tools1821 :is(.wk-vq-icon1821,.wk-vq-lvlbtn1821){width:34px!important;height:34px!important}
+ html body .wk-vq1351 .wk-vq-lvlbtn1821 img{width:24px;height:24px}
+ html body .wk-vq1351 .wk-vq-lvlcard1821 li{grid-template-columns:48px minmax(0,1fr)}
+ html body .wk-vq1351 .wk-vq-lvlcard1821 li span{grid-column:1/-1}
+}
+html body .wk-vq1351 .wk-vq-lvlcard1821>header{background:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;min-height:0!important;justify-content:flex-start!important;text-align:left!important}
+html body .wk-vq1351 .wk-vq-lvlcard1821>header>div{display:grid;gap:2px;text-align:left!important}
+html body .wk-vq1351 .wk-vq-lvlcard1821{width:min(400px,88vw)}
+html body .wk-vq1351 .wk-vq-lvlcard1821 li{grid-template-columns:56px 64px minmax(0,1fr)}
+@container vqlist1817 (max-width:560px){html body .wk-vq1351 .wk-vq-lvlcard1821 li{grid-template-columns:56px minmax(0,1fr);row-gap:2px;padding:5px 8px}}
+</style>
+<script id="wk-voy-icons1821-js">(function(d){function all(){return d.querySelectorAll('details.wk-vq-lvlpop1821[open]');}d.addEventListener('pointerdown',function(e){all().forEach(function(x){if(!x.contains(e.target))x.open=false;});},true);d.addEventListener('keydown',function(e){if(e.key!=='Escape')return;all().forEach(function(x){x.open=false;var s=x.querySelector('summary');if(s)s.focus();});});d.addEventListener('toggle',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('wk-vq-lvlpop1821')&&t.open)all().forEach(function(x){if(x!==t)x.open=false;});},true);})(document);</script>
+<style id="wk-pack1822">/* v1822: «Набор карт» — редизайн. Карточка набора без пустот, крупная обёртка, одинаковые кнопки, понятный порядок действий; окно правил на ПК больше не уходит под нижнюю панель. */
+html body #wkDkPack>.wk-dk-stage.idle{display:grid!important;grid-template-columns:auto minmax(0,1fr) minmax(320px,400px)!important;grid-template-areas:"art text cta"!important;align-items:center!important;gap:20px 28px!important;min-height:0!important;height:auto!important;padding:24px 28px!important;border-radius:18px!important}
+html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-idlewrp{grid-area:art;display:grid!important;place-items:center;width:150px!important;height:170px!important;margin:0!important;padding:0!important}
+html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-idlewrp .wk-wrp.mini{zoom:1.85}
+html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-ct{grid-area:text;display:grid!important;gap:8px;align-content:center;margin:0!important;padding:0!important;text-align:left!important;max-width:560px}
+html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-ct>b{font-size:22px!important;line-height:1.2;font-weight:800;color:#f4e3bd}
+html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-ct>p{margin:0!important;font-size:14px!important;line-height:1.5!important;color:#b8c6d6!important;display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-ct>p.wk-dk-fullnote{padding:8px 10px;border-radius:10px;background:rgba(227,189,117,.08);border:1px solid rgba(227,189,117,.3);font-size:13px!important}
+
+/* колонка действий */
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta{grid-area:cta;display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;margin:0!important;padding:0!important;align-self:center}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta button{width:100%!important;min-height:42px!important;height:auto!important;margin:0!important;padding:8px 14px!important;border-radius:12px!important;font:600 14px/1.25 system-ui,sans-serif!important;letter-spacing:0!important;box-sizing:border-box}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>.wk-dk-open{order:0;min-height:52px!important;font-size:16px!important;font-weight:700!important}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>.wk-dk-open:disabled{opacity:1!important;cursor:default;display:flex!important;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.04)!important;border:1px solid rgba(227,189,117,.35)!important;color:#b8c6d6!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important;text-align:left}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>.wk-dk-open:disabled .wk-dk-left{font-size:20px;font-weight:800;color:#f1d398;font-variant-numeric:tabular-nums}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>[data-act="resume-reward1799"]{order:1}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkAuto{order:2}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkNt{order:3}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>.wk-test-pack1393{order:4;min-height:36px!important;font-size:13px!important;font-weight:500!important;background:transparent!important;border:1px dashed rgba(148,163,184,.45)!important;color:#9fb3c8!important;box-shadow:none!important}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>.wk-test-pack1393:not(:disabled):hover{color:#f1d398!important;border-color:rgba(227,189,117,.6)!important}
+
+/* обычные кнопки — один стиль */
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta :is(.wk-dk-nbtn,.wk-dk-auto .wk-dk-ghost,[data-act="resume-reward1799"]){background:rgba(255,255,255,.04)!important;border:1px solid rgba(148,163,184,.32)!important;color:#e6edf4!important;box-shadow:none!important}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta :is(.wk-dk-nbtn,.wk-dk-auto .wk-dk-ghost,[data-act="resume-reward1799"]):not(:disabled):is(:hover,:focus-visible){border-color:rgba(227,189,117,.6)!important;background:rgba(227,189,117,.1)!important;color:#f6e7c4!important}
+
+/* уведомления — две кнопки в ряд */
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkNt{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin:0!important;padding:0!important}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkNt>:only-child{grid-column:1/-1}
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkNt .wk-dk-nbtn{font-size:13px!important}
+
+/* вахтенный юнга — компактная карточка */
+html body #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkAuto{display:grid!important;gap:10px!important;margin:0!important;padding:12px!important;border-radius:14px!important;border:1px solid rgba(167,139,250,.35)!important;background:rgba(167,139,250,.06)!important}
+html body #wkDkPack>.wk-dk-stage.idle #wkDkAuto>.wk-dk-auto-t{display:flex!important;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0!important;text-align:left!important}
+html body #wkDkPack>.wk-dk-stage.idle #wkDkAuto>.wk-dk-auto-t>b{font-size:14px;font-weight:700;color:#e6edf4}
+html body #wkDkPack>.wk-dk-stage.idle #wkDkAuto>.wk-dk-auto-t>span{font-size:12px;color:#c4b5fd;padding:2px 8px;border-radius:999px;background:rgba(167,139,250,.14)}
+html body #wkDkPack>.wk-dk-stage.idle #wkDkAuto>.wk-dk-auto-b{display:grid!important;grid-template-columns:auto 1fr;gap:8px!important;margin:0!important;padding:0!important}
+html body #wkDkPack>.wk-dk-stage.idle #wkDkAuto>.wk-dk-auto-b>:only-child{grid-column:1/-1}
+html body #wkDkPack>.wk-dk-stage.idle #wkDkAuto .wk-dk-ghost{min-height:40px!important;font-size:13px!important}
+
+/* средняя ширина — две колонки, телефон — одна */
+@media (max-width:1100px){
+ html body #wkDkPack>.wk-dk-stage.idle{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"art text" "cta cta"!important}
+}
+@media (max-width:760px){
+ html body #wkDkPack>.wk-dk-stage.idle{gap:14px 16px!important;padding:16px!important}
+ html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-idlewrp{width:86px!important;height:104px!important}
+ html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-idlewrp .wk-wrp.mini{zoom:1.15}
+ html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-ct>b{font-size:18px!important}
+ html body #wkDkPack>.wk-dk-stage.idle>.wk-dk-ct>p{font-size:13px!important}
+}
+
+/* история открытий — плотнее */
+html body #wkPanoHistory1307 .pp-history-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:12px!important}
+html body #wkPanoHistory1307 .pp-history-row li{min-height:0!important;padding:6px 10px!important}
+
+/* окно правил на ПК: целиком над нижней панелью и в пределах экрана, кнопка «Понятно» всегда видна */
+html[data-wk-interface-mode="desktop-game"] body .wk-dk-modal{align-items:flex-start!important;padding:24px 24px 150px!important}
+html[data-wk-interface-mode="desktop-game"] body .wk-dk-modal>.wk-dk-mbox{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 180px)!important;overflow:hidden!important}
+html[data-wk-interface-mode="desktop-game"] body .wk-dk-modal>.wk-dk-mbox>.wk-dk-mscroll{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain}
+html[data-wk-interface-mode="desktop-game"] body .wk-dk-modal>.wk-dk-mbox>button{flex:none!important;margin:12px 0 16px!important}
+
+html body #wkCabinPaneDeck #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkNt{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;flex-direction:initial!important}
+html body #wkCabinPaneDeck #wkDkPack>.wk-dk-stage.idle>#wkDkCta>#wkDkNt>button{white-space:normal!important;min-width:0!important}
+html body #wkCabinPaneDeck #wkDkPack>.wk-dk-stage.idle #wkDkAuto>.wk-dk-auto-b>button{white-space:normal!important;min-width:0!important}
+</style>
+<style id="wk-voy-routes1823">/* v1823: выбор маршрута — недоступное скрыто переключателем, страховка и отплытие у выбранного острова, справка по материалам кнопкой, тихие пометки заданий. */
+html body .wk-vq1351 .wk-vq-sechead1823{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative;margin:0 0 10px}
+html body .wk-vq1351 .wk-vq-sechead1823>h3{margin:0 auto 0 0!important}
+html body .wk-vq1351 :is(.wk-vq-locktog1823,.wk-vq-help1823>summary){display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px!important;border:1px solid rgba(148,163,184,.32)!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;color:#c7d3e0!important;font:600 12.5px/1.2 system-ui,sans-serif!important;cursor:pointer;box-shadow:none!important;width:auto!important;margin:0!important}
+html body .wk-vq1351 :is(.wk-vq-locktog1823,.wk-vq-help1823>summary):is(:hover,:focus-visible){border-color:rgba(227,189,117,.6)!important;color:#f1d398!important;background:rgba(227,189,117,.1)!important}
+html body .wk-vq1351 .wk-vq-locktog1823[aria-pressed="true"]{border-color:rgba(227,189,117,.55)!important;color:#f1d398!important}
+html body .wk-vq1351 .wk-vq-help1823{position:static;margin:0}
+html body .wk-vq1351 .wk-vq-help1823>summary{list-style:none}
+html body .wk-vq1351 .wk-vq-help1823>summary::-webkit-details-marker{display:none}
+html body .wk-vq1351 .wk-vq-help1823>summary::before{content:"ⓘ";font-size:13px}
+html body .wk-vq1351 .wk-vq-help1823[open]>summary{border-color:rgba(227,189,117,.7)!important;color:#f1d398!important}
+html body .wk-vq1351 .wk-vq-helpcard1823{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;display:grid;gap:10px;max-height:min(70vh,620px);overflow:auto;padding:16px;border:1px solid rgba(227,189,117,.45);border-radius:14px;background:#0e1a2b;box-shadow:0 18px 44px rgba(0,0,0,.55);color:#e6edf4;overscroll-behavior:contain}
+html body .wk-vq1351 .wk-vq-helpcard1823>p{margin:0;font-size:13px;line-height:1.5;color:#c7d3e0}
+html body .wk-vq1351 .wk-vq-helpcard1823>h4{margin:4px 0 0;font-size:14px;color:#f4e3bd}
+html body .wk-vq1351 .wk-vq-helpcard1823>ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+html body .wk-vq1351 .wk-vq-helpcard1823>ul>li{display:grid;grid-template-columns:minmax(120px,.9fr) minmax(0,1.6fr);gap:10px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.035);font-size:12.5px;line-height:1.4}
+html body .wk-vq1351 .wk-vq-helpcard1823>ul>li>b{color:#e6edf4}
+html body .wk-vq1351 .wk-vq-helpcard1823>ul>li>span{color:#b8c6d6}
+html body .wk-vq1351 .wk-vq-helpcard1823 .wk-rare-guide1776{margin:0!important}
+
+/* недоступное — по переключателю */
+html body #wkCabinPaneDeck .wk-shp .wk-vq1351 .wk-vq-choices1351:not(.show-locked1823) .wk-shp-rtb.wk-shp-rtb:disabled{display:none!important}
+html body .wk-vq1351 .wk-vq-choices1351:not(.show-locked1823) .wk-bh-group1479:is(.is-locked,.is-other1823){display:none!important}
+html body .wk-vq1351 .wk-vq-choices1351:not(.show-locked1823) .wk-vq-routeGroup1357:not(:has(.wk-shp-rtb:not(:disabled))){display:none!important}
+
+/* страховка и отплытие — прямо под выбранным островом */
+html body .wk-vq1351 .wk-vq-act1823{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;margin:-4px 0 8px;padding:12px;border:1px solid rgba(227,189,117,.5);border-top:0;border-radius:0 0 12px 12px;background:rgba(227,189,117,.07)}
+html body .wk-vq1351 .wk-vq-act1823.is-boss1823{margin:10px 0 0;border-top:1px solid rgba(227,189,117,.4);border-radius:12px}
+html body .wk-vq1351 .wk-vq-act1823>.wk-ins{display:contents!important}
+html body .wk-vq1351 .wk-vq-act1823 .wk-ins>button{grid-column:1;grid-row:1;align-self:stretch!important;margin:0!important;min-height:42px;border-radius:10px!important;font-size:13px!important;white-space:nowrap}
+html body .wk-vq1351 .wk-vq-act1823 .wk-ins>small:not(.wk-ins-s){grid-column:1/-1;grid-row:2;margin:0!important;font-size:12px!important;line-height:1.4;color:#9fb3c8!important;opacity:1!important}
+html body .wk-vq1351 .wk-vq-act1823 .wk-ins-s{display:none!important}
+html body .wk-vq1351 .wk-vq-act1823>:is(.wk-vq-go1357,[data-tx="shipvbh"]){grid-column:2;grid-row:1;width:100%!important;min-height:42px!important;margin:0!important;border-radius:10px!important}
+html body .wk-vq1351 .wk-vq-act1823>.wk-shp-warn{grid-column:1;grid-row:1;margin:0!important;font-size:12.5px}
+@container vq1817 (max-width:560px){
+ html body .wk-vq1351 .wk-vq-act1823{grid-template-columns:minmax(0,1fr)}
+ html body .wk-vq1351 .wk-vq-act1823 .wk-ins>button{grid-column:1;grid-row:1;white-space:normal}
+ html body .wk-vq1351 .wk-vq-act1823 .wk-ins>small:not(.wk-ins-s){grid-column:1;grid-row:2}
+ html body .wk-vq1351 .wk-vq-act1823>:is(.wk-vq-go1357,[data-tx="shipvbh"]){grid-column:1;grid-row:3}
+ html body .wk-vq1351 .wk-vq-act1823>.wk-shp-warn{grid-row:1}
+}
+
+/* пометка задания — маленькая и спокойная */
+html body .wk-vq1351 .wk-vq-hints1351.wk-vq-task1823{display:inline-flex!important;align-items:center;gap:5px;width:max-content;max-width:100%;margin:6px 0 0!important;padding:2px 9px!important;border:1px solid rgba(74,222,128,.25)!important;border-radius:999px!important;background:rgba(74,222,128,.08)!important;color:#9fd8b4!important;font:600 11.5px/1.3 system-ui,sans-serif!important;box-shadow:none!important}
+html body .wk-vq1351 .wk-vq-hints1351.wk-vq-task1823>i{font-style:normal;font-size:11px}
+</style>
+<script id="wk-voy-routes1823-js">(function(d){function q(s){return d.querySelectorAll(s);}d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vqlock1823]');if(!b)return;e.preventDefault();e.stopPropagation();var on=!window.__wkVqLocked1823;window.__wkVqLocked1823=on;q('.wk-vq-choices1351').forEach(function(c){c.classList.toggle('show-locked1823',on);});q('[data-vqlock1823]').forEach(function(x){x.setAttribute('aria-pressed',String(on));x.textContent=on?'Скрыть недоступные':'Показать недоступные · '+x.getAttribute('data-vqlock1823');});},true);d.addEventListener('toggle',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('wk-vq-help1823'))window.__wkVqHelp1823=!!t.open;},true);d.addEventListener('pointerdown',function(e){q('details.wk-vq-help1823[open]').forEach(function(x){if(!x.contains(e.target)){x.open=false;window.__wkVqHelp1823=false;}});},true);d.addEventListener('keydown',function(e){if(e.key!=='Escape')return;q('details.wk-vq-help1823[open]').forEach(function(x){x.open=false;window.__wkVqHelp1823=false;var s=x.querySelector('summary');if(s)s.focus();});});})(document);</script>
+<style id="wk-crew1824">/* v1824: «Экипаж» — карточка питомца с выбором облика, ровные кнопки, аккуратная таблица флота; общая витрина обликов убрана. */
+html body #wkCabinPaneDeck .wk-shp-petnow.wk-petnow1824{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 18px;padding:14px 16px!important;border:1px solid rgba(227,189,117,.4)!important;border-radius:14px!important;background:linear-gradient(180deg,rgba(227,189,117,.08),rgba(255,255,255,.02))!important}
+html body #wkCabinPaneDeck .wk-petnow1824>.wk-shp-pet,html body #wkCabinPaneDeck .wk-petnow1824>svg{width:88px!important;height:88px!important}
+html body #wkCabinPaneDeck .wk-petnow-txt1824{display:grid;gap:4px;min-width:0}
+html body #wkCabinPaneDeck .wk-petnow-txt1824>b{font-size:18px;color:#f4e3bd}
+html body #wkCabinPaneDeck .wk-petnow-txt1824>small{font-size:12.5px;color:#9fb3c8;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html body #wkCabinPaneDeck .wk-petnow-txt1824>small .wk-shp-set{position:static!important;margin:0!important}
+html body #wkCabinPaneDeck .wk-petnow-fx1824{display:inline-block;width:max-content;max-width:100%;padding:3px 10px;border-radius:999px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#a7ebbe;font-size:13px;font-weight:600}
+html body #wkCabinPaneDeck .wk-petnow-txt1824>.wk-shp-nmf{display:flex!important;gap:6px;margin:4px 0 0!important;max-width:360px}
+html body #wkCabinPaneDeck .wk-petnow-txt1824>.wk-shp-nmf input{flex:1;min-width:0;min-height:34px;padding:4px 10px;border-radius:9px}
+html body #wkCabinPaneDeck .wk-petnow-txt1824>.wk-shp-nmf button{min-height:34px!important;padding:4px 12px!important;font-size:12.5px!important;border-radius:9px!important}
+html body #wkCabinPaneDeck .wk-petnow-act1824{display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:8px;align-items:center}
+html body #wkCabinPaneDeck .wk-petnow-act1824 :is(.wk-tx-btn,.wk-pet-skins1824>summary){min-height:40px!important;margin:0!important;padding:8px 14px!important;border-radius:10px!important;font:600 13px/1.2 system-ui,sans-serif!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(148,163,184,.35)!important;color:#e6edf4!important;box-shadow:none!important;white-space:nowrap;cursor:pointer}
+html body #wkCabinPaneDeck .wk-petnow-act1824 :is(.wk-tx-btn,.wk-pet-skins1824>summary):is(:hover,:focus-visible){border-color:rgba(227,189,117,.6)!important;background:rgba(227,189,117,.1)!important;color:#f6e7c4!important}
+html body #wkCabinPaneDeck .wk-petnow-act1824 [data-tx="shipcrewpet"]:is(:hover,:focus-visible){border-color:rgba(248,113,113,.6)!important;background:rgba(248,113,113,.1)!important;color:#fecaca!important}
+html body #wkCabinPaneDeck .wk-pet-skins1824{position:static;margin:0}
+html body #wkCabinPaneDeck .wk-pet-skins1824>summary{list-style:none;display:inline-flex!important;align-items:center;gap:6px}
+html body #wkCabinPaneDeck .wk-pet-skins1824>summary::-webkit-details-marker{display:none}
+html body #wkCabinPaneDeck .wk-pet-skins1824>summary small{font-weight:500;color:#9fb3c8;font-size:11.5px}
+html body #wkCabinPaneDeck .wk-pet-skins1824[open]>summary{border-color:rgba(227,189,117,.7)!important;color:#f1d398!important}
+html body #wkCabinPaneDeck .wk-pet-skinpanel1824{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;display:grid;gap:10px;padding:14px;border:1px solid rgba(227,189,117,.45);border-radius:14px;background:#0e1a2b;box-shadow:0 18px 44px rgba(0,0,0,.55);max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain}
+html body #wkCabinPaneDeck .wk-pet-skinpanel1824>p{margin:0;font-size:12.5px;line-height:1.45;color:#b8c6d6}
+html body #wkCabinPaneDeck .wk-pet-skingrid1824{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+html body #wkCabinPaneDeck .wk-pet-skin1824{display:grid!important;justify-items:center;gap:3px;min-height:0!important;margin:0!important;padding:8px 6px!important;border:1px solid rgba(148,163,184,.25)!important;border-radius:12px!important;background:rgba(255,255,255,.03)!important;color:#e6edf4!important;cursor:pointer;box-shadow:none!important;text-align:center}
+html body #wkCabinPaneDeck .wk-pet-skin1824 :is(svg,.wk-shp-pet){width:64px!important;height:64px!important}
+html body #wkCabinPaneDeck .wk-pet-skin1824>b{font-size:12.5px;font-weight:600;line-height:1.2}
+html body #wkCabinPaneDeck .wk-pet-skin1824>small{font-size:11.5px;color:#9fb3c8}
+html body #wkCabinPaneDeck .wk-pet-skin1824:not(:disabled):is(:hover,:focus-visible){border-color:rgba(227,189,117,.6)!important;background:rgba(227,189,117,.08)!important}
+html body #wkCabinPaneDeck .wk-pet-skin1824.on{border-color:rgba(227,189,117,.8)!important;background:rgba(227,189,117,.12)!important;opacity:1!important}
+html body #wkCabinPaneDeck .wk-pet-skin1824.on>small{color:#f1d398}
+html body #wkCabinPaneDeck .wk-pet-skin1824.is-locked1824 :is(svg,.wk-shp-pet){opacity:.75}
+html body #wkCabinPaneDeck .wk-pet-skin1824:disabled:not(.on){opacity:.5;cursor:not-allowed}
+@media (max-width:760px){
+ html body #wkCabinPaneDeck .wk-shp-petnow.wk-petnow1824{grid-template-columns:auto minmax(0,1fr)}
+ html body #wkCabinPaneDeck .wk-petnow1824>.wk-shp-pet,html body #wkCabinPaneDeck .wk-petnow1824>svg{width:68px!important;height:68px!important}
+ html body #wkCabinPaneDeck .wk-petnow-act1824{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body #wkCabinPaneDeck .wk-petnow-act1824 :is(.wk-tx-btn,.wk-pet-skins1824>summary){white-space:normal;justify-content:center;text-align:center;padding:8px 6px!important;width:100%}
+ html body #wkCabinPaneDeck .wk-pet-skingrid1824{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* таблица питомцев флота */
+html body #wkCabinPaneDeck table.wk-shp-petfl{width:100%;max-width:760px;border-collapse:separate;border-spacing:0;margin:12px 0;border:1px solid rgba(148,163,184,.22);border-radius:12px;overflow:hidden;font-size:13px}
+html body #wkCabinPaneDeck table.wk-shp-petfl :is(th,td){padding:8px 12px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12)}
+html body #wkCabinPaneDeck table.wk-shp-petfl th{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9fb3c8;background:rgba(255,255,255,.03)}
+html body #wkCabinPaneDeck table.wk-shp-petfl tr:last-child td{border-bottom:0}
+html body #wkCabinPaneDeck table.wk-shp-petfl tr.on td{background:rgba(227,189,117,.08);color:#f6e7c4}
+html body #wkCabinPaneDeck table.wk-shp-petfl td:last-child{color:#a7ebbe}
+
+/* роли экипажа — карточки одной высоты */
+html body #wkCabinPaneDeck .wk-shp-crew{align-items:stretch!important}
+@media (min-width:761px){html body #wkCabinPaneDeck .wk-shp-crew{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;gap:12px!important}}
+@media (max-width:760px){html body #wkCabinPaneDeck .wk-pet-skins1824>summary small{display:none}html body #wkCabinPaneDeck .wk-pet-skins1824>summary{justify-content:center;width:100%;box-sizing:border-box}}
+</style>
+<script id="wk-crew1824-js">(function(d){function all(){return d.querySelectorAll('details.wk-pet-skins1824[open]');}d.addEventListener('toggle',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('wk-pet-skins1824'))window.__wkPetSkinOpen1824=!!t.open;},true);d.addEventListener('pointerdown',function(e){all().forEach(function(x){if(!x.contains(e.target)){x.open=false;window.__wkPetSkinOpen1824=false;}});},true);d.addEventListener('keydown',function(e){if(e.key!=='Escape')return;all().forEach(function(x){x.open=false;window.__wkPetSkinOpen1824=false;var s=x.querySelector('summary');if(s)s.focus();});});})(document);</script>
+<style id="wk-quests1825">/* v1825: «Доска заданий» — регулярные задания сверху, отступы между блоками */
+html body #wkCabinPaneDeck .wk-qreg1825{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 8px}
+html body #wkCabinPaneDeck .wk-qreg1825>:is(h3,p){grid-column:1/-1;margin:0!important}
+html body #wkCabinPaneDeck .wk-qreg1825>h3:not(:first-child){margin-top:10px!important}
+html body #wkCabinPaneDeck .wk-qreg1825>.wk-qr{margin:0!important;min-width:0}
+html body #wkCabinPaneDeck .wk-qpath1825{margin-top:18px!important}
+html body #wkCabinPaneDeck .wk-qdn{margin:10px 0 18px!important}
+@media (max-width:760px){html body #wkCabinPaneDeck .wk-qreg1825{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style id="wk-duel1826">/* v1826: дуэли по вызову — входящие вызовы, ставки, история, уведомления */
+html body #wkCabinPaneDeck .wk-du26-in{display:grid;gap:10px;margin:0 0 16px}
+html body #wkCabinPaneDeck .wk-du26-card{display:grid;gap:6px;padding:12px 14px;border:1px solid rgba(227,189,117,.55);border-radius:14px;background:linear-gradient(180deg,rgba(227,189,117,.12),rgba(255,255,255,.02))}
+html body #wkCabinPaneDeck .wk-du26-card header{position:static!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;display:flex!important;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+html body #wkCabinPaneDeck .wk-du26-card header b{font-size:17px;color:#f4e3bd}
+html body #wkCabinPaneDeck .wk-du26-stake{font-weight:700;color:#e3bd75;font-size:14px}
+html body #wkCabinPaneDeck .wk-du26-card>small{color:#9fb3c8;font-size:12.5px}
+html body #wkCabinPaneDeck .wk-du26-card>p{margin:2px 0;font-size:13.5px}
+html body #wkCabinPaneDeck .wk-du26-tacs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #wkCabinPaneDeck .wk-du26-tacs>.wk-tx-btn{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;min-height:54px;padding:8px 10px!important;text-align:left;white-space:normal;margin:0!important}
+html body #wkCabinPaneDeck .wk-du26-tacs>.wk-tx-btn small{color:#9fb3c8;font-weight:400;font-size:11.5px}
+html body #wkCabinPaneDeck .wk-du26-dec{justify-self:start;margin:2px 0 0!important}
+html body #wkCabinPaneDeck .wk-du26-stakes{display:grid;gap:6px;margin:14px 0}
+html body #wkCabinPaneDeck .wk-du26-stakes>small{color:#9fb3c8;font-size:12.5px}
+html body #wkCabinPaneDeck .wk-du26-stakes>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+html body #wkCabinPaneDeck .wk-du26-stakes .wk-tx-btn{margin:0!important}
+html body #wkCabinPaneDeck .wk-du26-own{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+html body #wkCabinPaneDeck .wk-du26-own input{width:110px;padding:6px 9px;border-radius:9px;border:1px solid rgba(227,189,117,.4);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+html body #wkCabinPaneDeck .wk-du26 .wk-du{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;align-items:center;gap:10px!important;padding:10px 12px!important}
+html body #wkCabinPaneDeck .wk-du26 .wk-du>div:first-child{display:grid;gap:2px;min-width:0}
+html body #wkCabinPaneDeck .wk-du26 .wk-du small{color:#9fb3c8;font-size:12px}
+html body #wkCabinPaneDeck .wk-du26-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none}
+html body #wkCabinPaneDeck .wk-du26-act .wk-tx-btn{margin:0!important}
+html body #wkCabinPaneDeck .wk-du26-wait{font-size:12.5px;color:#e3bd75}
+html body #wkCabinPaneDeck .wk-du26-hist{display:grid;gap:6px;margin:0 0 14px}
+html body #wkCabinPaneDeck .wk-du26-res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border-left:4px solid #4ade80;background:rgba(255,255,255,.035)}
+html body #wkCabinPaneDeck .wk-du26-res.l{border-left-color:#f87171}
+html body #wkCabinPaneDeck .wk-du26-res>div{display:grid;gap:1px;min-width:0}
+html body #wkCabinPaneDeck .wk-du26-res small{color:#9fb3c8;font-size:12px}
+html body #wkCabinPaneDeck .wk-du26-res .wk-tx-btn{margin:0!important;flex:none}
+html body #wkCabinPaneDeck .wk-du26-off{margin:6px 0 12px}
+[data-hub-route="duel"] .wk-du26-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#c8442f;color:#fff;font:700 10px/16px system-ui,sans-serif;font-style:normal;text-align:center;pointer-events:none;z-index:2}
+[data-hub-route="duel"]{position:relative}
+#wkDuNote1826{position:fixed;right:16px;bottom:120px;z-index:2147483000;display:grid;gap:8px;width:min(340px,calc(100vw - 32px));pointer-events:none}
+#wkDuNote1826 .wk-du26-note{pointer-events:auto;display:grid;gap:4px;padding:12px 14px;border:1px solid rgba(227,189,117,.6);border-radius:14px;background:#12202f;color:#f4e3bd;box-shadow:0 12px 32px rgba(0,0,0,.5);animation:wkDu26In .25s ease-out;font-size:14px}
+#wkDuNote1826 .wk-du26-note small{color:#9fb3c8;font-size:12.5px}
+#wkDuNote1826 .wk-du26-note>div{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+#wkDuNote1826 .wk-du26-note .wk-tx-btn{margin:0}
+@keyframes wkDu26In{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:700px){
+  html body #wkCabinPaneDeck .wk-du26-tacs{grid-template-columns:minmax(0,1fr)}
+  html body #wkCabinPaneDeck .wk-du26 .wk-du-g{grid-template-columns:minmax(0,1fr)!important}
+  html body #wkCabinPaneDeck .wk-du26 .wk-du{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0!important;height:auto!important}
+  html body #wkCabinPaneDeck .wk-du26 .wk-du>*{margin:0!important}
+  html body #wkCabinPaneDeck .wk-du26-res{flex-direction:column;align-items:stretch}
+  html body #wkCabinPaneDeck .wk-du26-res .wk-tx-btn{align-self:flex-start}
+  #wkDuNote1826{left:8px;right:8px;width:auto;bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){#wkDuNote1826 .wk-du26-note{animation:none}}
+</style>
+<style id="wk-guide1827">/* v1827: доска заданий по разделам сайта */
+html body #wkCabinPaneDeck .wk-guide-sec1827{margin:18px 0 0}
+html body #wkCabinPaneDeck .wk-guide-sech1827{display:flex;align-items:baseline;gap:10px;margin:0 0 10px!important;padding:0 0 6px;border-bottom:1px solid rgba(227,189,117,.25);font-size:18px;color:#f4e3bd}
+html body #wkCabinPaneDeck .wk-guide-sech1827 small{font-size:13px;color:#9fb3c8;font-weight:500}
+html body #wkCabinPaneDeck .wk-guide-alldone1827{margin:0 0 6px;color:#a7ebbe;font-size:13.5px}
+html body #wkCabinPaneDeck .wk-guide-fin1827{margin:10px 0 0}
+html body #wkCabinPaneDeck .wk-guide-fin1827>summary{cursor:pointer;color:#a7ebbe;font-size:13.5px;padding:6px 0;list-style-position:inside}
+html body #wkCabinPaneDeck .wk-guide-fin1827>.wk-guide-grid1461{margin-top:8px}
+html body #wkCabinPaneDeck .wk-guide-card1461.done{opacity:.85}
+html body #wkCabinPaneDeck .wk-guide-step1461.ok b{color:#a7ebbe}
+html body #wkCabinPaneDeck .wk-guide1461 .wk-guide-grid1461{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;gap:12px!important}
+html body #wkCabinPaneDeck .wk-guide-card1461>header{position:static!important;display:flex!important;justify-content:space-between;align-items:baseline;gap:10px;min-height:0!important;height:auto!important;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body #wkCabinPaneDeck .wk-guide-card1461>header b{font-size:16px;color:#f4e3bd}
+html body #wkCabinPaneDeck .wk-guide-card1461>header span{color:#e3bd75;font-size:13px;font-weight:600}
+@media (max-width:700px){html body #wkCabinPaneDeck .wk-guide1461 .wk-guide-grid1461{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </body></html>
 
