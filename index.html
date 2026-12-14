@@ -17,7 +17,10 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:14.12.2026 · 1810-->
+<!--wk-ver:14.12.2026 · 1813-->
+<!-- v1813: design — no placeholder pack timer, guest caption «Только чтение», hub version hidden, refresh moved to the end and made secondary, small text at least 12 px. -->
+<!-- v1812: design — desktop panorama top bar on one line with one height; widgets aligned to screen margins. -->
+<!-- v1811: design — phone hub entries moved into the thumb zone; entry labels on a readable pill. -->
 <!-- v1810: performance — tab painter reacts only to sections, articles, tabs, header and cabin; no full pass on every scroll-time class/style change. -->
 <!-- v1809: guests keep the deck on the device — no denied tops/{uid} writes, no endless retries, no unload prompt. -->
 <!-- v1808: performance — batched style reads (card rings, status contrast, title weights, article accents); no identical re-render of the progress dashboard; no export-note/icon ping-pong. -->
@@ -49802,7 +49805,7 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     if(name.classList.contains('wk-nm')!==!!n)name.classList.toggle('wk-nm',!!n);
     if(title.classList.contains('wk-ttl')!==!!t)title.classList.toggle('wk-ttl',!!t);
   }
-  function clearPlayer(){applyHomeCosmetics1292(null);rewardResume1253.hidden=true;rewardResume1253.disabled=false;rewardResume1253.title="";rewardResume1253.textContent="";root.querySelector('[data-hub-route=pack]').setAttribute("aria-label","Набор карт");root.querySelector('[data-hub-route=pack]').removeAttribute("title");avatarSig="";$("wkHubAvatar1236").textContent="?";text($("wkHubName1236"),"Игрок");text($("wkHubTitle1236"),"—");text($("wkHubBelli1236"),"—");text($("wkHubTimer1236"),"--:--");$("wkHubTimer1236").hidden=false;$("wkHubPackState1239").hidden=true;text($("wkHubPackState1239"),"");for(const el of root.querySelectorAll("[data-hub-count]")){el.hidden=true;el.textContent="";el.removeAttribute("title");el.removeAttribute("aria-label");}}
+  function clearPlayer(){applyHomeCosmetics1292(null);rewardResume1253.hidden=true;rewardResume1253.disabled=false;rewardResume1253.title="";rewardResume1253.textContent="";root.querySelector('[data-hub-route=pack]').setAttribute("aria-label","Набор карт");root.querySelector('[data-hub-route=pack]').removeAttribute("title");avatarSig="";$("wkHubAvatar1236").textContent="?";text($("wkHubName1236"),"Игрок");text($("wkHubTitle1236"),"—");text($("wkHubBelli1236"),"—");text($("wkHubTimer1236"),"--:--");$("wkHubTimer1236").hidden=true;$("wkHubPackState1239").hidden=true;text($("wkHubPackState1239"),"");for(const el of root.querySelectorAll("[data-hub-count]")){el.hidden=true;el.textContent="";el.removeAttribute("title");el.removeAttribute("aria-label");}}
   const balanceFmt1385=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
   let harborOpening1464=false;
   function openHarbor1464(){if(w.WKMobileLite1512?.active())return false;const ss=session();if(harborOpening1464||!active||scene!=='harbor'||!ss||typeof w.wkOpenShipTab!=='function'||w.__wkLinks1415?.pending()||w.__wkLinks1415?.replaying()||(ss.role!=='guest'&&!w.__wkDeckApi?.ready?.()))return false;harborOpening1464=true;try{return go('voyages')===true;}finally{harborOpening1464=false;}}
@@ -49812,14 +49815,14 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     if(!active)return;if(openHarbor1464())return;const s=session();if(!s||identity(s)!==owner){homeShip1423.clear();clearPlayer();return;}homeShip1423.sync(s,scene==='home');
     let snap=null;try{snap=w.__wkMobileHomeSnapshot1236?.();}catch(e){console.warn("mobile snapshot",e);}const data=snap&&snap.login===s.login&&s.role!=='guest'?snap:null;
     text($('wkHubName1236'),String(s.name||s.login||'Гость'));
-    text($('wkHubTitle1236'),data?(data.title||'Без титула'):(s.role==='guest'?'Гость':'Загрузка профиля…'));
+    text($('wkHubTitle1236'),data?(data.title||'Без титула'):(s.role==='guest'?'Только чтение':'Загрузка профиля…'));
     text($('wkHubBelli1236'),data?balanceFmt1385.format(data.belli):'—');
     applyHomeCosmetics1292(data?.cosmetics);
     let av='';try{if(s.role!=='guest')av=w.__wkAvHTML?.(s.login)||'';}catch(e){}
     const sig=String(s.login)+'|'+av+'|'+s.name;if(sig!==avatarSig){avatarSig=sig;const host=$('wkHubAvatar1236');if(av)host.innerHTML=av;else host.textContent=String(s.name||s.login||'?').charAt(0).toUpperCase();}
     const timer=$('wkHubTimer1236'), status=$('wkHubPackState1239');
     const view=api.packView1333(data,s.login),btn=root.querySelector('[data-hub-route=pack]');
-    timer.hidden=view.state!=='waiting';text(timer,view.timer);status.hidden=view.state==='waiting';status.dataset.state=view.state;status.setAttribute('aria-hidden','true');text(status,'');btn.setAttribute('aria-label','Набор карт · '+view.detail);btn.title=view.detail;
+    timer.hidden=view.state!=='waiting'||view.timer==='--:--';/* v1813: no placeholder timer */text(timer,view.timer);status.hidden=view.state==='waiting';status.dataset.state=view.state;status.setAttribute('aria-hidden','true');text(status,'');btn.setAttribute('aria-label','Набор карт · '+view.detail);btn.title=view.detail;
     rewardIndicators(s,data);if(scene==='bases')refreshBases1384();
   }
   function show(){progressPage1249=false;progressChild1249=false;if(!usable()){hide();return;}routeToken++;if(!active){legacyInert(true);summaryOpen1430=false;summary1430.textContent='Состояние';summary1430.setAttribute('aria-expanded','false');port.hidden=true;bases.hidden=true;root.scrollTop=0;}active=true;root.hidden=false;controller.setGestureActive(true);back.hidden=true;d.body.classList.add('wk-hub-open1236');switchScene(controller.getState().scene);w.__wkHubBootDone1258?.();if(!active)return;refresh();if(!active)return;if(scene==='home')w.__wkPerf1270?.boot?.('homeReady');if(typeof shellSync1248==='function')shellSync1248();}
@@ -51128,7 +51131,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
      label1328('achievements','Достижения',[a?'наград к получению: '+a:'']);label1328('polls','Опросы',[e?'наградных наборов: '+e:'',c?'выполнено заданий: '+c+'/6':'']);label1328('voyages','Плавания',[v?'завершённых рейсов: '+v:'']);const notices=hub.sceneNotices1421(h,bases);badge1328('sceneHarbor1421',notices.harbor,notices.harborDetails.join(' · '));badge1328('sceneBases1421',notices.bases,notices.baseDetails.join(' · '));label1328('harbor','Гавань',notices.harborDetails);label1328('bases','Базы',notices.baseDetails);label1328('harborTasks','Задания',[t?'наград к получению: '+t:'']);
      const resume=q('[data-pano="resumeReward"]');hideIf1339(resume,!p);if(resume.disabled!==!!data?.pendingPack)resume.disabled=!!data?.pendingPack;set(resume,p?'Продолжить: '+p.title+' · '+p.n:'');attr(resume,'title',p?(resume.disabled?'Сначала заверши обычный набор':resume.textContent):'');
    }
-   function updateTimer(){const left=packDeadline===null?NaN:Math.max(0,packDeadline-Date.now()),view=hub.packView1333(snapshot,session()?.login,left);set(timer,view.timer);hideIf1339(timer,view.state!=='waiting');hideIf1339(packReadyDot,view.state==='waiting');if(packReadyDot.dataset.state!==view.state)packReadyDot.dataset.state=view.state;label1328('pack','Набор карт',[view.detail]);}
+   function updateTimer(){const left=packDeadline===null?NaN:Math.max(0,packDeadline-Date.now()),view=hub.packView1333(snapshot,session()?.login,left);set(timer,view.timer);hideIf1339(timer,view.state!=='waiting'||view.timer==='--:--');/* v1813 */hideIf1339(packReadyDot,view.state==='waiting');if(packReadyDot.dataset.state!==view.state)packReadyDot.dataset.state=view.state;label1328('pack','Набор карт',[view.detail]);}
    function refreshProfile(s){snapshot=readSnapshot(s);lastProfileRead=Date.now();packDeadline=Number.isFinite(snapshot?.remainingMs)?lastProfileRead+snapshot.remainingMs:null;updateTimer();paintIdentity(s);paintAvatar(s);syncProgress1323(s);rewardIndicators1328(s,snapshot);syncTrade1324();}
    const sceneLabels={home:'Главная',harbor:'Гавань',bases:'Базы'};
    const statuses={idle:'В гавани',sail:'В плавании',returned:'Ожидает разгрузки',hunt:'На охоте',huntReady:'Охота завершена',waiting:'Ждёт напарника',expedition:'В экспедиции',expeditionReady:'Экспедиция завершена',repair:'На ремонте'};
@@ -51208,7 +51211,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
    // Profile is read-only and scoped to the active account. Keep image DOM stable
    // across balance changes so saved crop and ongoing CSS effects never restart.
    function paintIdentity(s){
-     const label=String(s.name||s.login||'Гость'), caption=snapshot?(snapshot.title||'Без титула'):s.role==='guest'?'Гость':'Загрузка профиля…';
+     const label=String(s.name||s.login||'Гость'), caption=snapshot?(snapshot.title||'Без титула'):s.role==='guest'?'Только чтение':'Загрузка профиля…';
      set(name,label);set(title,caption);attr(name,'title',label);attr(title,'title',caption);
      const amount=snapshot&&Number.isFinite(snapshot.belli)?fmt.format(snapshot.belli):'—';set(balance,amount);attr(q('.pano-balance'),'aria-label','Баланс белли: '+amount);
      cosmetics(snapshot?.cosmetics||{});
@@ -51254,7 +51257,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
      else stopHarborArt1329();
      background?.close();root.hidden=true;restore();stopClock();
    }
-   function sync(){if(signal.aborted)return;if(d.hidden){perf.hiddenDeferrals++;stopClock();return;}perf.syncs++;syncEditor();const s=session(),id=owner(s),eligible=!!s&&!visible(d.getElementById('wkLogin'));syncJournal1312();if(id!==who){clearHarborArt1329();clearFleet1324(true);packClear();cancelRoute();who=id;progressOwner='';progressClear();avatarSig='';snapshot=null;packDeadline=null;lastProfileRead=0;set(deckNav.querySelector('.pd-wallet b'),'—');photo.textContent='?';set(name,'Игрок');set(title,'—');set(balance,'—');attr(name,'title','');attr(title,'title','');attr(q('.pano-balance'),'aria-label','Баланс белли: —');set(timer,'--:--');timer.hidden=false;if(packReadyDot)packReadyDot.hidden=true;rewardIndicators1328(null,null);label1328('pack','Набор карт',[]);cosmetics();scene=wantHome?(urlScene1327()||scene):(w.__wkLinks1415?.current()?.scene||'home');returnScene=scene;harborSig='';crewSig1317='';q('[data-pano-crew]').replaceChildren();q('.pano-harbor-data').replaceChildren();paintScene();updateBack();background?.sync(s);}if(eligible&&mode.getState()?.active==='desktop-game'&&w.__wkLinks1415?.pending()&&!busy()){if(restoreRoute1415())return;}if(eligible&&wantHome&&scene==='harbor'&&!busy()&&(s.role==='guest'||w.__wkDeckApi?.ready?.())&&route('voyages')===true)return;if(!eligible||!wantHome||(root.hidden&&busy())){syncSocial1324();hide();back.hidden=!eligible;dockLocation1388(eligible&&!wantHome);if(eligible&&!wantHome){refreshInterior1388(s);if(clock===null)clock=w.setInterval(()=>{if(signal.aborted||d.hidden||persistent1388.hidden||editorOpen){stopClock();return;}const cur=session();if(owner(cur)!==who||visible(d.getElementById('wkLogin'))){sync();return;}refreshInterior1388(cur);},1000);}syncArticles();syncDeckNav();syncShip1321();queuePack();syncDockBack1421();syncProgress1323(eligible?s:null);return;}back.hidden=true;if(!persistent1388.hidden)stopClock();dockLocation1388(false);root.hidden=false;loadSceneImages1341();syncSceneRoute1327();syncArticles();take();endBoot1327();background?.resize();if(!d.hidden&&!editorOpen){refresh(s);if(clock===null)clock=w.setInterval(()=>{const cur=session();if(signal.aborted||d.hidden||root.hidden||editorOpen){stopClock();return;}if(owner(cur)!==who||visible(d.getElementById('wkLogin'))){sync();return;}perf.clockTicks++;if(Date.now()-lastProfileRead>=5000){refreshProfile(cur);if(scene==='home'||scene==='bases')renderSide(cur);}else updateTimer();if(scene==='home'||scene==='bases')tickCrew1317();},1000);}else{syncProgress1323(s);stopClock();}markReady1340();}
+   function sync(){if(signal.aborted)return;if(d.hidden){perf.hiddenDeferrals++;stopClock();return;}perf.syncs++;syncEditor();const s=session(),id=owner(s),eligible=!!s&&!visible(d.getElementById('wkLogin'));syncJournal1312();if(id!==who){clearHarborArt1329();clearFleet1324(true);packClear();cancelRoute();who=id;progressOwner='';progressClear();avatarSig='';snapshot=null;packDeadline=null;lastProfileRead=0;set(deckNav.querySelector('.pd-wallet b'),'—');photo.textContent='?';set(name,'Игрок');set(title,'—');set(balance,'—');attr(name,'title','');attr(title,'title','');attr(q('.pano-balance'),'aria-label','Баланс белли: —');set(timer,'--:--');timer.hidden=true;if(packReadyDot)packReadyDot.hidden=true;rewardIndicators1328(null,null);label1328('pack','Набор карт',[]);cosmetics();scene=wantHome?(urlScene1327()||scene):(w.__wkLinks1415?.current()?.scene||'home');returnScene=scene;harborSig='';crewSig1317='';q('[data-pano-crew]').replaceChildren();q('.pano-harbor-data').replaceChildren();paintScene();updateBack();background?.sync(s);}if(eligible&&mode.getState()?.active==='desktop-game'&&w.__wkLinks1415?.pending()&&!busy()){if(restoreRoute1415())return;}if(eligible&&wantHome&&scene==='harbor'&&!busy()&&(s.role==='guest'||w.__wkDeckApi?.ready?.())&&route('voyages')===true)return;if(!eligible||!wantHome||(root.hidden&&busy())){syncSocial1324();hide();back.hidden=!eligible;dockLocation1388(eligible&&!wantHome);if(eligible&&!wantHome){refreshInterior1388(s);if(clock===null)clock=w.setInterval(()=>{if(signal.aborted||d.hidden||persistent1388.hidden||editorOpen){stopClock();return;}const cur=session();if(owner(cur)!==who||visible(d.getElementById('wkLogin'))){sync();return;}refreshInterior1388(cur);},1000);}syncArticles();syncDeckNav();syncShip1321();queuePack();syncDockBack1421();syncProgress1323(eligible?s:null);return;}back.hidden=true;if(!persistent1388.hidden)stopClock();dockLocation1388(false);root.hidden=false;loadSceneImages1341();syncSceneRoute1327();syncArticles();take();endBoot1327();background?.resize();if(!d.hidden&&!editorOpen){refresh(s);if(clock===null)clock=w.setInterval(()=>{const cur=session();if(signal.aborted||d.hidden||root.hidden||editorOpen){stopClock();return;}if(owner(cur)!==who||visible(d.getElementById('wkLogin'))){sync();return;}perf.clockTicks++;if(Date.now()-lastProfileRead>=5000){refreshProfile(cur);if(scene==='home'||scene==='bases')renderSide(cur);}else updateTimer();if(scene==='home'||scene==='bases')tickCrew1317();},1000);}else{syncProgress1323(s);stopClock();}markReady1340();}
    // v1340: only mark startup once the active Panorama scene is actually visible.
    let readyMarked1340=false;
    function markReady1340(){if(readyMarked1340||signal.aborted||d.hidden||root.hidden||scene!=='home'||d.documentElement.classList.contains('wk-boot')||mode.getState()?.active!=='desktop-game')return;readyMarked1340=true;w.__wkPerf1270?.boot?.('homeReady');}
@@ -52562,5 +52565,40 @@ html:root:root:root:root:root:root body #wkArOv .wk-ar-controls1251 [data-ar1251
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
 })(window,document);
 </script>
+<style id="wk-hub-thumb1811">
+/* v1811: телефон — входы сцены в зоне большого пальца, подписи на подложке. Только раскладка и оформление, логика не меняется. */
+@media (max-width:760px){
+  html body #wkHub1236[data-scene="home"] .hub-scene{align-content:end!important;row-gap:clamp(10px,2.4vh,22px)!important;padding-bottom:clamp(4px,1.2vh,12px)!important}
+  html body #wkHub1236[data-scene="home"] .hub-entry>.hub-label{display:block!important;width:max-content!important;max-width:none!important;margin:3px auto 0!important;padding:2px 8px 3px!important;border-radius:999px!important;background:rgba(9,15,27,.66)!important;box-shadow:0 0 0 1px rgba(233,206,148,.22),0 2px 6px rgba(0,0,0,.35)!important;text-shadow:none!important;-webkit-text-stroke:0!important;overflow:visible!important;text-overflow:clip!important}
+}
+</style>
+<style id="wk-pano-topbar1812">
+/* v1812: ПК — верхняя строка панорамы в одну линию и одной высоты (48 px), общие края с полями экрана;
+   «Настройки» уже 1440 px и все инструменты уже 1200 px — только иконка (подсказка из title). Только оформление. */
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tools{flex-wrap:nowrap!important;align-items:stretch!important;gap:8px!important}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool{height:48px!important;min-height:48px!important;padding:0 11px!important;gap:6px!important;align-items:center!important;font-size:13px!important}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool img{width:26px!important;height:26px!important}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-background-tool>span[aria-hidden]{font-size:20px!important;line-height:1!important;width:26px;text-align:center}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-balance{height:48px!important;min-height:48px!important;padding:4px 11px!important;box-sizing:border-box!important;min-width:0!important;width:auto!important}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-scenes button{min-height:48px!important;height:48px!important}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-scenes{margin-top:0!important}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-widgets1473{left:clamp(12px,2vw,36px)!important;right:clamp(12px,2vw,36px)!important}
+@media (max-width:1439px){html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool[data-pano="settings"]{width:48px!important;padding:0!important;justify-content:center!important}html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool[data-pano="settings"]>span{display:none!important}}
+@media (max-width:1199px){html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool{width:48px!important;padding:0!important;justify-content:center!important}html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool>span:not([aria-hidden]){display:none!important}}
+</style>
+<style id="wk-home-tidy1813">
+/* v1813: главный экран — меньше служебного шума, мелкий текст не меньше 12 px. Только оформление. */
+html:root:root body #wkHub1236[data-scene] .hub-bottom .hub-version1263{display:none!important}
+#wkHub1236 .hub-tools>.hub-tool{order:0}
+#wkHub1236 .hub-tools>.hub-refresh1267{order:1;background:transparent!important;box-shadow:none!important;border-color:transparent!important;opacity:.72}
+#wkHub1236 .hub-tools>.hub-refresh1267:is(:hover,:focus-visible,:active){opacity:1}
+#wkHub1236 .hub-tools>.hub-refresh1267 span{font-size:22px!important}
+#wkHub1236 .hub-tools>.hub-account1248{order:2}
+#wkHub1236 .hub-title,#wkHub1236 .hub-belli small,#wkHub1236 .hub-timer{font-size:12px!important}
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-balance small,
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-keycap1313,
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-build,
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-keys1313{font-size:12px!important}
+</style>
 </body></html>
 
