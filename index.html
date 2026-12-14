@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:14.12.2026 · 1805-->
+<!--wk-ver:14.12.2026 · 1806-->
+<!-- v1806: inline manga cover-story reader; exact chapters, real progress, local reading position. -->
 <!-- v1798: localized rat cosmetic alpha cleanup and cache refresh; no gameplay or save changes. -->
 <!-- v1793: separate voyage availability from sequential base unlock messaging; preserve actual gates. -->
 <!-- v1792: full production warehouse indicators on mobile and Panorama navigation; read-only account scoped snapshots. -->
@@ -8790,6 +8791,10 @@ function openStoryArticle(id, source = "story") {
         }
     }
 
+    if (String(arc.saga || '').trim().toLowerCase() === 'обложки') {
+        html += `<section class="article-section wk-cr1806" data-wk-cover-reader1806="${escapeHTML(String(arc.id))}" hidden></section>`;
+    }
+
     const storyFavoriteContainer = document.getElementById(
         "storyArticleFavorite"
     );
@@ -8842,6 +8847,7 @@ function openStoryArticle(id, source = "story") {
     document.getElementById(
         "storyArticle"
     ).style.display = "block";
+    window.__wkCoverReader1806?.refresh();
 
     window.scrollTo(
         0,
@@ -11924,6 +11930,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             types.forEach(t => replaceArray(collections[t].array, snapshots[t]));
             rebuildMaps();
             syncPhotoArcs1243();
+            window.__wkCoverReader1806?.refresh();
         }
     };
     function escapeHTMLLocal(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -52356,5 +52363,148 @@ html:root:root:root:root:root:root body #wkArOv .wk-ar-controls1251 [data-ar1251
 }
 </style>
 <style>body:has(#wkArOv.wk-ar-pack1251)>.wk-tx-toast{z-index:30002!important}</style>
+<style id="wk-cover-reader1806-css">
+#storyArticleContent .wk-cr1806{box-sizing:border-box;min-width:0;margin:18px 0;padding:clamp(10px,2vw,18px);border:1px solid var(--c-line,#374151);border-radius:var(--r-lg,14px);background:var(--c-surface,rgba(127,127,127,.06));color:var(--c-text,inherit);display:grid;gap:10px}
+#storyArticleContent .wk-cr1806[hidden],#storyArticleContent .wk-cr1806 [hidden]{display:none!important}
+#storyArticleContent .wk-cr1806 h2{margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#storyArticleContent .wk-cr-note1806,#storyArticleContent .wk-cr-count1806{margin:0;color:var(--c-muted,inherit);font-size:var(--fs-sm,14px);line-height:1.45;overflow-wrap:anywhere}
+#storyArticleContent .wk-cr-count1806{text-align:center;font-variant-numeric:tabular-nums}
+#storyArticleContent .wk-cr-nav1806,#storyArticleContent .wk-cr-modes1806{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+#storyArticleContent .wk-cr-nav1806:not(.wk-cr-bottom1806){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)}
+#storyArticleContent .wk-cr-btn1806,#storyArticleContent .wk-cr-select1806{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:7px 4px;border:1px solid var(--c-line,#64748b);border-radius:var(--r-md,9px);font:inherit;font-size:clamp(12px,2.9vw,14px);font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;background:var(--c-panel,#18212e);color:var(--c-text,#e2e8f0);cursor:pointer;text-align:center}
+#storyArticleContent .wk-cr-btn1806[aria-pressed=true]{border-color:var(--c-accent,#d8b45a);background:color-mix(in srgb,var(--c-accent,#d8b45a) 18%,var(--c-panel,#18212e))}
+#storyArticleContent .wk-cr-btn1806:disabled{opacity:.4;cursor:default}
+#storyArticleContent .wk-cr-stage1806{min-width:0;display:grid;gap:16px;touch-action:pan-y pinch-zoom;outline-offset:4px}
+#storyArticleContent .wk-cr-stage1806.wk-cr-stream1806{touch-action:auto}
+#storyArticleContent .wk-cr-page1806{min-width:0;width:100%;margin:0;display:grid;justify-items:center;gap:7px;scroll-margin-top:110px;scroll-margin-bottom:100px}
+#storyArticleContent .wk-cr-image1806{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:min(76vh,900px)!important;max-height:min(76dvh,900px)!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;clip-path:none!important;filter:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;cursor:auto!important;margin:0 auto!important;padding:0!important}
+#storyArticleContent .wk-cr-stream1806 .wk-cr-image1806{max-height:none!important}
+#storyArticleContent .wk-cr-caption1806{font-size:var(--fs-sm,14px);color:var(--c-muted,inherit);text-align:center}
+#storyArticleContent .wk-cr-empty1806,#storyArticleContent .wk-cr-error1806{margin:0;padding:14px;text-align:center;border:1px dashed var(--c-line,#64748b);border-radius:var(--r-md,9px);line-height:1.5}
+#storyArticleContent .wk-cr-error1806 button{display:block;margin-top:8px}
+</style>
+<script id="wk-cover-reader1806">
+(function(w,d){
+  'use strict';
+  const KEY='wkCoverReaderPosition1806:', roots=new WeakMap();
+  const raw=r=>r&&r.__wikiRaw||r||{};
+  const draft=r=>[r&&r.__wikiDraft,raw(r).__wikiDraft].some(v=>v===true||v===1||/^(true|1)$/i.test(String(v)));
+  const number=v=>{const m=String(v??'').trim().match(/^(?:глава\s*)?(\d+)(?:\s*\([^)]*\))?$/i);const n=m?Number(m[1]):0;return Number.isSafeInteger(n)&&n>0?n:0;};
+  const image=v=>{const s=String(v||'').trim();return /^(?:https?:\/\/[^\s]+|data:image\/(?:png|jpeg|webp|gif|avif);base64,[a-z0-9+/=\s]+)$/i.test(s)?s:'';};
+  const account=()=>{try{const c=w.__wikiCloud;if(w.WIKI_CLOUD_ENABLED||c?.enabled){const a=c?.session?.();return a?.login?String(a.login):'';}return 'local';}catch(e){return '';}};
+  const saveKey=(id,a)=>KEY+encodeURIComponent(a)+':'+encodeURIComponent(id);
+  function read(id,a){try{return a?number(localStorage.getItem(saveKey(id,a))):0;}catch(e){return 0;}}
+  function save(id,a,n){if(!a||!n||account()!==a)return;try{localStorage.setItem(saveKey(id,a),String(n));}catch(e){}}
+  function model(id){
+    const a=account();if(!a||typeof w.__wkWithRealDeckProgress1790!=='function'||typeof w.__wikiIsSpoilerActive!=='function'||typeof w.__wikiSpoilerProgressNow!=='function')return null;
+    try{
+      const arc=wikiArticleTarget1205(storyArcs,id), r=raw(arc);
+      if(!arc||draft(arc)||String(r.saga||'').trim().toLowerCase()!=='обложки'||w.__wikiIsSpoilerActive(arc,'story'))return null;
+      const ranges=parseStoryRangeSegments(r.chapters), total=ranges.reduce((n,x)=>n+x.end-x.start+1,0);
+      if(!total||!Number.isSafeInteger(total))return null;
+      const current=Number(w.__wikiSpoilerProgressNow()?.chapter)||0;
+      return w.__wkWithRealDeckProgress1790(()=>{
+        if(w.__wikiIsSpoilerActive(arc,'story'))return null;
+        const cap=Math.max(0,Math.min(current,Number(w.__wikiSpoilerProgressNow()?.chapter)||0));
+        const known=ranges.reduce((n,x)=>n+Math.max(0,Math.min(cap,x.end)-x.start+1),0);
+        const cards=new Map(), all=new Set();
+        for(const record of deckCards){
+          const q=raw(record);if(!record||!q.id||draft(record)||q.collection!=='manga_cover')continue;
+          const ch=number(q.chapter), src=image(q.image);
+          if(!ch||!src||!ranges.some(x=>ch>=x.start&&ch<=x.end))continue;
+          all.add(ch);
+          if(ch>cap||cards.has(ch)||w.__wikiIsSpoilerActive(record,'card'))continue;
+          cards.set(ch,{ch,src});
+        }
+        return {a,id,total,known,added:all.size,pages:Array.from(cards.values()).sort((x,y)=>x.ch-y.ch)};
+      });
+    }catch(e){return null;}
+  }
+  function el(tag,cls,text){const x=d.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x;}
+  function button(text,act){const b=el('button','wk-cr-btn1806',text);b.type='button';b.dataset.crAction=act;return b;}
+  function picture(page,lazy){
+    const wrap=el('figure','wk-cr-page1806');wrap.dataset.chapter=String(page.ch);
+    const img=el('img','wk-cr-image1806');img.alt='Обложка главы '+page.ch;img.decoding='async';img.loading=lazy?'lazy':'eager';img.draggable=false;img.referrerPolicy='no-referrer';
+    const error=el('div','wk-cr-error1806','Не удалось загрузить обложку.');error.hidden=true;
+    const retry=button('Повторить загрузку','retry');error.append(retry);
+    img.addEventListener('error',()=>{img.hidden=true;error.hidden=false;});img.addEventListener('load',()=>{img.hidden=false;error.hidden=true;});
+    retry.addEventListener('click',()=>{img.hidden=false;error.hidden=true;img.removeAttribute('src');img.src=page.src;});
+    wrap.append(img,error,el('figcaption','wk-cr-caption1806','Глава '+page.ch));img.src=page.src;return wrap;
+  }
+  function stopObserver(s){if(s.io){s.io.disconnect();s.io=null;}if(s.onScroll){w.removeEventListener('scroll',s.onScroll,true);s.onScroll=null;}if(s.raf){w.cancelAnimationFrame(s.raf);s.raf=0;}}
+  function visible(root){return root.isConnected&&root.getClientRects().length>0&&!root.closest('[hidden]')&&getComputedStyle(root).visibility!=='hidden';}
+  function activePage(s){return s.m.pages[s.i];}
+  function remember(s){const p=activePage(s);if(p)save(s.m.id,s.m.a,p.ch);}
+  function indexFor(m,ch){const ix=m.pages.findIndex(p=>p.ch===ch);if(ix>=0)return ix;const after=m.pages.findIndex(p=>p.ch>ch);return ch?(after>=0?after:Math.max(0,m.pages.length-1)):0;}
+  function syncControls(s){
+    const p=activePage(s),len=s.m.pages.length;
+    s.prev.disabled=!p||s.i===0;s.next.disabled=!p||s.i>=len-1;
+    s.select.value=p?String(p.ch):'';s.count.textContent=p?`${s.i+1} / ${len} · Глава ${p.ch}`:'';
+    s.single.setAttribute('aria-pressed',String(s.mode==='single'));s.stream.setAttribute('aria-pressed',String(s.mode==='stream'));
+    if(s.lowerPrev){s.lowerPrev.disabled=s.prev.disabled;s.lowerNext.disabled=s.next.disabled;}
+  }
+  function scrollPage(s){const p=activePage(s);if(!p)return;const node=s.stage.querySelector('[data-chapter="'+p.ch+'"]');if(node)node.scrollIntoView({block:'start',behavior:'auto'});}
+  function choose(s,i,scroll){
+    if(i<0||i>=s.m.pages.length)return;
+    s.i=i;remember(s);syncControls(s);
+    if(s.mode==='single')s.stage.replaceChildren(picture(activePage(s),false));else if(scroll)scrollPage(s);
+  }
+  function trackStream(s){
+    const update=()=>{s.raf=0;if(s.mode!=='stream'||!visible(s.root)||!s.stage.getClientRects().length)return;
+      const y=Math.min(w.innerHeight*.42,260);let best=-1,dist=Infinity;
+      Array.from(s.stage.children).forEach((node,i)=>{const r=node.getBoundingClientRect();if(r.bottom<=0||r.top>=w.innerHeight)return;const n=r.top<=y&&r.bottom>=y?0:Math.min(Math.abs(r.top-y),Math.abs(r.bottom-y));if(n<dist){dist=n;best=i;}});
+      if(best>=0&&best!==s.i){s.i=best;remember(s);syncControls(s);}
+    };
+    s.onScroll=()=>{if(!s.raf)s.raf=w.requestAnimationFrame(update);};w.addEventListener('scroll',s.onScroll,{capture:true,passive:true});
+  }
+  function paintStage(s,scroll){
+    stopObserver(s);s.stage.replaceChildren();if(!s.m.pages.length)return;
+    if(s.mode==='stream'){
+      s.stage.classList.add('wk-cr-stream1806');s.m.pages.forEach(p=>s.stage.append(picture(p,true)));trackStream(s);if(scroll)scrollPage(s);
+    }else{s.stage.classList.remove('wk-cr-stream1806');s.stage.append(picture(activePage(s),false));}
+    syncControls(s);
+  }
+  function mount(root,m,old){
+    if(old)stopObserver(old);root.replaceChildren();
+    const s={root,m,mode:old&&old.m.a===m.a?old.mode:'single',i:indexFor(m,old&&old.m.a===m.a?activePage(old)?.ch||read(m.id,m.a):read(m.id,m.a)),stage:el('div','wk-cr-stage1806'),raf:0};roots.set(root,s);
+    root.hidden=false;
+    const h=el('h2','','История на обложках');const note=el('p','wk-cr-note1806',`Добавлено ${m.added} из ${m.total} обложек · Доступно для чтения: ${m.pages.length}`);
+    root.append(h,note);
+    if(m.known<m.total)root.append(el('p','wk-cr-note1806','Остальные главы откроются по мере чтения манги.'));
+    if(m.known>m.pages.length)root.append(el('p','wk-cr-note1806','Некоторые доступные по сюжету обложки ещё не добавлены или скрыты настройками спойлеров.'));
+    if(!m.pages.length){root.append(el('p','wk-cr-empty1806','Пока нет доступных обложек для просмотра.'));return;}
+    const modes=el('div','wk-cr-modes1806');s.single=button('По страницам','single');s.stream=button('Лента','stream');modes.append(s.single,s.stream);
+    const nav=el('div','wk-cr-nav1806');s.prev=button('← Назад','prev');s.next=button('Далее →','next');s.select=el('select','wk-cr-select1806');s.select.setAttribute('aria-label','Перейти к главе');m.pages.forEach(p=>{const o=el('option','','Глава '+p.ch);o.value=String(p.ch);s.select.append(o);});nav.append(s.prev,s.select,s.next);
+    s.count=el('div','wk-cr-count1806');s.count.setAttribute('aria-live','polite');
+    s.stage.tabIndex=0;s.stage.setAttribute('aria-label','Обложки истории. Для листания используйте стрелки влево и вправо.');
+    const lower=el('div','wk-cr-nav1806 wk-cr-bottom1806');s.lowerPrev=button('← Назад','prev');s.lowerNext=button('Далее →','next');lower.append(s.lowerPrev,s.lowerNext);
+    root.append(modes,nav,s.count,s.stage,lower);
+    function action(a){if(a==='prev'||a==='next'){choose(s,s.i+(a==='prev'?-1:1),true);if(s.mode==='single'&&a&&d.activeElement?.closest('.wk-cr-bottom1806'))s.stage.scrollIntoView({block:'nearest',behavior:'auto'});}else if((a==='single'||a==='stream')&&s.mode!==a){s.mode=a;paintStage(s,a==='stream');}}
+    [s.single,s.stream,s.prev,s.next,s.lowerPrev,s.lowerNext].forEach(b=>b.addEventListener('click',()=>action(b.dataset.crAction)));
+    s.select.addEventListener('change',()=>choose(s,m.pages.findIndex(p=>p.ch===Number(s.select.value)),true));
+    s.stage.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target!==s.stage)return;e.preventDefault();e.stopPropagation();action(e.key==='ArrowLeft'?'prev':'next');});
+    let touch=null;s.stage.addEventListener('touchstart',e=>{const t=e.touches[0];touch=s.mode==='single'&&e.touches.length===1&&t?{id:t.identifier,x:t.clientX,y:t.clientY}:null;},{passive:true});
+    s.stage.addEventListener('touchmove',e=>{if(!touch)return;const t=Array.from(e.touches).find(x=>x.identifier===touch.id);if(!t||e.touches.length!==1||(Math.abs(t.clientY-touch.y)>25&&Math.abs(t.clientY-touch.y)>Math.abs(t.clientX-touch.x)))touch=null;},{passive:true});
+    s.stage.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+    s.stage.addEventListener('touchend',e=>{const start=touch;touch=null;if(!start||s.mode!=='single'||e.touches.length)return;const t=Array.from(e.changedTouches).find(x=>x.identifier===start.id);if(!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.4){e.stopPropagation();action(dx<0?'next':'prev');}},{passive:true});
+    paintStage(s,false);
+  }
+  let last=null;
+  function clear(root){const s=roots.get(root);if(s)stopObserver(s);roots.delete(root);root.replaceChildren();root.hidden=true;}
+  function refresh(){
+    const root=d.querySelector('#storyArticleContent > [data-wk-cover-reader1806]');
+    if(last&&last!==root){const s=roots.get(last);if(s)stopObserver(s);roots.delete(last);}last=root;
+    if(!root)return;
+    const m=model(root.dataset.wkCoverReader1806), old=roots.get(root);
+    if(!m){clear(root);return;}
+    if(old&&JSON.stringify(old.m)===JSON.stringify(m))return;
+    mount(root,m,old);
+  }
+  w.__wkCoverReader1806=Object.freeze({refresh});
+  for(const ev of ['wiki:cloud-ready','wiki:spoiler-progress-restored','wiki:spoiler-progress-changed','wiki:content-updated','wiki:view-as-changed','wiki:spoiler-audit-mode-changed','spoiler-audit-mode-changed','wiki:film-progress-updated','storage']){w.addEventListener(ev,refresh);d.addEventListener(ev,refresh);}
+  w.addEventListener('wiki:cloud-logout',()=>{if(last)clear(last);});
+  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
+})(window,document);
+</script>
 </body></html>
 
