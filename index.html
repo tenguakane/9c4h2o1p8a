@@ -17,7 +17,10 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:14.12.2026 · 1841-->
+<!--wk-ver:14.12.2026 · 1844-->
+<!-- v1844: admin summary tab, login screen and card editor layout redesign -->
+<!-- v1843: redesign — wallet plates without «Белли» label, compact showcase hints -->
+<!-- v1842: redesign — deck rules dialog and merchant materials shop -->
 <!-- v1841: read-only viewer role (Вегапанк): no cloud writes, mirror of a chosen player, local max progress, hidden from players -->
 <!-- v1840: read-only viewer account note for Claude -->
 <!-- WK-VIEWER-ACCOUNT (для Claude, только просмотр и проверка):
@@ -27040,21 +27043,27 @@ window.__wkFxSelfTest = function () {
   }
   function pct(x) { return Math.round(x * 100); }
   function rulesHTML() {
+    /* v1842: правила колоды — карточки по темам и полоска шансов. Тексты и числа прежние, берутся из тех же констант. */
     var P = RPROB, vs = function (v) { return pct(VAR[v].w / 100); };
-    return '<div class="wk-dk-modal" id="wkDkRules" role="dialog" aria-modal="true" aria-label="Правила колоды"><div class="wk-dk-mbox"><div class="wk-dk-mscroll">' +
-      '<h3>Как работает колода</h3>' +
-      '<ol>' +
-      '<li><b>Набор — раз в час.</b> В нём ' + PACKN + ' карточек. Это персонаж в определённой арке (у Луффи столько карточек, сколько у него фото по аркам), дьявольский плод или полезная статья.</li>' +
-      '<li><b>Базовые шансы до гарантий и учёта доступных карт:</b> легендарная ' + pct(P.legendary) + '%, эпическая ' + pct(P.epic) + '%, редкая ' + pct(P.rare) + '%, обычная ' + pct(1 - P.legendary - P.epic - P.rare) + '%. В бесплатном наборе есть хотя бы одна редкая или лучше, если такие карты доступны.</li>' +
-      '<li><b>Новые карточки выпадают в ' + NEWW + ' раза чаще,</b> чем те, что у тебя уже есть.</li>' +
-      '<li><b>Полная колода.</b> Когда у тебя есть все доступные карточки, шанс особой версии у повторок увеличивается в ' + FULLX + ' раза, в наборе всегда есть эпический или легендарный персонаж, а раз в ' + VPITY + ' набора особая версия гарантирована.</li>' +
-      '<li><b>Гарантия:</b> если ' + (PITY - 1) + ' наборов подряд без легендарной, следующий набор содержит её.</li>' +
-      '<li><b>Наборы за белли:</b> у торговца их ' + PK_DAY + ' в день. Сюда входят «Компас», «Карта сокровищ» и наборы в подарок. Запас пополняется в полночь по Киеву. Бесплатный набор по таймеру в этот счёт не идёт.</li>' +
-      '<li><b>Вахтенный юнга</b> (Лавка) сам открывает набор, когда таймер закончился. Если сайт был закрыт, при заходе он откроет все наборы, которые успел бы. Его можно поставить на паузу, а всё, что он открыл, лежит в «Автополученные карты».</li>' +
-      '<li><b>Повторки эпических и легендарных карточек персонажей</b> могут превратиться в особую версию (плоды и статьи не меняются): у эпической шанс ' + pct(VCH.epic) + '%, у легендарной ' + pct(VCH.legendary) + '%. Иначе повторка просто остаётся в счётчике повторов.</li>' +
-      '</ol>' +
-      '<div class="wk-dk-mcol">' + VKEYS.map(function (v) { return '<div class="v-' + v + '"><b>' + VAR[v].n + '</b><span>' + (v === 'holo' ? 'эффект «радужная фольга, яркая»' : v === 'gold' ? 'пламя на фото: красно-оранжевый жар и летящие искры' : 'негатив с лёгким переливом и звёздами') + '. Шанс среди особых версий: ' + vs(v) + '%.</span></div>'; }).join('') + '</div>' +
-      '<p class="wk-dk-mnote">Особые версии собираются отдельно: в коллекции есть вкладки «Голографическая», «Пламенная» и «Негативная».</p>' +
+    var odds = [['legendary', 'Легендарная', pct(P.legendary)], ['epic', 'Эпическая', pct(P.epic)], ['rare', 'Редкая', pct(P.rare)], ['common', 'Обычная', pct(1 - P.legendary - P.epic - P.rare)]];
+    var card = function (ic, t, body, wide) { return '<article class="wk-rl-card1842' + (wide ? ' wide' : '') + '"><span class="wk-rl-ic1842" aria-hidden="true">' + ic + '</span><div><h4>' + t + '</h4><p>' + body + '</p></div></article>'; };
+    return '<div class="wk-dk-modal" id="wkDkRules" role="dialog" aria-modal="true" aria-label="Правила колоды"><div class="wk-dk-mbox wk-rl1842"><div class="wk-dk-mscroll">' +
+      '<header class="wk-rl-head1842"><h3>Как работает колода</h3><p>Карточки — персонажи в своих арках, дьявольские плоды, полезные статьи и плакаты розыска.</p></header>' +
+      '<section class="wk-rl-odds1842" aria-label="Базовые шансы редкости"><div class="wk-rl-oddsh1842"><b>Базовые шансы в наборе</b><small>до гарантий и учёта доступных карт</small></div>' +
+      '<div class="wk-rl-bar1842">' + odds.map(function (o) { return '<i class="r-' + o[0] + '" style="flex:' + Math.max(o[2], 3) + '" title="' + o[1] + ' ' + o[2] + '%"></i>'; }).join('') + '</div>' +
+      '<ul class="wk-rl-leg1842">' + odds.map(function (o) { return '<li class="r-' + o[0] + '"><i></i>' + o[1] + ' <b>' + o[2] + '%</b></li>'; }).join('') + '</ul>' +
+      '<small>В бесплатном наборе есть хотя бы одна редкая или лучше, если такие карты доступны.</small></section>' +
+      '<div class="wk-rl-grid1842">' +
+      card('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>', 'Набор раз в час', 'В нём <b>' + PACKN + '</b> карточек. У Луффи столько карточек, сколько у него фото по аркам.') +
+      card('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>', 'Новые выпадают чаще', 'Карточки, которых у тебя ещё нет, попадаются в <b>' + NEWW + ' раза</b> чаще, чем повторки.') +
+      card('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>', 'Гарантия легендарной', 'Если <b>' + (PITY - 1) + '</b> наборов подряд прошли без легендарной, следующий набор содержит её.') +
+      card('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 21h8M9 17h6"/></svg>', 'Полная колода', 'Когда собраны все доступные карточки: шанс особой версии у повторок ×' + FULLX + ', в каждом наборе есть эпический или легендарный персонаж, а раз в <b>' + VPITY + '</b> набора особая версия гарантирована.') +
+      card('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>', 'Наборы за белли', 'У торговца <b>' + PK_DAY + '</b> в день — сюда входят «Компас», «Карта сокровищ» и подарки. Запас пополняется в полночь по Киеву; бесплатный набор по таймеру не считается.') +
+      card('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>', 'Вахтенный юнга', 'Из Лавки. Сам открывает набор, когда таймер закончился, и догоняет пропущенные, если сайт был закрыт. Можно поставить на паузу; всё открытое — в «Автополученных картах».') +
+      '</div>' +
+      '<section class="wk-rl-var1842"><h4>Особые версии</h4><p>Повторка эпического персонажа превращается в особую версию с шансом <b>' + pct(VCH.epic) + '%</b>, легендарного — <b>' + pct(VCH.legendary) + '%</b>. Плоды и статьи не меняются. Иначе повторка просто остаётся в счётчике.</p>' +
+      '<div class="wk-dk-mcol wk-rl-vgrid1842">' + VKEYS.map(function (v) { return '<div class="v-' + v + '"><b>' + VAR[v].n + ' <em>' + vs(v) + '%</em></b><span>' + (v === 'holo' ? 'эффект «радужная фольга, яркая»' : v === 'gold' ? 'пламя на фото: красно-оранжевый жар и летящие искры' : 'негатив с лёгким переливом и звёздами') + '</span></div>'; }).join('') + '</div>' +
+      '<small>Шанс указан среди особых версий. Они собираются отдельно: вкладки «Голографическая», «Пламенная» и «Негативная» в коллекции.</small></section>' +
       '</div><button type="button" class="wk-dk-open" data-act="rules-ok">Понятно</button></div></div>';
   }
   function cloudSum(d, label) {
@@ -35849,14 +35858,20 @@ document.addEventListener('change',function(e) {
     var store = function () { return '<h3 class="wk-dk-h">Склад</h3><p class="wk-sh-hint">Уникальные материалы нельзя продать или подарить. Они нужны для старших галеонов, развития баз и украшений. Точные источники добычи указаны ниже.</p><div class="wk-shp-inv">' + SHP_MAT_ORDER.map(function (m) { return '<span class="wk-shp-iv' + (inv[m] ? '' : ' zero') + '">' + shpIco(m, 56) + '<span><b>' + inv[m] + '</b><small>' + SHP_MAT[m].n + '</small></span></span>'; }).join('') + '</div>'+shpRareMatGuide1776(null);
     };
     var mk = shpMarket(sh), sl = shpSlot(), bought = mk.b || [], rp = shpRollPrice1177(v,mk.r), rl = SHP_ROLL_MAX - (mk.r || 0);
-    var market = function () { var need = shpNeed(v, inv); return '<section class="wk-merchant1186"><div class="wk-merchant-head1186"><div><small>ПОРТОВАЯ ТОРГОВЛЯ</small><h3>Поставки материалов</h3><p>Новая поставка через <span data-shp-end="' + (now + sl.left) + '" data-shp-mk="1">' + shpDur(sl.left) + '</span></p><small>В одном лоте — до ' + SHP_LOT_MAX1142 + ' ед.</small></div><div class="wk-merchant-display1186" aria-hidden="true">' + shpIco('wood',110) + shpIco('tar',110) + shpIco('rope',96) + '</div></div><p class="wk-sh-hint">Нужное для текущих этапов попадается чаще.</p>' +
-      '<div class="wk-shp-lots">' + mk.l.map(function (l, i) {
-        var got = bought.indexOf(i) >= 0, pr = shpPrice(l), can = !got && bel >= pr;
+    var market = function () {
+      /* v1842: купцы — компактная шапка и сетка лотов. Сначала то, что нужно для текущих этапов, купленное в конце. Действия и data-атрибуты прежние. */
+      var need = shpNeed(v, inv), roll = '<button type="button" class="wk-tx-btn" data-tx="shiproll" data-k="' + esc(mk.k + '/' + (mk.r || 0)) + '"' + (rl > 0 && bel >= rp ? '' : ' disabled') + '>' + (rl > 0 ? 'Позвать других купцов · ' + fmtArt1183(rp) : 'Купцы на сегодня закончились') + '</button><small>' + (rl > 0 ? 'Осталось ' + rl + ' из ' + SHP_ROLL_MAX + ' до следующей поставки' : 'Новые придут с поставкой') + '</small>';
+      var order = mk.l.map(function (l, i) { return { l: l, i: i, got: bought.indexOf(i) >= 0, need: !!need[l.m] }; }).sort(function (x, y) { return (x.got - y.got) || (y.need - x.need) || (x.i - y.i); });
+      var lots = order.map(function (o) {
+        var l = o.l, i = o.i, got = o.got, pr = shpPrice(l), can = !got && bel >= pr, have = inv[l.m] || 0;
         var tag = l.f < 1 ? '<em class="wk-shp-tag sale">−' + Math.round((1 - l.f) * 100) + '%</em>' : l.f > 1 ? '<em class="wk-shp-tag hi">+' + Math.round((l.f - 1) * 100) + '%</em>' : '';
-        return '<article class="wk-shp-lot' + (got ? ' got' : '') + (need[l.m] ? ' need' : '') + '">' + '<div class="wk-merchant-art1186">' + tag + shpIco(l.m, 96) + (got ? '<span class="wk-merchant-sold1186">Куплено</span>' : '') + '</div><b>' + SHP_MAT[l.m].n + '</b><span class="wk-shp-q">×' + l.q + '</span>' + (need[l.m] && !got ? '<small class="wk-shp-nd">На складе: ' + (inv[l.m] || 0) + ' · нужно ещё ' + need[l.m] + '</small>' : '<small class="wk-shp-nd">На складе: ' + (inv[l.m] || 0) + '</small>') + '<small class="wk-merchant-unit1186">' + (got ? 'Лот приобретён' : 'За ед. ≈ ' + fmtArt1183(Math.round(pr / Math.max(1,l.q)))) + '</small>' +
-          '<button type="button" class="wk-tx-btn' + (can ? ' pri' : '') + '" data-tx="shipbuy" data-i="' + i + '" data-k="' + esc(mk.k + '/' + (mk.r || 0)) + '"' + (can ? '' : ' disabled') + '>' + (got ? 'Куплено' : 'Купить · ' + fmtArt1183(pr)) + '</button></article>';
-      }).join('') + '</div>' +
-      '<div class="wk-shp-roll"><button type="button" class="wk-tx-btn" data-tx="shiproll" data-k="' + esc(mk.k + '/' + (mk.r || 0)) + '"' + (rl > 0 && bel >= rp ? '' : ' disabled') + '>' + (rl > 0 ? 'Позвать других купцов · ' + fmtArt1183(rp) : 'Купцы на сегодня закончились') + '</button><small>' + (rl > 0 ? 'Осталось ' + rl + ' из ' + SHP_ROLL_MAX + ' до следующей поставки' : 'Новые придут с поставкой') + '</small></div></section>';
+        return '<article class="wk-shp-lot wk-lot1842' + (got ? ' got' : '') + (o.need ? ' need' : '') + '"><div class="wk-lot-ic1842">' + shpIco(l.m, 56) + tag + '</div><div class="wk-lot-b1842"><div class="wk-lot-t1842"><b>' + SHP_MAT[l.m].n + '</b><span class="wk-shp-q">×' + l.q + '</span></div>' +
+          '<small>' + (o.need && !got ? '<span class="wk-lot-need1842">нужно ещё ' + need[l.m] + '</span> · на складе ' + have : 'На складе ' + have) + '</small><small class="wk-merchant-unit1186">' + (got ? 'Лот приобретён' : 'за ед. ≈ ' + fmtArt1183(Math.round(pr / Math.max(1, l.q)))) + '</small></div>' +
+          '<button type="button" class="wk-tx-btn' + (can ? ' pri' : '') + '" data-tx="shipbuy" data-i="' + i + '" data-k="' + esc(mk.k + '/' + (mk.r || 0)) + '"' + (can ? '' : ' disabled') + '>' + (got ? 'Куплено' : fmtArt1183(pr)) + '</button></article>';
+      }).join('');
+      var needN = order.filter(function (o) { return o.need && !o.got; }).length;
+      return '<section class="wk-merchant1186 wk-mer1842"><div class="wk-mer-head1842"><div><h3>Поставки материалов</h3><p>Новая поставка через <span data-shp-end="' + (now + sl.left) + '" data-shp-mk="1">' + shpDur(sl.left) + '</span> · в лоте до ' + SHP_LOT_MAX1142 + ' ед.' + (needN ? ' · <b>нужное для стройки: ' + needN + '</b>' : '') + '</p></div><div class="wk-mer-roll1842">' + roll + '</div></div>' +
+        '<div class="wk-shp-lots wk-lots1842">' + lots + '</div></section>';
     };
     var intro = !v.lv && !Object.keys(v.done).length && !v.job && !SHP_MAT_ORDER.some(function (m) { return inv[m]; })
       ? '<p class="wk-sh-hint wk-shp-intro">Собери свой корабль: покупай материалы в «Магазине», закладывай этапы на стапеле и жди, пока мастера закончат. Начни с лодки и дорасти до галеона.</p>' : '';
@@ -45957,7 +45972,7 @@ if (a === 'bgtexdel') {
       return mine ? '<button type="button" class="wk-sc-s wk-sc-e" data-tx="' + (wl ? 'wantedit' : 'showedit') + '" aria-label="Добавить карточку в витрину"><b>+</b><span>Добавить</span></button>' : '';
     }).join('');
     return '<section class="wk-sc' + (mine ? ' mine' : '') + (wl ? ' wl' : '') + cosCls + '"><div class="wk-sc-h"><h3 class="wk-dk-h">' + (wl ? 'Ищу' : mine ? 'Моя витрина' : 'Витрина') + '</h3>' + (mine ? (wl ? '<button type="button" class="wk-tx-btn" data-wanttog>Скрыть</button>' : '') + '<button type="button" class="wk-tx-btn" data-tx="' + (wl ? 'wantedit' : 'showedit') + '">' + (keys.length ? 'Изменить' : 'Выбрать карточки') + '</button>' : '') + '</div>' +
-      '<p class="wk-sc-note">Цвет рамки показывает редкость карточки: серая обычная, синяя редкая, фиолетовая эпичная, жёлтая легендарная.</p>' + (drag1295 ? '<p class="wk-sc-note wk-sc-hint1295">Перетащи карточку за значок перемещения или выбери два значка, чтобы поменять карточки местами.</p>' : '') +
+      '<p class="wk-sc-note wk-sc-legend1843"><span><i class="c"></i>обычная</span><span><i class="r"></i>редкая</span><span><i class="e"></i>эпическая</span><span><i class="l"></i>легендарная</span>' + (drag1295 ? '<em class="wk-sc-hint1295">Порядок меняется перетаскиванием за ⠿ или выбором двух значков</em>' : '') + '</p>' +
       (mine && !keys.length ? '<p class="wk-sh-hint">' + (wl ? 'Отметь до 3 карточек, которые ты сейчас ищешь. Участники увидят их, когда откроют твою колоду.' : 'Выбери до ' + cap + ' любимых карточек. Участники увидят их первыми, когда откроют твою колоду.') + '</p>' : '') +
       '<div class="wk-pane wk-sc-g wk-sh3"><div class="wk-sh3-wall"></div><div class="wk-dk-grid wk-sc-row" data-n="' + cap + '"' + (drag1295 ? ' data-sc-owner1295="' + esc(myLogin()) + '" data-sc-epoch1295="' + (CLOUD.epoch1083||0) + '"' : '') + '>' + slots + '</div><div class="wk-sh3-plank" aria-hidden="true"></div></div></section>';
   }
@@ -51594,7 +51609,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
    // v1306: native deck tabs and catalog remain authoritative. The additional
    // navigation is outside the renderDeck subtree, so re-renders retain it.
    const deckNav=ownNode(d.createElement('nav'));deckNav.id='wkPanoDeck1306';deckNav.setAttribute('aria-label','Колода Панорамы');
-   deckNav.innerHTML=`<button type="button" data-pd="home">← Главная</button><div class="pd-brand">${img('deck')}<span><small>ПАНОРАМА · КОЛЛЕКЦИЯ</small><strong>Колода</strong></span></div><span class="pd-wallet" aria-label="Баланс белли"><span class="berry-symbol" aria-hidden="true"></span><span>Белли</span> <b>—</b></span><button type="button" data-pd="album">К альбому ↓</button><button type="button" data-pd="admin" aria-expanded="false" hidden>Инструменты Димы ▾</button><button type="button" data-pd="rules">Правила</button><button type="button" data-pd="cloud">Облако</button><button type="button" data-pd="editor" hidden>Редактор</button><button type="button" data-pd="journal">Журнал <i class="pd-journal1325" hidden aria-hidden="true"></i></button>`;
+   deckNav.innerHTML=`<button type="button" data-pd="home">← Главная</button><div class="pd-brand">${img('deck')}<span><small>ПАНОРАМА · КОЛЛЕКЦИЯ</small><strong>Колода</strong></span></div><span class="pd-wallet" aria-label="Баланс белли"><img class="pd-coin1843" src="assets/webp/currency/coin.webp?v=1184" alt="" width="22" height="22"><b>—</b></span><button type="button" data-pd="album">К альбому ↓</button><button type="button" data-pd="admin" aria-expanded="false" hidden>Инструменты Димы ▾</button><button type="button" data-pd="rules">Правила</button><button type="button" data-pd="cloud">Облако</button><button type="button" data-pd="editor" hidden>Редактор</button><button type="button" data-pd="journal">Журнал <i class="pd-journal1325" hidden aria-hidden="true"></i></button>`;
    if(articleHost)articleHost.prepend(deckNav);
    const deckIcon=deckNav.querySelector('img');if(deckIcon){const fail=()=>{deckIcon.hidden=true;};on(deckIcon,'error',fail);if(deckIcon.complete&&!deckIcon.naturalWidth)fail();}
    const deckNative1325=()=>d.querySelector('#wkCabinPaneDeck > .wk-pane-head');
@@ -51672,13 +51687,13 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
    
    // v1309: original shipyard quest board owns reward buttons and all transactions.
    const harborNav=ownNode(d.createElement('nav'));harborNav.id='wkPanoHarbor1309';harborNav.setAttribute('aria-label','Общая доска заданий');
-   harborNav.innerHTML=`<button type="button" data-ph="back">← Гавань</button><div class="ph-brand">${img('harborTasks')}<span><small>ПАНОРАМА · ГАВАНЬ</small><strong>Доска заданий</strong></span></div><span class="ps-wallet1321" aria-label="Баланс белли"><img src="assets/webp/currency/coin.webp?v=1184" alt="" width="22" height="22"><span class="ps-coin1321" hidden aria-hidden="true">฿</span><span>Белли <b>—</b></span></span><button type="button" data-ph="journal">Журнал <i class="ps-journal1321" hidden></i></button><button type="button" data-ph="cloud">Облако</button><button type="button" data-ph="settings">Настройки</button>`;
+   harborNav.innerHTML=`<button type="button" data-ph="back">← Гавань</button><div class="ph-brand">${img('harborTasks')}<span><small>ПАНОРАМА · ГАВАНЬ</small><strong>Доска заданий</strong></span></div><span class="ps-wallet1321" aria-label="Баланс белли"><img src="assets/webp/currency/coin.webp?v=1184" alt="" width="22" height="22"><span class="ps-coin1321" hidden aria-hidden="true">฿</span><span><b>—</b></span></span><button type="button" data-ph="journal">Журнал <i class="ps-journal1321" hidden></i></button><button type="button" data-ph="cloud">Облако</button><button type="button" data-ph="settings">Настройки</button>`;
    if(articleHost)articleHost.prepend(harborNav);
    const harborIcon=harborNav.querySelector('.ph-brand img');if(harborIcon){const fail=()=>{harborIcon.hidden=true;};on(harborIcon,'error',fail);if(harborIcon.complete&&!harborIcon.naturalWidth)fail();}
    on(harborNav,'click',e=>{const b=e.target.closest('button[data-ph]');if(!b||!visible(harborNav)||busy())return;if(b.dataset.ph==='back'){const prev=returnScene;returnScene='harbor';goHome();if(root.hidden)returnScene=prev;updateBack();}else if(b.dataset.ph==='journal')route('journal',b);else if(b.dataset.ph==='cloud'){const native=d.querySelector('#wkCabinPaneDeck .wk-yard-head [data-act=cloud]');if(native&&!native.disabled)native.click();else toast('Облако ещё загружается.');}else w.__wikiOpenSettings?.();});
    // v1310: navigation outside the native shipyard repaint subtree. No second game state.
    const shipNav=ownNode(d.createElement('nav'));shipNav.id='wkPanoShip1310';shipNav.setAttribute('aria-label','Верфь Панорамы');
-   shipNav.innerHTML=`<button type="button" data-ps="back">← Гавань</button><div class="ps-brand">${img('currentVoyages')}<span><small>ПАНОРАМА · ФЛОТ</small><strong>Верфь и плавания</strong></span></div><span class="ps-wallet1321" aria-label="Баланс белли"><img src="assets/webp/currency/coin.webp?v=1184" alt="" width="22" height="22"><span class="ps-coin1321" hidden aria-hidden="true">฿</span><span>Белли <b>—</b></span></span><button type="button" data-ps="journal">Журнал <i class="ps-journal1321" hidden></i></button><button type="button" data-ps="cloud">Облако</button><button type="button" data-ps="settings">Настройки</button>`;
+   shipNav.innerHTML=`<button type="button" data-ps="back">← Гавань</button><div class="ps-brand">${img('currentVoyages')}<span><small>ПАНОРАМА · ФЛОТ</small><strong>Верфь и плавания</strong></span></div><span class="ps-wallet1321" aria-label="Баланс белли"><img src="assets/webp/currency/coin.webp?v=1184" alt="" width="22" height="22"><span class="ps-coin1321" hidden aria-hidden="true">฿</span><span><b>—</b></span></span><button type="button" data-ps="journal">Журнал <i class="ps-journal1321" hidden></i></button><button type="button" data-ps="cloud">Облако</button><button type="button" data-ps="settings">Настройки</button>`;
    if(articleHost)articleHost.prepend(shipNav);
    const shipIcon=shipNav.querySelector('.ps-brand img');if(shipIcon){const fail=()=>{shipIcon.hidden=true;};on(shipIcon,'error',fail);if(shipIcon.complete&&!shipIcon.naturalWidth)fail();}
    on(shipNav,'click',e=>{const b=e.target.closest('button[data-ps]');if(!b||!visible(shipNav)||busy())return;if(b.dataset.ps==='back'){goHome();updateBack();}else if(b.dataset.ps==='journal')route('journal',b);else if(b.dataset.ps==='cloud'){const native=d.querySelector('#wkCabinPaneDeck .wk-yard-head [data-act=cloud]');if(native&&!native.disabled)native.click();else toast('Облако ещё загружается.');}else w.__wikiOpenSettings?.();});
@@ -51722,7 +51737,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
      const art1382=shipNav.querySelector('.ps-brand img'),path1382=hub.iconPath(baseMode1395||arts1382[workspace]||'currentVoyages');
      if(art1382&&path1382&&art1382.getAttribute('src')!==path1382){art1382.hidden=false;art1382.setAttribute('src',path1382);}
      const s=session(),activeNav=[shipNav,harborNav].find(visible),x=activeNav&&s&&s.role!=='guest'?readSnapshot(s):null;
-     for(const nav of [shipNav,harborNav]){const active=nav===activeNav&&s&&s.role!=='guest'&&!!s.login;set(nav.querySelector('.ps-wallet1321 b'),active&&x&&Number.isFinite(x.belli)?fmt.format(x.belli):'—');const cb=nav.querySelector('[data-ps=cloud],[data-ph=cloud]');cb.disabled=!active||!d.querySelector('#wkCabinPaneDeck .wk-yard-head [data-act=cloud]:not(:disabled)');}
+     for(const nav of [shipNav,harborNav]){const active=nav===activeNav&&s&&s.role!=='guest'&&!!s.login;set(nav.querySelector('.ps-wallet1321 b'),active&&x&&Number.isFinite(x.belli)?fmt.format(x.belli):(s&&s.role!=='guest'&&(d.querySelector('#wkPanorama1300 .pano-balance strong')?.textContent||'').trim().replace(/^—$/,'')||'—'));const cb=nav.querySelector('[data-ps=cloud],[data-ph=cloud]');cb.disabled=!active||!d.querySelector('#wkCabinPaneDeck .wk-yard-head [data-act=cloud]:not(:disabled)');}
      syncJournal1312();
    }
    partialDisposers.push(restoreShip1321);on(w,'wk-pano-ship-render1321',syncShip1321);on(w,'wk-interface-mode1299',()=>{syncShip1321();queueSync();});
@@ -51825,7 +51840,7 @@ html body #wkTxComp.wk-tx-show1296 .wk-tx-pick>.wk-tx-mini>.catalog-item-shell>.
    function attr(el,k,v){if(v){if(el.getAttribute(k)!==v)el.setAttribute(k,v);}else if(el.hasAttribute(k))el.removeAttribute(k);}
    function hideIf1339(el,v){if(el.hidden!==v)el.hidden=v;}
    function cosmetics(c={}){const n=c.nkt==='n'||c.nkt==='b'?c.nkc:'',t=c.nkt==='t'||c.nkt==='b'?c.nkc:'';attr(avatar,'data-wk-frm',c.avf);attr(name,'data-wk-nk',n);attr(title,'data-wk-nk',t);name.classList.toggle('wk-nm',!!n);title.classList.toggle('wk-ttl',!!t);}
-   function readSnapshot(s){perf.homeReads++;let x=null;try{x=w.__wkMobileHomeSnapshot1236?.();}catch(e){}return x&&s&&s.role!=='guest'&&x.login===s.login?x:null;}
+   function readSnapshot(s){perf.homeReads++;let x=null;try{x=w.__wkMobileHomeSnapshot1236?.();}catch(e){}return x&&s&&s.role!=='guest'&&(x.login===s.login||s.role==='viewer')?x:null;}
    // v1328: presentation only, reuse the account-scoped mobile snapshots and existing clock.
    function count1328(n){return Number.isFinite(n)?Math.max(0,Math.floor(n)):0;}
    function badge1328(key,n,label,completed=false){const count=count1328(n);for(const el of [...root.querySelectorAll('[data-pano-count="'+key+'"]'),...persistent1388.querySelectorAll('[data-pano-count="'+key+'"]')]){hideIf1339(el,!count);set(el,count?(completed?'✓ '+count+'/6':count>99?'99+':count):'');attr(el,'title',count?label+': '+count:'');}return count;}
@@ -54258,5 +54273,167 @@ html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tools>*{flex:1
 html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tools>.pano-balance{flex:1.45 1 0!important}
 </style>
 <style id="wk-viewer1841">#wkViewer1841{position:fixed;right:8px;bottom:10px;z-index:2147483000;display:grid;gap:4px;width:118px;padding:7px 8px;border-radius:12px;background:rgba(17,28,44,.94);border:1px solid #8aa7c9;color:#e8f0fa;font:12px/1.25 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)}#wkViewer1841 b{color:#a9d2ff;font-size:12.5px}#wkViewer1841>span{display:none}#wkViewer1841 label{display:grid;gap:3px;font-size:11px;opacity:.9}#wkViewer1841 select{font:inherit;font-size:12.5px;color:#e8f0fa;background:#203247;border:1px solid #5c7898;border-radius:8px;padding:3px 4px;width:100%}</style>
+<style id="wk-stage1842">
+/* v1842: правила колоды */
+#wkDkRules .wk-rl1842{max-width:min(760px,calc(100vw - 24px))!important;width:760px}
+.wk-rl1842 .wk-dk-mscroll{display:grid;gap:14px}
+.wk-rl-head1842 h3{margin:0 0 4px!important}.wk-rl-head1842 p{margin:0;opacity:.8;font-size:14px}
+.wk-rl-odds1842{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.wk-rl-oddsh1842{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.wk-rl-oddsh1842 small{opacity:.7}
+.wk-rl-bar1842{display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px}
+.wk-rl1842 .r-legendary{--rc:#e8bf4f}.wk-rl1842 .r-epic{--rc:#a77be0}.wk-rl1842 .r-rare{--rc:#5c9de0}.wk-rl1842 .r-common{--rc:#8d98a6}
+.wk-rl-bar1842 i{background:var(--rc);min-width:6px}
+.wk-rl-leg1842{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-size:13.5px}
+.wk-rl-leg1842 li{display:inline-flex;align-items:center;gap:6px}.wk-rl-leg1842 li i{width:10px;height:10px;border-radius:3px;background:var(--rc)}
+.wk-rl-odds1842>small{opacity:.75;font-size:12.5px}
+.wk-rl-grid1842{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wk-rl-card1842{display:flex;gap:10px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);min-width:0}
+.wk-rl-ic1842{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.07);font-size:18px}
+.wk-rl-card1842 h4{margin:0 0 3px!important;font-size:14.5px}.wk-rl-card1842 p{margin:0;font-size:13px;line-height:1.45;opacity:.9}
+.wk-rl-var1842{display:grid;gap:8px}.wk-rl-var1842 h4{margin:0!important}.wk-rl-var1842>p{margin:0;font-size:13.5px;line-height:1.45}.wk-rl-var1842>small{opacity:.75;font-size:12.5px}
+.wk-rl-vgrid1842{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wk-rl-vgrid1842>div{display:grid;gap:3px}.wk-rl-vgrid1842 em{font-style:normal;opacity:.85;font-weight:600;margin-left:4px}
+@media(max-width:640px){.wk-rl-grid1842,.wk-rl-vgrid1842{grid-template-columns:minmax(0,1fr)!important}}
+/* v1842: купцы */
+.wk-mer1842{padding:12px 14px!important}
+.wk-mer-head1842{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.wk-mer-head1842 h3{margin:0 0 3px!important;font-size:18px}.wk-mer-head1842 p{margin:0;font-size:13.5px;opacity:.9}.wk-mer-head1842 p b{color:#f0cf7d}
+.wk-mer-roll1842{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.wk-mer-roll1842 small{opacity:.75;font-size:12px}
+html body .wk-lots1842{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))!important;gap:8px!important}
+html body .wk-lot1842{display:grid!important;grid-template-columns:56px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;padding:9px 10px!important;min-height:0!important;text-align:left!important;border-radius:12px!important}
+html body .wk-lot1842.need{border-color:rgba(240,207,125,.65)!important;box-shadow:inset 0 0 0 1px rgba(240,207,125,.25)}
+html body .wk-lot1842.got{opacity:.55}
+.wk-lot-ic1842{position:relative;width:56px;height:56px}.wk-lot-ic1842 img,.wk-lot-ic1842 svg{width:56px!important;height:56px!important;object-fit:contain}
+.wk-lot-ic1842 .wk-shp-tag{position:absolute!important;left:-4px!important;top:-6px!important;font-size:10.5px!important;padding:1px 5px!important}
+.wk-lot-b1842{display:grid;gap:2px;min-width:0}.wk-lot-t1842{display:flex;align-items:baseline;gap:6px}.wk-lot-t1842 b{font-size:14.5px}.wk-lot-t1842 .wk-shp-q{font-size:14px!important;margin:0!important}
+.wk-lot-b1842 small{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk-lot-need1842{color:#f0cf7d;font-weight:600}
+html body .wk-lot1842>.wk-tx-btn{margin:0!important;white-space:nowrap;min-width:92px}
+@media(max-width:560px){.wk-mer-roll1842{align-items:stretch;width:100%}html body .wk-lots1842{grid-template-columns:minmax(0,1fr)!important}}
+.wk-rl-head1842{position:sticky;top:0;z-index:3;margin:-2px -2px 0;padding:2px 2px 10px;background:#121a28;box-shadow:0 8px 12px -10px rgba(0,0,0,.6)}
+.wk-rl-ic1842{color:#e6c477}
+/* v1842: склад компактнее */
+html body .wk-shp-inv{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))!important;gap:6px!important}
+html body .wk-shp-iv{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:6px 10px!important;min-height:0!important;height:auto!important;text-align:left!important}
+html body .wk-shp-iv>img,html body .wk-shp-iv>svg{width:38px!important;height:38px!important;flex:none}
+html body .wk-shp-iv>span{display:grid!important;gap:0!important}html body .wk-shp-iv b{font-size:15px!important}html body .wk-shp-iv small{font-size:11.5px!important;opacity:.8}
+html body .wk-shp-iv.zero{opacity:.45}
+</style>
+<style id="wk-stage1843">
+/* v1843: витрина — легенда рамок одной строкой */
+.wk-sc-legend1843{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12.5px!important;opacity:.85;margin:4px 0 8px!important}
+.wk-sc-legend1843>span{display:inline-flex;align-items:center;gap:5px}
+.wk-sc-legend1843 i{width:10px;height:10px;border-radius:3px;border:2px solid;box-sizing:border-box}
+.wk-sc-legend1843 i.c{border-color:#9aa4b1}.wk-sc-legend1843 i.r{border-color:#5c9de0}.wk-sc-legend1843 i.e{border-color:#a77be0}.wk-sc-legend1843 i.l{border-color:#e8bf4f}
+.wk-sc-legend1843 em{font-style:normal;opacity:.75;margin-left:auto}
+@media(max-width:640px){.wk-sc-legend1843 em{margin-left:0;flex-basis:100%}}
+.pd-wallet{display:inline-flex!important;align-items:center!important;gap:7px!important}.pd-wallet .pd-coin1843{width:22px;height:22px;flex:none}
+</style>
+<script id="wk-admin-summary1844">
+/* v1844: «Сводка» — обзор всех игроков для администратора и наблюдателя. Только чтение: колоды из облака (tops), ничего не пишет. */
+(function () {
+  'use strict';
+  var SRC = { voyage: 'Плавания', boss: 'Боссы', sell: 'Продажа карточек', exam: 'Экзамены', quest: 'Задания Верфи', ach: 'Достижения', base: 'Базы', pig: 'Копилка', daily: 'Вход', quiz: 'Опросы', quizTask1227: 'Задания опросов', trophy: 'Трофеи', island: 'Острова', laugh: 'Лафтель', duel: 'Дуэли', market: 'Аукцион', refund: 'Возвраты', artifact: 'Артефакты' };
+  var COL = { voyage: '#4f9be8', boss: '#e0645c', sell: '#9b7be0', exam: '#e8bf4f', quest: '#4fc3a1', ach: '#f08bc3', base: '#8fbf4a', pig: '#c99a5b', daily: '#7fa8c9', quiz: '#61c0e0', trophy: '#d98a3f', duel: '#b0b8c4' };
+  var other = '#6b7787';
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var nf = new Intl.NumberFormat('ru-RU');
+  function n(v) { return nf.format(Math.round(+v || 0)); }
+  function short(v) { v = +v || 0; return v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + ' млн' : v >= 1e4 ? Math.round(v / 1e3) + ' тыс' : n(v); }
+  function session() { try { var c = window.__wikiCloud; return c && c.session ? c.session() : null; } catch (e) { return null; } }
+  function allowed() { var s = session(); return !!(s && (s.role === 'admin' || s.role === 'viewer')); }
+  function ago(t) { var ms = Date.now() - Date.parse(t || ''); if (!isFinite(ms)) return '—'; var h = ms / 3600000; return h < 1 ? 'только что' : h < 24 ? Math.round(h) + ' ч назад' : Math.round(h / 24) + ' дн назад'; }
+  function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function model(by) {
+    return Object.keys(by).map(function (login) {
+      var x = by[login], d = x.deck || {}, sh = d.ship || {}, cnt = sh.cnt || {}, inc = d.inc || {}, owned = d.owned || {};
+      var uniq = 0, copies = 0; Object.keys(owned).forEach(function (k) { var v = +owned[k] || 0; if (v > 0) { uniq++; copies += v; } });
+      var src = Object.keys(inc).map(function (k) { return { k: k, b: +(inc[k] && inc[k].b) || 0 }; }).filter(function (q) { return q.b > 0; }).sort(function (a, b) { return b.b - a.b; });
+      var earned = src.reduce(function (s, q) { return s + q.b; }, 0);
+      var bases = sh.base || {}, bl = Object.keys(bases).map(function (id) { return +(bases[id] && bases[id].lv) || 0; }).filter(function (v) { return v > 0; });
+      var arts = 0; Object.keys(bases).forEach(function (id) { var a = bases[id] && bases[id].artifacts1441; if (a && typeof a === 'object') arts += Object.keys(a).length; });
+      var days = [], now = new Date(); for (var i = 13; i >= 0; i--) { var dt = new Date(now); dt.setDate(now.getDate() - i); days.push(+((d.incD || {})[dayKey(dt)]) || 0); }
+      return { login: login, name: x.name || login, at: x.at, belli: +d.belli || 0, earned: earned, src: src, uniq: uniq, copies: copies, lv: +sh.lv || 0, voy: +cnt.voy || 0, miles: +cnt.miles || 0, boss: +cnt.bhw || 0, bases: bl.length, baseMax: bl.length ? Math.max.apply(null, bl) : 0, arts: arts, days: days };
+    }).sort(function (a, b) { return b.earned - a.earned || b.uniq - a.uniq; });
+  }
+  function spark(days) {
+    var max = Math.max.apply(null, days.concat([1])), w = 140, h = 30, step = w / (days.length - 1);
+    var pts = days.map(function (v, i) { return (i * step).toFixed(1) + ',' + (h - 2 - (v / max) * (h - 6)).toFixed(1); }).join(' ');
+    return '<svg class="sm-spark1844" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function render(pane, rows, at) {
+    var maxE = Math.max.apply(null, rows.map(function (r) { return r.earned; }).concat([1]));
+    var best = {}; ['belli', 'earned', 'uniq', 'lv', 'voy', 'miles', 'boss', 'bases', 'arts'].forEach(function (k) { best[k] = Math.max.apply(null, rows.map(function (r) { return r[k]; })); });
+    var td = function (r, k, v) { return '<td class="num' + (r[k] && r[k] === best[k] ? ' top' : '') + '">' + v + '</td>'; };
+    var used = {}; rows.forEach(function (r) { r.src.forEach(function (q) { used[q.k] = (used[q.k] || 0) + q.b; }); });
+    var legend = Object.keys(used).sort(function (a, b) { return used[b] - used[a]; });
+    var tot = rows.reduce(function (s, r) { return s + r.earned; }, 0);
+    pane.innerHTML = '<div class="wk-pane-head"><div><h2>Сводка по игрокам</h2><p>Колоды и Верфь всех участников. Только просмотр · данные облака на ' + esc(at) + '</p></div><button type="button" class="sm-btn1844" data-sm-refresh1844>Обновить</button></div>' +
+      '<div class="sm-tiles1844"><div><small>Игроков с колодой</small><b>' + rows.length + '</b></div><div><small>Белли у всех сейчас</small><b>' + short(rows.reduce(function (s, r) { return s + r.belli; }, 0)) + '</b></div><div><small>Заработано всего</small><b>' + short(tot) + '</b></div><div><small>Активны за сутки</small><b>' + rows.filter(function (r) { return Date.now() - Date.parse(r.at || '') < 864e5; }).length + '</b></div></div>' +
+      '<div class="sm-scroll1844"><table class="sm-table1844"><thead><tr><th>Игрок</th><th>Был</th><th>Белли</th><th>Заработано</th><th>Доход за 14 дней</th><th>Карточек</th><th>Флот</th><th>Рейсов</th><th>Миль</th><th>Боссы</th><th>Базы</th><th>Артефакты</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th scope="row">' + esc(r.name) + '</th><td class="dim">' + ago(r.at) + '</td>' + td(r, 'belli', n(r.belli)) + td(r, 'earned', short(r.earned)) + '<td class="sp">' + spark(r.days) + '<small>' + short(r.days.reduce(function (s, v) { return s + v; }, 0)) + '</small></td>' + td(r, 'uniq', n(r.uniq) + '<small> · ' + n(r.copies) + ' экз.</small>') + td(r, 'lv', r.lv ? r.lv + ' / 5' : '—') + td(r, 'voy', r.voy ? n(r.voy) : '—') + td(r, 'miles', r.miles ? short(r.miles) : '—') + td(r, 'boss', r.boss ? n(r.boss) : '—') + td(r, 'bases', r.bases ? r.bases + '<small> · до ур. ' + r.baseMax + '</small>' : '—') + td(r, 'arts', r.arts ? n(r.arts) : '—') + '</tr>'; }).join('') +
+      '</tbody></table></div>' +
+      '<section class="sm-inc1844"><h3>Откуда белли</h3><div class="sm-legend1844">' + legend.map(function (k) { return '<span><i style="background:' + (COL[k] || other) + '"></i>' + esc(SRC[k] || k) + ' <b>' + Math.round(used[k] / Math.max(1, tot) * 100) + '%</b></span>'; }).join('') + '</div>' +
+      rows.filter(function (r) { return r.earned > 0; }).map(function (r) { return '<div class="sm-row1844"><span class="nm">' + esc(r.name) + '</span><div class="sm-bar1844" style="width:' + Math.max(4, r.earned / maxE * 100) + '%">' + r.src.map(function (q) { return '<i style="flex:' + q.b + ';background:' + (COL[q.k] || other) + '" title="' + esc((SRC[q.k] || q.k) + ': ' + n(q.b)) + '"></i>'; }).join('') + '</div><b>' + short(r.earned) + '</b></div>'; }).join('') +
+      '<p class="sm-note1844">Наведи на сегмент, чтобы увидеть точную сумму. В таблице лучшее значение каждого столбца подсвечено золотым.</p></section>';
+  }
+  function load(pane) {
+    if (!allowed()) { pane.innerHTML = '<div class="wk-st-empty">Сводка доступна администратору.</div>'; return; }
+    var api = window.__wkDeckCloud;
+    if (!api || typeof api.load !== 'function') { pane.innerHTML = '<div class="wk-st-empty">Облако ещё загружается…</div>'; return; }
+    pane.innerHTML = '<div class="wk-st-empty">Загружаю колоды…</div>';
+    api.load().then(function (by) {
+      render(pane, model(by || {}), new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+    }, function (e) { pane.innerHTML = '<div class="wk-st-empty">Не удалось загрузить: ' + esc(e && (e.code || e.message) || e) + '</div>'; });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-sm-refresh1844]'); if (b) load(document.getElementById('wkCabinPaneSummary1844')); });
+  function reg() {
+    if (typeof window.__wikiRegisterCabinTab !== 'function') return false;
+    window.__wikiRegisterCabinTab({ key: 'summary1844', icon: '📈', label: 'Сводка', pane: 'wkCabinPaneSummary1844', render: load, visible: allowed });
+    return true;
+  }
+  if (!reg()) document.addEventListener('DOMContentLoaded', reg, { once: true });
+})();
+</script>
+<style id="wk-admin-summary1844-css">
+#wkCabinPaneSummary1844{display:grid;gap:14px}
+#wkCabinPaneSummary1844 .wk-pane-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#wkCabinPaneSummary1844 .wk-pane-head p{margin:2px 0 0;opacity:.75;font-size:13px}
+.sm-btn1844{font:inherit;font-size:13px;padding:7px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
+.sm-tiles1844{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sm-tiles1844>div{display:grid;gap:3px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.sm-tiles1844 small{font-size:12px;opacity:.75}.sm-tiles1844 b{font-size:20px;color:var(--wk-accent,#e6c477)}
+.sm-scroll1844{overflow-x:auto;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+.sm-table1844{width:100%;border-collapse:collapse;font-size:13.5px;white-space:nowrap}
+.sm-table1844 th,.sm-table1844 td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+.sm-table1844 thead th{font-size:12px;font-weight:600;opacity:.75;background:rgba(255,255,255,.04);position:sticky;top:0}
+.sm-table1844 td.num{text-align:right;font-variant-numeric:tabular-nums}.sm-table1844 td.top{color:#f0cf7d;font-weight:700}
+.sm-table1844 td small{opacity:.65;font-weight:400}.sm-table1844 td.dim{opacity:.7}
+.sm-table1844 td.sp{display:flex;align-items:center;gap:8px;color:#6fb4f0}.sm-table1844 td.sp small{color:inherit;opacity:.85}
+.sm-table1844 tbody tr:hover{background:rgba(255,255,255,.04)}
+.sm-inc1844{display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1)}
+.sm-inc1844 h3{margin:0!important;font-size:16px}
+.sm-legend1844{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}.sm-legend1844 span{display:inline-flex;align-items:center;gap:5px}.sm-legend1844 i{width:10px;height:10px;border-radius:3px}.sm-legend1844 b{opacity:.8;font-weight:600}
+.sm-row1844{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;align-items:center;gap:10px;font-size:13.5px}
+.sm-row1844 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm-row1844>b{text-align:right;font-variant-numeric:tabular-nums}
+.sm-row1844>div{display:flex;height:16px;border-radius:5px;overflow:hidden;gap:1px;min-width:6px}
+.sm-row1844>div i{min-width:2px}
+.sm-note1844{margin:0;font-size:12px;opacity:.65}
+@media(max-width:640px){.sm-tiles1844{grid-template-columns:repeat(2,minmax(0,1fr))}.sm-row1844{grid-template-columns:80px minmax(0,1fr) 56px}}
+</style>
+<style id="wk-login1844">
+/* v1844: экран входа — цвет участника на карточке, разделитель перед регистрацией и гостем */
+#wkLogin .wk-login-grid{gap:10px!important}
+#wkLogin .wk-acc{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 35%,rgba(255,255,255,.12))!important;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%)!important;transition:transform .15s,border-color .15s,box-shadow .15s}
+#wkLogin .wk-acc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+#wkLogin .wk-acc:hover,#wkLogin .wk-acc:focus-visible{transform:translateY(-1px);border-color:var(--c)!important;box-shadow:0 6px 18px -10px var(--c)}
+#wkLogin .wk-acc.on,#wkLogin .wk-acc[aria-pressed=true]{border-color:var(--c)!important;box-shadow:inset 0 0 0 1px var(--c)}
+#wkLogin .wk-acc .wk-ava{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent)}
+#wkLogin .wk-reg{position:relative;margin-top:16px!important;padding-top:16px!important;border-top:1px solid rgba(255,255,255,.1)}
+#wkLogin .wk-reg::before{content:"или";position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:0 10px;font-size:12px;opacity:.6;background:#151b24}
+#wkLogin .wk-reg-toggle{text-align:center!important}
+#wkLogin .wk-reg-toggle small,#wkLogin .wk-login-guest small{opacity:.7}
+#wkLogin .wk-login-guest{border-style:solid!important;opacity:.85}
+#wkLogin .wk-login-guest:hover{opacity:1}
+</style>
 </body></html>
 
