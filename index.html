@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:14.12.2026 · 1813-->
+<!--wk-ver:14.12.2026 · 1814-->
+<!-- v1814: fix v1812 top bar with long balances (container query); design — Voyages: selected ship card under the list, gold selection, coloured statuses, quieter secondary buttons, unified folds. -->
 <!-- v1813: design — no placeholder pack timer, guest caption «Только чтение», hub version hidden, refresh moved to the end and made secondary, small text at least 12 px. -->
 <!-- v1812: design — desktop panorama top bar on one line with one height; widgets aligned to screen margins. -->
 <!-- v1811: design — phone hub entries moved into the thumb zone; entry labels on a readable pill. -->
@@ -41371,7 +41372,7 @@ function shpEncHTML(st, sh) {
     }).join('') + '</div>' : '';
 
     var auto=!gl&&(shpAuOn(sh)||shpArU(sh))?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="vqauto"'+(shpStash(sh).n||SHP_FOLDO.vqauto?' open':'')+'><summary>Автоматика и автотрюм</summary>'+shpAutoPanel(st,sh,v)+'</details>':'';
-    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="wk-vq-topbar1436"><h2>'+(gl?'Галеоны':'Мой флот')+'</h2><button type="button" class="wk-tx-btn wk-vq-toggle1436'+(previews?' on':'')+'" data-tx="shipvpreview" aria-pressed="'+(previews?'true':'false')+'">'+(previews?'Скрыть предпросмотр кораблей':'Показать предпросмотр кораблей')+'</button></div><div class="wk-vq-list1351" aria-label="Выбор корабля">'+list+'</div>'+shpUnifiedMap1478(st,sh,v)+shpEncHTML(st,sh)+repairBox+status+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Подробности охоты</button></div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'<p class="wk-sh-hint">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div>';
+    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="wk-vq-topbar1436"><h2>'+(gl?'Галеоны':'Мой флот')+'</h2><button type="button" class="wk-tx-btn wk-vq-toggle1436'+(previews?' on':'')+'" data-tx="shipvpreview" aria-pressed="'+(previews?'true':'false')+'">'+(previews?'Скрыть предпросмотр кораблей':'Показать предпросмотр кораблей')+'</button></div><div class="wk-vq-list1351" aria-label="Выбор корабля">'+list+'</div>'+repairBox+status+shpEncHTML(st,sh)+shpUnifiedMap1478(st,sh,v)+auto+/* v1814: selected ship card right under the list */shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Подробности охоты</button></div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'<p class="wk-sh-hint">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div>';
   }
   (function(){
     var css=document.createElement('style');
@@ -52599,6 +52600,44 @@ html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-balance small,
 html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-keycap1313,
 html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-build,
 html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-keys1313{font-size:12px!important}
+</style>
+<style id="wk-harbor-voy1814">
+/* v1814: исправление v1812 — подписи скрываются по ширине правой колонки (container query), а не окна: длинный баланс («1 532 792») больше не наезжает на вкладки сцен. */
+html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-right1317{container-type:inline-size;min-width:0}
+@container (max-width:599px){html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool[data-pano="settings"]{width:48px!important;padding:0!important;justify-content:center!important}html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool[data-pano="settings"]>span{display:none!important}}
+@container (max-width:519px){html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool{width:48px!important;padding:0!important;justify-content:center!important}html[data-wk-interface-mode="desktop-game"] #wkPanorama1300 .pano-tool>span:not([aria-hidden]){display:none!important}}
+
+/* v1814: «Плавания» — одна система вместо двух: выбранный корабль и его карточка связаны золотым акцентом, статусы в цвете, вторичные кнопки тише, сворачиваемые блоки одного вида. Только оформление. */
+html body .wk-vq1351 .wk-vq-entry1438{border-color:rgba(130,163,198,.22)!important}
+html body .wk-vq1351 .wk-vq-entry1438.is-current1475{border-color:rgba(227,189,117,.85)!important;box-shadow:inset 3px 0 0 #e3bd75!important;background:rgba(227,189,117,.06)!important}
+html body .wk-vq1351 .wk-vq-row1351 .wk-level1453{background:rgba(23,45,67,.55)!important;border-color:rgba(115,184,255,.18)!important}
+html body .wk-vq1351 .wk-vq-time1351{justify-items:end;text-align:right}
+html body .wk-vq1351 .wk-vq-time1351 small{color:#9fb3c8!important}
+html body .wk-vq1351 .wk-vq-time1351 strong{font-variant-numeric:tabular-nums}
+html body .wk-vq1351 .wk-vq-time1351:is([data-state="returned"],[data-state="huntReady"],[data-state="expeditionReady"]) small{color:#e3bd75!important}
+html body .wk-vq1351 .wk-vq-time1351:is([data-state="returned"],[data-state="huntReady"],[data-state="expeditionReady"]) strong{color:#1c1405!important;background:#e3bd75;border-radius:999px;padding:1px 10px}
+html body .wk-vq1351 .wk-vq-time1351[data-state="repair"] small{color:#f0b46b!important}
+html body .wk-vq1351 .wk-vq-time1351[data-state="idle"] small{color:#8ee3a8!important}
+html body .wk-vq1351 .wk-vq-look1438{background:transparent!important;border-color:rgba(198,171,116,.38)!important;color:#d8c7a2!important}
+html body .wk-vq1351 .wk-vq-look1438:is(:hover,:focus-visible){background:rgba(198,171,116,.14)!important;color:#f3ead6!important}
+html body .wk-vq1351>.wk-vq-active1351{border-color:rgba(227,189,117,.45)!important;box-shadow:inset 3px 0 0 #e3bd75!important}
+html body .wk-vq1351>.wk-nw-res{margin:0!important;border-color:rgba(74,222,128,.45)!important;background:rgba(74,222,128,.06)!important}
+html body .wk-vq1351>.wk-nw-res.l{border-color:rgba(248,113,113,.45)!important;background:rgba(248,113,113,.06)!important}
+html body .wk-vq1351>details.wk-shp-fold{padding:0!important;border-radius:12px!important;border:1px solid rgba(148,163,184,.3)!important}
+html body .wk-vq1351>details.wk-shp-fold>summary{padding:13px 14px!important;min-height:46px;box-sizing:border-box;align-items:center}
+html body .wk-vq1351>details.wk-shp-fold>summary::before{content:none!important;display:none!important}
+html body .wk-vq1351>details.wk-shp-fold[open]>:not(summary){margin-left:14px!important;margin-right:14px!important}
+html body .wk-vq1351>details.wk-shp-fold[open]>:last-child{margin-bottom:14px!important}
+html body .wk-vq1351>div.wk-vq-extra1351{padding:0!important;border-radius:12px!important;overflow:hidden}
+html body .wk-vq1351>div.wk-vq-extra1351>button{display:flex!important;width:100%;justify-content:space-between;align-items:center;text-align:left;min-height:46px;padding:13px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:inherit}
+html body .wk-vq1351>div.wk-vq-extra1351>button::after{content:"›";font-size:20px;line-height:1;opacity:.7}
+html body .wk-vq1351>div.wk-vq-extra1351>button:is(:hover,:focus-visible){background:rgba(148,163,184,.08)!important}
+html body .wk-vq1351>p.wk-sh-hint{background:transparent!important;border:0!important;padding:2px 4px!important;margin:0!important;font-size:13px!important;color:#9fb3c8!important}
+html body .wk-vq1351>.wk-vq-active1351>.wk-vq-stateHead1358{flex:1 1 100%;display:flex!important;justify-content:space-between;align-items:flex-end;gap:12px}
+html body .wk-vq1351>.wk-vq-active1351 .wk-vq-stateTime1358{display:grid!important;justify-items:end;text-align:right;gap:2px}
+html body .wk-vq1351>.wk-vq-active1351 .wk-vq-stateTime1358 small{color:#9fb3c8}
+html body .wk-vq1351>.wk-vq-active1351 .wk-vq-stateTime1358 strong{font-variant-numeric:tabular-nums}
+
 </style>
 </body></html>
 
