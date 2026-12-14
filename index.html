@@ -17,8 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:14.12.2026 · 1827-->
-<!-- v1827: Task board — first steps and chains for articles, quizzes, story, deck, trading and community; sections with completed chains folded. -->
+<!--wk-ver:14.12.2026 · 1834-->
+<!-- v1834: Achievements — paged cards per section («Показать ещё»), groups inside the large «Верфь» section, lighter rendering. -->
 <!-- v1824: Crew tab — skin choice inside the pet card (shared skin showcase removed), even buttons, tidy fleet table; Black fox and White dove get their own bonus values. -->
 <!-- v1823: route choice — unavailable routes and bosses hidden behind a toggle, insurance and departure under the chosen island, materials help behind a button, quieter quest marks. -->
 <!-- v1822: Card pack page redesign — compact hero, larger pack art, equal buttons in a clear order; the deck rules dialog stays above the dock and within the screen on desktop. -->
@@ -18683,7 +18683,7 @@ body.article-view-open #usefulSection#usefulSection#usefulSection>:not(.article)
 
       // «Ближе всего к получению»: три неполученные медали с наибольшим прогрессом.
       var box = document.getElementById('wkNextMedals');
-      var pool = [].slice.call(root.querySelectorAll('.achievement-card:not(.is-earned)')).filter(function (c) { return c.offsetParent !== null || c.closest('.wk-collapsed'); });
+      var pool = [].slice.call(root.querySelectorAll('.achievement-card:not(.is-earned)')).filter(function (c) { return c.offsetParent !== null || c.closest('.wk-collapsed') || c.classList.contains('wk-ach-off1834') || c.classList.contains('wk-ach-grp-off1834'); });
       pool.sort(function (a, b) { return pct(b) - pct(a); });
       var top = pool.slice(0, 3);
       if (!top.length || filtering) { if (box) box.remove(); return; }
@@ -28563,7 +28563,7 @@ window.__wkFxSelfTest = function () {
     if (a === 'compose') { compOpen(pane); return true; }
     if (a === 'showedit') { compOpen(pane, 'show'); return true; }
     if (a === 'wantedit') { compOpen(pane, 'want'); return true; }
-    if (a === 'priceeditor' || a === 'shtab' || a === 'sellall' || a === 'sell1' || a === 'buy' || a === 'mklist' || a === 'mkbuy' || a === 'mkcancel' || a === 'buyup' || a === 'daybuy' || a === 'dayroll' || a === 'buy2' || a === 'pigput' || a === 'pigbuy' || a === 'pigget' || a === 'pickup' || a === 'cosbuy' || a === 'cossel' || a === 'bkxbuy' || a === 'bkxwear' || a === 'nktgt' || a === 'bkadd' || a === 'bkedit' || a === 'bkcancel' || a === 'bkdel' || a === 'ornadd' || a === 'ornedit' || a === 'orncancel' || a === 'orndel' || a === 'ornreset' || a === 'orndef' || a === 'walladd' || a === 'walledit' || a === 'wallcancel' || a === 'walldel' || a === 'bgtexadd' || a === 'bgtexedit' || a === 'bgtexcancel' || a === 'bgtexdel' || a === 'giftpack' || a === 'giftbuy' || a === 'hold' || a === 'unhold' || a === 'shipbuy' || a === 'shiproll' || a === 'shipbuild' || a === 'shipfast' || a === 'shipcancel' || a.indexOf('ship') === 0) { shopClick(pane, a, b); return true; }
+    if (a === 'priceeditor' || a === 'iconeditor1828' || a === 'shtab' || a === 'sellall' || a === 'sell1' || a === 'buy' || a === 'mklist' || a === 'mkbuy' || a === 'mkcancel' || a === 'buyup' || a === 'daybuy' || a === 'dayroll' || a === 'buy2' || a === 'pigput' || a === 'pigbuy' || a === 'pigget' || a === 'pickup' || a === 'cosbuy' || a === 'cossel' || a === 'bkxbuy' || a === 'bkxwear' || a === 'nktgt' || a === 'bkadd' || a === 'bkedit' || a === 'bkcancel' || a === 'bkdel' || a === 'ornadd' || a === 'ornedit' || a === 'orncancel' || a === 'orndel' || a === 'ornreset' || a === 'orndef' || a === 'walladd' || a === 'walledit' || a === 'wallcancel' || a === 'walldel' || a === 'bgtexadd' || a === 'bgtexedit' || a === 'bgtexcancel' || a === 'bgtexdel' || a === 'giftpack' || a === 'giftbuy' || a === 'hold' || a === 'unhold' || a === 'shipbuy' || a === 'shiproll' || a === 'shipbuild' || a === 'shipfast' || a === 'shipcancel' || a.indexOf('ship') === 0) { shopClick(pane, a, b); return true; }
     if (a === 'accept' || a === 'decline' || a === 'cancel') { if (a !== 'accept' || (TX.trades.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0] || {}).gift || window.confirm('Принять обмен? Карточки сразу перейдут.')) txAction(pane, a, b.getAttribute('data-id'), b); return true; }
     return false;
   }
@@ -28810,10 +28810,6 @@ window.__wkFxSelfTest = function () {
     piggy: 'assets/webp/shop/piggy.webp',
     qswap: 'assets/webp/shop/qswap.webp'
   };
-  function shopItemNode(id) {
-    var src = SHOP_ITEM_WEBP[id];
-    return src ? '<img class="wk-shop-art-img" src="' + src + '" alt="" loading="lazy" decoding="async">' : itemSVG(id);
-  }
   var SHOP2 = [
     { id: 'auto', ico: '🤖', name: 'Вахтенный юнга', price: 1500, what: 'Сам открывает набор по таймеру', note: 'Когда таймер закончится, юнга откроет бесплатный набор за тебя, а карточки сразу лягут в колоду. Каждая покупка добавляет в запас 1 набор. Чем больше набранный запас, тем дороже следующая покупка. Сайт должен быть открыт, но если он был закрыт, при заходе юнга откроет все наборы, которые успел бы (до 48 за раз, не больше запаса). Можно поставить на паузу.' },
     { id: 'sand', ico: '⌛', name: 'Песочные часы', price: 8000, what: 'Сбрасывает таймер набора', note: 'Бесплатный набор можно открыть прямо сейчас, не дожидаясь часа.' },
@@ -29903,6 +29899,86 @@ document.addEventListener('change',function(e) {
     }).join('') : '<p class="wk-dk-fnote">' + (MK.at ? 'Лотов пока нет. Выстави первую карточку.' : 'Загружаю лоты…') + '</p>';
     return head + '<p class="wk-sh-hint">Выставь свободную карточку за свою цену, лот висит 3 дня. Если её купят, ты получишь цену минус 5% комиссии. Пока лот висит, карточка заперта и недоступна для обмена и продажи.</p>' + form + '<div id="wkMkPrev">' + (opts.length ? mkPrevHTML(C, opts[0].key, st) : '') + '</div><div class="wk-mk-list">' + rows + '</div>' + '<img alt="" width="1" height="1" style="position:absolute;opacity:0" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onload="window.__wkMkPrev&&window.__wkMkPrev()">';
   }
+  /* v1828: иконки товаров магазина колоды. Редактор или администратор задаёт ссылку на картинку,
+     замены хранятся в облаке (content/shopicons) и видны всем игрокам; без замены остаётся встроенный арт. */
+  var ICO1828 = { m: {}, watch: null, user: '', err: '' };
+  try { var ico0 = JSON.parse(localStorage.getItem('wkShopIcons1828') || 'null'); if (ico0 && typeof ico0 === 'object') ICO1828.m = icoClean1828(ico0); } catch (e) {}
+  function icoUrlOk1828(u) { u = String(u || '').trim(); return u.length <= 800 && (/^https:\/\/[^\s"'<>\\]+$/.test(u) || /^assets\/[a-z0-9_\/.-]+\.(webp|png|jpe?g|gif|svg)(\?[a-z0-9=._-]*)?$/i.test(u)); }
+  function icoKeyOk1828(k) { return /^(pk|x|up):[a-z0-9_]{1,20}$/i.test(String(k || '')); }
+  function icoClean1828(m) { var o = {}; Object.keys(m || {}).forEach(function (k) { if (icoKeyOk1828(k) && icoUrlOk1828(m[k])) o[k] = String(m[k]).trim(); }); return o; }
+  function icoCatalog1828() {
+    var o = [];
+    SHOP.forEach(function (q) { o.push({ g: 'Наборы', k: 'pk:' + q.id, n: q.name }); });
+    SHOP2.forEach(function (q) { o.push({ g: 'Лавка Лог Поза', k: 'x:' + q.id, n: q.name }); });
+    o.push({ g: 'Лавка Лог Поза', k: 'x:gift', n: 'Подарочный набор' }, { g: 'Лавка Лог Поза', k: 'x:piggy', n: 'Копилка' });
+    SHOW_UP.forEach(function (q) { o.push({ g: 'Витрина', k: 'up:' + q.cap, n: q.name }); });
+    return o;
+  }
+  function icoDefault1828(k) {
+    var i = k.indexOf(':'), kind = k.slice(0, i), id = k.slice(i + 1);
+    if (kind === 'pk') return wrapHTML(id, true);
+    if (kind === 'up') return shelfSVG(+id);
+    var src = SHOP_ITEM_WEBP[id]; return src ? '<img class="wk-shop-art-img" src="' + src + '" alt="" loading="lazy" decoding="async">' : itemSVG(id);
+  }
+  function icoImg1828(k) { var u = ICO1828.m[k]; return u ? '<img class="wk-shop-art-img wk-ico1828" src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-ico1828="' + esc(k) + '">' : ''; }
+  function shopItemNode(id) { return icoImg1828('x:' + id) || icoDefault1828('x:' + id); }
+  /* битая ссылка не оставляет пустое место: показываем встроенный арт */
+  document.addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !== 'IMG' || !t.hasAttribute('data-ico1828')) return; var k = t.getAttribute('data-ico1828'), box = t.parentNode; if (!box || !icoKeyOk1828(k)) return; try { box.innerHTML = icoDefault1828(k); } catch (er) { t.remove(); } }, true);
+  function icoCanEdit1828() { return canEditBackGoods(); }
+  function icoCloud1828() { try { var h = window.__wkFirebase && window.__wkFirebase(); return h && h.fb && h.fb.fs && h.db ? h : null; } catch (e) { return null; } }
+  function icoRepaint1828() { var pane = document.querySelector('#wkTxBody'); if (!pane || !pane.isConnected || DK.tab !== 'shop' || DK.pack || DK.ship || document.getElementById('wkShopPriceEditor')) return; try { pane.innerHTML = shopHTML(allCards(), load()); } catch (e) {} }
+  function icoApply1828(m) { var next = icoClean1828(m); if (JSON.stringify(next) === JSON.stringify(ICO1828.m)) return; ICO1828.m = next; try { localStorage.setItem('wkShopIcons1828', JSON.stringify(next)); } catch (e) {} icoRepaint1828(); }
+  function icoBoot1828() {
+    var h = icoCloud1828(), u = h && h.me ? h.me.uid || h.me.login || 'me' : 'guest';
+    if (!h) return; if (ICO1828.watch && ICO1828.user === u) return;
+    if (ICO1828.watch) { try { ICO1828.watch(); } catch (e) {} ICO1828.watch = null; }
+    ICO1828.user = u;
+    try { ICO1828.watch = h.fb.fs.onSnapshot(h.fb.fs.doc(h.db, 'content', 'shopicons'), function (snap) { var d = snap && snap.exists() ? snap.data() : null; ICO1828.err = ''; icoApply1828(d && d.m || {}); }, function (err) { ICO1828.err = (err && err.code) || 'нет доступа'; }); } catch (e) { ICO1828.err = String(e && e.message || e); }
+  }
+  window.addEventListener('wiki:cloud-ready', function () { setTimeout(icoBoot1828, 400); });
+  window.addEventListener('wiki:cloud-logout', function () { ICO1828.user = ''; icoBoot1828(); });
+  setTimeout(icoBoot1828, 3000);
+  function icoClose1828() { var el = document.getElementById('wkShopIconEditor1828'); if (el) el.remove(); }
+  function icoOpen1828() {
+    if (!icoCanEdit1828()) return; icoClose1828();
+    var cat = icoCatalog1828(), last = '', rows = '';
+    cat.forEach(function (e) {
+      if (e.g !== last) { if (last) rows += '</div></section>'; rows += '<section class="wk-pr-section"><h3>' + esc(e.g) + '</h3><div class="wk-ico-rows1828">'; last = e.g; }
+      var u = ICO1828.m[e.k] || '';
+      rows += '<div class="wk-ico-row1828" data-ico-row="' + esc(e.k) + '"><div class="wk-ico-prev1828 wk-sh-art" aria-hidden="true">' + (icoImg1828(e.k) || icoDefault1828(e.k)) + '</div><label><span>' + esc(e.n) + (u ? ' <em>своя иконка</em>' : '') + '</span><input type="url" inputmode="url" spellcheck="false" placeholder="https://… ссылка на картинку" value="' + esc(u) + '" data-ico-k="' + esc(e.k) + '" aria-label="Ссылка на иконку: ' + esc(e.n) + '"></label><button type="button" data-ico-clear="' + esc(e.k) + '" title="Вернуть встроенную иконку"' + (u ? '' : ' disabled') + '>Сбросить</button></div>';
+    });
+    if (last) rows += '</div></section>';
+    var modal = document.createElement('div'); modal.id = 'wkShopIconEditor1828'; modal.className = 'wk-pr-overlay';
+    modal.innerHTML = '<div class="wk-pr-dialog" role="dialog" aria-modal="true" aria-label="Иконки товаров магазина"><header><div><h2>Иконки товаров</h2><p>Вставь ссылку на картинку (https, лучше квадратную PNG или WebP с прозрачным фоном) — превью обновится сразу. После сохранения иконка сменится у всех игроков. Пустое поле или «Сбросить» возвращает встроенную иконку.</p></div><button type="button" data-ico-close aria-label="Закрыть">✕</button></header>' +
+      '<div class="wk-pr-body">' + rows + '</div><footer><span class="wk-pr-status" role="status">' + (ICO1828.err ? 'Синхронизация недоступна: ' + esc(ICO1828.err) : 'Своих иконок: ' + Object.keys(ICO1828.m).length) + '</span><button type="button" data-ico-close>Отмена</button><button type="button" data-ico-save class="wk-pr-save">Сохранить для всех</button></footer></div>';
+    document.body.appendChild(modal);
+    var status = modal.querySelector('.wk-pr-status');
+    function preview(inp) {
+      var k = inp.getAttribute('data-ico-k'), u = inp.value.trim(), box = modal.querySelector('[data-ico-row="' + CSS.escape(k) + '"] .wk-ico-prev1828'), clr = modal.querySelector('[data-ico-clear="' + CSS.escape(k) + '"]');
+      inp.classList.toggle('bad', !!u && !icoUrlOk1828(u)); if (clr) clr.disabled = !u;
+      if (!box) return;
+      if (u && icoUrlOk1828(u)) { box.innerHTML = '<img class="wk-shop-art-img" alt="" referrerpolicy="no-referrer">'; var im = box.firstChild; im.onerror = function () { inp.classList.add('bad'); box.innerHTML = '<span class="wk-ico-err1828">Картинка не загрузилась</span>'; }; im.onload = function () { inp.classList.remove('bad'); }; im.src = u; }
+      else box.innerHTML = icoDefault1828(k);
+    }
+    modal.addEventListener('input', function (e) { var t = e.target; if (t && t.hasAttribute('data-ico-k')) preview(t); });
+    modal.addEventListener('click', function (e) {
+      var el = e.target;
+      if (el === modal || el.closest('[data-ico-close]')) { icoClose1828(); return; }
+      var c = el.closest('[data-ico-clear]'); if (c) { var inp = modal.querySelector('[data-ico-k="' + CSS.escape(c.getAttribute('data-ico-clear')) + '"]'); if (inp) { inp.value = ''; preview(inp); inp.focus(); } return; }
+      var btn = el.closest('[data-ico-save]'); if (!btn) return;
+      var map = {}, bad = null;
+      modal.querySelectorAll('[data-ico-k]').forEach(function (inp) { var k = inp.getAttribute('data-ico-k'), u = inp.value.trim(); if (!u) return; if (!icoUrlOk1828(u) || inp.classList.contains('bad')) bad = bad || inp; else map[k] = u; });
+      if (bad) { bad.focus(); status.textContent = 'Проверь отмеченную ссылку: нужна рабочая ссылка https:// на картинку без пробелов и кавычек.'; return; }
+      var h = icoCloud1828(); if (!h || !h.me || !icoCanEdit1828()) { status.textContent = 'Нет соединения с облаком или прав редактора. Иконки не сохранены.'; return; }
+      btn.disabled = true; status.textContent = 'Сохраняю…';
+      h.fb.fs.setDoc(h.fb.fs.doc(h.db, 'content', 'shopicons'), { m: map, by: h.me.login || '', at: new Date().toISOString() }).then(function () {
+        icoClose1828(); icoApply1828(map); icoRepaint1828(); txToast('Иконки товаров сохранены для всех игроков');
+      }, function (err) { btn.disabled = false; status.textContent = (err && err.code) === 'permission-denied' ? 'Облако не приняло изменения: нужна роль редактора или администратора.' : 'Ошибка сохранения: ' + String(err && (err.code || err.message) || 'неизвестная'); });
+    });
+    modal.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); icoClose1828(); } });
+    modal.querySelectorAll('[data-ico-k]').forEach(function (inp) { if (inp.value.trim()) preview(inp); });
+    var first = modal.querySelector('[data-ico-k]'); if (first) first.focus();
+  }
   function shopHTML(C, st) { return DK.ship ? shipMainHTML(C, st) : shopHTML0(C, st); }
   function shipMainHTML(C, st) {
     if (st.__fake) return '<p class="wk-dk-fnote">Выключи «Заполнить все» в админской плашке: верфь работает только с настоящей колодой.</p>';
@@ -29928,7 +30004,7 @@ document.addEventListener('change',function(e) {
     }).join('');
     var pkN = pkLeft(st), packs = SHOP.map(function (p) {
       var pool = C.some(function(k){return !k.sp && (!p.opt.onlyCommon || k.r==='common') && (!p.opt.kind || (k.kind||'character')===p.opt.kind);}), can = bel >= p.price && pool && pkN > 0;
-      return '<article class="wk-sh-pk p-' + p.id + '"><div class="wk-sh-art wk-sh-wrp">' + wrapHTML(p.id, true) + '</div><div class="wk-sh-info"><h4>' + p.name + dealBadge(p) + '</h4><p class="wk-sh-what">' + p.what + '</p><p class="wk-sh-note">' + p.note + '</p></div><span class="wk-sh-bw"><button type="button" class="wk-tx-btn' + (can ? ' pri' : '') + '" data-tx="buy" data-p="' + p.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Купить · ' + fmtArt1183(p.price) : !pool ? 'Пока нет карточек' : !pkN ? 'Распродано до завтра' : needTxt(p.price, bel)) + '</button>' + giftBtn('pk:' + p.id, pkN) + '</span></article>';
+      return '<article class="wk-sh-pk p-' + p.id + '"><div class="wk-sh-art wk-sh-wrp">' + (icoImg1828('pk:' + p.id) || wrapHTML(p.id, true)) + '</div><div class="wk-sh-info"><h4>' + p.name + dealBadge(p) + '</h4><p class="wk-sh-what">' + p.what + '</p><p class="wk-sh-note">' + p.note + '</p></div><span class="wk-sh-bw"><button type="button" class="wk-tx-btn' + (can ? ' pri' : '') + '" data-tx="buy" data-p="' + p.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Купить · ' + fmtArt1183(p.price) : !pool ? 'Пока нет карточек' : !pkN ? 'Распродано до завтра' : needTxt(p.price, bel)) + '</button>' + giftBtn('pk:' + p.id, pkN) + '</span></article>';
     }).join('');
     var detail = list.length ? '<details class="wk-sh-det"><summary>Продать по одной (' + list.length + ' карточек с лишними копиями)</summary><div class="wk-sh-dl">' + list.sort(function (a, b) { return sellVal(b.k) - sellVal(a.k) || cName(a.k).localeCompare(cName(b.k), 'ru'); }).map(function (x) {
       var k = x.k; return '<div class="wk-sh-it"><span class="wk-tx-dot' + (k.v ? ' rb' : '') + '" style="background:' + RC[k.r] + '"></span><span class="wk-sh-nm">' + esc(cName(k)) + (k.v ? ' · ' + VAR[k.v].n : '') + '<small>' + esc(k.sub || (k.arc && k.arc.name) || '') + '</small></span><span class="wk-sh-c">лишних ×' + x.n + '</span><button type="button" class="wk-tx-btn" data-tx="sell1" data-key="' + esc(k.key) + '">Продать 1 · ' + fmtB(sellVal(k)) + '</button><button type="button" class="wk-tx-btn" data-tx="hold" data-key="' + esc(k.key) + '" title="Забронировать одну повторку: её не продать, не переработать и не обменять">Бронь</button></div>';
@@ -29941,7 +30017,7 @@ document.addEventListener('change',function(e) {
     }).join('') + '</div>' : '';
     var curCap = showCap(st), ups = SHOW_UP.map(function (u) {
       var own = curCap >= u.cap, lock = !own && u.cap === 7 && curCap < 5, can = !own && !lock && bel >= u.price;
-      return '<article class="wk-sh-pk p-up"><div class="wk-sh-art wk-sh-upart">' + shelfSVG(u.cap) + '</div><div class="wk-sh-info"><h4>' + u.name + dealBadge(u) + '</h4><p class="wk-sh-what">Витрина: до ' + cardsWord(u.cap) + '</p><p class="wk-sh-note">' + u.note + '</p></div><span class="wk-sh-bw"><button type="button" class="wk-tx-btn' + (can ? ' pri' : '') + '" data-tx="buyup" data-u="' + u.cap + '"' + (can ? '' : ' disabled') + '>' + (own ? 'Куплено' : lock ? 'Сначала витрина на 5' : can ? 'Купить · ' + fmtB(u.price) : needTxt(u.price, bel)) + '</button>' + giftBtn('up:' + u.cap) + '</span></article>';
+      return '<article class="wk-sh-pk p-up"><div class="wk-sh-art wk-sh-upart">' + (icoImg1828('up:' + u.cap) || shelfSVG(u.cap)) + '</div><div class="wk-sh-info"><h4>' + u.name + dealBadge(u) + '</h4><p class="wk-sh-what">Витрина: до ' + cardsWord(u.cap) + '</p><p class="wk-sh-note">' + u.note + '</p></div><span class="wk-sh-bw"><button type="button" class="wk-tx-btn' + (can ? ' pri' : '') + '" data-tx="buyup" data-u="' + u.cap + '"' + (can ? '' : ' disabled') + '>' + (own ? 'Куплено' : lock ? 'Сначала витрина на 5' : can ? 'Купить · ' + fmtB(u.price) : needTxt(u.price, bel)) + '</button>' + giftBtn('up:' + u.cap) + '</span></article>';
     }).join('');
     var allN = totals1343.n, allT = totals1343.value;
     var rowAll = '<div class="wk-sh-sr wk-sh-sra"><b>Все повторки</b><span class="wk-sh-n">лишних: <b>' + allN + '</b></span><button type="button" class="wk-tx-btn' + (allN ? ' pri' : '') + '" data-tx="sellall" data-g="*"' + (allN ? '' : ' disabled') + '>' + (allN ? 'Продать все · ' + fmtB(allT) : 'Нечего продать') + '</button></div>';
@@ -29975,6 +30051,7 @@ document.addEventListener('change',function(e) {
     }).join('') + '</div>';
     return '<div class="wk-sh-bal"><span>Твой кошелёк</span><b><span class="berry-symbol" aria-hidden="true" title="Белли"></span><span class="wk-sh-num">' + String(Math.round(bel)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '</span></b></div>' +
       (canEditPrices() ? '<div class="wk-pr-launch"><button type="button" data-tx="priceeditor">✎ Изменить цены товаров</button><span>Для администратора · цены для всех игроков</span></div>' : '') +
+      (icoCanEdit1828() ? '<div class="wk-pr-launch wk-ico-launch1828"><button type="button" data-tx="iconeditor1828">🖼 Изменить иконки товаров</button><span>Для редактора и администратора · иконки для всех игроков</span></div>' : '') +
       (FREE() ? '<p class="wk-sh-free">Режим админа: всё в магазине для тебя бесплатно. Выключается в «Инструменты Димы».</p>' : '') + dealBar() + pickHTML(C, st) + tabBar + TB.map(function (t) { return '<div class="wk-sht-p' + (t[0] === curTab ? ' on' : '') + '" data-shp="' + t[0] + '">' + PN[t[0]] + '</div>'; }).join('');
   }
   /* ======== Верфь: отрисовка корабля (SVG) ======== */
@@ -40046,6 +40123,7 @@ function shpEncHTML(st, sh) {
     var ks = Object.keys(nw); if (ks.length && JSON.stringify(nw) !== JSON.stringify(sh.nsn || {})) { sh.nsn = nw; ch = true; }
     return ch;
   }
+  /* v1831: газета — рекорды участников, сводка своей гавани, розыск дня из вики, совет моряка, слухи и больше объявлений. Всё берётся из уже загруженных данных, ничего не сохраняется. */
   var SHP_GZADS = [
     'Таверна «Три якоря» ищет повара. Требуется: не путать соль с сахаром.',
     'Порт напоминает: швартовка без оплаты считается подарком городу.',
@@ -40054,20 +40132,106 @@ function shpEncHTML(st, sh) {
     'Синоптики обещают ветер в паруса. Синоптики обещали это и вчера.',
     'Уважаемые пираты, пожалуйста, не стреляйте по маякам. Это единственное, что просит маячный смотритель.',
     'Школа навигации объявляет набор. Первое занятие: как найти школу.',
-    'Рыбаки жалуются на странный след в воде. Скорее всего, это дельфин. Скорее всего.'
+    'Рыбаки жалуются на странный след в воде. Скорее всего, это дельфин. Скорее всего.',
+    'Сдаётся каюта с видом на море. Вид на море есть из любой каюты, но эта особенно сухая.',
+    'Верфь «Крепкий киль» принимает заказы. Дырявые лодки чиним за день, тонущие — за полдня.',
+    'Ищу компаньона для поисков сокровищ. Лопата своя, карта — общая, сокровища — мои.',
+    'Куплю дьявольский фрукт. Не пробовал, не надкусывал. Подделки не предлагать.',
+    'Продам гамак, почти не качается. Морская болезнь в подарок.',
+    'Курсы вязания морских узлов. Выпускники развязывают любые споры.',
+    'Пропал якорь. Нашедшего просьба не поднимать в одиночку.',
+    'Требуется юнга. Опыт не нужен, умение драить палубу обязательно.',
+    'Кок предлагает обеды навынос. Навынос — значит, за борт, если не понравится.',
+    'Торговец сувенирами: настоящие осколки Рио-понеглифа. По словам торговца.',
+    'Аптека «Северный ветер»: средства от цинги, тоски и чужих долгов.',
+    'Оркестр «Бочка рома» играет на свадьбах, похоронах и абордажах.',
+    'Меняю бочку огурцов на подзорную трубу. Огурцы хрустят, труба чуть мутная.',
+    'Музей морской истории открыт ежедневно. Вход свободный, выход — по желанию.',
+    'Ищу хозяина кота, который третий день живёт на моём корабле и командует экипажем.',
+    'Лоцман с опытом проведёт через рифы. В прошлый раз было всего три лишних рифа.'
   ];
+  var SHP_GZTIPS1831 = [
+    'Перед рискованным рейсом включи страховку под выбранным островом: если рейс пойдёт плохо, потери будут меньше.',
+    'Досрочно вернувшийся корабль не получает опыта. Терпение окупается.',
+    'В Прибрежных водах пиратов нет. Хочешь первой стычки — выбирай маршрут с риском.',
+    'Когда на корабль нападают, у тебя есть 30 минут на тактику. Если не успеть, сработает автоматическая защита.',
+    'Победа артиллерией приносит трофей с шансом 40%, абордажем — 50%. Отход и переговоры трофеев не дают.',
+    'Моряки получают опыт вместе с кораблём, а специалисты — ещё и за удачные действия в рейсе.',
+    'Литл Гарден пятого уровня открывает автоплавания малых кораблей и охоту на босса Драма.',
+    'Залечь на дно можно на 12 часов: Дозор забудет о тебе, а потом награда упадёт на 4 очка.',
+    'Подкупить Дозор можно раз в 6 часов: награда за голову снизится на 3 очка.',
+    'В дуэли шанс победы всегда от 30 до 70%. Даже скромный корабль может удивить соперника.',
+    'Тактики дуэлей ходят по кругу: натиск сильнее обороны, маневрирование сильнее натиска, оборона сильнее маневрирования.',
+    'Три добычи из одной локации открывают в ней раскопки. Для раскопок нужен археолог на базе.',
+    'Музей острова даёт +2 основных материала в экспедициях, если собраны все 5 артефактов, изучены локации и база пятого уровня.',
+    'Питомец даёт кораблю свой бонус, а облик питомца меняет только внешний вид.',
+    'Мастерская базы копит материалы со временем. Заглядывай в «Производство» и забирай готовое.',
+    'Задания дня и недели обновляются сами. За все три задания сразу дают отдельный бонус.'
+  ];
+  var SHP_GZRUM1831 = [
+    'В порту шепчутся, что один капитан назвал свой корабль в честь тёщи. Корабль с тех пор не слушается руля.',
+    'Говорят, в Тумане у рифа кто-то видел корабль без экипажа. Экипаж видели в таверне.',
+    'Местный кок клянётся, что его суп однажды отпугнул морского короля. Суп пока никто не доел.',
+    'Ходят слухи, что Дозор закупил новые подзорные трубы. Старые, говорят, смотрели не туда.',
+    'Боцман с «Зелёной волны» утверждает, что научил чайку носить письма. Письма приходят, но уже прочитанные.',
+    'Поговаривают, что на одном острове торгуют картами без белых пятен. Белые пятна продаются отдельно.',
+    'Кто-то видел, как два капитана делили сокровище. Сокровище было маленькое, спор — огромный.',
+    'Шепчут, что лучшие навигаторы ориентируются по звёздам. Худшие — по запаху таверны.',
+    'В трюме одного галеона нашли бочку смеха. Открывать её никто не решается.',
+    'Говорят, что юнга с соседнего причала драил палубу так усердно, что протёр её насквозь.',
+    'По слухам, морские короли не любят громкую музыку. Оркестр «Бочка рома» проверяет это лично.',
+    'Рассказывают о капитане, который ни разу не проиграл дуэль. Он, правда, ни разу и не дрался.',
+    'На рынке судачат, что цены на канаты растут вместе с наградами за головы.',
+    'Старый смотритель маяка уверяет, что видел птицу размером с корабль. Корабль размером с птицу он тоже видел.',
+    'Говорят, что повар Барати может приготовить обед из чего угодно. Даже из чужих обид.',
+    'Рыбаки слышали ночью песню над водой. Утром выяснилось, что это пел их собственный капитан.'
+  ];
+  function shpGazPick1831(list, seed, n) { var idx = list.map(function (_, i) { return i; }), rnd = shpRng('gaz1831|' + seed); for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; } return idx.slice(0, Math.min(n, idx.length)).map(function (i) { return list[i]; }); }
+  function shpGazRecords1831(sh) {
+    var by = SHP_BTY_C.by || {}, me = myLogin(), cn = by[me], ps = [{ n: (cn && cn.name) || me || 'Ты', s: sh, me: 1 }];
+    Object.keys(by).forEach(function (lg) { if (lg === me) return; var d = by[lg] && by[lg].deck, s = d && d.ship; if (s && typeof s === 'object') ps.push({ n: by[lg].name || lg, s: s }); });
+    var safe = function (f) { return function (s) { try { var x = +f(s); return Number.isFinite(x) && x > 0 ? x : 0; } catch (e) { return 0; } }; };
+    var R = [
+      ['Больше всех рейсов', safe(function (s) { return shpCntV(s, 'voy'); }), function (x) { return x + ' ' + shpPlur(x, 'рейс', 'рейса', 'рейсов'); }],
+      ['Самый большой флот', safe(function (s) { return shpView(s).lv; }), function (x) { return x + ' ' + shpPlur(x, 'корабль', 'корабля', 'кораблей'); }],
+      ['Больше всех баз', safe(function (s) { return shpBasesBuilt(s); }), function (x) { return x + ' ' + shpPlur(x, 'база', 'базы', 'баз'); }],
+      ['Гроза морских разбойников', safe(function (s) { return shpPirateCount1451(s, 'total'); }), function (x) { return x + ' ' + shpPlur(x, 'стычка', 'стычки', 'стычек'); }],
+      ['Лучший дуэлянт', safe(function (s) { return s.d26 && s.d26.p; }), function (x) { return x + ' ' + shpPlur(x, 'очко', 'очка', 'очков'); }]
+    ];
+    return R.map(function (r) { var best = null; ps.forEach(function (p) { var x = r[1](p.s); if (x && (!best || x > best.x)) best = { p: p, x: x }; }); return best ? '<li><span>' + r[0] + '</span><b>' + esc(best.p.n) + (best.p.me ? ' (ты)' : '') + '</b><small>' + r[2](best.x) + '</small></li>' : ''; }).join('');
+  }
+  function shpGazHarbor1831(sh, v) {
+    try {
+      var n = shpFleetN(sh, v), vs = shpVoys(sh), pq = shpPqS(sh), now = Date.now(), sea = 0, home = 0, due = 0, rep = 0;
+      for (var i = 0; i < n; i++) { var s = harborStatus1283(pq[i], vs[i], sh.rep && sh.rep[i], now); if (harborDue1283(s)) due++; else if (s === 'idle') home++; else if (s === 'repair') rep++; else sea++; }
+      var D = sh.d26 && typeof sh.d26 === 'object' ? sh.d26 : {}, voy = shpCntV(sh, 'voy'), bases = shpBasesBuilt(sh);
+      if (!n) return '<p>Твой причал пока пуст: в гавани ждут первую лодку.</p>';
+      return '<ul class="wk-gz-list1831"><li><span>В море</span><b>' + sea + '</b></li><li><span>Ждут разгрузки</span><b>' + due + '</b></li><li><span>Стоят в гавани</span><b>' + home + '</b></li>' + (rep ? '<li><span>На ремонте</span><b>' + rep + '</b></li>' : '') + '<li><span>Рейсов всего</span><b>' + voy + '</b></li><li><span>Островных баз</span><b>' + bases + '</b></li>' + ((+D.w || 0) + (+D.l || 0) ? '<li><span>Дуэли</span><b>' + (+D.w || 0) + ' / ' + (+D.l || 0) + '</b></li>' : '') + '</ul>' + (due ? '<p class="wk-gz-note1831">Корреспондент сообщает: в трюмах тебя ждёт добыча.</p>' : home ? '<p class="wk-gz-note1831">Корреспондент сообщает: часть флота скучает у причала.</p>' : '');
+    } catch (e) { return ''; }
+  }
+  function shpGazWanted1831(seed) {
+    var L = shpBtyRivals(); if (!L.length) return '';
+    var x = L[Math.floor(shpRng('gazw1831|' + seed)() * L.length)], nm = x.c && (x.c.name || x.c.title) || '';
+    if (!nm) return '';
+    return '<div class="wk-gz-wanted1831"><b>РАЗЫСКИВАЕТСЯ</b><strong>' + esc(nm) + '</strong><span>' + shpBtyMoney(x.v) + '</span><small>Живым или мёртвым · по открытым тебе главам</small></div>';
+  }
   function shpGazHTML(st, sh, v) {
     shpBtyLoad();
     var d = new Date(), ds = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }), me = myLogin(), cn = SHP_BTY_C.by && SHP_BTY_C.by[me], mine = shpBty(sh), all = shpBtyOthers().map(function (o) { return { n: o.name, b: o.b.b, lvl: o.b.lvl }; });
     if (mine.b) all.push({ n: (cn && cn.name) || me || 'Ты', b: mine.b, lvl: mine.lvl, me: 1 });
     all.sort(function (a, c) { return c.b - a.b; });
-    var seed = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(), ad = SHP_GZADS[seed % SHP_GZADS.length], ad2 = SHP_GZADS[(seed * 7 + 3) % SHP_GZADS.length];
+    var seed = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(), ads = shpGazPick1831(SHP_GZADS, seed, 3), tip = shpGazPick1831(SHP_GZTIPS1831, seed + 9, 1)[0], rum = shpGazPick1831(SHP_GZRUM1831, seed + 5, 2);
+    var issue = Math.floor((d - new Date(2026, 0, 1)) / 86400000) + 1;
     var lead = all.length ? '<h3 class="wk-gz-h">' + (all[0].me ? 'ТЫ — САМЫЙ РАЗЫСКИВАЕМЫЙ ПИРАТ МОРЯ' : esc(all[0].n).toUpperCase() + ' — САМЫЙ РАЗЫСКИВАЕМЫЙ ПИРАТ МОРЯ') + '</h3><p>Награда за голову: <b>' + shpBtyMoney(all[0].b) + '</b>. Дозор ' + (all[0].lvl >= 4 ? 'бросил на поиски эскадры адмиралов' : all[0].lvl >= 2 ? 'усилил патрули' : 'только начинает охоту') + '.</p>' : '<h3 class="wk-gz-h">МОРЕ СПОКОЙНО</h3><p>Ни за кого пока не назначена награда. Дозор скучает.</p>';
     var top = all.length ? '<ol class="wk-gz-top">' + all.slice(0, 5).map(function (o) { return '<li><span>' + esc(o.n) + (o.me ? ' (ты)' : '') + '</span><b>' + shpBtyMoney(o.b) + '</b></li>'; }).join('') + '</ol>' : '';
-    var news = (Array.isArray(sh.news) ? sh.news.slice().reverse() : []).slice(0, 20).map(function (n) { var dd = new Date(+n.at); return '<li><small>' + dd.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + '</small>' + esc(n.t) + '</li>'; }).join('');
-    return '<div class="wk-gz"><div class="wk-gz-mast"><span>' + ds + '</span><h2>УТРЕННЯЯ ГАЗЕТА</h2><span>Выходит у каждого причала</span></div><div class="wk-gz-cols"><div class="wk-gz-main">' + lead + top +
-      '<h4>Новости моря</h4>' + (news ? '<ul class="wk-gz-news">' + news + '</ul>' : '<p class="wk-gz-e">Пока тишина. Заходи в газету позже: новости появляются, когда у других участников что-то меняется.</p>') + '</div>' +
-      '<aside class="wk-gz-side"><h4>Объявления</h4><p>' + esc(ad) + '</p><p>' + esc(ad2) + '</p></aside></div></div>';
+    var rec = shpGazRecords1831(sh);
+    var news = (Array.isArray(sh.news) ? sh.news.slice().reverse() : []).slice(0, 12).map(function (n) { var dd = new Date(+n.at); return '<li><small>' + dd.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + '</small>' + esc(n.t) + '</li>'; }).join('');
+    var wanted = shpGazWanted1831(seed), harbor = shpGazHarbor1831(sh, v);
+    return '<div class="wk-gz"><div class="wk-gz-mast"><span>' + ds + ' · выпуск № ' + issue + '</span><h2>УТРЕННЯЯ ГАЗЕТА</h2><span>Выходит у каждого причала</span></div><div class="wk-gz-cols"><div class="wk-gz-main">' + lead + top +
+      (rec ? '<h4>Рекорды моря</h4><ul class="wk-gz-rec1831">' + rec + '</ul>' : '') +
+      '<h4>Новости моря</h4>' + (news ? '<ul class="wk-gz-news">' + news + '</ul>' : '<p class="wk-gz-e">Пока тишина. Заходи в газету позже: новости появляются, когда у других участников что-то меняется.</p>') +
+      '<h4>Слухи из таверны</h4>' + rum.map(function (r) { return '<p class="wk-gz-rum1831">' + esc(r) + '</p>'; }).join('') + '</div>' +
+      '<aside class="wk-gz-side">' + wanted + (harbor ? '<h4>Твоя гавань</h4>' + harbor : '') + '<h4>Совет бывалого моряка</h4><p class="wk-gz-tip1831">' + esc(tip) + '</p><h4>Объявления</h4>' + ads.map(function (a) { return '<p>' + esc(a) + '</p>'; }).join('') + '</aside></div></div>';
   }
   /* ----- действия: подкуп и дно ----- */
   function shpPayCost(b) { return 40000 + b.pts * 6000; }
@@ -41344,7 +41508,7 @@ function shpEncHTML(st, sh) {
       qb.no.forEach(function(m){no[m] = 1;});
       buy = qb.h + '<p class="wk-sh-hint wk-shp-qbn">' + shpQbNo(no) + 'Покупка целыми лотами. Новая поставка через <span data-shp-end="' + (now + sl.left) + '" data-shp-mk="1">' + shpDur(sl.left) + '</span></p>' + shpShopLink('buy', 'Купить материалы в Магазине');
     }
-    return '<section class="wk-shp-repair1143' + (hp < SHP_HPMIN ? ' is-critical1212' : '') + '" aria-label="Ремонт корабля"><b>Ремонт корабля</b><small>Материалы: на складе / требуется</small><div class="wk-shp-repmats1143">' + mats + '</div><small>Стоимость ремонта: ' + fmtArt1183(rc.belli) + ' · время: ' + shpDur(Math.max(60000, rc.ms)) + '</small>' + (moneyLack ? '<small class="no">Не хватает белли: ' + fmtArt1183(moneyLack) + '</small>' : '') + buy + '<button type="button" class="wk-tx-btn' + (can && hp < SHP_HPMIN ? ' pri' : '') + '" data-tx="shiprepair" data-t="' + t + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Починить корабль · ' + fmtArt1183(rc.belli) : lack.length ? 'Не хватает материалов' : 'Не хватает белли') + '</button></section>';
+    return '<section class="wk-shp-repair1143' + (hp < SHP_HPMIN ? ' is-critical1212' : '') + '" aria-label="Ремонт корабля"><b>Ремонт корабля</b>' + (function () { var hv = Math.round(Math.max(0, Math.min(100, +hp || 0))), tone = hv >= 70 ? 'ok' : hv >= SHP_HPMIN ? 'warn' : 'bad'; return '<div class="wk-rephp1832 ' + tone + '"><span>Прочность</span><strong>' + hv + '%</strong><span class="wk-rephp-bar1832" role="progressbar" aria-label="Прочность корабля" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hv + '"><i style="width:' + hv + '%"></i></span><small>после ремонта: 100%' + (hv < SHP_HPMIN ? ' · сейчас в рейс выходить нельзя' : '') + '</small></div>'; })() + '<small>Материалы: на складе / требуется</small><div class="wk-shp-repmats1143">' + mats + '</div><small>Стоимость ремонта: ' + fmtArt1183(rc.belli) + ' · время: ' + shpDur(Math.max(60000, rc.ms)) + '</small>' + (moneyLack ? '<small class="no">Не хватает белли: ' + fmtArt1183(moneyLack) + '</small>' : '') + buy + '<button type="button" class="wk-tx-btn' + (can && hp < SHP_HPMIN ? ' pri' : '') + '" data-tx="shiprepair" data-t="' + t + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Починить корабль · ' + fmtArt1183(rc.belli) : lack.length ? 'Не хватает материалов' : 'Не хватает белли') + '</button></section>';
   }
   /* v1351: compact voyage workspace; all transaction buttons use the original handlers. */
   function shpCompactVoy1351(){return !SHP_ADM && ['mobile-game','desktop-game'].includes(document.documentElement.dataset.wkInterfaceMode);}
@@ -44624,7 +44788,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     }catch(e){console.warn('duel1826 show',e);txToast('Не удалось показать бой');}
   }
   function du26View(i){var st=load(),D=st&&st.ship&&st.ship.d26,h=D&&Array.isArray(D.h)&&D.h[i];if(h)du26ShowEntry(h);}
-  function du26Left(ms){var m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин';}
+  function du26Left(ms){var m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor(m/60)+' ч'+(m%60?' '+(m%60)+' мин':''):m+' мин';}
   /* однократный сброс прежних результатов дуэлей: история, очки, серии и рейтинг */
   function du26Reset(st){var sh=st&&st.ship;if(!sh||typeof sh!=='object'||sh.d26)return false;du26State(sh);delete sh.dl;delete sh.dlast;delete sh.dday;return true;}
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='wkDu26Stake'){DU26.custom=t.value;DU26.stake='c';document.querySelectorAll('[data-tx="shipdu26stake"]').forEach(function(b){var on=b.getAttribute('data-v')==='c';b.classList.toggle('pri',on);b.setAttribute('aria-pressed',String(on));});}},true);
@@ -44656,7 +44820,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var stakeNow = du26StakeNow();
       list = ls.length ? '<div class="wk-du-g">' + ls.map(function (x) {
         var pend = out.find(function (d) { return d.to === x.lg; }), fd = x.fs.d26 && typeof x.fs.d26 === 'object' ? x.fs.d26 : null;
-        var act = pend ? '<span class="wk-du26-wait">Вызов отправлен · ' + du26Left(+pend.expiresMs - now) + '</span><button type="button" class="wk-tx-btn" data-tx="shipdu26cancel" data-id="' + esc(pend.id) + '">Отменить</button>' : '<button type="button" class="wk-tx-btn' + (blocked || cloudOff ? '' : ' pri') + '" data-tx="shipduel" data-l="' + esc(x.lg) + '"' + (blocked || cloudOff ? ' disabled' : '') + '>' + (blocked ? 'Корабль недоступен' : 'Вызвать' + (stakeNow > 0 ? ' · ' + fmtB(stakeNow) : '')) + '</button>';
+        var act = pend ? '<span class="wk-du26-wait">Ждёт ответа · ' + du26Left(+pend.expiresMs - now) + '</span><button type="button" class="wk-tx-btn" data-tx="shipdu26cancel" data-id="' + esc(pend.id) + '">Отменить</button>' : '<button type="button" class="wk-tx-btn' + (blocked || cloudOff ? '' : ' pri') + '" data-tx="shipduel" data-l="' + esc(x.lg) + '"' + (blocked || cloudOff ? ' disabled' : '') + '>' + (blocked ? 'Корабль недоступен' : 'Вызвать' + (stakeNow > 0 ? ' · ' + fmtB(stakeNow) : '')) + '</button>';
         return '<article class="wk-du"><div><b>' + esc(accName(x.lg)) + '</b><small>сила ' + x.pw.t + ' · очки ' + (fd ? +fd.p || 0 : 0) + '</small></div><div class="wk-du26-act">' + act + '</div></article>';
       }).join('') + '</div>' : '<p class="wk-dk-fnote">Пока ни у кого из участников нет брига или корабля более высокого класса. Бросать вызов некому.</p>';
       var pl = [{ lg: me, d: D, mine: 1 }]; Object.keys(by).forEach(function (lg) { var fs = lg !== me && shpFriendShip(lg); if (fs && fs.d26 && typeof fs.d26 === 'object') pl.push({ lg: lg, d: fs.d26 }); });
@@ -45178,7 +45342,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     if (a === 'shipdueltest1105') { shpDuelTest1105(b); return; }
     var C = allCards(), st = load(); if (st.__fake) return;
     var body = pane.querySelector('#wkTxBody'), repaint = function () { if (body) body.innerHTML = shopHTML(allCards(), load()); routeDeckCapture1415(); };
-    if (a === 'priceeditor') { priceEditorOpen(); return; }
+    if (a === 'priceeditor') { priceEditorOpen(); return; } if (a === 'iconeditor1828') { icoOpen1828(); return; }
     if (a.indexOf('ship') === 0) { shipClick(pane, a, b, repaint); return; }
     if (a === 'ornreset') { st.orn = 'classic'; save(st); repaint(); return; }
     if (a === 'orndef') {
@@ -52481,7 +52645,7 @@ html:root:root:root:root:root:root body :is(#wkCabinPaneDeck #wkDkPack,#wkArOv) 
 html body .wk-set-ov [data-set="desktopMode1298"]{display:none!important;}
 html body .wk-set-ov [data-wk-desktop1298]:not([hidden])::after{content:"Панорама — основной интерфейс сайта.";display:block;padding:8px 0;color:inherit;}
 </style>
-<script src="./assets/js/v1740/wk-pack-fit.js?v=1740" data-wk-static-js="1740"></script>
+<script src="./assets/js/v1833/wk-pack-fit.js?v=1833" data-wk-static-js="1833"></script>
 <style id="wk-reveal-editor1749-css">
 #wikiEditorForm [data-editor-field="reveal_rules"] > :is(.wiki-editor-field-topline,.wiki-editor-hint,.wk-rv-source)[hidden]{display:none!important}
 #wikiEditorForm .wk-reveal1749{grid-column:1/-1;min-width:0;border:1px solid var(--c-line, #7775);border-radius:12px;padding:12px;color:inherit;background:var(--bg-soft,transparent)}
@@ -53493,5 +53657,153 @@ html body #wkCabinPaneDeck .wk-guide-card1461>header b{font-size:16px;color:#f4e
 html body #wkCabinPaneDeck .wk-guide-card1461>header span{color:#e3bd75;font-size:13px;font-weight:600}
 @media (max-width:700px){html body #wkCabinPaneDeck .wk-guide1461 .wk-guide-grid1461{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style id="wk-shopicons1828">/* v1828: редактор иконок товаров */
+.wk-ico-rows1828{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.wk-ico-row1828{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+.wk-ico-row1828 .wk-ico-prev1828{width:56px!important;height:56px!important;min-height:0!important;margin:0!important;padding:0!important;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#070e1a;border:1px solid #2c3b50}
+.wk-ico-row1828 .wk-ico-prev1828>*{max-width:100%!important;max-height:100%!important}
+.wk-ico-row1828 .wk-ico-prev1828>.wk-wrp.mini{width:38px!important;aspect-ratio:620/800;font-size:5px}
+.wk-ico-row1828 .wk-ico-prev1828>.wk-wrp .wk-wrp-3d{transform:none!important;animation:none!important}
+.wk-ico-row1828 .wk-ico-prev1828 img{width:100%!important;height:100%!important;object-fit:contain}
+.wk-ico-row1828 .wk-ico-prev1828 svg{width:100%!important;height:100%!important}
+.wk-ico-row1828 label{display:grid;gap:4px;min-width:0;font-size:12px;color:#cad5e7}
+.wk-ico-row1828 label em{font-style:normal;color:#a7ebbe;font-size:11px}
+.wk-ico-row1828 input{width:100%;min-width:0;font:inherit;font-size:12.5px;color:#f5e1ab;background:#070e1a;border:1px solid #46546c;border-radius:7px;padding:7px 8px}
+.wk-ico-row1828 input:focus{outline:2px solid #e7bf67;outline-offset:1px}
+.wk-ico-row1828 input.bad{border-color:#f87171;outline-color:#f87171}
+.wk-ico-row1828 button{padding:7px 10px!important;font-size:12px!important}
+.wk-ico-err1828{font-size:10px;line-height:1.2;color:#f87171;text-align:center;padding:2px}
+.wk-sh-art .wk-ico1828{width:100%;height:100%;object-fit:contain}
+@media(max-width:700px){.wk-ico-rows1828{grid-template-columns:1fr}.wk-ico-row1828{grid-template-columns:48px minmax(0,1fr)}.wk-ico-row1828 .wk-ico-prev1828{width:48px!important;height:48px!important}.wk-ico-row1828 button{grid-column:2;justify-self:start}}
+</style>
+<style id="wk-duel1829">/* v1829: карточки соперников в дуэлях — имя не сжимается, ожидание вызова и «Отменить» стоят столбиком справа */
+html body #wkCabinPaneDeck .wk-du26 .wk-du-g{align-items:start!important}
+html body #wkCabinPaneDeck .wk-du26 .wk-du{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px!important;min-height:0!important;height:auto!important}
+html body #wkCabinPaneDeck .wk-du26 .wk-du>div:first-child{flex:none!important;min-width:0;overflow-wrap:normal;word-break:normal}
+html body #wkCabinPaneDeck .wk-du26 .wk-du>div:first-child b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #wkCabinPaneDeck .wk-du26 .wk-du26-act{flex:none!important;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:190px;text-align:right}
+html body #wkCabinPaneDeck .wk-du26 .wk-du26-wait{white-space:normal;line-height:1.3}
+html body #wkCabinPaneDeck .wk-du26 .wk-du26-act .wk-tx-btn{width:auto!important;white-space:nowrap!important}
+@media (max-width:700px){
+  html body #wkCabinPaneDeck .wk-du26 .wk-du26-act{max-width:170px}
+}
+</style>
+<style id="wk-fleet1830">/* v1830: «Мой флот» — готовый к разгрузке корабль зелёный, стоящий в гавани жёлтый (ждёт действий); у готовых нет полосы прогресса */
+html body .wk-vq1351 .wk-vq-time1351.wk-vq-time1351:is([data-state="returned"],[data-state="huntReady"],[data-state="expeditionReady"]) small{color:#8ee3a8!important}
+html body .wk-vq1351 .wk-vq-time1351.wk-vq-time1351:is([data-state="returned"],[data-state="huntReady"],[data-state="expeditionReady"]) strong{color:#06210f!important;background:#4ade80!important;border-radius:999px;padding:1px 10px}
+html body .wk-vq1351 .wk-vq-time1351.wk-vq-time1351[data-state="idle"] small{color:#e3bd75!important}
+html body .wk-vq1351 .wk-vq-prog1817.wk-vq-prog1817.is-done1817{display:none!important}
+html body .wk-vq1351 .wk-vq-entry1438.wk-vq-flat1477:has(.wk-vq-time1351:is([data-state="returned"],[data-state="huntReady"],[data-state="expeditionReady"])){box-shadow:inset 4px 0 0 #4ade80!important}
+html body .wk-vq1351 .wk-vq-entry1438.wk-vq-flat1477:has(.wk-vq-time1351[data-state="idle"]){box-shadow:inset 4px 0 0 #e3bd75!important}
+</style>
+<style id="wk-gazette1831">/* v1831: новые рубрики газеты */
+.wk-gz .wk-gz-rec1831{list-style:none;margin:0;padding:0}
+.wk-gz .wk-gz-rec1831 li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(84px,auto);gap:4px 10px;align-items:baseline;padding:4px 0;border-bottom:1px dotted rgba(42,29,16,.4);font-size:.88rem}
+.wk-gz .wk-gz-rec1831 span{font-style:italic;opacity:.8}
+.wk-gz .wk-gz-rec1831 b{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-gz .wk-gz-rec1831 small{font-weight:700;white-space:nowrap;text-align:right}
+.wk-gz .wk-gz-rum1831{font-style:italic;padding-left:12px;border-left:3px solid rgba(42,29,16,.35)}
+.wk-gz .wk-gz-list1831{list-style:none;margin:0 0 6px;padding:0;font-style:normal}
+.wk-gz .wk-gz-list1831 li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dotted rgba(42,29,16,.35);font-size:.86rem}
+.wk-gz .wk-gz-note1831{font-size:.84rem}
+.wk-gz .wk-gz-tip1831{font-style:normal;background:rgba(42,29,16,.07);border-radius:6px;padding:8px 10px}
+.wk-gz .wk-gz-wanted1831{display:grid;justify-items:center;gap:2px;text-align:center;font-style:normal;margin:0 0 6px;padding:10px 8px;border:2px solid #2a1d10;border-radius:4px;background:#f1e6c9;box-shadow:inset 0 0 0 3px #e9dfc6,inset 0 0 0 4px rgba(42,29,16,.5)}
+.wk-gz .wk-gz-wanted1831 b{font-size:1.15rem;letter-spacing:.18em;font-weight:900}
+.wk-gz .wk-gz-wanted1831 strong{font-size:1rem}
+.wk-gz .wk-gz-wanted1831 span{font-weight:800;font-size:1rem}
+.wk-gz .wk-gz-wanted1831 small{font-size:.7rem;opacity:.7}
+.wk-gz .wk-gz-side>h4:first-child{margin-top:0}
+@media(max-width:640px){.wk-gz .wk-gz-rec1831 li{grid-template-columns:minmax(0,1fr) auto}.wk-gz .wk-gz-rec1831 small{grid-column:2}}
+</style>
+<style id="wk-repair1832">/* v1832: прочность корабля в блоке ремонта */
+.wk-rephp1832{display:grid;grid-template-columns:auto auto minmax(80px,1fr);align-items:center;gap:4px 10px;margin:6px 0 10px}
+.wk-rephp1832>span:first-child{font-weight:600}
+.wk-rephp1832>strong{font-size:18px;font-variant-numeric:tabular-nums}
+.wk-rephp1832.ok>strong{color:#4ade80}.wk-rephp1832.warn>strong{color:#f0b46b}.wk-rephp1832.bad>strong{color:#f87171}
+.wk-rephp-bar1832{display:block;height:8px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden}
+.wk-rephp-bar1832>i{display:block;height:100%;border-radius:inherit;background:#4ade80}
+.wk-rephp1832.warn .wk-rephp-bar1832>i{background:#f0b46b}.wk-rephp1832.bad .wk-rephp-bar1832>i{background:#f87171}
+.wk-rephp1832>small{grid-column:1/-1;opacity:.75}
+</style>
+<style id="wk-packfit1833">/* v1833: итог набора — плашки «повтор», «НОВАЯ», редкость и особая версия просторнее */
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389 .wk-pack-result1487 .wk-seq-badge1429,
+html:root:root:root:root:root body :is(#wkCabinPaneDeck #wkDkPack,#wkArOv) .wk-dk-stage[data-wk-fit1740="grid"] .wk-pack-result1487 .wk-seq-badge1429{font-size:clamp(9px,1.1vw,11px)!important;padding:3px 10px!important;line-height:1.25!important;min-height:0!important;letter-spacing:.02em;white-space:nowrap!important;max-width:none!important;border-radius:999px!important}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389>.wk-dk-row>.wk-pk{margin:22px 0 23px!important}
+html:root:root:root:root:root:root body #wkArOv#wkArOv#wkArOv#wkArOv#wkArOv.is-result1799 .wk-seq-result1389>.wk-dk-row>.wk-pk.is-var{margin-bottom:43px!important}
+html:root:root:root:root:root body :is(#wkDkPack,#wkArOv) .wk-pack-result1487 :is(.wk-pack-top1487,.wk-pack-bottom1487){gap:4px!important}
+</style>
+<style id="wk-ach1834">/* v1834: постраничные достижения */
+#favoritesSection #achievementSections .achievement-card.wk-ach-off1834,#favoritesSection #achievementSections .achievement-card.wk-ach-grp-off1834{display:none!important}
+#favoritesSection #achievementSections .achievement-card{content-visibility:auto;contain-intrinsic-size:auto 170px}
+#favoritesSection #achievementSections .achievement-section.wk-collapsed>:is(.wk-ach-more1834,.wk-ach-groups1834){display:none!important}
+#favoritesSection #achievementSections .wk-ach-more1834{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px 0 4px}
+#favoritesSection #achievementSections .wk-ach-more1834>span{font-size:13px;color:#9fb3c8;flex:0 0 100%;text-align:center}
+#favoritesSection #achievementSections :is(.wk-ach-more1834,.wk-ach-groups1834) button{font:inherit;font-size:13px;font-weight:650;cursor:pointer;color:#ead59c;background:rgba(179,136,68,.12);border:1px solid rgba(222,180,94,.42);border-radius:10px;padding:8px 14px;min-height:38px}
+#favoritesSection #achievementSections :is(.wk-ach-more1834,.wk-ach-groups1834) button:hover{background:rgba(179,136,68,.22)}
+#favoritesSection #achievementSections .wk-ach-more1834 button[data-wk-more1834="1"]{background:#bc9148;color:#0c1422;border-color:#d9b66c}
+#favoritesSection #achievementSections .wk-ach-groups1834{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+#favoritesSection #achievementSections .wk-ach-groups1834 button{padding:6px 12px;min-height:34px;color:#cbd5e1;background:rgba(255,255,255,.04);border-color:rgba(148,163,184,.3)}
+#favoritesSection #achievementSections .wk-ach-groups1834 button small{opacity:.7;font-weight:500;margin-left:3px}
+#favoritesSection #achievementSections .wk-ach-groups1834 button.on{color:#0c1422;background:#e3bd75;border-color:#e3bd75}
+@media(max-width:760px){#favoritesSection #achievementSections .wk-ach-groups1834{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#favoritesSection #achievementSections .wk-ach-groups1834 button{flex:none}}
+</style>
+<script id="wk-ach1834-js">/* v1834: «Достижения» — постраничный показ карточек в каждом разделе («Показать ещё»), группы внутри большого раздела «Верфь».
+   Работает поверх готовой разметки: карточки не пересоздаются, лишние только скрываются. */
+(function () {
+  'use strict';
+  var root = document.getElementById('achievementSections'); if (!root) return;
+  var mq = window.matchMedia('(max-width:760px)'), shown = {}, group = {}, busy = false, frame = 0;
+  var GROUPS = [
+    ['Флот', /ПОСТРОЙКА|· ФЛОТ$|РАЗВИТИЕ ФЛОТА|ГАВАНЬ|ЧЕРТЕЖИ/],
+    ['Плавания и бои', /ПЛАВАНИЯ|ГРАНД ЛАЙН|НОВЫЙ СВЕТ|ПИРАТЫ|ТРОФЕИ|БОССЫ|РОЗЫСК|ПОНЕГЛИФЫ|ФИНАЛ|АВТОМАТИКА/],
+    ['Экипаж', /· ЭКИПАЖ$|РАЗВИТИЕ ЭКИПАЖА|ПИТОМЦЫ/],
+    ['Базы', /БАЗЫ|АРХЕОЛОГИЯ|РАЗВИТИЕ ПЕРСОНАЛА|РЫНОК/],
+    ['Дуэли', /ДУЭЛИ/],
+    ['Прочее', /./]
+  ];
+  function step() { return mq.matches ? 6 : 12; }
+  function typeOf(c) { var t = c.querySelector('.achievement-type'); return t ? t.textContent.trim().toUpperCase() : ''; }
+  function groupOf(c) { var t = typeOf(c); for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][1].test(t)) return GROUPS[i][0]; return 'Прочее'; }
+  function word(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'достижение' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'достижения' : 'достижений'; }
+  function apply() {
+    busy = true;
+    try {
+      root.querySelectorAll(':scope > .achievement-section').forEach(function (sec) {
+        var h3 = sec.querySelector('.achievement-section-head h3'), title = h3 ? h3.textContent.trim() : '', grid = sec.querySelector(':scope > .achievement-grid'); if (!grid) return;
+        var cards = [].slice.call(grid.querySelectorAll(':scope > .achievement-card')); if (!cards.length) return;
+        var chips = sec.querySelector(':scope > .wk-ach-groups1834');
+        if (cards.length > 30) {
+          var counts = {}; cards.forEach(function (c) { var g = c.dataset.wkGroup1834 || (c.dataset.wkGroup1834 = groupOf(c)); counts[g] = (counts[g] || 0) + 1; });
+          var cur = group[title] && counts[group[title]] ? group[title] : '';
+          if (!chips) { chips = document.createElement('div'); chips.className = 'wk-ach-groups1834'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Группы достижений раздела'); sec.insertBefore(chips, grid); }
+          chips.innerHTML = [['', 'Все', cards.length]].concat(GROUPS.map(function (g) { return [g[0], g[0], counts[g[0]] || 0]; }).filter(function (x) { return x[2]; })).map(function (x) { return '<button type="button" data-wk-group1834="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '"' + (x[0] === cur ? ' class="on"' : '') + '>' + x[1] + ' <small>' + x[2] + '</small></button>'; }).join('');
+          cards = cards.filter(function (c) { var on = !cur || c.dataset.wkGroup1834 === cur; c.classList.toggle('wk-ach-grp-off1834', !on); return on; });
+        } else if (chips) chips.remove();
+        var lim = Math.max(step(), shown[title] || 0), more = Math.max(0, cards.length - lim);
+        cards.forEach(function (c, i) { c.classList.toggle('wk-ach-off1834', i >= lim); });
+        var bar = sec.querySelector(':scope > .wk-ach-more1834');
+        if (more || lim > step()) {
+          if (!bar) { bar = document.createElement('div'); bar.className = 'wk-ach-more1834'; sec.appendChild(bar); }
+          var n = Math.min(step(), more);
+          bar.innerHTML = '<span>Показано ' + Math.min(lim, cards.length) + ' из ' + cards.length + '</span>' + (more ? '<button type="button" data-wk-more1834="1">Показать ещё ' + n + '</button>' + (more > n ? '<button type="button" data-wk-more1834="all">Все ' + cards.length + '</button>' : '') : '') + (lim > step() ? '<button type="button" data-wk-more1834="less">Свернуть до ' + step() + '</button>' : '');
+        } else if (bar) bar.remove();
+      });
+    } finally { busy = false; }
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(function () { frame = 0; apply(); }); }
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-wk-more1834],[data-wk-group1834]'); if (!b) return;
+    var sec = b.closest('.achievement-section'), h3 = sec && sec.querySelector('.achievement-section-head h3'), title = h3 ? h3.textContent.trim() : ''; if (!sec) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.hasAttribute('data-wk-group1834')) { group[title] = b.getAttribute('data-wk-group1834'); shown[title] = 0; apply(); return; }
+    var v = b.getAttribute('data-wk-more1834'), all = sec.querySelectorAll(':scope > .achievement-grid > .achievement-card:not(.wk-ach-grp-off1834)').length;
+    if (v === 'all') shown[title] = all; else if (v === 'less') { shown[title] = 0; apply(); var top = sec.getBoundingClientRect().top; if (top < 0) sec.scrollIntoView({ block: 'start' }); return; } else shown[title] = Math.max(step(), shown[title] || 0) + step();
+    apply();
+  }, true);
+  new MutationObserver(function () { if (!busy) schedule(); }).observe(root, { childList: true });
+  if (mq.addEventListener) mq.addEventListener('change', schedule);
+  schedule();
+})();
+</script>
 </body></html>
 
