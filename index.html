@@ -17,7 +17,10 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:14.12.2026 · 1814-->
+<!--wk-ver:14.12.2026 · 1817-->
+<!-- v1817: Voyages visuals — quiet fleet rows with progress lines, compact sailing card, two columns on wide screens, one card style, odds bars, 64px mobile rows. -->
+<!-- v1816: Voyages — less text: one-line empty sea encounters, shorter encounter card, reference sections grouped into one list, denser mobile rows. -->
+<!-- v1815: Harbor cleanup — no own-ship repeat in «Друзья», one materials store, collapsed pet skins, no duplicate wallet/heading on desktop. -->
 <!-- v1814: fix v1812 top bar with long balances (container query); design — Voyages: selected ship card under the list, gold selection, coloured statuses, quieter secondary buttons, unified folds. -->
 <!-- v1813: design — no placeholder pack timer, guest caption «Только чтение», hub version hidden, refresh moved to the end and made secondary, small text at least 12 px. -->
 <!-- v1812: design — desktop panorama top bar on one line with one height; widgets aligned to screen margins. -->
@@ -30170,7 +30173,7 @@ document.addEventListener('change',function(e) {
     }).join('');
     return '<section class="wk-shp-skins1765"><h4 class="wk-shp-h4">Скины '+(sp==='cat'?'котов':sp==='rat'?'крыс':sp==='parrot'?'попугаев':sp==='fox'?'лис':sp==='whale'?'китов':'обезьян')+' <small class="wk-shp-achc">'+have+' из '+list.length+'</small></h4><p class="wk-sh-hint">Один скин — '+fmtB(SHP_PETSKINPRICE1765)+'. Покупка навсегда открывает облик для всех твоих '+(sp==='cat'?'котов':sp==='rat'?'крыс':sp==='parrot'?'попугаев':sp==='fox'?'лис':sp==='whale'?'китов':'обезьян')+'. Смена бесплатна; редкость, бонус и имя не меняются.</p>'+(target?'<div class="wk-shp-skin-target1765" aria-label="Выбрать питомца">'+choose+'</div>':'<p class="wk-sh-hint">Сначала найди '+(sp==='cat'?'кота':sp==='rat'?'крысу':sp==='parrot'?'попугая':sp==='fox'?'лису':sp==='whale'?'кита':'обезьяну')+' в плавании. Пока можно посмотреть все облики.</p>')+'<div class="wk-shp-skin-grid1765">'+rows+'</div></section>';
   }
-  function shpPetSkinsHTML1765(st,sh,cur){return shpPetSkinsGroup1766(st,sh,cur,'cat')+shpPetSkinsGroup1766(st,sh,cur,'rat')+shpPetSkinsGroup1766(st,sh,cur,'parrot')+shpPetSkinsGroup1766(st,sh,cur,'monkey')+shpPetSkinsGroup1766(st,sh,cur,'fox')+shpPetSkinsGroup1766(st,sh,cur,'whale');}
+  function shpPetSkinsHTML1765(st,sh,cur){var k='petskins1815';return '<details class="wk-shp-fold wk-pet-skins1815" data-fk="'+k+'"'+(SHP_FOLDO[k]?' open':'')+'><summary>Облики питомцев<small>6 видов · смена бесплатна</small></summary>'+shpPetSkinsGroup1766(st,sh,cur,'cat')+shpPetSkinsGroup1766(st,sh,cur,'rat')+shpPetSkinsGroup1766(st,sh,cur,'parrot')+shpPetSkinsGroup1766(st,sh,cur,'monkey')+shpPetSkinsGroup1766(st,sh,cur,'fox')+shpPetSkinsGroup1766(st,sh,cur,'whale')+'</details>';}
   function shpPetSkinClick1765(a,b,st,sh,sv,ba,pane,repaint){
     var key=b.getAttribute('data-k')||'',p=shpPetGet(key),e=sh.pets&&sh.pets[key];
     if(!p||!shpPetSkinList1766(p.sp).length||!e)return true;
@@ -35602,7 +35605,7 @@ document.addEventListener('change',function(e) {
     if (bview) return '<div class="wk-shp">' + intro + shpAdmStrip() + shpRestoreBanner(st, sh) + fleet + bases + shpSubTabs(st, sh, v) + '<div class="wk-shp-sp">' + (['baseProduction','baseExplore'].indexOf(SHP_BTAB)>=0 ? (SHP_BTAB==='baseProduction'?shpProductionHTML1396(st,sh,SHP_VB):shpExpHTML1402(st,sh,SHP_VB)) : shpBaseHTML(st, sh, v)) + '</div></div>';
     /* v1025: вкладки считаются первыми (они же поправляют SHP_ST), предпросмотр нужен только в «Постройке» и «Гавани» */
     if (shpCompactVoy1351()) bases = '';
-    var tabsH = shpSubTabs(st, sh, v), pvOn = SHP_ST === 'build' || SHP_ST === 'port', pvH = '';
+    var tabsH = shpSubTabs(st, sh, v), pvOn = SHP_ST === 'build' || (SHP_ST === 'port' && !!SHP_DUO && v.lv > 0), pvH = ''; /* v1815: own ship is shown in «Флот», not repeated in «Друзья» */
     if (pvOn) {
       var fleetOn = SHP_FLV && shpFleetN(sh, v) > 1;
       pvH = '<div class="wk-shp-top">' + nameBox + '<span class="wk-shp-lv">' + stage + '</span></div>' +
@@ -35615,7 +35618,7 @@ document.addEventListener('change',function(e) {
     }
     return '<div class="wk-shp">' + intro +
       shpAdmStrip() + shpRestoreBanner(st, sh) + fleet + bases + pvH + tabsH + shpGuideStrip1461() + (!SHP_ADM && SHP_ST === 'build' ? shpProgressHTML1454(sh,v) : '') + (shpCompactVoy1351() && SHP_ST === 'build' && v.lv >= 1 ? '<div class="wk-shp-compare1382"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="port">Сравнить с флотами участников</button></div>' : shpCompactVoy1351() && SHP_ST === 'port' ? '<div class="wk-shp-compare1382"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="build">← Мой флот</button></div>' : '') +
-      '<div class="wk-shp-sp">' + (SHP_ST === 'quest' ? shpQuestHTML(st, sh, v) : SHP_ST === 'gaz' ? shpGazHTML(st, sh, v) : SHP_ST === 'bty' ? shpBtyHTML(st, sh, v) : SHP_ST === 'nt' ? shpNtHTML(st, sh, v) : SHP_ST === 'nw' ? shpNwHTML(st, sh, v) : SHP_ST === 'duel' ? shpDuelHTML(st, sh, v) : SHP_ST === 'bh' ? shpBhHTML(st, sh, v) : SHP_ST === 'gl' ? shpGlHTML(st, sh, v) : SHP_ST === 'map' ? shpUnifiedMap1478(st, sh, v) : SHP_ST === 'port' ? shpPortHTML(st, sh, v) : SHP_ST === 'shop' ? shpShopHTML(st, sh, v, SHP_SHOPT === 'mk' ? '' : store(), SHP_SHOPT !== 'mk' && SHP_SHOPT !== 'dup' ? market() : '') : SHP_ST === 'adm' ? shpAdmHTML(st) : SHP_ST === 'aw' ? shpAwHTML(st, sh) : SHP_ST === 'voy' ? (shpCompactVoy1351()?shpCompactVoyHTML1351(st,sh,v):shpVoyHTML(st, sh, v)) : SHP_ST === 'crew' ? shpCrewHTML(st, sh, v) : SHP_ST === 'dz' ? (shpDzHTML(st, sh, v) || '<p class="wk-sh-hint wk-shp-intro">Оформлять можно готовые детали. Выбери в строке флота корабль, у которого уже есть обшивка, или дострой её во вкладке «Постройка».</p>') : ladder + shpGxHTML(st, sh, v) + job + buildParts1109() + shpShopLink('buy', 'Купить материалы в Магазине') + store()) + '</div></div>';
+      '<div class="wk-shp-sp">' + (SHP_ST === 'quest' ? shpQuestHTML(st, sh, v) : SHP_ST === 'gaz' ? shpGazHTML(st, sh, v) : SHP_ST === 'bty' ? shpBtyHTML(st, sh, v) : SHP_ST === 'nt' ? shpNtHTML(st, sh, v) : SHP_ST === 'nw' ? shpNwHTML(st, sh, v) : SHP_ST === 'duel' ? shpDuelHTML(st, sh, v) : SHP_ST === 'bh' ? shpBhHTML(st, sh, v) : SHP_ST === 'gl' ? shpGlHTML(st, sh, v) : SHP_ST === 'map' ? shpUnifiedMap1478(st, sh, v) : SHP_ST === 'port' ? shpPortHTML(st, sh, v) : SHP_ST === 'shop' ? shpShopHTML(st, sh, v, SHP_SHOPT === 'mk' ? '' : store(), SHP_SHOPT !== 'mk' && SHP_SHOPT !== 'dup' ? market() : '') : SHP_ST === 'adm' ? shpAdmHTML(st) : SHP_ST === 'aw' ? shpAwHTML(st, sh) : SHP_ST === 'voy' ? (shpCompactVoy1351()?shpCompactVoyHTML1351(st,sh,v):shpVoyHTML(st, sh, v)) : SHP_ST === 'crew' ? shpCrewHTML(st, sh, v) : SHP_ST === 'dz' ? (shpDzHTML(st, sh, v) || '<p class="wk-sh-hint wk-shp-intro">Оформлять можно готовые детали. Выбери в строке флота корабль, у которого уже есть обшивка, или дострой её во вкладке «Постройка».</p>') : (v.lv < 5 ? ladder : '') + shpGxHTML(st, sh, v) + job + buildParts1109() + shpShopLink('buy', 'Склад и покупка материалов')) + '</div></div>';
   }
   var SHP_SECS = [['ship', 'Корабль', ['quest', 'build', 'shop', 'port'], '⚓'], ['sea', 'Плавания', ['voy', 'gl', 'nw', 'duel', 'bh'], '🧭'], ['crew', 'Команда', ['crew', 'bty', 'aw', 'gaz', 'nt'], '🏆'], ['look', 'Оформление', ['dz'], '🎨'], ['adm', 'Инструменты Димы', ['adm'], '🛠', 'Админ']], SHP_SECL = {};
   function shpSecOf(t) { var r = 'ship'; SHP_SECS.forEach(function (S) { if (S[2].indexOf(t) >= 0) r = S[0]; }); return r; }
@@ -38495,7 +38498,7 @@ function shpPirateReportHTML1450(x,t,vy,now){
 function shpPiratePanel1448(sh,t,vy,now){
   if(!vy||vy.pirates1448!==1||vy.bh||vy.tb)return '';
   var a=shpPirateReports1448(sh,t,vy),ended=now>=vy.t1,seen=a.some(function(x){return now>=x.at;});
-  return '<section class="wk-pirate1448" data-pirate-panel1448 data-pirate-end1449="'+Number(vy.t1)+'" aria-label="Нападения пиратов"><header><div><b>Морские столкновения</b><small>Показываем только то, что влияет на рейс: шанс, прибыль и урон. Остальное убрано.</small></div><small>'+(vy.pirates1450===1?'Тактика появляется здесь и должна быть выбрана перед разгрузкой трюма.':'Столкновения решаются автоматически.')+'</small></header><div aria-live="polite" class="wk-pirate-feed1448"><p class="wk-pirate-empty1742" data-pirate-empty1448'+(seen?' hidden':'')+'>'+(ended?'Пиратских нападений не было.':'Пока столкновений не было.')+'</p>'+a.map(function(x){return shpPirateReportHTML1450(x,t,vy,now);}).join('')+'</div><small>Итоговые урон, выручка и трофеи учитываются при завершении рейса.</small></section>';
+  return '<section class="wk-pirate1448" data-pirate-panel1448 data-pirate-end1449="'+Number(vy.t1)+'" aria-label="Нападения пиратов"><header><div><b>Морские столкновения</b></div></header><div aria-live="polite" class="wk-pirate-feed1448"><p class="wk-pirate-empty1742" data-pirate-empty1448'+(seen?' hidden':'')+'>'+(ended?'Пиратских нападений не было.':'Пока столкновений не было.')+'</p>'+a.map(function(x){return shpPirateReportHTML1450(x,t,vy,now);}).join('')+'</div><small class="wk-pirate-rule1816">'+(vy.pirates1450===1?'Тактику выбирай до разгрузки трюма. ':'Столкновения решаются сами. ')+'Урон, выручка и трофеи считаются в конце рейса.</small></section>';
 }
 
   function shpPiratePendingChoice1742(sh,t,vy,now){
@@ -39791,14 +39794,14 @@ function shpEncHTML(st, sh) {
   var q = SHP_ENCS[e.k], ctx=e.ctx1180;
   if(ctx){
     var roles=Object.keys(SHP_ENCRN1180).filter(function(k){return ctx.crew&&ctx.crew[k]>0;}).map(function(k){return SHP_ENCRN1180[k];});
-    var badges='<div class="wk-choicebadges1742"><span class="wk-choicebadge1742">'+(q.hunt?'Охотник за головой':q.rare?'Редкая встреча':'Встреча в море')+'</span><span class="wk-choicebadge1742">'+esc(shpTT(e.t).n)+'</span><span class="wk-choicebadge1742">Прочность при возвращении: '+ctx.hp+'%</span><span class="wk-choicebadge1742">'+esc(roles.join(', ')||'Без специалистов')+'</span></div>';
+    var badges='<div class="wk-choicebadges1742">'+(q.hunt||q.rare?'<span class="wk-choicebadge1742 is-key1816">'+(q.hunt?'Охотник за головой':'Редкая встреча')+'</span>':'')+'<span class="wk-choicebadge1742">'+esc(shpTT(e.t).n)+'</span><span class="wk-choicebadge1742">Прочность '+ctx.hp+'%</span><span class="wk-choicebadge1742" title="'+esc(roles.join(', ')||'Без специалистов')+'">'+(roles.length?'Специалистов: '+roles.length:'Без специалистов')+'</span></div>';
     var choices=shpEncChoices1180(q,e).map(function(c,i){
       var p=shpEncPlan1180(q,e,c,i,sh,st), meta=shpChoiceMeta1742(c,p);
-      return '<button type="button" class="wk-tx-btn wk-choicebtn1742" data-tx="shipenc" data-c="'+i+'" data-enc1180="'+esc(ctx.voy)+'"'+(p.why?' disabled aria-disabled="true"':'')+'><span class="wk-choicehead1742"><strong>'+esc(c.l)+'</strong>'+(meta?'<em>'+esc(meta)+'</em>':'')+'</span><span class="wk-choiceouts1742">'+p.o.map(function(o){return shpOutcomePill1742(e,o);}).join('')+'</span>'+(p.why?'<span class="wk-choicewarn1742">'+esc(p.why)+'</span>':'')+'</button>';
+      return '<button type="button" class="wk-tx-btn wk-choicebtn1742" data-tx="shipenc" data-c="'+i+'" data-enc1180="'+esc(ctx.voy)+'"'+(p.why?' disabled aria-disabled="true"':'')+'><span class="wk-choicehead1742"><strong>'+esc(c.l)+'</strong>'+(meta?'<em>'+esc(meta)+'</em>':'')+'</span><span class="wk-choicebar1817" aria-hidden="true">'+p.o.map(function(o){return '<i class="'+shpOutcomeTone1742(e,o)+'" style="flex:'+Math.max(1,Math.round((o.p||1)*100))+' 1 0"></i>';}).join('')+'</span><span class="wk-choiceouts1742">'+p.o.map(function(o){return shpOutcomePill1742(e,o);}).join('')+'</span>'+(p.why?'<span class="wk-choicewarn1742">'+esc(p.why)+'</span>':'')+'</button>';
     }).join('');
-    return res + '<section class="wk-enc'+(q.hunt?' wk-enc-h':'')+' wk-choicepanel1742"><header><div><b>'+esc(q.t)+'</b><small>'+esc(q.x)+'</small></div><small>Сделай один выбор. Он сразу применится к рейсу.</small></header>'+badges+'<div class="wk-enc-b wk-enc-choices1180">'+choices+'</div><p class="wk-enc-context1180">* Записки и наборы выдаются только если они доступны. Белли не уйдут в минус.</p></section>';
+    return res + '<section class="wk-enc'+(q.hunt?' wk-enc-h':'')+' wk-choicepanel1742"><header><div><b>'+esc(q.t)+'</b><small>'+esc(q.x)+'</small></div></header>'+badges+'<div class="wk-enc-b wk-enc-choices1180">'+choices+'</div><p class="wk-enc-context1180">* Если доступны. Белли не уходят в минус.</p></section>';
   }
-  return res + '<section class="wk-enc' + (q.hunt ? ' wk-enc-h' : '') + ' wk-choicepanel1742"><header><div><b>' + esc(q.t) + '</b><small>' + esc(q.x) + '</small></div><small>Выбери одно действие.</small></header><div class="wk-enc-b">' + q.c.map(function (c, i) { return '<button type="button" class="wk-tx-btn wk-choicebtn1742" data-tx="shipenc" data-c="' + i + '"><span class="wk-choicehead1742"><strong>' + esc(c.l) + '</strong></span><span class="wk-choicedesc1742">' + esc(c.h) + '</span></button>'; }).join('') + '</div></section>';
+  return res + '<section class="wk-enc' + (q.hunt ? ' wk-enc-h' : '') + ' wk-choicepanel1742"><header><div><b>' + esc(q.t) + '</b><small>' + esc(q.x) + '</small></div></header><div class="wk-enc-b">' + q.c.map(function (c, i) { return '<button type="button" class="wk-tx-btn wk-choicebtn1742" data-tx="shipenc" data-c="' + i + '"><span class="wk-choicehead1742"><strong>' + esc(c.l) + '</strong></span><span class="wk-choicedesc1742">' + esc(c.h) + '</span></button>'; }).join('') + '</div></section>';
 }
 
   function shpEncClick(a, b, st, sh, v, sv, ba, pane, repaint) {
@@ -41338,7 +41341,7 @@ function shpEncHTML(st, sh) {
     var vs=shpVoys(sh),pq=shpPqS(sh),now=Date.now(),rows=[],tabs=[],tasks=shpVoyTasks1351(sh,v),n=shpFleetN(sh,v);
     for(var i=0;i<n;i++){
       var y=vs[i],q=pq[i],r=sh.rep&&sh.rep[i],state=harborStatus1283(q,y,r,now),end=q?+q.t1:y?+y.t1:r?+r.t1:0,rt=y&&(y.bh||y.tb?shpBhRoute(y):SHP_ROUTES.find(function(x){return x.id===y.r;})),detail=q?(q.op?'Путь к Лафтелю':'Поиск Рио-понеглифа'):rt?rt.n:y?(String(y.r||'').startsWith('dr')?'Ежедневный рейс':'Маршрут неизвестен'):state==='repair'?'Ремонт в доке':'',name=shpC(sh,i).name||shpTT(i).n;
-      rows.push({id:i,state:state,end:end,detail:detail,name:name});tabs.push([i,harborDue1283(state)?'back':state==='idle'?'idle':'sail']);
+      rows.push({id:i,state:state,end:end,detail:detail,name:name,start:Number(q?q.t0:y?y.t0:r?r.t0:0)||0});tabs.push([i,harborDue1283(state)?'back':state==='idle'?'idle':'sail']);
     }
     var t=shpVoySel(tabs,gl);if(!tabs.some(function(x){return x[0]===SHP_VSEL[gl?'g':'n'];})){var preferred=tabs.find(function(x){return x[1]==='back';})||tabs.find(function(x){return x[1]==='idle';});if(preferred)t=preferred[0];}
     var selected=rows.find(function(x){return x.id===t;});if(selected)SHP_VSEL[gl?'g':'n']=t;if(!selected)return '<p class="wk-sh-hint">Нет подходящих кораблей.</p>';var hp=shpHp(sh,t),vy=vs[t],repairBox='',status='',previews=shpVoyPreviewOn1436(),labels={idle:'В гавани',sail:'В плавании',hunt:'На охоте',expedition:'В экспедиции',repair:'На ремонте',waiting:'Ждёт напарника',returned:'Трюм полон',huntReady:'Итог боя готов',expeditionReady:'Экспедиция завершена'};
@@ -41346,7 +41349,8 @@ function shpEncHTML(st, sh) {
       var timed=x.end>now&&['sail','hunt','expedition','repair','waiting'].includes(x.state),rowHp=Math.round(shpHp(sh,x.id)||0),hpTone=rowHp>=70?'ok':rowHp>=SHP_HPMIN?'warn':'bad',preview=previews?shpVoyPreviewMini1436(sh,x.id):'',routeLabel=x.state==='returned'?'Вернулся из':x.state==='sail'?'Куда плывёт':x.state==='repair'?'Местонахождение':'Маршрут / цель';
       var statusHtml='<span class="wk-vq-time1351" data-state="'+x.state+'"><small>'+labels[x.state]+'</small>'+(timed?'<strong data-shp-end="'+x.end+'">'+shpDur(x.end-now)+'</strong>':harborDue1283(x.state)?'<strong>Готово</strong>':'')+'</span>';
       var detailHtml=x.detail?'<span class="wk-vq-destination1438"><small>'+routeLabel+'</small><b>'+esc(x.detail)+'</b></span>':'<span class="wk-vq-destination1438 is-empty1475"><small>Маршрут</small><b>—</b></span>';
-      return '<div class="wk-vq-entry1438 wk-vq-flat1477'+(x.id===t?' is-current1475':'')+(previews?' has-preview1436':'')+'"><button type="button" class="wk-vq-row1351'+(x.id===t?' on':'')+'" aria-pressed="'+(x.id===t)+'" data-tx="shipvsw" data-gl="'+(gl?'1':'')+'" data-t="'+x.id+'">'+(previews?'<span class="wk-vq-previewSlot1475">'+preview+'</span>':'')+'<span class="wk-vq-copy1436"><b>'+esc(x.name)+'</b><small>'+esc(shpTT(x.id).n)+'</small></span><span class="wk-vq-hpSlot1477"><em class="wk-vq-hp1436 '+hpTone+'">Прочность '+rowHp+'%</em></span>'+shpXpVoyCompact1465(sh,x.id)+detailHtml+statusHtml+'</button><button type="button" class="wk-tx-btn wk-vq-look1438" data-tx="shipvlook1438" data-t="'+x.id+'" aria-label="Оформление: '+esc(x.name)+'">Оформление</button></div>';
+      var prog1817=(timed&&x.start>0&&x.end>x.start)?'<span class="wk-vq-prog1817" aria-hidden="true"><i data-shp-pb="'+x.start+':'+x.end+'" style="width:'+Math.max(0,Math.min(100,(now-x.start)/(x.end-x.start)*100)).toFixed(1)+'%"></i></span>':harborDue1283(x.state)?'<span class="wk-vq-prog1817 is-done1817" aria-hidden="true"><i style="width:100%"></i></span>':'';
+      return '<div class="wk-vq-entry1438 wk-vq-flat1477'+(x.id===t?' is-current1475':'')+(previews?' has-preview1436':'')+'"><button type="button" class="wk-vq-row1351'+(x.id===t?' on':'')+'" aria-pressed="'+(x.id===t)+'" data-tx="shipvsw" data-gl="'+(gl?'1':'')+'" data-t="'+x.id+'">'+(previews?'<span class="wk-vq-previewSlot1475">'+preview+'</span>':'')+'<span class="wk-vq-copy1436"><b>'+esc(x.name)+'</b><small>'+esc(shpTT(x.id).n)+'</small></span><span class="wk-vq-hpSlot1477"><em class="wk-vq-hp1436 '+hpTone+'">Прочность '+rowHp+'%</em></span>'+shpXpVoyCompact1465(sh,x.id)+detailHtml+statusHtml+prog1817+'</button><button type="button" class="wk-tx-btn wk-vq-look1438" data-tx="shipvlook1438" data-t="'+x.id+'" aria-label="Оформление: '+esc(x.name)+'">Оформление</button></div>';
     }).join('');
     if(selected.state==='idle'){
       if (hp < 100) repairBox = shpRepairHTML1143(st, sh, t, hp, now);
@@ -41363,7 +41367,7 @@ function shpEncHTML(st, sh) {
       else if(vy&&vy.tb&&selected.state==='hunt')act='<button type="button" class="wk-tx-btn" data-tx="shipst" data-t="nw">К совместной охоте</button>';
       else if(selected.state==='sail'||selected.state==='hunt'||selected.state==='waiting')act='<button type="button" class="wk-tx-btn" data-tx="shipvback" data-t="'+t+'">'+(selected.state==='waiting'?'Отменить приглашение':'Вернуть досрочно, без добычи')+'</button>';
       if(selected.state==='waiting'&&selected.end<=now)act='<button type="button" class="wk-tx-btn" data-tx="shipvcol" data-t="'+t+'">Завершить ожидание</button>';
-      status=shpVoyState1358(selected,sh,t,now,act,shpAutoCard(st,sh,t,gl,vy,hp))+shpPiratePanel1448(sh,t,vy,now);
+      status=shpVoyState1358(selected,sh,t,now,act,shpAutoCard(st,sh,t,gl,vy,hp));var pir1817=shpPiratePanel1448(sh,t,vy,now);
     }
     var log = (sh.vlog || []).slice(-6).reverse();
     var logH = log.length ? '<h3 class="wk-dk-h">Судовой журнал</h3><div class="wk-shp-log">' + log.map(function (e) {
@@ -41372,7 +41376,7 @@ function shpEncHTML(st, sh) {
     }).join('') + '</div>' : '';
 
     var auto=!gl&&(shpAuOn(sh)||shpArU(sh))?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="vqauto"'+(shpStash(sh).n||SHP_FOLDO.vqauto?' open':'')+'><summary>Автоматика и автотрюм</summary>'+shpAutoPanel(st,sh,v)+'</details>':'';
-    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="wk-vq-topbar1436"><h2>'+(gl?'Галеоны':'Мой флот')+'</h2><button type="button" class="wk-tx-btn wk-vq-toggle1436'+(previews?' on':'')+'" data-tx="shipvpreview" aria-pressed="'+(previews?'true':'false')+'">'+(previews?'Скрыть предпросмотр кораблей':'Показать предпросмотр кораблей')+'</button></div><div class="wk-vq-list1351" aria-label="Выбор корабля">'+list+'</div>'+repairBox+status+shpEncHTML(st,sh)+shpUnifiedMap1478(st,sh,v)+auto+/* v1814: selected ship card right under the list */shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Подробности охоты</button></div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'<p class="wk-sh-hint">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div>';
+    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="wk-vq-topbar1436"><h2>'+(gl?'Галеоны':'Мой флот')+'</h2><button type="button" class="wk-tx-btn wk-vq-toggle1436'+(previews?' on':'')+'" data-tx="shipvpreview" aria-pressed="'+(previews?'true':'false')+'">'+(previews?'Скрыть предпросмотр кораблей':'Показать предпросмотр кораблей')+'</button></div><div class="wk-vq-cols1817"><div class="wk-vq-main1817"><div class="wk-vq-list1351" aria-label="Выбор корабля">'+list+'</div>'+(selected.state==='idle'?'':status)+'</div><div class="wk-vq-side1817">'+repairBox+(selected.state==='idle'?status:'')+(pir1817||'')+shpEncHTML(st,sh)+'<div class="wk-vq-more1816" role="group" aria-label="Справочник плаваний">'+shpUnifiedMap1478(st,sh,v)+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Подробности охоты</button></div>'+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'</div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+'<p class="wk-vq-foot1816">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div></div></div>';
   }
   (function(){
     var css=document.createElement('style');
@@ -44410,7 +44414,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var bl = Object.keys(by).filter(function (lg) { var x = lg !== me && shpGShip(lg); return x && !shpFriendShip(lg) && (Object.keys(x.done || {}).length || (x.job && x.job.p)); });
       if (bl.length) list += '<p class="wk-sh-hint">Первый корабль только строят:</p><div class="wk-shp-fleet" role="group" aria-label="Строят первый корабль">' + bl.map(function (lg) { return '<button type="button" class="wk-shp-fl bld" data-tx="shipgvgo" data-l="' + esc(lg) + '">' + esc(accName(lg)) + ' <small>строит</small></button>'; }).join('') + '</div>';
     }
-    return '<div class="wk-shp-port">' + head + (social1324?'':shpShopLink('mk', 'Рынок материалов переехал в Магазин')) + '<h3 class="wk-dk-h">Корабли участников</h3>' + list + (social1324?'':shpFrBasesHTML()) + '</div>';
+    return '<div class="wk-shp-port">' + head + '' + '<h3 class="wk-dk-h">Корабли участников</h3>' + list + (social1324?'':shpFrBasesHTML()) + '</div>';
   }
   function shpMkHTML(st, sh) {
     var me = myLogin();
@@ -52620,24 +52624,171 @@ html body .wk-vq1351 .wk-vq-time1351[data-state="repair"] small{color:#f0b46b!im
 html body .wk-vq1351 .wk-vq-time1351[data-state="idle"] small{color:#8ee3a8!important}
 html body .wk-vq1351 .wk-vq-look1438{background:transparent!important;border-color:rgba(198,171,116,.38)!important;color:#d8c7a2!important}
 html body .wk-vq1351 .wk-vq-look1438:is(:hover,:focus-visible){background:rgba(198,171,116,.14)!important;color:#f3ead6!important}
-html body .wk-vq1351>.wk-vq-active1351{border-color:rgba(227,189,117,.45)!important;box-shadow:inset 3px 0 0 #e3bd75!important}
-html body .wk-vq1351>.wk-nw-res{margin:0!important;border-color:rgba(74,222,128,.45)!important;background:rgba(74,222,128,.06)!important}
-html body .wk-vq1351>.wk-nw-res.l{border-color:rgba(248,113,113,.45)!important;background:rgba(248,113,113,.06)!important}
-html body .wk-vq1351>details.wk-shp-fold{padding:0!important;border-radius:12px!important;border:1px solid rgba(148,163,184,.3)!important}
-html body .wk-vq1351>details.wk-shp-fold>summary{padding:13px 14px!important;min-height:46px;box-sizing:border-box;align-items:center}
-html body .wk-vq1351>details.wk-shp-fold>summary::before{content:none!important;display:none!important}
-html body .wk-vq1351>details.wk-shp-fold[open]>:not(summary){margin-left:14px!important;margin-right:14px!important}
-html body .wk-vq1351>details.wk-shp-fold[open]>:last-child{margin-bottom:14px!important}
-html body .wk-vq1351>div.wk-vq-extra1351{padding:0!important;border-radius:12px!important;overflow:hidden}
-html body .wk-vq1351>div.wk-vq-extra1351>button{display:flex!important;width:100%;justify-content:space-between;align-items:center;text-align:left;min-height:46px;padding:13px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:inherit}
-html body .wk-vq1351>div.wk-vq-extra1351>button::after{content:"›";font-size:20px;line-height:1;opacity:.7}
-html body .wk-vq1351>div.wk-vq-extra1351>button:is(:hover,:focus-visible){background:rgba(148,163,184,.08)!important}
-html body .wk-vq1351>p.wk-sh-hint{background:transparent!important;border:0!important;padding:2px 4px!important;margin:0!important;font-size:13px!important;color:#9fb3c8!important}
-html body .wk-vq1351>.wk-vq-active1351>.wk-vq-stateHead1358{flex:1 1 100%;display:flex!important;justify-content:space-between;align-items:flex-end;gap:12px}
-html body .wk-vq1351>.wk-vq-active1351 .wk-vq-stateTime1358{display:grid!important;justify-items:end;text-align:right;gap:2px}
-html body .wk-vq1351>.wk-vq-active1351 .wk-vq-stateTime1358 small{color:#9fb3c8}
-html body .wk-vq1351>.wk-vq-active1351 .wk-vq-stateTime1358 strong{font-variant-numeric:tabular-nums}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-vq-active1351{border-color:rgba(227,189,117,.45)!important;box-shadow:inset 3px 0 0 #e3bd75!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-nw-res{margin:0!important;border-color:rgba(74,222,128,.45)!important;background:rgba(74,222,128,.06)!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-nw-res.l{border-color:rgba(248,113,113,.45)!important;background:rgba(248,113,113,.06)!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>details.wk-shp-fold{padding:0!important;border-radius:12px!important;border:1px solid rgba(148,163,184,.3)!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>details.wk-shp-fold>summary{padding:13px 14px!important;min-height:46px;box-sizing:border-box;align-items:center}
+html body .wk-vq1351 .wk-vq-cols1817>div>details.wk-shp-fold>summary::before{content:none!important;display:none!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>details.wk-shp-fold[open]>:not(summary){margin-left:14px!important;margin-right:14px!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>details.wk-shp-fold[open]>:last-child{margin-bottom:14px!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>div.wk-vq-extra1351{padding:0!important;border-radius:12px!important;overflow:hidden}
+html body .wk-vq1351 .wk-vq-cols1817>div>div.wk-vq-extra1351>button{display:flex!important;width:100%;justify-content:space-between;align-items:center;text-align:left;min-height:46px;padding:13px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:inherit}
+html body .wk-vq1351 .wk-vq-cols1817>div>div.wk-vq-extra1351>button::after{content:"›";font-size:20px;line-height:1;opacity:.7}
+html body .wk-vq1351 .wk-vq-cols1817>div>div.wk-vq-extra1351>button:is(:hover,:focus-visible){background:rgba(148,163,184,.08)!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>p.wk-sh-hint{background:transparent!important;border:0!important;padding:2px 4px!important;margin:0!important;font-size:13px!important;color:#9fb3c8!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-vq-active1351>.wk-vq-stateHead1358{flex:1 1 100%;display:flex!important;justify-content:space-between;align-items:flex-end;gap:12px}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-vq-active1351 .wk-vq-stateTime1358{display:grid!important;justify-items:end;text-align:right;gap:2px}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-vq-active1351 .wk-vq-stateTime1358 small{color:#9fb3c8}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-vq-active1351 .wk-vq-stateTime1358 strong{font-variant-numeric:tabular-nums}
 
+</style>
+<style id="wk-harbor-tidy1815">
+/* v1815: на ПК баланс и «Облако» уже в верхней панели — не повторяем их в разделах Гавани */
+html[data-wk-interface-mode="desktop-game"].wk-shipmain body:not(.wk-panorama-home1300) #wkCabinPaneDeck .wk-sh-bal.wk-sh-bal{display:none!important}
+html[data-wk-interface-mode="desktop-game"].wk-shipmain body:not(.wk-panorama-home1300) #wkCabinPaneDeck > .wk-yard-head:not(:has([data-act="rules"])){display:none!important}
+/* v1815: единая секция обликов питомцев */
+#wkCabinPaneDeck details.wk-pet-skins1815{margin:14px 0 6px;border:1px solid color-mix(in srgb,var(--wk-accent,#d4a84f) 30%,transparent);border-radius:14px;background:color-mix(in srgb,var(--c-surface,#16263a) 72%,transparent)}
+#wkCabinPaneDeck details.wk-pet-skins1815 > summary{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px;cursor:pointer;font-weight:700;font-size:15px;list-style:none}
+#wkCabinPaneDeck details.wk-pet-skins1815 > summary::-webkit-details-marker{display:none}
+#wkCabinPaneDeck details.wk-pet-skins1815 > summary::before{content:none!important}
+#wkCabinPaneDeck details.wk-pet-skins1815 > summary small{font-weight:400;font-size:12px;opacity:.72}
+#wkCabinPaneDeck details.wk-pet-skins1815 > .wk-shp-skins1765{margin:0;padding:4px 16px 14px;border-top:1px solid color-mix(in srgb,var(--c-text,#fff) 8%,transparent)}
+</style>
+<style id="wk-voy-compact1816">
+/* v1816: «Плавания» — меньше текста. Пустые «Морские столкновения» в одну строку; встреча без служебных фраз, исходы в ряд; карта, трофеи, охота и журнал — одним списком. */
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448{padding:12px 14px!important;gap:8px!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448>header{margin:0!important;padding:0!important;border:0!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448>header b{font-size:15px}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448 .wk-pirate-rule1816{font-size:12px;color:#9fb3c8;line-height:1.4}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448:has(> .wk-pirate-feed1448 > .wk-pirate-empty1742:not([hidden]):only-child){display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448:has(> .wk-pirate-feed1448 > .wk-pirate-empty1742:not([hidden]):only-child) .wk-pirate-feed1448{margin:0!important;padding:0!important;border:0!important;background:none!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448:has(> .wk-pirate-feed1448 > .wk-pirate-empty1742:not([hidden]):only-child) .wk-pirate-empty1742{margin:0!important;padding:0!important;border:0!important;background:none!important;font-size:13px;color:#9fb3c8}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-pirate1448:has(> .wk-pirate-feed1448 > .wk-pirate-empty1742:not([hidden]):only-child) .wk-pirate-rule1816{display:none}
+
+html body .wk-vq1351 .wk-choicepanel1742>header{margin-bottom:8px!important}
+html body .wk-vq1351 .wk-choicepanel1742>header small{font-size:13px;line-height:1.4;color:#b8c6d6}
+html body .wk-vq1351 .wk-choicebadges1742{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+html body .wk-vq1351 .wk-choicebadge1742{font-size:12px!important;padding:3px 9px!important;letter-spacing:0!important}
+html body .wk-vq1351 .wk-choicebadge1742.is-key1816{border-color:rgba(227,189,117,.6)!important;color:#e3bd75!important}
+html body .wk-vq1351 .wk-enc-choices1180{align-items:stretch}
+html body .wk-vq1351 .wk-choicebtn1742{min-height:0!important;padding:12px!important;gap:8px}
+html body .wk-vq1351 .wk-choicebtn1742 .wk-choiceouts1742{display:flex!important;flex-wrap:wrap;gap:6px;width:100%}
+html body .wk-vq1351 .wk-choicebtn1742 .wk-choiceout1742{display:inline-flex!important;align-items:baseline;gap:6px;padding:5px 9px!important;border-radius:999px!important}
+html body .wk-vq1351 .wk-choicebtn1742 .wk-choiceout1742 b{font-size:13px}
+html body .wk-vq1351 .wk-choicebtn1742 .wk-choiceout1742 small{font-size:12px;letter-spacing:0!important}
+html body .wk-vq1351 .wk-enc-context1180{margin:8px 0 0!important;font-size:12px!important;color:#9fb3c8!important}
+
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-vq-more1816{display:grid;border:1px solid rgba(148,163,184,.3);border-radius:12px;overflow:hidden;background:rgba(10,20,34,.55)}
+html body .wk-vq-more1816>*{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+html body .wk-vq-more1816>*+*{border-top:1px solid rgba(148,163,184,.18)!important}
+html body .wk-vq-more1816>details.wk-shp-fold{padding:0!important}
+html body .wk-vq-more1816>details.wk-shp-fold>summary{padding:12px 14px!important;min-height:46px;box-sizing:border-box;align-items:center}
+html body .wk-vq-more1816>details.wk-shp-fold>summary::before{content:none!important;display:none!important}
+html body .wk-vq-more1816>details.wk-shp-fold[open]>:not(summary){margin-left:14px!important;margin-right:14px!important}
+html body .wk-vq-more1816>details.wk-shp-fold[open]>:last-child{margin-bottom:14px!important}
+html body .wk-vq-more1816>details.wk-shp-fold>summary:is(:hover,:focus-visible){background:rgba(148,163,184,.08)}
+html body .wk-vq-more1816>div.wk-vq-extra1351{padding:0!important;overflow:hidden}
+html body .wk-vq-more1816>div.wk-vq-extra1351>button{display:flex!important;width:100%;justify-content:space-between;align-items:center;text-align:left;min-height:46px;padding:12px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:inherit}
+html body .wk-vq-more1816>div.wk-vq-extra1351>button::after{content:"›";font-size:20px;line-height:1;opacity:.7}
+html body .wk-vq-more1816>div.wk-vq-extra1351>button:is(:hover,:focus-visible){background:rgba(148,163,184,.08)!important}
+html body .wk-vq1351 .wk-vq-cols1817>div>.wk-vq-foot1816{margin:0;padding:0 4px;font-size:12px;line-height:1.4;color:#8ea3b8}
+
+/* телефон: строки флота плотнее — подпись «Куда плывёт» и «До ур. N» не нужны, пункт назначения и полоска опыта говорят сами */
+@media (max-width:699px){
+html body .wk-vq1351 .wk-vq-destination1438>small{display:none!important}
+html body .wk-vq1351 .wk-vq-row1351 .wk-level1453>small{display:none!important}
+html body .wk-vq1351 .wk-vq-entry1438{padding-top:10px!important;padding-bottom:10px!important}
+}
+</style>
+<style id="wk-voy-visual1817">/* v1817: «Плавания» — визуал. Только оформление: строки флота тише, прогресс рейса в строке, две колонки на широком экране, одна система карточек, шансы полосой, плотные строки на телефоне. */
+html body #wkCabinPaneDeck .wk-vq1351.wk-vq1358{container:vq1817/inline-size}
+html body .wk-vq-cols1817{display:grid;gap:12px;min-width:0}
+html body .wk-vq-main1817,html body .wk-vq-side1817{display:grid;gap:12px;align-content:start;min-width:0}
+html body .wk-vq-side1817:empty{display:none}
+@container vq1817 (min-width:1100px){
+ html body .wk-vq-cols1817{grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr)!important;align-items:start;gap:16px}
+}
+
+/* одна система карточек */
+html body .wk-vq-cols1817 :is(.wk-pirate1448,.wk-choicepanel1742,.wk-vq-more1816,.wk-vq-choices1351>section){background:rgba(11,21,36,.72)!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:12px!important;box-shadow:none!important}
+html body .wk-vq-cols1817 :is(.wk-pirate1448,.wk-choicepanel1742)>header{text-align:left!important;justify-content:flex-start!important;align-items:flex-start!important}
+html body .wk-vq-cols1817 :is(.wk-pirate1448,.wk-choicepanel1742)>header>div{display:grid!important;gap:4px;justify-items:start!important;text-align:left!important}
+html body .wk-vq-cols1817 :is(.wk-pirate1448,.wk-choicepanel1742)>header b{font-size:16px!important;font-weight:700!important;letter-spacing:0!important;text-align:left!important}
+html body .wk-vq-cols1817 .wk-choicepanel1742{padding:14px!important}
+
+/* строки флота: тише */
+html body .wk-vq1351 .wk-vq-list1351{container:vqlist1817/inline-size}
+html body .wk-vq1351 .wk-vq-hpSlot1477:has(>.wk-vq-hp1436.ok){display:none!important}
+html body .wk-vq1351 .wk-vq-row1351 .wk-level1453{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body .wk-vq1351 .wk-vq-entry1438:not(.is-current1475) .wk-vq-row1351 .wk-level1453 :is(.wk-level-head1453>b,.wk-level1453>small){display:none!important}
+html body .wk-vq1351 .wk-vq-entry1438:not(.is-current1475)>.wk-vq-look1438{visibility:hidden}
+html body .wk-vq1351 .wk-vq-time1351 strong,html body .wk-vq1351 [data-shp-end]{font-variant-numeric:tabular-nums}
+html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436)>.wk-vq-row1351{display:grid!important;grid-template-columns:minmax(118px,1.1fr) minmax(104px,.8fr) minmax(0,1.4fr) minmax(112px,auto)!important;grid-template-areas:"copy level dest time" "hp level dest time"!important;column-gap:14px!important;row-gap:3px!important;align-items:center;position:relative;overflow:hidden}
+html body .wk-vq1351 .wk-vq-entry1438>.wk-vq-row1351>.wk-vq-copy1436{grid-area:copy!important}
+html body .wk-vq1351 .wk-vq-entry1438>.wk-vq-row1351>.wk-vq-hpSlot1477{grid-area:hp!important;justify-self:start}
+html body .wk-vq1351 .wk-vq-entry1438>.wk-vq-row1351>.wk-level1453{grid-area:level!important;min-width:0}
+html body .wk-vq1351 .wk-vq-entry1438>.wk-vq-row1351>.wk-vq-destination1438{grid-area:dest!important}
+html body .wk-vq1351 .wk-vq-entry1438>.wk-vq-row1351>.wk-vq-time1351{grid-area:time!important;min-width:0!important}
+html body .wk-vq1351 .wk-vq-row1351{position:relative;overflow:hidden}
+
+/* прогресс рейса — тонкой линией по низу строки */
+html body .wk-vq1351 .wk-vq-prog1817{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(148,163,184,.14);pointer-events:none;display:block!important;padding:0!important}
+html body .wk-vq1351 .wk-vq-prog1817>i{display:block;height:100%;background:#73b8ff;border-radius:0 2px 2px 0;transition:width .6s linear}
+html body .wk-vq1351 .wk-vq-time1351[data-state="repair"]~.wk-vq-prog1817>i{background:#f0b46b}
+html body .wk-vq1351 .wk-vq-time1351[data-state="hunt"]~.wk-vq-prog1817>i{background:#f87171}
+html body .wk-vq1351 .wk-vq-prog1817.is-done1817>i{background:#e3bd75}
+
+/* карточка «В плавании»: пункт и таймер уже в строке — остаются только действия */
+html body .wk-vq1351 .wk-vq-cols1817>.wk-vq-main1817>.wk-vq-active1351:is([data-state="sail"],[data-state="hunt"],[data-state="waiting"],[data-state="repair"],[data-state="expedition"])>:is(.wk-vq-stateHead1358,.wk-shp-bar){display:none!important}
+html body .wk-vq1351 .wk-vq-cols1817>.wk-vq-main1817>.wk-vq-active1351:is([data-state="sail"],[data-state="hunt"],[data-state="waiting"],[data-state="repair"],[data-state="expedition"]){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:-4px 0 0!important;min-height:0!important}
+html body .wk-vq1351 .wk-vq-cols1817>.wk-vq-main1817>.wk-vq-active1351:is([data-state="sail"],[data-state="hunt"],[data-state="waiting"],[data-state="repair"],[data-state="expedition"]) .wk-vq-stateActions1358{display:flex;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important}
+html body .wk-vq1351 .wk-vq-cols1817>.wk-vq-main1817>.wk-vq-active1351:is([data-state="sail"],[data-state="hunt"],[data-state="waiting"]) .wk-vq-stateActions1358 .wk-tx-btn:not(.pri){background:transparent!important;border-color:rgba(148,163,184,.35)!important;color:#c7d3e0!important;min-height:34px;padding:6px 12px!important;font-size:13px!important}
+
+/* шансы встречи — полосой */
+html body .wk-vq1351 .wk-choicebar1817{display:flex;gap:2px;width:100%;height:6px;border-radius:999px;overflow:hidden;background:rgba(148,163,184,.14)}
+html body .wk-vq1351 .wk-choicebar1817>i{display:block;min-width:4px}
+html body .wk-vq1351 .wk-choicebar1817>i.good{background:#4ade80}
+html body .wk-vq1351 .wk-choicebar1817>i.bad{background:#f87171}
+html body .wk-vq1351 .wk-choicebar1817>i.flat{background:#94a3b8}
+
+/* переключатель разделов тоньше, счётчик без курсива */
+html body #wkCabinPaneDeck .wk-shp-secs.wk-shp-split1352>button{min-height:36px!important;padding-top:6px!important;padding-bottom:6px!important}
+html body #wkCabinPaneDeck .wk-shp-secs .wk-shp-bdg{font-style:normal!important;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(227,189,117,.18);color:#e3bd75;margin-left:6px}
+
+/* телефон и узкий список: строка около 64 px */
+@container vqlist1817 (max-width:560px){
+ html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436)>.wk-vq-row1351{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"copy time" "dest time" "hp hp" "level level"!important;row-gap:3px!important;column-gap:10px!important;padding:11px 12px 13px!important;min-height:0!important}
+ html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436)>.wk-vq-row1351>.wk-vq-copy1436{display:flex!important;align-items:baseline;gap:6px;min-width:0}
+ html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436)>.wk-vq-row1351>.wk-vq-copy1436>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436)>.wk-vq-row1351>.wk-vq-copy1436>small{flex:none;font-size:12px}
+ html body .wk-vq1351 .wk-vq-entry1438:not(.has-preview1436):not(.is-current1475)>.wk-vq-row1351>.wk-level1453{display:none!important}
+ html body .wk-vq1351 .wk-vq-entry1438:not(.is-current1475)>.wk-vq-look1438{display:none!important}
+ html body .wk-vq1351 .wk-vq-destination1438>small{display:none!important}
+ html body .wk-vq1351 .wk-vq-entry1438{padding-top:0!important;padding-bottom:0!important;gap:0!important}
+ html body .wk-vq1351 .wk-vq-entry1438.is-current1475>.wk-vq-look1438{margin:0 12px 10px!important}
+}
+
+html body .wk-vq-cols1817 :is(.wk-pirate1448,.wk-choicepanel1742)>header{display:block!important;background:none!important;padding:0!important;margin:0 0 8px!important;border:0!important}
+html body .wk-vq-cols1817 :is(.wk-pirate1448,.wk-choicepanel1742)>header *{text-align:left!important}
+html body .wk-vq-cols1817 .wk-choicehead1742{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+html body .wk-vq-cols1817 .wk-choicehead1742 strong{white-space:nowrap;letter-spacing:0!important}
+html body .wk-vq-cols1817 .wk-choicehead1742 em{letter-spacing:0!important;font-size:12px}
+html body .wk-vq-cols1817 .wk-choiceout1742 :is(b,small){letter-spacing:0!important}
+html body .wk-vq-cols1817>div>*{margin-top:0!important;margin-bottom:0!important}
+html body .wk-vq-side1817 .wk-vq-choices1351{grid-template-columns:minmax(0,1fr)!important}
+@media (max-width:699px){html body .wk-vq1351 .wk-vq-list1351{gap:6px!important}}
+
+html body .wk-vq1351 .wk-vq-entry1438>.wk-vq-row1351{padding-bottom:12px!important}
+html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351{display:grid!important;grid-template-columns:minmax(96px,128px) minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-areas:"img copy dest time" "img level dest time" "img hp dest time"!important;column-gap:14px!important;row-gap:3px!important;align-items:center!important}
+html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351>.wk-vq-previewSlot1475{grid-area:img!important;align-self:center;min-width:0}
+@container vqlist1817 (max-width:560px){
+ html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351{grid-template-columns:88px minmax(0,1fr) auto!important;grid-template-areas:"img copy time" "img dest time" "img hp hp" "img level level"!important;column-gap:10px!important;padding:9px 12px 12px!important}
+ html body .wk-vq1351 .wk-vq-entry1438.has-preview1436:not(.is-current1475)>.wk-vq-row1351>.wk-level1453{display:none!important}
+}
+
+html body .wk-vq1351 .wk-vq-row1351>span{overflow-wrap:normal!important;word-break:normal!important}
+html body .wk-vq1351 .wk-vq-entry1438.has-preview1436>.wk-vq-row1351>.wk-level1453{max-width:180px}
 </style>
 </body></html>
 
