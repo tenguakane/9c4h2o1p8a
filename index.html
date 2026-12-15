@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:15.12.2026 · 1915-->
+<!--wk-ver:16.12.2026 · 1916-->
+<!-- v1916: скорость: чтение id записи напрямую, кэш опорных точек сортировки арок, кэш nopulse, проверка «влезает в экран» в свободный момент, кнопка правки без замеров для не-редакторов; (id записи без прохода через спойлер-логику (id никогда не скрывается) -->
 <!-- v1915: рыбалка: кнопка «Обнулить рыбалку» в настройках; следующая снасть открывается после 75% видов текущего острова (без мусора и морских королей); у Димы снасть разово сброшена до 1 уровня -->
 <!-- v1914: стили (~1 МБ, 56 групп) вынесены в assets/css/v1914/*.css: HTML легче, CSS берётся из кэша сервис-воркера. Каждая группа заменена одним <link> на месте первого <style>; id первого стиля сохранён на <link>, id всех стилей группы — в data-wk-css-ids. Новые стили добавлять inline, как раньше -->
 <!-- v1913: скорость загрузки: проверка «контент влезает в экран» не чаще раза в 0,6 с -->
@@ -11582,7 +11583,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             const swap=type==='character'?TS_SWAP[k]:null;
             const derive=type==='character'?WK_DERIVE[k]:type==='fruit'?(WK_FRUIT_DERIVE[k]||null):type==='useful'?(WK_USEFUL_DERIVE[k]||null):null;
             const isStatus=type==='character'&&k==='status';
-            try { Object.defineProperty(obj,k,{enumerable:true,configurable:true,get(){let v;if(type==='character'&&WK_PH_KEYS[k]){const ph=wkLatestArcPhoto(raw,!!wkHistoricalMoment1560);if(ph){const pv=ph[WK_PH_KEYS[k]];if(!/^card_/.test(k)||pv)v=pv;}}if(v===undefined&&swap&&((k==='fruit_article_id'||k==='fruit2_article_id')?fruitReached(raw):tsReached(raw))){v=swap(raw);}if(v===undefined&&derive){v=derive(raw);}if(v===undefined)v=raw[k];v=isStatus?applyFruitStatus(obj,applyFutureStatus(raw,v)):(type==='character'&&FUT_TXT[k]?applyFutureText(raw,FUT_TXT[k],k==='nickname'?wkNickname1557(raw,v):v):v);return wkPublic1555(raw,k,v,type);},set(v){raw[k]=v;}}); } catch(e){}
+            try { Object.defineProperty(obj,k,{enumerable:true,configurable:true,get(){if(k==='id')return raw.id;let v;if(type==='character'&&WK_PH_KEYS[k]){const ph=wkLatestArcPhoto(raw,!!wkHistoricalMoment1560);if(ph){const pv=ph[WK_PH_KEYS[k]];if(!/^card_/.test(k)||pv)v=pv;}}if(v===undefined&&swap&&((k==='fruit_article_id'||k==='fruit2_article_id')?fruitReached(raw):tsReached(raw))){v=swap(raw);}if(v===undefined&&derive){v=derive(raw);}if(v===undefined)v=raw[k];v=isStatus?applyFruitStatus(obj,applyFutureStatus(raw,v)):(type==='character'&&FUT_TXT[k]?applyFutureText(raw,FUT_TXT[k],k==='nickname'?wkNickname1557(raw,v):v):v);return wkPublic1555(raw,k,v,type);},set(v){raw[k]=v;}}); } catch(e){}
         });
         return obj;
     }
@@ -15408,8 +15409,9 @@ function createAccentQueue1202(run, env) {
     if (raf || tmr) return;
     tmr = setTimeout(function () {
       tmr = 0; if (raf) return;
-      raf = window.requestAnimationFrame(function () { lastRun = Date.now(); update(); });
-    }, Math.max(0, 600 - (Date.now() - lastRun)));
+      var go = function () { if (raf) return; raf = window.requestAnimationFrame(function () { lastRun = Date.now(); update(); }); };
+      if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 1500 }); else go();
+    }, Math.max(0, 1500 - (Date.now() - lastRun)));
   }
   var lateTimer = 0;
   function scheduleLate() {
@@ -15607,8 +15609,13 @@ function createAccentQueue1202(run, env) {
   // аркам, у которых заполнены оба диапазона. Это нужно для филлеров без глав и
   // особенно для историй на обложках: они адаптированы в аниме позже, чем идут
   // соответствующие главы, поэтому нельзя ставить всю сагу «Обложки» в начало.
+  let cpeCache1916=null;
   function chapterPositionForEpisode(episode){
     if(!Number.isFinite(episode)) return Number.POSITIVE_INFINITY;
+    const unique=cpeCache1916||cpeAnchors1916();
+    return cpeAt1916(unique,episode);
+  }
+  function cpeAnchors1916(){
     const anchors=[];
     records().forEach(record=>{
       if(isCoverStoryRecord(record)||isMovieRecord(record)||isFillerRecord(record)) return;
@@ -15624,6 +15631,10 @@ function createAccentQueue1202(run, env) {
         last.chapter=Math.min(last.chapter,anchor.chapter);
       } else unique.push({...anchor});
     }
+    cpeCache1916=unique; setTimeout(function(){cpeCache1916=null;},0);
+    return unique;
+  }
+  function cpeAt1916(unique,episode){
     if(!unique.length) return episode;
     if(episode<=unique[0].episode) return unique[0].chapter+(episode-unique[0].episode);
     for(let i=1;i<unique.length;i++){
@@ -24763,7 +24774,7 @@ window.__wkFxSelfTest = function () {
 
 <script id="wk-photo-look" src="./assets/js/v1118/wk-photo-look.js" data-wk-static-js="1118"></script>
 
-<script id="wk-inline-edit" src="./assets/js/v1115/wk-inline-edit.js" data-wk-static-js="1115"></script>
+<script id="wk-inline-edit" src="./assets/js/v1916/wk-inline-edit.js" data-wk-static-js="1916"></script>
 
 
 <script id="wk-add-article">
@@ -50130,9 +50141,11 @@ function collect(rules,wrap,out){for(var i=0;i<rules.length;i++){var r=rules[i];
   var g=GLOB.test(a);var sel=splitSel(r.selectorText).map(function(s){return (g?PREG:'html body '+PRE+PRE+' ')+s.trim().replace(/^(html\s+)?(body\s+)?/,'')}).join(',');
   var txt=sel+'{animation:none!important}';out.push(wrap?'@media '+wrap+'{'+txt+'}':txt)}}
  else if(r.type===4&&r.cssRules){collect(r.cssRules,r.conditionText||r.media.mediaText,out)}}}
+var NPK='wkNoPulse1916',NPV=String(window.__wkSiteVersion||'');
+try{var npc=JSON.parse(localStorage.getItem(NPK)||'null');if(npc&&npc.v===NPV&&typeof npc.c==='string'){var st0=document.createElement('style');st0.id='wk-v571-nopulse';st0.textContent=npc.c;var put=function(){if(!document.getElementById('wk-v571-nopulse'))document.head.appendChild(st0)};if(document.readyState==='complete')setTimeout(put,600);else window.addEventListener('load',function(){setTimeout(put,600)});return}}catch(e){}
 var done=0;function build(){if(done)return;done=1;var out=[];
  for(var i=0;i<document.styleSheets.length;i++){var rs;try{rs=document.styleSheets[i].cssRules}catch(e){continue}if(rs)collect(rs,'',out)}
- if(out.length){var st=document.createElement('style');st.id='wk-v571-nopulse';st.textContent=out.join('\n');document.head.appendChild(st)}}
+ if(out.length){var st=document.createElement('style');st.id='wk-v571-nopulse';st.textContent=out.join('\n');document.head.appendChild(st)}try{localStorage.setItem(NPK,JSON.stringify({v:NPV,c:out.join('\n')}))}catch(e){}}
 if(document.readyState==='complete')setTimeout(build,600);else window.addEventListener('load',function(){setTimeout(build,600)});
 }catch(e){}})();</script>
 <link id="wk-v578-compact-album-bar" rel="stylesheet" href="./assets/css/v1914/wk-v578-compact-album-bar-f340ab97.css" data-wk-static-css="1914" data-wk-css-ids="wk-v578-compact-album-bar wk-v579-css wk-v584-css wk-v586-css wk-v605-css wk-v608-css wk-v609-css wk-v616-css">
