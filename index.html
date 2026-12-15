@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:15.12.2026 · 1893-->
+<!--wk-ver:15.12.2026 · 1894-->
+<!-- v1894: explorations: the excavation archaeologist gets its own card next to the scout -->
 <!-- v1893: Drum Snow transparent cardback surround and cache refresh -->
 <!-- v1892: fishing: island picker collapsed with show all / hide -->
 <!-- v1891: fishing: bag expansion sold from island 3 -->
@@ -45460,6 +45461,12 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     else h+='<small>Назначь разведчика в разделе «Персонал» за белли. Он будет автоматически вести все экспедиции этой базы.</small>';
     return h+'<button type="button" class="wk-tx-btn'+(team?'':' pri')+'" data-tx="shipbtab" data-i="'+id+'" data-t="staff" data-exp-staff1440="1">'+(team?'Персонал':'Нанять разведчика')+'</button></article>';
   }
+  function shpDigArcHTML1894(st,sh,id,C,team){
+    var h='<article class="wk-prod-card1396 wk-exp-scout1440 wk-exp-arc1894"><div class="wk-base-line1396"><b>Археолог острова</b><strong>'+(team?'Назначен':'Не назначен')+'</strong></div>';
+    if(team){var m=team[0],k=cardByKey(C,m.k);h+='<div class="wk-exp-person1403">'+shpPortrait(k,48)+'<div><b>'+esc(cName(k))+'</b><small style="color:'+SHP_CTC[m.t]+'">'+SHP_CT[m.t].n+' · время раскопок −'+shpExpBonus1403(team,shpExpScout1440(team))+'%</small></div></div><small>Археолог назначен постоянно. Раскопки идут в локациях, где уже собрано 3 исследования.</small>';}
+    else h+='<small>Назначь археолога в разделе «Персонал» за белли. Он будет вести все раскопки этой базы.</small>';
+    return h+'<button type="button" class="wk-tx-btn'+(team?'':' pri')+'" data-tx="shipbtab" data-i="'+id+'" data-t="staff" data-exp-staff1440="arc">'+(team?'Персонал':'Нанять археолога')+'</button></article>';
+  }
   function shpExpTeamSummary1403(j,C){if(!j.team1403)return '<small>Стандартный отряд (запущен до v1403)</small>';return '<div class="wk-exp-roster1403"><b>'+ (shpExpIsDig1564(j)?'Участники раскопок':'Участники экспедиции') +'</b>'+j.team1403.map(function(m){var k=cardByKey(C,m.k);return '<div class="wk-exp-person1403">'+(k?shpPortrait(k,40):'')+'<div><b>'+esc(k?cName(k):'Персонаж '+m.cid)+'</b><small style="color:'+SHP_CTC[m.t]+'">'+SHP_CT[m.t].n+' · −'+SHP_EXP_BON1403[m.t]+'%</small></div></div>';}).join('')+'<small>Разведчик: −'+j.scout1403+'% · Итог: −'+shpExpBonus1403(j.team1403,j.scout1403)+'% · Состав зафиксирован до получения добычи.</small></div>';}
   /* v1409: capped per-route discovery, one-time milestone loot on collection only.
      Prior versions stored only a global count; never invent route history. */
@@ -45765,6 +45772,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     else if(j){var r=shpExpRoute1402(id,j.k),ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0)));jobs+='<article class="wk-prod-card1396" data-exp-job1402="'+id+'" data-exp-start1402="'+j.t0+'"><div class="wk-base-line1396"><b>Экспедиция · '+esc(r.n)+'</b><strong data-exp-status1402>'+(ready?'Отряд вернулся':'В экспедиции')+'</strong></div><div class="wk-shp-bar"><i data-exp-bar1402 style="width:'+p.toFixed(1)+'%"></i></div><small data-exp-clock1402>'+(ready?(shpExpEventPending1410(j)?'Отряд вернулся · выбери действие в событии':'Добыча готова к получению'):'Осталось: '+shpDur(j.t1-now))+'</small>'+shpExpTeamSummary1403(j,C)+'<div data-exp-event1410 data-exp-event-view1410="'+(j.event1410&&now>=shpExpEventDue1410(j)?(j.event1410.choice||'pending'):'')+'">'+shpExpEventHTML1410(id,j,r,now)+'</div><button type="button" class="wk-tx-btn pri" data-tx="shipexpcollect1402" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'"'+(ready&&!shpExpEventPending1410(j)?'':' disabled')+'>Забрать добычу</button></article>';}
     else jobs+=shpExpScoutHTML1440(st,sh,id,C,preview);
     if(dj)jobs+=shpDigActiveHTML1442(id,dj,shpExpRoute1402(id,dj.k),C,now);
+    else if(!digRaw)jobs+=shpDigArcHTML1894(st,sh,id,C,digTeam);
     if(digRaw&&!dj)jobs+='<div class="wk-prod-card1396"><b>Данные раскопок требуют проверки</b><small>Повторный запуск раскопок заблокирован.</small></div>';
     h+='<h4 class="wk-exp-h1835">Текущие работы</h4><div class="wk-exp-jobs1835">'+jobs+'</div>';
     var bonus=shpExpBonus1403(preview||[],shpExpScout1440(preview));
