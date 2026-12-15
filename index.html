@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:15.12.2026 · 1904-->
+<!--wk-ver:15.12.2026 · 1906-->
+<!-- v1906: новые иконки вкладок рыбалки (альбом, готовка, рынок, друзья) -->
+<!-- v1905: кока нанимают из колоды, как остальной персонал -->
 <!-- v1904: иконки вкладок Альбом, Рынок, Друзья -->
 <!-- v1903: новая иконка рыбалки (главное меню, панорама, шапка и вкладка внутри раздела) -->
 <!-- v1902: fishing: 3 new rods/tackles, 36 new fish with unique catch rules (tackle, time, weather, bait), 18 new recipes -->
@@ -38667,6 +38669,7 @@ document.addEventListener('change',function(e) {
   function shpCrewEachCard(sh, C, fn) {
     shpCrewMig(sh);
     var fm1868 = sh && sh.fish62 && sh.fish62.man, fk1868 = fm1868 && typeof fm1868.k === 'string' && cardByKey(C, fm1868.k); if (fk1868) fn(fk1868.c.id, 'fish', 'fish', fm1868);
+    var ck1905 = sh && sh.fish62 && sh.fish62.ck, ck1905k = ck1905 && typeof ck1905.k === 'string' && cardByKey(C, ck1905.k); if (ck1905k) fn(ck1905k.c.id, 'fish', 'fishcook', ck1905);
     Object.keys(sh && sh.cw || {}).forEach(function (t) { var cr = sh.cw[t]; if (!cr || typeof cr !== 'object') return; Object.keys(cr).forEach(function (rid) { var m = cr[rid], k = m && m.k && cardByKey(C, m.k); if (k) fn(k.c.id, t, rid, m); }); });
   }
   /* Бонус роли. Если указан корабль t, то его экипажа; без t (стройка, базы, Новый Свет) лучший во флоте. */
@@ -38690,13 +38693,14 @@ document.addEventListener('change',function(e) {
   function shpCrewUnassign(sh, C, cid) {
     shpCrewMig(sh);
     if (sh.fish62 && sh.fish62.man) { var fu1868 = cardByKey(C, sh.fish62.man.k); if (fu1868 && fu1868.c.id === cid) delete sh.fish62.man; }
+    if (sh.fish62 && sh.fish62.ck && sh.fish62.ck.k) { var fc1905 = cardByKey(C, sh.fish62.ck.k); if (fc1905 && fc1905.c.id === cid) { sh.fish62.cx = Math.max(+sh.fish62.cx || 0, +sh.fish62.ck.x || 0); delete sh.fish62.ck; } }
     Object.keys(sh.cw || {}).forEach(function (t) { var cr = sh.cw[t]; if (!cr || typeof cr !== 'object') return; Object.keys(cr).forEach(function (rid) { var m = cr[rid], k = m && m.k && cardByKey(C, m.k); if (k && k.c.id === cid) delete cr[rid]; }); });
     var bs = shpBases(sh);
     Object.keys(bs).forEach(function (bid) { var cr = bs[bid] && bs[bid].crew; if (!cr || typeof cr !== 'object') return; Object.keys(cr).forEach(function (rid) { var m = cr[rid], k = m && m.k && cardByKey(C, m.k); if (k && k.c.id === cid) shpBaseRebase(sh, bid, function () { delete cr[rid]; }); }); });
   }
   function shpCrewPlace(sh, w) {
     if (!w) return '';
-    if (w.ship === 'fish') return 'рыбалка, рыбак';
+    if (w.ship === 'fish') return w.rid === 'fishcook' ? 'рыбалка, кок' : 'рыбалка, рыбак';
     var rn = (SHP_ROLES.concat(SHP_BROLES).filter(function (q) { return q.id === w.rid; })[0] || {}).n || '';
     return w.base ? 'база «' + shpBaseNm(sh, w.base) + '», ' + rn.toLowerCase() : 'корабль ' + shpGShipN(sh, +w.ship) + ', ' + rn.toLowerCase();
   }
@@ -42996,7 +43000,8 @@ function shpEncHTML(st, sh) {
   function fs62Fish(id) { var r = null; FS62_SPOT.forEach(function (s) { s.f.forEach(function (f) { if (f[0] === id) r = { id: f[0], n: f[1], t: f[2], e: f[3], spot: s.id }; }); }); return r; }
   function fs62Get(sh) { var f = sh.fish62; if (!f || typeof f !== 'object') f = sh.fish62 = {}; f.rod = Math.max(1, Math.min(FS62_ROD.length, +f.rod || 1)); f.bx = Math.max(0, Math.min(FS62_BX.length - 1, Math.floor(+f.bx || 0))); f.bag = Array.isArray(f.bag) ? f.bag : []; f.alb = f.alb && typeof f.alb === 'object' ? f.alb : {}; f.done = f.done && typeof f.done === 'object' ? f.done : {}; if (f.man && (typeof f.man !== 'object' || typeof f.man.k !== 'string')) delete f.man; f.lic = f.lic && typeof f.lic === 'object' ? f.lic : {}; f.gear = f.gear && typeof f.gear === 'object' ? f.gear : {}; FS62_MD.forEach(function (m) { if (m.p && f.gear[m.id]) f.gear[m.id] = 1; else delete f.gear[m.id]; }); if (typeof f.meth !== 'string') f.meth = 'rod'; f.stv = Math.max(1, Math.min(3, Math.floor(+f.stv || 1))); f.fr = Math.max(0, Math.floor(+f.fr || 0)); f.stk = (Array.isArray(f.stk) ? f.stk : []).slice(0, 3); while (f.stk.length < 3) f.stk.push(null); f.stk = f.stk.map(function (c, i) { if (i < f.stv && c && typeof c === 'object' && typeof c.d === 'string' && FS98_RMAP[c.d] && +c.e > 0) return { d: c.d, v: Math.max(0, Math.floor(+c.v || 0)), a: +c.a || 0, e: +c.e, o: FS98_ADM[c.o] ? c.o : '', q: +c.q === 2 ? 2 : 1, h: c.h ? 1 : 0 }; return i < f.stv && c && typeof c === 'object' && c.x && typeof c.x === 'object' && typeof c.x.i === 'string' && fs62Fish(c.x.i) && +c.e > 0 ? { x: { i: c.x.i, v: Math.max(0, +c.x.v || 0), s: Math.max(0, +c.x.s || 0), w: Math.max(0, +c.x.w || 0), tr: c.x.tr ? 1 : 0 }, a: +c.a || 0, e: +c.e } : null; }); f.ordN = Math.max(0, Math.floor(+f.ordN || 0)); f.ordNx = +f.ordNx || 0; f.ord = (Array.isArray(f.ord) ? f.ord : []).filter(function (o) { return o && typeof o === 'object' && typeof o.id === 'string' && typeof o.f === 'string' && fs62Fish(o.f) && +o.n >= 1 && +o.n <= 5 && +o.ex > 0 && +o.rw >= 0; }).slice(0, 3).map(function (o) { return { id: o.id.slice(0, 24), f: o.f, n: Math.floor(+o.n), min: Math.max(0, Math.floor(+o.min || 0)), rw: Math.floor(+o.rw), cl: Math.max(0, Math.min(FS62_CL.length - 1, Math.floor(+o.cl || 0))), ex: +o.ex }; }); var bt = {}; if (f.bt && typeof f.bt === 'object') FS62_SBL.forEach(function (z) { var n = Math.floor(+f.bt[z.id] || 0); if (n > 0) bt[z.id] = Math.min(20, n); }); f.bt = bt;
     f.hunt = (Array.isArray(f.hunt) ? f.hunt : []).filter(function (id, i, a) { var q = typeof id === 'string' ? fs62Fish(id) : null; return !!q && q.t !== 'j' && q.t !== 'k' && !(f.alb && f.alb[id]) && a.indexOf(id) === i; }).slice(0, 12);
-    f.ck = f.ck && typeof f.ck === 'object' ? { n: Math.max(0, Math.min(FS98_NM.length - 1, Math.floor(+f.ck.n || 0))), x: Math.max(0, Math.floor(+f.ck.x || 0)) } : null;
+    f.ck = f.ck && typeof f.ck === 'object' ? (typeof f.ck.k === 'string' && f.ck.k ? { k: f.ck.k.slice(0, 256), t: SHP_CT[f.ck.t] ? f.ck.t : 'common', at: +f.ck.at || 0, x: Math.max(0, Math.floor(+f.ck.x || 0)) } : { n: Math.max(0, Math.min(FS98_NM.length - 1, Math.floor(+f.ck.n || 0))), x: Math.max(0, Math.floor(+f.ck.x || 0)) }) : null;
+    f.cx = Math.max(0, Math.floor(+f.cx || 0)); if (!f.cx) delete f.cx;
     var rc = {}; if (f.rcp && typeof f.rcp === 'object') Object.keys(f.rcp).forEach(function (k) { if (FS98_RMAP[k] && f.rcp[k]) rc[k] = 1; }); f.rcp = rc;
     f.dsh = (Array.isArray(f.dsh) ? f.dsh : []).filter(function (d) { return d && typeof d === 'object' && typeof d.r === 'string' && FS98_RMAP[d.r]; }).slice(0, FS98_DMAX).map(function (d) { return { r: d.r, v: Math.max(0, Math.floor(+d.v || 0)), h: d.h ? 1 : 0 }; });
     f.buf = f.buf && typeof f.buf === 'object' && FS98_RMAP[f.buf.r] && +f.buf.e > 0 ? { r: f.buf.r, e: +f.buf.e, h: f.buf.h ? 1 : 0 } : null; FS98_BUF = f.buf;
@@ -43260,13 +43265,20 @@ function shpEncHTML(st, sh) {
   /* ----- v1899: кок, книга рецептов, кладовая. v1900: эффекты блюд, заказы на блюда, добавки ----- */
   var FS98_BUSY = 0;
   function fs98N(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  var FS98_BC = { t: 0, k: '', v: 0 };
+  function fs98B(F) {
+    if (!F.ck || !F.ck.k) return 0; var n = Date.now(); if (FS98_BC.k === F.ck.k && n - FS98_BC.t < 1500) return FS98_BC.v;
+    var st = load(), sh = st.ship, v = 0; if (sh && typeof sh === 'object') v = shpCrewRoleB1456(sh, F.ck, st.owned || {});
+    FS98_BC = { t: n, k: F.ck.k, v: v || 0 }; return FS98_BC.v;
+  }
+  function fs98Nm(F) { if (!F.ck) return ''; if (F.ck.k) { var k = cardByKey(allCards(), F.ck.k); return k ? cName(k) : 'Кок'; } return FS98_NM[F.ck.n] || 'Кок'; }
   function fs98Lv(F) { if (!F.ck) return 0; var l = 1; FS98_XP.forEach(function (t, i) { if (F.ck.x >= t) l = i + 1; }); return l; }
-  function fs98Tm(F, min) { var l = fs98Lv(F); return Math.round(min * (1 - .05 * l) * 10) / 10; }
-  function fs98Fuel(F, v) { var l = fs98Lv(F); return Math.round(v * FS62_FF * (1 - .06 * l)); }
-  function fs98Fx(F) { return FS62_FX * (1 + .03 * fs98Lv(F)); }
+  function fs98Tm(F, min) { var l = fs98Lv(F); return Math.round(min * Math.max(.25, 1 - .05 * l - .25 * fs98B(F)) * 10) / 10; }
+  function fs98Fuel(F, v) { var l = fs98Lv(F); return Math.round(v * FS62_FF * Math.max(.2, 1 - .06 * l - .2 * fs98B(F))); }
+  function fs98Fx(F) { return FS62_FX * (1 + .03 * fs98Lv(F) + .25 * fs98B(F)); }
   function fs98Xp(F, n) {
     if (!F.ck) return; var a = fs98Lv(F); F.ck.x += n; var b = fs98Lv(F);
-    if (b > a) txToast('👨‍🍳 Кок ' + FS98_NM[F.ck.n] + ' вырос до уровня ' + b);
+    if (b > a) txToast('👨‍🍳 Кок ' + esc(fs98Nm(F)) + ' вырос до уровня ' + b);
   }
   function fs98Pick(F, r) {
     var out = [], used = [];
@@ -43277,7 +43289,7 @@ function shpEncHTML(st, sh) {
     return out;
   }
   function fs98Sum(a) { var s = 0; a.forEach(function (x) { s += +x.v || 0; }); return s; }
-  function fs98DishV(F, a, r, ad) { return Math.round(fs98Sum(a) * r.mul * (1 + .04 * fs98Lv(F)) * (ad === 'sp' ? 1.2 : 1)); }
+  function fs98DishV(F, a, r, ad) { return Math.round(fs98Sum(a) * r.mul * (1 + .04 * fs98Lv(F) + .5 * fs98B(F)) * (ad === 'sp' ? 1.2 : 1)); }
   function fs98DishTm(F, r, ad) { var m = 0; r.ing.forEach(function (g) { var q = fs62Fish(g[0]); m += (q ? FS62_FT[q.t] || 2 : 2) * g[1]; }); return Math.max(3, fs98Tm(F, Math.round(m * .6 * (ad === 'sa' ? .75 : 1) * 10) / 10)); }
   function fs98Fee(sum, ad) { return FS98_ADM[ad] ? Math.round(sum * FS98_ADM[ad].fee) : 0; }
   function fs98Bf(kind) { var b = FS98_BUF; if (!b || b.e <= Date.now()) return 0; var fx = FS98_FX[b.r]; return fx && fx[0] === kind ? fx[1] : 0; }
@@ -43293,11 +43305,27 @@ function shpEncHTML(st, sh) {
     if (!quiet) nw.forEach(function (r) { txToast('📖 Новый рецепт: ' + r.e + ' ' + r.n + (F.ck ? '' : '. Найми кока, чтобы готовить')); });
     return nw.length;
   }
-  function fs98Hire(repaint) {
+  var FS98_PICK = false;
+  function fs98Hire(b, repaint) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
-    var F = fs62Get(sh); if (F.ck) return; if ((+st.belli || 0) < FS98_CK) { txToast('Не хватает белли: нужно ' + fmtB(FS98_CK)); return; }
-    st.belli -= FS98_CK; st.spent = (+st.spent || 0) + FS98_CK; try { track(st, 'spend', FS98_CK); } catch (e) {} F.sp += FS98_CK;
-    F.ck = { n: Math.floor(Math.random() * FS98_NM.length), x: 0 }; save(st); txToast('👨‍🍳 Кок ' + FS98_NM[F.ck.n] + ' на борту'); repaint();
+    var F = fs62Get(sh), C = allCards(), key = b.getAttribute('data-k'), k = cardByKey(C, key);
+    if (!k || !((st.owned || {})[key] > 0) || (k.kind || 'character') !== 'character') { txToast('Этой карточки нет в колоде'); return; }
+    if (shpExpBusy1403(sh, k.c.id)) { txToast('Персонаж занят в наземной экспедиции'); return; }
+    if (shpCrewSourceBusy1102(sh, C, k.c.id)) { txToast(SHP_CREW_LOCK1102); return; }
+    var emp = shpCrewWhere(sh, C, k.c.id), moved = false;
+    if (emp && !(emp.ship === 'fish' && emp.rid === 'fishcook')) { if (emp.key !== key) { txToast('Этот персонаж уже работает с другой карточкой: сначала уволь его'); return; } moved = true; }
+    var t = shpCrewT(k), fee = moved ? 0 : shpCrewFee(t), b0 = +st.belli || 0; if (b0 < fee) { txToast('Не хватает белли: нужно ' + fmtB(fee)); return; }
+    var x = F.ck ? F.ck.x : (+F.cx || 0);
+    if (moved) shpCrewUnassign(sh, C, k.c.id);
+    F = fs62Get(sh); x = Math.max(x, +F.cx || 0); delete F.cx;
+    st.belli = b0 - fee; if (fee) { st.spent = (+st.spent || 0) + fee; try { track(st, 'spend', fee); } catch (e) {} F.sp += fee; }
+    F.ck = { k: key, t: t, at: Date.now(), x: x }; FS98_PICK = false; FS98_BC.t = 0; save(st);
+    txToast('👨‍🍳 ' + esc(cName(k)) + ' теперь кок' + (moved ? ' (перевод бесплатный)' : '')); repaint();
+  }
+  function fs98Fire(repaint) {
+    var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh); if (!F.ck) return;
+    if (!window.confirm('Уволить кока? Плата за найм не возвращается, но опыт кухни сохранится.')) return;
+    F.cx = Math.max(+F.cx || 0, +F.ck.x || 0); delete F.ck; FS98_PICK = false; FS98_BC.t = 0; save(st); txToast('Кок уволен: место свободно'); repaint();
   }
   function fs98AdOf(rid) { var el = document.querySelector('select[data-ad98="' + rid + '"]'), v = el ? el.value : FS98_SEL[rid]; return FS98_ADM[v] ? v : ''; }
   function fs98Cook(repaint, rid) {
@@ -43354,11 +43382,38 @@ function shpEncHTML(st, sh) {
     var r = FS98_RMAP[c.d], done = c.e <= now, q = c.q === 2 ? 2 : 1, ad = FS98_ADM[c.o];
     return '<div class="wk-fs62-stv ' + (done ? 'ok' : 'busy') + '"><b>Плита ' + (i + 1) + ' · ' + r.e + ' ' + esc(r.n) + (ad ? ' ' + ad.e : '') + (q > 1 ? ' × 2' : '') + '</b>' + (done ? '<small>Готово: ' + fmtB(c.v * q) + '</small><button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="ftake" data-v="' + i + '"' + (idle && F.dsh.length + q <= FS98_DMAX ? '' : ' disabled') + '>В кладовую</button>' : '<small>Готовится: <span class="wk-fs62-fcd" data-fe="' + c.e + '">' + fs62FryMs(c.e - now) + '</span></small><i class="bar"><u class="wk-fs62-fb" data-fa="' + c.a + '" data-fe="' + c.e + '" style="width:' + Math.min(100, Math.round((now - c.a) / (c.e - c.a) * 100)) + '%"></u></i>') + '</div>';
   }
+  function fs98CookFx(b, l) { return ['Жарка быстрее на ' + Math.round(5 * l + 25 * b) + '%', 'Дрова дешевле на ' + Math.round(6 * l + 20 * b) + '%', 'Жареная рыба дороже на ' + Math.round(3 * l + 25 * b) + '%', 'Блюда дороже на ' + Math.round(4 * l + 50 * b) + '%']; }
   function fs98CookHTML(F, idle, belli) {
-    if (!F.ck) return '<section class="wk-fs62-card wk-fs98-ck"><h4>👨‍🍳 Кок</h4><p class="wk-fs62-note left">Кок быстрее жарит рыбу, тратит меньше дров и поднимает цену жареного. Главное: он готовит блюда из нескольких рыб по рецептам. Блюдо можно продать, сдать по заказу или съесть ради бонуса на рыбалке. Рецепты открываются сами, когда в садке соберётся нужная рыба, но готовить без кока нельзя. Кок растёт, пока работает, и вырастает до 5 уровня.</p><button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="ckhire"' + (idle && belli >= FS98_CK ? '' : ' disabled') + '>Нанять кока · ' + fmtB(FS98_CK) + '</button>' + (belli < FS98_CK ? '<small class="wk-fs62-bxneed">Не хватает белли</small>' : '') + '</section>';
-    var l = fs98Lv(F), x = F.ck.x, lo = FS98_XP[l - 1], hi = FS98_XP[l], pc = hi ? Math.round((x - lo) / (hi - lo) * 100) : 100;
-    var bn = ['Жарка быстрее на ' + 5 * l + '%', 'Дрова дешевле на ' + 6 * l + '%', 'Жареная рыба дороже на ' + 3 * l + '%', 'Блюда дороже на ' + 4 * l + '%'].map(function (t) { return '<li>' + t + '</li>'; }).join('');
-    return '<section class="wk-fs62-card wk-fs98-ck"><h4>👨‍🍳 Кок ' + esc(FS98_NM[F.ck.n]) + ' · уровень ' + l + '</h4><i class="wk-fs98-xp"><u style="width:' + pc + '%"></u></i><p class="wk-fs62-note left">' + (hi ? 'До уровня ' + (l + 1) + ': ещё ' + (hi - x) + ' оч. Жареная рыба даёт 1 очко, блюдо 3.' : 'Высший уровень: кок умеет всё.') + '</p><ul class="wk-fs98-bn">' + bn + '</ul></section>';
+    var st = load(), sh = st.ship && typeof st.ship === 'object' ? st.ship : {}, C = allCards(), ow = st.owned || {}, m = F.ck, k = m && m.k ? cardByKey(C, m.k) : null, here = !!(k && ow[m.k] > 0), b = here ? fs98B(F) : 0, l = fs98Lv(F), body, pick = '';
+    var head;
+    if (!m) {
+      head = '<div class="wk-shp-cr-who empty"><span class="wk-shp-pt-ph" style="width:48px;height:48px">?</span><div><b>Кок не нанят</b><small>Любой персонаж из колоды. Редкость карты и ранг усиливают кока: жарка быстрее, дрова дешевле, блюда дороже. Опыт кок набирает сам, пока работает.</small></div></div><div class="wk-shp-cr-a"><button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="ckpick"' + (idle ? '' : ' disabled') + '>Нанять</button></div>';
+      body = '<p class="wk-fs62-note left">Кок быстрее жарит рыбу, тратит меньше дров и поднимает цену жареного. Главное: он готовит блюда из нескольких рыб по рецептам. Блюдо можно продать, сдать по заказу или съесть ради бонуса на рыбалке. Рецепты открываются сами, когда в садке соберётся нужная рыба, но готовить без кока нельзя.</p>';
+    } else {
+      var x = m.x, lo = FS98_XP[l - 1], hi = FS98_XP[l], pc = hi ? Math.round((x - lo) / (hi - lo) * 100) : 100;
+      if (k) head = '<div class="wk-shp-cr-who">' + shpPortrait(k, 48) + '<div><b>' + esc(cName(k)) + '</b><small style="color:' + SHP_CTC[m.t] + '">' + SHP_CT[m.t].n + (here ? ' · кок, уровень ' + l : ' · карточки больше нет в колоде, бонус карты не действует') + '</small>' + shpCrewRankHTML1456(sh, k.c.id) + '</div></div>';
+      else head = '<div class="wk-shp-cr-who"><span class="wk-shp-pt-ph" style="width:48px;height:48px">👨‍🍳</span><div><b>' + esc(fs98Nm(F)) + '</b><small>Кок по-старому, уровень ' + l + '. Замени его персонажем из колоды: опыт сохранится.</small></div></div>';
+      head += '<div class="wk-shp-cr-a"><button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="ckpick"' + (idle ? '' : ' disabled') + '>Сменить</button><button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="ckfire"' + (idle ? '' : ' disabled') + '>Уволить</button></div>';
+      body = '<i class="wk-fs98-xp"><u style="width:' + pc + '%"></u></i><p class="wk-fs62-note left">' + (hi ? 'До уровня ' + (l + 1) + ': ещё ' + (hi - x) + ' оч. Жареная рыба даёт 1 очко, блюдо 3.' : 'Высший уровень: кок умеет всё.') + '</p><ul class="wk-fs98-bn">' + fs98CookFx(b, l).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    }
+    if (FS98_PICK && idle) {
+      var used = {}, usedK = {};
+      shpCrewEachCard(sh, C, function (cid, t2, rid, mm) { used[cid] = t2 + ':' + rid; usedK[cid] = mm.k; });
+      shpStaffEach(sh, C, function (cid, bid, r, mm) { if (!used[cid]) { used[cid] = 'base:' + bid + ':' + r; usedK[cid] = mm.k; } });
+      var cand = []; Object.keys(ow).forEach(function (key) {
+        if (!(ow[key] > 0)) return; var c = cardByKey(C, key); if (!c || (c.kind || 'character') !== 'character') return;
+        if (used[c.c.id] && used[c.c.id] !== 'fish:fishcook' && usedK[c.c.id] !== c.key) return; cand.push(c);
+      });
+      var ord = { 'var': 0, legendary: 1, epic: 2, rare: 3, common: 4 }, seen = {};
+      cand.sort(function (a2, b2) { return ord[shpCrewT(a2)] - ord[shpCrewT(b2)] || cName(a2).localeCompare(cName(b2), 'ru'); });
+      cand = cand.filter(function (c) { var id = c.c.id + '|' + shpCrewT(c); if (seen[id]) return false; seen[id] = 1; return true; });
+      pick = '<div class="wk-shp-pick"><div class="wk-shp-pick-h"><input type="search" class="wk-shp-pick-q" placeholder="Найти в колоде…" aria-label="Поиск по колоде" autocomplete="off"><button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="ckpick">Закрыть</button></div>' +
+        (cand.length ? '<div class="wk-shp-pick-l">' + cand.map(function (c) {
+          var t = shpCrewT(c), mv = !!used[c.c.id] && used[c.c.id] !== 'fish:fishcook', fee = mv ? 0 : shpCrewFee(t), can = belli >= fee && !shpCrewSourceBusy1102(sh, C, c.c.id) && !shpExpBusy1403(sh, c.c.id), cb = shpCrewBoost1456(sh, c.c.id, SHP_CT[t].b);
+          return '<div class="wk-shp-pick-i" data-q="' + esc(cName(c).toLowerCase()) + '">' + shpPortrait(c, 40) + '<span class="wk-shp-pick-n"><b>' + esc(cName(c)) + '</b><small><i style="background:' + SHP_CTC[t] + '"></i>' + SHP_CT[t].n + ' · блюда дороже на ' + Math.round(cb * 50) + '% · жарка быстрее на ' + Math.round(cb * 25) + '%' + (mv ? ' · сейчас: ' + esc(shpCrewPlace(sh, shpCrewWhere(sh, C, c.c.id))) : '') + '</small>' + shpCrewRankHTML1456(sh, c.c.id) + '</span><button type="button" class="wk-tx-btn' + (can ? ' pri' : '') + '" data-tx="shipfish62" data-f="ckhire" data-k="' + esc(c.key) + '"' + (can ? '' : ' disabled') + '>' + (shpExpBusy1403(sh, c.c.id) ? 'В экспедиции' : mv ? 'Перевести сюда' : fee ? 'Нанять · ' + fmtB(fee) : 'Нанять') + '</button></div>';
+        }).join('') + '</div>' : '<p class="wk-sh-hint">В колоде пока нет подходящих персонажей. Открывай наборы во вкладке «Коллекция».</p>') + '</div>';
+    }
+    return '<section class="wk-fs62-card wk-fs98-ck"><h4>👨‍🍳 Кок</h4><article class="wk-shp-cr wk-fs62-man">' + head + '</article>' + body + pick + '</section>';
   }
   function fs98BuffHTML(F) {
     var b = F.buf, now = Date.now(); if (!b || b.e <= now) return ''; var r = FS98_RMAP[b.r]; if (!r) return '';
@@ -43461,7 +43516,9 @@ function shpEncHTML(st, sh) {
     if (f === 'ordskip') { fs62OrdGo(repaint, b.getAttribute('data-v'), true); return; }
     if (f === 'sell') { fs62SellAsk(repaint); return; }
     if (f === 'bcraft') { fs97Craft(repaint, b.getAttribute('data-v')); return; }
-    if (f === 'ckhire') { fs98Hire(repaint); return; }
+    if (f === 'ckhire') { fs98Hire(b, repaint); return; }
+    if (f === 'ckpick') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS98_PICK = !FS98_PICK; repaint(); } return; }
+    if (f === 'ckfire') { fs98Fire(repaint); return; }
     if (f === 'dcook') { fs98Cook(repaint, b.getAttribute('data-v')); return; }
     if (f === 'dsell') { fs98DishSell(repaint, b.getAttribute('data-v')); return; }
     if (f === 'deat') { fs98Eat(repaint, b.getAttribute('data-v')); return; }
@@ -43496,7 +43553,7 @@ function shpEncHTML(st, sh) {
     if (shpExpBusy1403(sh, k.c.id)) { txToast('Персонаж занят в наземной экспедиции'); return; }
     if (shpCrewSourceBusy1102(sh, C, k.c.id)) { txToast(SHP_CREW_LOCK1102); return; }
     var emp = shpCrewWhere(sh, C, k.c.id), moved = false;
-    if (emp && emp.ship !== 'fish') { if (emp.key !== key) { txToast('Этот персонаж уже работает с другой карточкой: сначала уволь его'); return; } moved = true; }
+    if (emp && !(emp.ship === 'fish' && emp.rid === 'fish')) { if (emp.key !== key) { txToast('Этот персонаж уже работает с другой карточкой: сначала уволь его'); return; } moved = true; }
     var t = shpCrewT(k), fee = moved ? 0 : shpCrewFee(t), b0 = +st.belli || 0; if (b0 < fee) { txToast('Не хватает белли: нужно ' + fmtB(fee)); return; }
     if (moved) shpCrewUnassign(sh, C, k.c.id);
     st.belli = b0 - fee; if (fee) { st.spent = (+st.spent || 0) + fee; try { track(st, 'spend', fee); } catch (e) {} }
@@ -43923,10 +43980,11 @@ function shpEncHTML(st, sh) {
     var lh = Array.isArray(lf.hunt) ? lf.hunt : []; if (lh.length) { var rh = Array.isArray(rf.hunt) ? rf.hunt : (rf.hunt = []); lh.forEach(function (id) { if (typeof id === 'string' && rh.indexOf(id) < 0 && rh.length < 12) { rh.push(id); ch = 1; } }); }
     if (lf.bt && typeof lf.bt === 'object') { if (!rf.bt || typeof rf.bt !== 'object') rf.bt = {}; Object.keys(lf.bt).forEach(function (k) { var x = Math.floor(+lf.bt[k] || 0); if (x > Math.floor(+rf.bt[k] || 0)) { rf.bt[k] = x; ch = 1; } }); }
     if (lf.rcp && typeof lf.rcp === 'object') { if (!rf.rcp || typeof rf.rcp !== 'object') rf.rcp = {}; Object.keys(lf.rcp).forEach(function (k) { if (lf.rcp[k] && !rf.rcp[k]) { rf.rcp[k] = 1; ch = 1; } }); }
-    if (lf.ck && typeof lf.ck === 'object') { if (!rf.ck || typeof rf.ck !== 'object') { rf.ck = { n: +lf.ck.n || 0, x: +lf.ck.x || 0 }; ch = 1; } else if ((+lf.ck.x || 0) > (+rf.ck.x || 0)) { rf.ck.x = +lf.ck.x; ch = 1; } }
+    if (lf.ck && typeof lf.ck === 'object') { if (!rf.ck || typeof rf.ck !== 'object') { rf.ck = JSON.parse(JSON.stringify(lf.ck)); ch = 1; } else if ((+lf.ck.x || 0) > (+rf.ck.x || 0)) { rf.ck.x = +lf.ck.x; ch = 1; } }
+    if ((+lf.cx || 0) > (+rf.cx || 0)) { rf.cx = +lf.cx; ch = 1; }
     return ch;
   }
-  var FS80_TABS = [['fish', 'Рыбалка', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishing-1903.webp?v=1903" alt="" width="28" height="28" draggable="false">'], ['album', 'Альбом', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishtab-album-1904.webp?v=1904" alt="" width="28" height="28" draggable="false">'], ['cook', 'Готовка', '🍳'], ['market', 'Рынок', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishtab-market-1904.webp?v=1904" alt="" width="28" height="28" draggable="false">'], ['friends', 'Друзья', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishtab-friends-1904.webp?v=1904" alt="" width="28" height="28" draggable="false">']];
+  var FS80_TABS = [['fish', 'Рыбалка', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishing-1903.webp?v=1903" alt="" width="28" height="28" draggable="false">'], ['album', 'Альбом', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishtab-album-1906.webp?v=1906" alt="" width="28" height="28" draggable="false">'], ['cook', 'Готовка', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishtab-cooking-1906.webp?v=1906" alt="" width="28" height="28" draggable="false">'], ['market', 'Рынок', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishtab-market-1906.webp?v=1906" alt="" width="28" height="28" draggable="false">'], ['friends', 'Друзья', '<img class="wk-f80-tabimg" src="assets/webp/mobile-hub/fishtab-friends-1906.webp?v=1906" alt="" width="28" height="28" draggable="false">']];
   function shpFishHTML(st, sh, v) {
     if (SHP_ADM) return '<p class="wk-sh-hint wk-shp-intro">В режиме просмотра рыбалка недоступна.</p>';
     return '<div class="wk-fs62"><section class="wk-fs62-head"><div><h3>Рыбалка</h3><p>Рыбалка переехала на главный экран: там вкладки «Рыбалка», «Готовка», «Рынок» и «Друзья».</p></div></section><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="open80">Открыть рыбалку</button></div>';
