@@ -12,6 +12,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter((n) => n.indexOf('wk-') === 0 && KEEP.indexOf(n) < 0).map((n) => caches.delete(n)));
+    await pageTidy();
     await self.clients.claim();
   })());
 });
@@ -21,32 +22,46 @@ async function trim(cache, limit) {
   if (keys.length > limit) await Promise.all(keys.slice(0, keys.length - limit).map((k) => cache.delete(k)));
 }
 
-/* страница: сначала сеть, с обязательной проверкой на сервере (без изменений он отвечает 304).
+/* страница: сначала сеть, с обязательной проверкой на сервере.
+   v4 (1919): проверяем по метке своей копии (If-None-Match / If-Modified-Since) — ответ 304 приходит без тела,
+   и страница отдаётся из кеша сервис-воркера сразу, не завися от маленького HTTP-кеша телефона.
+   Свежая страница отдаётся потоком, а в кеш пишется фоном (раньше страница ждала, пока все 7 МБ лягут в кеш).
+   Копия одна на путь, без параметров адреса.
    Если сеть отвечает дольше 9 секунд или не отвечает, показываем кеш, но запрос не бросаем:
-   когда свежая версия догрузится, она ляжет в кеш и страница получит сообщение wk-update
-   (страница сама перезагрузится и не будет писать в облако, пока не обновится). */
+   когда свежая версия догрузится, она ляжет в кеш и страница получит сообщение wk-update. */
+function pageKey(req) { const u = new URL(req.url); return u.origin + u.pathname; }
 async function page(req, evt) {
+  // v1919: проверка версии читает только начало страницы (Range) — пропускаем её в сеть как есть.
+  if (req.headers.has('range')) return fetch(req);
   // v1290: storage failures must not prevent a fresh network page from loading.
   let cache = null, old = null;
+  const key = pageKey(req);
   try {
     cache = await caches.open(PAGE);
-    old = (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./')) || (await cache.match('index.html'));
+    old = (await cache.match(key)) || (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./')) || (await cache.match('index.html'));
   } catch (_) {}
-  const oldTag = old ? (old.headers.get('etag') || old.headers.get('last-modified') || old.headers.get('content-length') || '') : '';
-  const net = fetch(req, { cache: 'no-cache' }).then(async (res) => {
-    if (cache && res && res.ok) { try { await cache.put(req, res.clone()); } catch (_) {} }
-    return res;
+  const oldEtag = old ? (old.headers.get('etag') || '') : '', oldLm = old ? (old.headers.get('last-modified') || '') : '';
+  const oldTag = oldEtag || oldLm || (old ? old.headers.get('content-length') || '' : '');
+  const headers = {};
+  if (oldEtag) headers['If-None-Match'] = oldEtag; else if (oldLm) headers['If-Modified-Since'] = oldLm;
+  const net = fetch(req.url, { headers: headers, cache: 'no-store', credentials: 'same-origin', redirect: 'follow' }).then((res) => {
+    if (res && res.status === 304 && old) return { res: old, same: true };
+    if (cache && res && res.ok && res.status === 200) {
+      const w = cache.put(key, res.clone()).catch(() => {});
+      if (evt && evt.waitUntil) evt.waitUntil(w);
+    }
+    return { res: res, same: false };
   });
   let timeout;
   const first = await Promise.race([
-    net.then((r) => ({ r }), () => ({ r: null })),
+    net.then((x) => ({ r: x.res }), () => ({ r: null })),
     new Promise((ok) => { timeout = setTimeout(() => ok({ late: true }), WAIT); })
   ]);
   clearTimeout(timeout);
   if (first.r) return first.r;
-  if (!old) return net;
-  const tail = net.then(async (res) => {
-    if (!res || !res.ok) return;
+  if (!old) return net.then((x) => x.res);
+  const tail = net.then(async (x) => {
+    const res = x.res; if (x.same || !res || !res.ok) return;
     const tag = res.headers.get('etag') || res.headers.get('last-modified') || res.headers.get('content-length') || '';
     if (tag && tag === oldTag) return;
     const list = await self.clients.matchAll({ type: 'window' });
@@ -54,6 +69,10 @@ async function page(req, evt) {
   }).catch(() => {});
   if (evt && evt.waitUntil) evt.waitUntil(tail);
   return old;
+}
+/* v1919: старые копии страницы с параметрами адреса больше не нужны */
+async function pageTidy() {
+  try { const c = await caches.open(PAGE); const ks = await c.keys(); await Promise.all(ks.filter((r) => new URL(r.url).search).map((r) => c.delete(r))); } catch (_) {}
 }
 
 /* картинки: из кеша сразу, если нет — из сети и в кеш */
