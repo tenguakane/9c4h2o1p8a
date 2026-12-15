@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1916-->
+<!--wk-ver:16.12.2026 · 1917-->
+<!-- v1917: альбом коллекции: на рубашке снова кнопки брони повторок (замок / снять бронь), на лицевой стороне значок замка -->
 <!-- v1916: скорость: чтение id записи напрямую, кэш опорных точек сортировки арок, кэш nopulse, проверка «влезает в экран» в свободный момент, кнопка правки без замеров для не-редакторов; (id записи без прохода через спойлер-логику (id никогда не скрывается) -->
 <!-- v1915: рыбалка: кнопка «Обнулить рыбалку» в настройках; следующая снасть открывается после 75% видов текущего острова (без мусора и морских королей); у Димы снасть разово сброшена до 1 уровня -->
 <!-- v1914: стили (~1 МБ, 56 групп) вынесены в assets/css/v1914/*.css: HTML легче, CSS берётся из кэша сервис-воркера. Каждая группа заменена одним <link> на месте первого <style>; id первого стиля сохранён на <link>, id всех стилей группы — в data-wk-css-ids. Новые стили добавлять inline, как раньше -->
@@ -2262,6 +2263,11 @@ License:   Apache-2.0
 
 
 
+<style id="wk-hold1917">
+.wk-al-ic .wk-al-hold{position:relative}
+.wk-al-ic .wk-al-hold.on{color:#f3d17a;border-color:rgba(243,209,122,.6)!important;background:rgba(243,209,122,.16)!important}
+.wk-al-ic .wk-al-hold b{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#f3d17a;color:#1b1406;font:700 10px/16px system-ui,sans-serif;text-align:center}
+</style>
 </head>
 <body data-theme="mugiwara" data-active-tab="characters">
 <div id="wkHubBoot1258" role="status"><strong>One Piece</strong><span class="boot-wait1258">Загрузка главного меню…</span><span class="boot-error1258">Главное меню не загрузилось. Проверь соединение и обнови приложение.</span><button type="button" class="boot-error1258" onclick="location.reload()">Обновить</button><button type="button" class="boot-error1258" onclick="window.__wkHubBootDone1258()">Открыть резервный интерфейс</button></div>
@@ -26435,7 +26441,7 @@ window.__wkFxSelfTest = function () {
         // v1341: Panorama uses native lazy loading for distant album backs.
         // First twelve slots and currently flipped near slots retain their original behavior.
         var artZones = ctx1280.art, lazy1280=lazyMode1342&&slot1280>=12;
-        return '<div class="wk-al-s has' + (fl ? ' flipped' : '') + '">' + no + '<div class="wk-al-fi"><div class="wk-al-ff"><div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '">' + cardHTML(k) + (n > 1 ? '<em class="wk-dk-x">×' + n + '</em>' : '') + '</div></div>' +
+        return '<div class="wk-al-s has' + (fl ? ' flipped' : '') + '">' + no + '<div class="wk-al-fi"><div class="wk-al-ff"><div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '">' + cardHTML(k) + (n > 1 ? '<em class="wk-dk-x">×' + n + '</em>' : '') + (function () { var h = Math.min((st.hold || {})[k.key] || 0, n - 1); return h > 0 ? '<i class="wk-dk-lock" title="Повторок в брони: ' + h + '" aria-label="Повторок в брони: ' + h + '">' + LOCKI + (h > 1 ? h : '') + '</i>' : ''; })() + '</div></div>' +
           '<div class="wk-al-fb r-' + k.r + (k.v ? ' v-' + k.v : '') + '" data-bkr="' + k.r + '" data-bkv="' + (k.v || '') + '" data-bkc="' + esc(k.kind === 'char' ? k.c.id : k.kind + ':' + k.c.id) + '" title="Открыть рубашку крупно"><div class="wk-dk-back">' + backInner(k.r, ctx1280.rar ? (k.v || '') : '', true, ctx1280.back, lazy1280) + (artZones ? '<img class="wk-al-zone-blur" src="' + fullBackArt(ctx1280.back, k.r, k.v || '') + '" alt="" aria-hidden="true" draggable="false"' + (lazy1280?' loading="lazy" decoding="async"':'') + '>' : '') + '<div class="wk-al-bi">' + (artZones ? '<div class="wk-al-zone wk-al-zone-top">' : '') + '<b>' + esc(cName(k)) + '</b><span>' + esc(srcOf(k)) + '</span>' + (artZones ? '</div><div class="wk-al-zone wk-al-zone-bottom">' : '') + (arcN ? '<span>' + esc(arcN) + '</span>' : '') + '<em>' + esc(rn) + (n > 1 ? ' · ×' + n : '') + pipBlk(k.r) + '</em>' + alIcons(k, ctx1280) + (artZones ? '</div>' : '') + '</div></div></div></div>' +
           '<button type="button" class="wk-al-flip" data-alflip="' + esc(k.key) + '" aria-pressed="' + fl + '" title="Перевернуть карточку" aria-label="Перевернуть карточку">⟲</button></div>';
       }
@@ -26490,7 +26496,12 @@ window.__wkFxSelfTest = function () {
   function alIcons(k,ctx1280) {
     var spec = k.kind === 'char' ? k.c.id : k.kind + ':' + k.c.id, st = ctx1280.st, g = '';
     try { if (!DK.inF && !st.__fake && freeCnt(st, k.key, ctx1280.res||(ctx1280.res=reservedMap(st))) > 0 && txApi()) g = '<button type="button" class="wk-dk-bka wk-bic" data-bk="gift" data-key="' + esc(k.key) + '" title="Подарить" aria-label="Подарить">' + IC_GIFT + '</button>'; } catch (e) {}
-    return '<div class="wk-al-ic"><button type="button" class="wk-dk-bka wk-bic" data-dk-open="' + esc(spec) + '" title="Открыть статью" aria-label="Открыть статью">' + IC_OPEN + '</button>' + g + '</div>';
+    var hb = '';
+    try { if (!DK.inF && !st.__fake && st.owned[k.key]) { var hn = st.owned[k.key] || 0, hc = Math.max(0, hn - 1), hh = Math.min((st.hold || {})[k.key] || 0, hc);
+      if (hc > hh) hb += '<button type="button" class="wk-dk-bka wk-bic wk-al-hold" data-bk="hold" data-key="' + esc(k.key) + '" title="' + (hh ? 'Ещё одну повторку в бронь (сейчас ' + hh + ' из ' + hc + ')' : 'Забронировать повторку') + ': её не продать, не переработать и не обменять" aria-label="' + (hh ? 'Ещё одну повторку в бронь' : 'Забронировать повторку') + '">' + IC_LOCK + '</button>';
+      if (hh > 0) hb += '<button type="button" class="wk-dk-bka wk-bic wk-al-hold on" data-bk="unhold" data-key="' + esc(k.key) + '" title="В брони ' + hh + ' из ' + hc + '. Нажми, чтобы снять бронь" aria-label="Снять бронь (в брони ' + hh + ' из ' + hc + ')">' + IC_UNLOCK + '<b>' + hh + '</b></button>';
+    } } catch (e) {}
+    return '<div class="wk-al-ic" data-key="' + esc(k.key) + '"><button type="button" class="wk-dk-bka wk-bic" data-dk-open="' + esc(spec) + '" title="Открыть статью" aria-label="Открыть статью">' + IC_OPEN + '</button>' + hb + g + '</div>';
   }
   function alSet(sl, on) {
     if (!sl || sl.classList.contains('flipped') === on) return;
@@ -27937,6 +27948,7 @@ window.__wkFxSelfTest = function () {
     st.hold = st.hold || {}; var cap = Math.max(0, (st.owned[key] || 0) - 1), cur = Math.min(st.hold[key] || 0, cap);
     st.hold[key] = a === 'hold' ? Math.min(cap, cur + 1) : 0; save(st);
     var box = b.closest('.wk-dk-bkacts'), sl = b.closest('.wk-dk-slot'); if (box) box.innerHTML = bkActsHTML(key, box.getAttribute('data-cid') || ''); if (sl) lockMark(sl, load(), key);
+    var aic = b.closest('.wk-al-ic'); if (aic) { var as = aic.closest('.wk-al-s'), kk = cardByKey(allCards(), key), st2 = load(); if (kk) { aic.insertAdjacentHTML('afterend', alIcons(kk, { st: st2 })); aic.remove(); } var fs = as && as.querySelector('.wk-al-ff .wk-dk-slot'); if (fs) lockMark(fs, st2, key); var nb = as && as.querySelector('.wk-al-ic [data-bk="' + a + '"]') || as && as.querySelector('.wk-al-ic [data-bk]'); if (nb) nb.focus(); }
     txToast(a === 'hold' ? 'Повторка забронирована: её не продать, не переработать и не обменять' : 'Бронь снята');
   }
   function backWrapHTML(r, v, cid, arc, key) {
