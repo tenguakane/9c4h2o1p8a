@@ -17,7 +17,14 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:15.12.2026 · 1885-->
+<!--wk-ver:15.12.2026 · 1892-->
+<!-- v1892: fishing: island picker collapsed with show all / hide -->
+<!-- v1891: fishing: bag expansion sold from island 3 -->
+<!-- v1890: fishing: license explained as one connected card -->
+<!-- v1889: fishing: bag list redrawn as clean rows (no nested frames) -->
+<!-- v1888: fishing: the angler guide is folded behind a «Справка» summary -->
+<!-- v1887: fishing: «Альбом» tab with filters, size stats and friends sizes -->
+<!-- v1886: fishing: own deep links (?fish=fish|cook|market|friends), cloud status pill, album merge on device conflict -->
 <!-- v1884: redrawn seven Drum Snow full cardback frames; original center art retained -->
 <!-- v1883: fishing: bottle with a character fact note, small chance on every landed catch -->
 <!-- v1882: fishing: islands 2 and 3 are now Orange Town and Syrup Village -->
@@ -915,6 +922,7 @@ window.__wkLazy=function(id,fn){
 </script>
 <link rel="preload" as="script" href="./assets/js/v1554/wk-arc-photo-guard.js?v=1554" data-wk-startup-preload1277="1">
 
+<script id="wk-fish-link1886">window.__wkFishLink1886=(function(){try{var v=new URLSearchParams(location.search).get('fish');return ['fish','album','cook','market','friends'].indexOf(v)>=0?v:'';}catch(e){return '';}})();</script>
 <script id="wk-links1415">
 (function(w){'use strict';
  const scenes=['home','harbor','bases'], marine=['voyages','fleet','harborTasks','crew','duel','baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','harborLegacy','harborShip','harborVisitors','shipyard','currentVoyages'], decks=['deck','pack','friends'], articles=['articles','story','fruits','rewards','useful'], cabin={profile:'overview',polls:'quiz',achievements:'arcs',progress:'storyline',progressScale:'storyline',progressPeople:'overview'};
@@ -9845,16 +9853,18 @@ function wikiTransition(update,type="content"){
     if(!document.startViewTransition) return update();
     try{return document.startViewTransition({update,types:[type]});}catch(e){return document.startViewTransition(update);}
 }
+/* v1886: ссылка рыбалки (?fish=…) живёт, пока открыт раздел или ждёт открытия */
+function wkFishKeep1886(p){try{const f=window.__wkFish80,v=f&&f.isOpen()?f.tab():window.__wkFishLink1886;if(v)p.set('fish',v);}catch(e){}return p;}
 function urlParams(){
     /* v560: в ссылке только раздел, подраздел каюты, тема и статья; фильтры и поиск в адрес не пишем */
     const p=new URLSearchParams();
     const pano=panoScene1327();
-    if(pano){p.set('pano',pano);if(themeName!=='default')p.set('theme',themeName);return window.__wkLinks1415?.merge(p)||p;}
+    if(pano){p.set('pano',pano);if(themeName!=='default')p.set('theme',themeName);return wkFishKeep1886(window.__wkLinks1415?.merge(p)||p);}
     const s=document.querySelector('.section.active');
     p.set('tab',s?s.id.replace(/Section$/,''):'favorites');
     try{if(s&&s.id==='favoritesSection'){const ab=document.querySelector('#favoritesSection .cabin-subnav .active[data-cabin-tab],#favoritesSection .cabin-subnav .active[data-wk-cabin-tab]');const ck=ab&&(ab.dataset.cabinTab||ab.dataset.wkCabinTab);p.set('cab',window.__wkCabRoute1101 || (ck==='deck'&&window.__wkShipOn&&window.__wkShipOn()?'shipyard':ck)||(document.querySelector('#favoritesSection .cabin-subnav .wk-ov-tab')?'overview':'favorites'));}}catch(e){}
     if(themeName!=='default')p.set('theme',themeName);
-    if(appArticleState){p.set('article',appArticleState.type);p.set('id',appArticleState.id);} return window.__wkLinks1415?.merge(p)||p;
+    if(appArticleState){p.set('article',appArticleState.type);p.set('id',appArticleState.id);} return wkFishKeep1886(window.__wkLinks1415?.merge(p)||p);
 }
 function writeUrl(mode='replace'){
     const u=new URL(location.href), previous=u.searchParams.get('pano'), pano=panoScene1327(), params=urlParams();
@@ -25987,7 +25997,7 @@ window.__wkFxSelfTest = function () {
         COSM.forEach(function(k){if(!cosmEq(loc[k],bc[k])&&cosmEq(remote[k],bc[k])){shpPut1083(rebased,k,loc[k]);nk++;}});
         var sr=shpMerge1083(rebased,loc,CLOUD.sb1083),shipDurable=shpRecovery1083(ml,sr,saveRev1199(loc));
         CLOUD.flight1199=null;CLOUD.force=false;CLOUD.fails=0;cloudAdopt(remote);
-        if(nk||sr.merged)save(rebased);cloudRepaint();
+        var fmg1886=0;try{fmg1886=fs62MergeConf(rebased,loc);}catch(e){}if(nk||sr.merged||fmg1886)save(rebased);cloudRepaint();try{fs62Paint();}catch(e){}
         try{txToast('Конфликт устройств: облачная версия сохранена, локальный снимок доступен в «Облако». Игровые действия не повторены.'+shpConflictNotice1083(sr,shipDurable));}catch(e){}return;
       }
       var written=r.deck||f.d,latest=deckParse();CLOUD.flight1199=null;CLOUD.force=false;CLOUD.lock=false;CLOUD.rev=saveRev1199(written);CLOUD.base1199=saveId1199(written);CLOUD.bc=cosmOf(written);CLOUD.sb1083=shpAppearance1083(written);CLOUD.fails=0;window.__wkDeckErr='';
@@ -42741,7 +42751,7 @@ function shpEncHTML(st, sh) {
   function shpSalRecv1861(st, n) { var rw = Math.max(0, Math.round(n)) * SHP_SALR1861; if (rw > 0) { st.belli = (+st.belli || 0) + rw; income(st, 'sal', rw); } return rw; }
   function shpSalLabel1861() { return 'Салют · +' + fmtB(SHP_SALG1861); }
 
-  /* ======== v1862/1883: Рыбалка (Верфь → Плавания). Слив белли: снасти и наживка стоят дороже улова; смысл в альбоме, редкостях и азарте. ======== */
+  /* ======== v1862/1892: Рыбалка (Верфь → Плавания). Слив белли: снасти и наживка стоят дороже улова; смысл в альбоме, редкостях и азарте. ======== */
   var FS62_T = {
     j: { n: 'Мусор', c: '#9aa6b4', z: 60, t: 1700, w: 12, v: 8, s: 20 },
     c: { n: 'Обычная', c: '#d6dfeb', z: 46, t: 1500, w: 50, v: 48, s: 25 },
@@ -42826,7 +42836,11 @@ function shpEncHTML(st, sh) {
   FS62_T.k = { n: 'Морской король', c: '#ff6b6b', z: 14, t: 700, w: 0, v: 3000, s: 600 };
   var FS62_KING = [['kg1', 'Морской король мелководья', 'k', '🐙'], ['kg2', 'Морской король цирковой арены', 'k', '🦁'], ['kg3', 'Морской король Деревни Сиропа', 'k', '🦈'], ['kg4', 'Морской король Литл Гардена', 'k', '🦖'], ['kg5', 'Морской король ледяной бездны', 'k', '🐋'], ['kg6', 'Золотой морской король Рейнбейса', 'k', '🐉'], ['kg7', 'Морской король песчаной дельты', 'k', '🐊'], ['kg8', 'Морской король облаков', 'k', '🐉'], ['kg9', 'Морской король-зомби Триллер Барка', 'k', '💀']];
   FS62_SPOT.forEach(function (q, i) { q.f.push(FS62_KING[i]); });
+  var FS62_SPALL = false;
   var FS62_BAG = 40, FS62_NOTE = .04;
+  /* v1891: расширение садка открывается не сразу: первое на острове 3, дальше на островах 5 и 7 */
+  var FS62_BX = [{ cap: 40 }, { cap: 60, p: 25000, rod: 3 }, { cap: 80, p: 80000, rod: 5 }, { cap: 100, p: 250000, rod: 7 }];
+  function fs62Cap(F) { return FS62_BX[Math.max(0, Math.min(FS62_BX.length - 1, Math.floor(+(F && F.bx) || 0)))].cap; }
   /* ----- снасти (способы ловли): часть рыбы ловится только своей снастью ----- */
   var FS62_MD = [
     { id: 'rod', n: 'Удочка', p: 0, d: 'Базовая снасть. Берёт всю обычную рыбу.', cm: 1, zm: 1, dm: 1, bm: 1 },
@@ -42883,7 +42897,7 @@ function shpEncHTML(st, sh) {
     var isl = FS62_SPOT.map(function (q) {
       var rows = q.f.filter(function (x) { return FS62_Q[x[0]] || FS62_C[x[0]]; }), fk = 'fs62gd:' + q.id, op = !!SHP_FOLDO[fk], cq = fs62Cond(q.id);
       return '<details class="wk-shp-fold wk-fs62-gd" data-fk="' + fk + '"' + (op ? ' open' : '') + '><summary><b>' + q.k + '. ' + esc(q.n) + '</b><small>условная рыба: ' + rows.length + '</small></summary><div class="wk-fs62-gl">' + rows.map(function (x) { var tt = FS62_T[x[2]], got = F.alb[x[0]], now = fs62Ok(x[0], cq); return '<div class="' + (now ? 'now' : '') + '" data-tx="shipfish62" data-f="finfo" data-i="' + x[0] + '" role="button" tabindex="0" style="--tc:' + tt.c + '"><i>' + (got ? x[3] : '?') + '</i><b>' + (got ? esc(x[1]) : 'Не открыта · ' + tt.n) + '</b><span>' + esc(fs62ReqTxt(x[0])) + '</span>' + (now ? '<em>сейчас подходит</em>' : '') + '</div>'; }).join('') + '</div></details>'; }).join('');
-    return '<section class="wk-fs62-card wide wk-fs62-guide"><h4>Справочник рыбака</h4><p class="wk-fs62-note">Сутки идут 36 минут вместо 24 часов. Время и погода одинаковы у всех игроков. Часть рыбы клюёт только в своё время, в свою погоду или своей снастью. Неоткрытые рыбы скрыты, но условия видны. Остальная рыба ловится в любое время любой снастью.</p><div class="wk-fs62-gcols"><div><h5>Время суток</h5><ul>' + phs + '</ul></div><div><h5>Погода</h5><ul>' + wxs + '</ul></div></div><h5>Прогноз для острова «' + esc(sp.n) + '»</h5><ul class="wk-fs62-fc">' + fc + '</ul><h5>Условная рыба по островам</h5>' + isl + '</section>';
+    return '<details class="wk-shp-fold wk-fs62-guidefold" data-fk="fs62guide"' + (SHP_FOLDO.fs62guide ? ' open' : '') + '><summary>Справка</summary><section class="wk-fs62-card wide wk-fs62-guide"><h4>Справочник рыбака</h4><p class="wk-fs62-note">Сутки идут 36 минут вместо 24 часов. Время и погода одинаковы у всех игроков. Часть рыбы клюёт только в своё время, в свою погоду или своей снастью. Неоткрытые рыбы скрыты, но условия видны. Остальная рыба ловится в любое время любой снастью.</p><div class="wk-fs62-gcols"><div><h5>Время суток</h5><ul>' + phs + '</ul></div><div><h5>Погода</h5><ul>' + wxs + '</ul></div></div><h5>Прогноз для острова «' + esc(sp.n) + '»</h5><ul class="wk-fs62-fc">' + fc + '</ul><h5>Условная рыба по островам</h5>' + isl + '</section></details>';
   }
   function fs62Md(id) { return FS62_MD.filter(function (m) { return m.id === id; })[0] || FS62_MD[0]; }
   function fs62Meth(F) { var m = FS62G.meth; if (!m) m = fs62Md(F.meth).id; if (m !== 'rod' && !F.gear[m]) m = 'rod'; FS62G.meth = fs62Md(m).id; return FS62G.meth; }
@@ -42891,7 +42905,7 @@ function shpEncHTML(st, sh) {
   var FS62_VIEW = 'mine';
   var FS62G = { id: 0, ph: 'idle', bait: 's', spot: 'coast', fish: null, bite: 0, t0: 0, zone: 0, zw: 0, dur: 1500, res: null, raf: 0, tm: 0 };
   function fs62Fish(id) { var r = null; FS62_SPOT.forEach(function (s) { s.f.forEach(function (f) { if (f[0] === id) r = { id: f[0], n: f[1], t: f[2], e: f[3], spot: s.id }; }); }); return r; }
-  function fs62Get(sh) { var f = sh.fish62; if (!f || typeof f !== 'object') f = sh.fish62 = {}; f.rod = Math.max(1, Math.min(FS62_ROD.length, +f.rod || 1)); f.bag = Array.isArray(f.bag) ? f.bag : []; f.alb = f.alb && typeof f.alb === 'object' ? f.alb : {}; f.done = f.done && typeof f.done === 'object' ? f.done : {}; if (f.man && (typeof f.man !== 'object' || typeof f.man.k !== 'string')) delete f.man; f.lic = f.lic && typeof f.lic === 'object' ? f.lic : {}; f.gear = f.gear && typeof f.gear === 'object' ? f.gear : {}; FS62_MD.forEach(function (m) { if (m.p && f.gear[m.id]) f.gear[m.id] = 1; else delete f.gear[m.id]; }); if (typeof f.meth !== 'string') f.meth = 'rod'; f.stv = Math.max(1, Math.min(3, Math.floor(+f.stv || 1))); f.fr = Math.max(0, Math.floor(+f.fr || 0)); f.stk = (Array.isArray(f.stk) ? f.stk : []).slice(0, 3); while (f.stk.length < 3) f.stk.push(null); f.stk = f.stk.map(function (c, i) { return i < f.stv && c && typeof c === 'object' && c.x && typeof c.x === 'object' && typeof c.x.i === 'string' && fs62Fish(c.x.i) && +c.e > 0 ? { x: { i: c.x.i, v: Math.max(0, +c.x.v || 0), s: Math.max(0, +c.x.s || 0), w: Math.max(0, +c.x.w || 0), tr: c.x.tr ? 1 : 0 }, a: +c.a || 0, e: +c.e } : null; }); f.ordN = Math.max(0, Math.floor(+f.ordN || 0)); f.ordNx = +f.ordNx || 0; f.ord = (Array.isArray(f.ord) ? f.ord : []).filter(function (o) { return o && typeof o === 'object' && typeof o.id === 'string' && typeof o.f === 'string' && fs62Fish(o.f) && +o.n >= 1 && +o.n <= 5 && +o.ex > 0 && +o.rw >= 0; }).slice(0, 3).map(function (o) { return { id: o.id.slice(0, 24), f: o.f, n: Math.floor(+o.n), min: Math.max(0, Math.floor(+o.min || 0)), rw: Math.floor(+o.rw), cl: Math.max(0, Math.min(FS62_CL.length - 1, Math.floor(+o.cl || 0))), ex: +o.ex }; }); f.sp = +f.sp || 0; f.er = +f.er || 0; return f; }
+  function fs62Get(sh) { var f = sh.fish62; if (!f || typeof f !== 'object') f = sh.fish62 = {}; f.rod = Math.max(1, Math.min(FS62_ROD.length, +f.rod || 1)); f.bx = Math.max(0, Math.min(FS62_BX.length - 1, Math.floor(+f.bx || 0))); f.bag = Array.isArray(f.bag) ? f.bag : []; f.alb = f.alb && typeof f.alb === 'object' ? f.alb : {}; f.done = f.done && typeof f.done === 'object' ? f.done : {}; if (f.man && (typeof f.man !== 'object' || typeof f.man.k !== 'string')) delete f.man; f.lic = f.lic && typeof f.lic === 'object' ? f.lic : {}; f.gear = f.gear && typeof f.gear === 'object' ? f.gear : {}; FS62_MD.forEach(function (m) { if (m.p && f.gear[m.id]) f.gear[m.id] = 1; else delete f.gear[m.id]; }); if (typeof f.meth !== 'string') f.meth = 'rod'; f.stv = Math.max(1, Math.min(3, Math.floor(+f.stv || 1))); f.fr = Math.max(0, Math.floor(+f.fr || 0)); f.stk = (Array.isArray(f.stk) ? f.stk : []).slice(0, 3); while (f.stk.length < 3) f.stk.push(null); f.stk = f.stk.map(function (c, i) { return i < f.stv && c && typeof c === 'object' && c.x && typeof c.x === 'object' && typeof c.x.i === 'string' && fs62Fish(c.x.i) && +c.e > 0 ? { x: { i: c.x.i, v: Math.max(0, +c.x.v || 0), s: Math.max(0, +c.x.s || 0), w: Math.max(0, +c.x.w || 0), tr: c.x.tr ? 1 : 0 }, a: +c.a || 0, e: +c.e } : null; }); f.ordN = Math.max(0, Math.floor(+f.ordN || 0)); f.ordNx = +f.ordNx || 0; f.ord = (Array.isArray(f.ord) ? f.ord : []).filter(function (o) { return o && typeof o === 'object' && typeof o.id === 'string' && typeof o.f === 'string' && fs62Fish(o.f) && +o.n >= 1 && +o.n <= 5 && +o.ex > 0 && +o.rw >= 0; }).slice(0, 3).map(function (o) { return { id: o.id.slice(0, 24), f: o.f, n: Math.floor(+o.n), min: Math.max(0, Math.floor(+o.min || 0)), rw: Math.floor(+o.rw), cl: Math.max(0, Math.min(FS62_CL.length - 1, Math.floor(+o.cl || 0))), ex: +o.ex }; }); f.sp = +f.sp || 0; f.er = +f.er || 0; return f; }
   function fs62Pick(spot, bait, rnd) {
     var S = FS62_SPOT.filter(function (q) { return q.id === spot; })[0] || FS62_SPOT[0], b = FS62_BAIT.filter(function (q) { return q.id === bait; })[0] || FS62_BAIT[0], mth = FS62G.meth || 'rod', ck = fs62Cond(S.id);
     var tw = FS62_TO.map(function (t) { return FS62_T[t].w * b.m[t]; }), sum = 0; tw.forEach(function (w) { sum += w; });
@@ -42922,7 +42936,7 @@ function shpEncHTML(st, sh) {
   function fs62FmtW(g) { g = +g || 0; if (g < 1000) return g + ' г'; if (g < 10000) return (g / 1000).toFixed(2).replace('.', ',') + ' кг'; if (g < 100000) return (g / 1000).toFixed(1).replace('.', ',') + ' кг'; if (g < 1000000) return Math.round(g / 1000) + ' кг'; return (g / 1000000).toFixed(2).replace('.', ',') + ' т'; }
   function fs62Clean(F) {
     var alb = {}, A = F && F.alb && typeof F.alb === 'object' ? F.alb : {};
-    Object.keys(A).forEach(function (k) { var q = fs62Fish(k), a = A[k]; if (q && a && typeof a === 'object' && +a.n > 0) alb[k] = { n: Math.min(1e6, Math.floor(+a.n)), b: Math.max(0, Math.min(5000, Math.round(+a.b || 0))), w: Math.max(0, Math.min(1e9, Math.round(+a.w || 0))) }; });
+    Object.keys(A).forEach(function (k) { var q = fs62Fish(k), a = A[k]; if (q && a && typeof a === 'object' && +a.n > 0) alb[k] = { n: Math.min(1e6, Math.floor(+a.n)), b: Math.max(0, Math.min(5000, Math.round(+a.b || 0))), w: Math.max(0, Math.min(1e9, Math.round(+a.w || 0))), l: Math.max(0, Math.min(5000, Math.round(+a.l || 0))), lw: Math.max(0, Math.min(1e9, Math.round(+a.lw || 0))), k: Math.max(0, Math.min(1e6, Math.floor(+a.k || 0))), s: Math.max(0, Math.min(1e10, Math.round(+a.s || 0))), p: Math.max(0, Math.min(1e12, Math.round(+a.p || 0))) }; });
     return { alb: alb, rod: Math.max(1, Math.min(FS62_ROD.length, Math.round(+(F && F.rod) || 1))), done: F && F.done && typeof F.done === 'object' ? F.done : {} };
   }
   function fs62Stats(c) {
@@ -42945,7 +42959,7 @@ function shpEncHTML(st, sh) {
   function fs62Cast(repaint) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return;
     var F = fs62Get(sh); fs62Meth(F); var b = FS62_BAIT.filter(function (q) { return q.id === FS62G.bait; })[0], v = shpView(sh), sp = fs62Spot(FS62G.spot), cost = fs62Cost(b, sp, fs62ManB(st)), bw = fs62BiteW(F.rod, sp); FS62G.spot = sp.id;
-    if (F.bag.length >= FS62_BAG) { txToast('Садок полон: сначала продай улов'); return; }
+    if (F.bag.length >= fs62Cap(F)) { txToast('Садок полон: сначала продай улов'); return; }
     var b0 = +st.belli || 0; if (b0 < cost) { txToast('Не хватает белли на наживку: нужно ' + fmtB(cost)); return; }
     var ev0 = fs62Roll(F, sp, Math.random); if (ev0) { fs62Stop(); FS62G.ev = ev0; FS62G.ph = 'event'; FS62G.res = null; repaint(); return; }
     st.belli = b0 - cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost); } catch (e) {} F.sp += cost; save(st);
@@ -42968,7 +42982,7 @@ function shpEncHTML(st, sh) {
   function fs62Land(st, sh, F, fish, perfect) {
     var t = FS62_T[fish[2]], tro = Math.random() < .06 + .1 * fs62ManB(st), sf = (.75 + Math.random() * .5) * (tro ? 1.2 + Math.random() * .3 : 1), hs = fs62Spot(FS62G.spot);
     var val = Math.round(t.v * FS62_VK * hs.m * sf * (perfect ? 1.25 : 1)), size = Math.round(t.s * (1 + .12 * (hs.k - 1)) * sf);
-    var wg = fs62Weight(size); F.bag.push({ i: fish[0], v: val, s: size, w: wg, tr: tro ? 1 : 0 }); var a = F.alb[fish[0]] || { n: 0, b: 0, w: 0 }, had = a.n > 0, pw = +a.w || fs62Weight(a.b, 1), recL = had && size > a.b, recW = had && wg > pw; a.n++; a.b = Math.max(a.b, size); a.w = Math.max(pw, wg); F.alb[fish[0]] = a; shpCnt(sh, 'fish', 1); fs62ManXp(st, sh, F, fish[2], tro);
+    var wg = fs62Weight(size); F.bag.push({ i: fish[0], v: val, s: size, w: wg, tr: tro ? 1 : 0 }); var a = F.alb[fish[0]] || { n: 0, b: 0, w: 0 }, had = a.n > 0, pw = +a.w || fs62Weight(a.b, 1), recL = had && size > a.b, recW = had && wg > pw; a.n++; a.b = Math.max(a.b, size); a.w = Math.max(pw, wg); a.k = (+a.k || 0) + 1; a.s = (+a.s || 0) + size; a.l = a.l > 0 ? Math.min(a.l, size) : size; a.lw = a.lw > 0 ? Math.min(a.lw, wg) : wg; a.p = Math.max(+a.p || 0, val); F.alb[fish[0]] = a; shpCnt(sh, 'fish', 1); fs62ManXp(st, sh, F, fish[2], tro);
     var bonus = 0, sp = fs62Fish(fish[0]).spot, S = FS62_SPOT.filter(function (q) { return q.id === sp; })[0];
     if (!F.done[sp] && S.f.filter(function (x) { return x[2] !== 'j'; }).every(function (x) { return F.alb[x[0]]; })) { F.done[sp] = 1; bonus = S.bonus; st.belli = (+st.belli || 0) + bonus; try { income(st, 'fish', bonus); } catch (e) {} }
     var nt = null; try { if (Math.random() < FS62_NOTE) nt = shpFactDrop(sh, 'fs|' + Date.now() + '|' + F.bag.length + '|' + fish[0]); } catch (e) { nt = null; }
@@ -43107,8 +43121,21 @@ function shpEncHTML(st, sh) {
   }
   function fs62FryTake(repaint, slot) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh), c = F.stk[slot]; if (!c || c.e > Date.now()) return;
-    if (F.bag.length >= FS62_BAG) { txToast('Садок полон: сначала продай улов'); return; }
+    if (F.bag.length >= fs62Cap(F)) { txToast('Садок полон: сначала продай улов'); return; }
     var x = c.x; x.v = Math.round((+x.v || 0) * FS62_FX); x.fr = 1; F.bag.push(x); F.stk[slot] = null; F.fr++; save(st); try { shpAchCheck(load()); } catch (e) {} txToast('Рыба зажарена: ' + fmtB(x.v)); repaint();
+  }
+  function fs62BagBuy(repaint) {
+    var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh), nx = FS62_BX[F.bx + 1];
+    if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return; if (!nx) return; if (F.rod < nx.rod) { txToast('Расширение откроется на острове ' + nx.rod); return; }
+    if ((+st.belli || 0) < nx.p) { txToast('Не хватает белли: нужно ' + fmtB(nx.p)); return; }
+    st.belli -= nx.p; st.spent = (+st.spent || 0) + nx.p; try { track(st, 'spend', nx.p); } catch (e) {} F.sp += nx.p; F.bx++; save(st); txToast('Садок расширен: теперь ' + nx.cap + ' мест'); repaint();
+  }
+  function fs62BagShopHTML(F, idle, belli) {
+    var nx = FS62_BX[F.bx + 1], steps = FS62_BX.slice(1).map(function (q, i) { var l = i + 1; return '<li class="' + (l <= F.bx ? 'on' : l === F.bx + 1 ? 'nx' : '') + '"><span>' + q.cap + ' мест · остров ' + q.rod + '</span><b>' + fmtB(q.p) + '</b></li>'; }).join('');
+    var act = !nx ? '<p class="wk-fs62-note left">Садок расширен до максимума.</p>' : F.rod >= nx.rod
+      ? '<button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="bxbuy"' + (idle && belli >= nx.p ? '' : ' disabled') + '>Расширить до ' + nx.cap + ' мест · ' + fmtB(nx.p) + '</button>' + (idle && belli < nx.p ? '<small class="wk-fs62-bxneed">Не хватает белли</small>' : '')
+      : '<p class="wk-fs62-note left">🔒 Следующее расширение откроется, когда ты доберёшься до острова ' + nx.rod + ' (снасть ур. ' + nx.rod + '). Пока что в садок влезает ' + fs62Cap(F) + ' рыб.</p>';
+    return '<section class="wk-fs62-card wk-fs62-bxs"><h4>Расширение садка</h4><p class="wk-fs62-note left">Сейчас в садок помещается ' + fs62Cap(F) + ' рыб. Когда он полон, забросить удочку нельзя: сначала надо продать или пожарить улов. Чем дальше остров, тем больше рыбы приходится возить.</p><ol class="wk-fs62-path">' + steps + '</ol>' + act + '</section>';
   }
   function fs62FryBuy(repaint) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh); if (F.stv >= 3) return; var p = FS62_SP2[F.stv];
@@ -43144,7 +43171,8 @@ function shpEncHTML(st, sh) {
   }
   function shpFishClick62(b, repaint) {
     var f = b.getAttribute('data-f'); if (SHP_ADM) return;
-    if (f === 'spot') { var q = b.getAttribute('data-v'); if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS62G.spot = q; fs62Reset(); repaint(); } return; }
+    if (f === 'spot') { var q = b.getAttribute('data-v'); if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS62G.spot = q; FS62_SPALL = false; fs62Reset(); repaint(); } return; }
+    if (f === 'spotsall') { FS62_SPALL = !FS62_SPALL; repaint(); return; }
     if (f === 'meth') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st0 = load(), sh0 = st0.ship; if (!sh0 || typeof sh0 !== 'object') return; var F0 = fs62Get(sh0), mm = fs62Md(b.getAttribute('data-v')).id; if (mm !== 'rod' && !F0.gear[mm]) return; FS62G.meth = mm; F0.meth = mm; save(st0); if (FS62G.ph === 'res') fs62Reset(); repaint(); } return; }
     if (f === 'gbuy') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st1 = load(), sh1 = st1.ship; if (!sh1 || typeof sh1 !== 'object' || SHP_ADM || st1.__fake) return; var F1 = fs62Get(sh1), md = fs62Md(b.getAttribute('data-v')); if (!md.p || F1.gear[md.id]) return; if ((+st1.belli || 0) < md.p) { txToast('Не хватает белли: нужно ' + fmtB(md.p)); return; } st1.belli -= md.p; st1.spent = (+st1.spent || 0) + md.p; try { track(st1, 'spend', md.p); } catch (e) {} F1.sp += md.p; F1.gear[md.id] = 1; F1.meth = md.id; FS62G.meth = md.id; save(st1); try { shpAchCheck(load()); } catch (e) {} txToast('Куплено: ' + md.n); repaint(); } return; }
     if (f === 'bait') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS62G.bait = b.getAttribute('data-v'); if (FS62G.ph === 'res') fs62Reset(); repaint(); } return; }
@@ -43156,6 +43184,7 @@ function shpEncHTML(st, sh) {
     if (f === 'fry') { var fi = +b.getAttribute('data-v'), se = document.getElementById('wkFsFs' + fi); if (se) fs62FryGo(repaint, fi, +se.value); return; }
     if (f === 'ftake') { fs62FryTake(repaint, +b.getAttribute('data-v')); return; }
     if (f === 'fbuy') { fs62FryBuy(repaint); return; }
+    if (f === 'bxbuy') { fs62BagBuy(repaint); return; }
     if (f === 'ordgo') { fs62OrdGo(repaint, b.getAttribute('data-v'), false); return; }
     if (f === 'ordskip') { fs62OrdGo(repaint, b.getAttribute('data-v'), true); return; }
     if (f === 'sell') { fs62Sell(repaint); return; }
@@ -43277,9 +43306,9 @@ function shpEncHTML(st, sh) {
     var q = fs62Fish(fid); if (!q) return; var sp = FS62_SPOT.filter(function (x) { return x.id === q.spot; })[0], T = FS62_T[q.t];
     var old = document.getElementById('wkFsInfo79'); if (old) old.remove();
     var ov = document.createElement('div'); ov.id = 'wkFsInfo79'; ov.className = 'wk-fsv66 wk-fsi79'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); var tries = 0, tm = 0;
-    var req = fs62ReqTxt(fid);
+    var req = fs62ReqTxt(fid), ty = fs87TypOf(fid), mineA = (function () { var m = load().ship; return m && m.fish62 && m.fish62.alb && m.fish62.alb[fid]; })();
     function body() {
-      var head = '<div class="wk-fsi79-h" style="--tc:' + T.c + '"><i>' + q.e + '</i><div><h3>' + esc(q.n) + '</h3><small>' + T.n + ' · остров ' + sp.k + ' · ' + esc(sp.n) + '</small></div></div><p class="wk-fsi79-req">' + (req ? 'Ловится: <b>' + esc(req) + '</b>' : 'Ловится в любое время любой снастью') + '</p>';
+      var head = '<div class="wk-fsi79-h" style="--tc:' + T.c + '"><i>' + q.e + '</i><div><h3>' + esc(q.n) + '</h3><small>' + T.n + ' · остров ' + sp.k + ' · ' + esc(sp.n) + '</small></div></div><p class="wk-fsi79-req">' + (req ? 'Ловится: <b>' + esc(req) + '</b>' : 'Ловится в любое время любой снастью') + '</p>' + fs87InfoBox(ty, mineA);
       shpFrEnsure(); if (!DK.frData) return head + '<p class="wk-fs62-note">Загружаю данные участников…</p>';
       var st = load(), rows = fs62Rows(st), have = [];
       rows.forEach(function (r) { var a = r.c.alb[fid]; if (a && a.n > 0) have.push({ r: r, a: a, w: +a.w || fs62Weight(a.b, 1) }); });
@@ -43287,9 +43316,9 @@ function shpEncHTML(st, sh) {
       var sum = '<p class="wk-fsi79-sum">Поймали: <b>' + have.length + ' из ' + rows.length + '</b> участников' + (rows.length ? ' (' + Math.round(have.length / rows.length * 100) + '%)' : '') + '</p>';
       if (!have.length) return head + sum + '<p class="wk-fs62-note">Пока никто не поймал эту рыбу. Первый поймавший станет рекордсменом.</p>';
       var best = have[0], lg = have.slice().sort(function (x, y) { return y.a.b - x.a.b; })[0];
-      var list = have.map(function (h, i) { return '<li class="' + (h.r.me ? 'me' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(fs62Name(h.r)) + (i === 0 ? ' <em>рекорд веса</em>' : '') + '</span><small>×' + h.a.n + ' · ' + h.a.b + ' см · ' + fs62FmtW(h.w) + '</small></li>'; }).join('');
+      var list = have.map(function (h, i) { return '<li class="' + (h.r.me ? 'me' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(fs62Name(h.r)) + (i === 0 ? ' <em>рекорд веса</em>' : '') + '</span><small>×' + h.a.n + ' · ' + (h.a.l > 0 && h.a.l < h.a.b ? h.a.l + '–' : '') + h.a.b + ' см · ' + fs62FmtW(h.w) + '</small></li>'; }).join('');
       var mine = have.filter(function (h) { return h.r.me; })[0];
-      return head + sum + '<div class="wk-fsi79-rec"><div><small>Рекорд веса</small><b>' + fs62FmtW(best.w) + '</b><span>' + esc(fs62Name(best.r)) + '</span></div><div><small>Рекорд длины</small><b>' + lg.a.b + ' см</b><span>' + esc(fs62Name(lg.r)) + '</span></div></div>' + (mine ? '' : '<p class="wk-fs62-note">Ты эту рыбу ещё не ловил.</p>') + '<ol class="wk-fsi79-l">' + list + '</ol>';
+      return head + sum + '<div class="wk-fsi79-rec"><div><small>Рекорд веса</small><b>' + fs62FmtW(best.w) + '</b><span>' + esc(fs62Name(best.r)) + '</span></div><div><small>Рекорд длины</small><b>' + lg.a.b + ' см</b><span>' + esc(fs62Name(lg.r)) + '</span></div></div>' + (mine ? '' : '<p class="wk-fs62-note">Ты эту рыбу ещё не ловил.</p>') + fs87Scale(ty, have) + '<ol class="wk-fsi79-l">' + list + '</ol>';
     }
     ov.innerHTML = '<div class="wk-fsv66-card"><button type="button" class="wk-fsv66-x" aria-label="Закрыть">×</button><div class="wk-fsi79-b"></div></div>';
     var bd = ov.querySelector('.wk-fsi79-b'); bd.innerHTML = body();
@@ -43331,22 +43360,27 @@ function shpEncHTML(st, sh) {
     }).join('') + '</div>';
   }
   function fs62Bag(F, idle, bagSum, sell) {
-    return '<section class="wk-fs62-card"><h4>Садок · ' + F.bag.length + ' из ' + FS62_BAG + '</h4>' + (F.bag.length ? '<div class="wk-fs62-bagl">' + F.bag.slice(-12).reverse().map(function (x) { var q = fs62Fish(x.i); return '<span style="--tc:' + FS62_T[q.t].c + '">' + (x.fr ? '🍳 ' : '') + (x.tr ? '★ ' : '') + q.e + ' ' + esc(q.n) + (x.w ? ' · ' + fs62FmtW(x.w) : '') + ' · ' + fmtB(x.v) + '</span>'; }).join('') + '</div>' + (sell ? '<button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="sell"' + (idle ? '' : ' disabled') + '>Продать весь улов · +' + fmtB(bagSum) + '</button>' : '<button type="button" class="wk-tx-btn" data-f80="tab" data-v="market"' + (idle ? '' : ' disabled') + '>Продать на рынке · ' + fmtB(bagSum) + '</button>') : '<p class="wk-fs62-note">Пока пусто.</p>') + '</section>';
+    return '<section class="wk-fs62-card"><h4>Садок · ' + F.bag.length + ' из ' + fs62Cap(F) + '</h4>' + (F.bag.length ? '<div class="wk-fs62-bagl2">' + F.bag.slice(-12).reverse().map(function (x) { var q = fs62Fish(x.i), meta = [x.fr ? '🍳 жареная' : '', x.tr ? '★ трофей' : '', x.w ? fs62FmtW(x.w) : '', x.s ? x.s + ' см' : ''].filter(Boolean).join(' · '); return '<div class="wk-fs62-bi" style="--tc:' + FS62_T[q.t].c + '"><i aria-hidden="true">' + q.e + '</i><div><b>' + esc(q.n) + '</b><small>' + meta + '</small></div><em>' + fmtB(x.v) + '</em></div>'; }).join('') + '</div>' + (sell ? '<button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="sell"' + (idle ? '' : ' disabled') + '>Продать весь улов · +' + fmtB(bagSum) + '</button>' : '<button type="button" class="wk-tx-btn" data-f80="tab" data-v="market"' + (idle ? '' : ' disabled') + '>Продать на рынке · ' + fmtB(bagSum) + '</button>') : '<p class="wk-fs62-note">Пока пусто.</p>') + '</section>';
   }
   function fs62Parts(st, sh) {
     var F = fs62Get(st.ship && typeof st.ship === 'object' ? st.ship : {}), sp = fs62Spot(FS62G.spot); FS62G.spot = sp.id;
     var bait = FS62_BAIT.filter(function (q) { return q.id === FS62G.bait; })[0], mb = fs62ManB(st), cost = fs62Cost(bait, sp, mb), belli = +st.belli || 0, idle = FS62G.ph === 'idle' || FS62G.ph === 'res', rod = FS62_ROD[F.rod - 1];
     var bagSum = 0; F.bag.forEach(function (x) { bagSum += +x.v || 0; });
     var head = '<section class="wk-fs62-head"><div><h3>Рыбалка</h3><p>Девять островов идут по порядку: чем дальше, тем ценнее и злее рыба. Снасть должна успевать за островом. Слабее на один уровень ловить тяжело, слабее на два и больше почти невозможно. Длина и вес каждой рыбы случайные, иногда попадаются трофейные экземпляры. Время суток и погода меняются быстро, а часть рыбы ловится только в своё время, в свою погоду или своей снастью: сетью, вершей, гарпуном и другими. На островах случаются нападения рыболюдей, облавы дозора и морские короли. Наживка и снасть стоят дороже улова, зато есть азарт, рекорды и альбом. Иногда вместе с уловом попадается бутылка с запиской о персонажах, как в плаваниях. Пробел тоже нажимает главную кнопку.</p></div><div class="wk-fs62-bal"><small>Белли</small><b>' + fmtB(belli) + '</b></div></section>';
-    var spots = '<div class="wk-fs62-tabs" role="tablist">' + FS62_SPOT.map(function (q) { var d = F.rod - q.k, cl = d >= 0 ? 'ok' : d === -1 ? 'warn' : 'bad'; return '<button type="button" class="wk-fs62-tab ' + cl + (q.id === sp.id ? ' on' : '') + '" data-tx="shipfish62" data-f="spot" data-v="' + q.id + '"' + (idle ? '' : ' disabled') + ' title="' + esc(q.d + ' Нужна снасть уровня ' + q.k + '.') + '">' + q.k + ' · ' + esc(q.n) + '<i>' + (d >= 0 ? '✓' : d === -1 ? '!' : '✕') + '</i></button>'; }).join('') + '</div>';
+    var spots = '<div class="wk-fs62-tabs' + (FS62_SPALL ? '' : ' one') + '" role="tablist">' + FS62_SPOT.filter(function (q) { return FS62_SPALL || q.id === sp.id; }).map(function (q) { var d = F.rod - q.k, cl = d >= 0 ? 'ok' : d === -1 ? 'warn' : 'bad'; return '<button type="button" class="wk-fs62-tab ' + cl + (q.id === sp.id ? ' on' : '') + '" data-tx="shipfish62" data-f="spot" data-v="' + q.id + '"' + (idle ? '' : ' disabled') + ' title="' + esc(q.d + ' Нужна снасть уровня ' + q.k + '.') + '">' + q.k + ' · ' + esc(q.n) + '<i>' + (d >= 0 ? '✓' : d === -1 ? '!' : '✕') + '</i></button>'; }).join('') + '<button type="button" class="wk-tx-btn wk-fs62-spall" data-tx="shipfish62" data-f="spotsall" aria-expanded="' + (FS62_SPALL ? 'true' : 'false') + '">' + (FS62_SPALL ? 'Скрыть' : 'Показать все острова (' + FS62_SPOT.length + ')') + '</button></div>';
     var d0 = F.rod - sp.k, zc = Math.round(fs62Zone('c', F.rod, sp, mb)), zr = Math.round(fs62Zone('r', F.rod, sp, mb)), zl = Math.round(fs62Zone('l', F.rod, sp, mb)), n2 = Math.pow(2, -d0);
     var msg = d0 > 0 ? 'Снасть сильнее нужной: зелёная зона шире на ' + (3 * Math.min(d0, 4)) + '%.' : d0 === 0 ? 'Снасть подходит этому острову.' : d0 === -1 ? 'Снасть слабее на 1 уровень: зелёная зона вдвое уже, рыба тянет быстрее. Ловить можно, но тяжело.' : 'Снасть слабее на ' + (-d0) + ' ур.: зелёная зона уже в ' + n2 + ' ' + fs62Raz(n2) + ', поклёвка короткая, рыба рвётся. Поймать почти невозможно, сначала улучши удилище.';
-    var licC = 30 * fs62U(sp), licOk = fs62LicOk(F, sp), lic = '<div class="wk-fs62-lic"><span>' + (licOk ? 'Лицензия на этот остров до ' + fs62Hm(F.lic[sp.id]) + ': дозор не проверит садок.' : 'Редкая, эпическая и легендарная рыба без лицензии считается запретной: дозор может устроить облаву.') + '</span>' + (licOk ? '' : '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="lic"' + (idle && belli >= licC ? '' : ' disabled') + '>Лицензия на сутки · ' + fmtB(licC) + '</button>') + '</div>';
+    var licC = 30 * fs62U(sp), licOk = fs62LicOk(F, sp), fbn = fs62Forb(F), fbv = 0; fbn.forEach(function (x) { fbv += +x.v || 0; });
+    var licRisk = Math.round(Math.min(.35, .05 + .04 * fbn.length) * 100), licFine = Math.max(2 * fs62U(sp), Math.round(.3 * fbv)), licCan = idle && belli >= licC;
+    var licSit = licOk ? 'Лицензия действует до ' + fs62Hm(F.lic[sp.id]) + '. Дозор не станет проверять садок, лови спокойно.'
+      : fbn.length ? 'Сейчас в садке запретная рыба: ' + fbn.length + ' шт. на ' + fmtB(fbv) + '. С каждым забросом дозор может устроить облаву (около ' + licRisk + '%), штраф будет примерно ' + fmtB(licFine) + '. Лицензия стоит ' + fmtB(licC) + ' и спасёт от облав на сутки. Можно и продать улов: без запретной рыбы проверять нечего.'
+      : 'Сейчас в садке нет редкой рыбы, проверять нечего, и лицензия пока не нужна. Она пригодится, когда начнёшь ловить редкую, эпическую и легендарную рыбу.';
+    var lic = '<div class="wk-fs62-lic wk-fs62-lic90' + (licOk ? ' on' : fbn.length ? ' warn' : '') + '"><div class="lh"><b>🛡 Лицензия на остров</b><em>' + (licOk ? 'действует до ' + fs62Hm(F.lic[sp.id]) : 'не куплена') + '</em></div><p>Морской дозор проверяет садок. Редкую, эпическую и легендарную рыбу без лицензии он считает браконьерской добычей: заберёт её или оштрафует. Лицензия на сутки действует только на этот остров.</p><p class="sit">' + licSit + '</p>' + (licOk ? '' : '<button type="button" class="wk-tx-btn' + (fbn.length ? ' pri' : '') + '" data-tx="shipfish62" data-f="lic"' + (licCan ? '' : ' disabled') + '>Купить лицензию на сутки · ' + fmtB(licC) + '</button>' + (!licCan && idle && belli < licC ? '<small class="need">Не хватает белли</small>' : '')) + '</div>';
     var isl = '<div class="wk-fs62-isl ' + (d0 >= 0 ? 'ok' : d0 === -1 ? 'warn' : 'bad') + '"><div class="req"><b>Остров ' + sp.k + ' из ' + FS62_SPOT.length + ' · ' + esc(sp.n) + '</b><span>Нужна снасть ур. ' + sp.k + ' · у тебя ур. ' + F.rod + '</span></div><p>' + esc(sp.d) + '</p><p>' + msg + '</p><div class="wk-fs62-zones">Зелёная зона сейчас: обычная ' + zc + '% · редкая ' + zr + '% · легендарная ' + zl + '%. Цена рыбы на острове ×' + sp.m + '.</div>' + lic + '</div>';
     var mcur = fs62Meth(F), meths = fs62Meths(F, sp, mcur, idle, belli, 'sel'), methsBuy = fs62Meths(F, sp, mcur, idle, belli, 'buy');
     var baits = '<div class="wk-fs62-baits">' + FS62_BAIT.map(function (q) { return '<button type="button" class="wk-fs62-bait' + (q.id === bait.id ? ' on' : '') + '" data-tx="shipfish62" data-f="bait" data-v="' + q.id + '"' + (idle ? '' : ' disabled') + '><b>' + esc(q.n) + '</b><span>' + fmtB(fs62Cost(q, sp, mb)) + ' за заброс</span><small>' + esc(q.d) + '</small></button>'; }).join('') + '</div>';
     var stage = '', ph = FS62G.ph;
-    if (idle) stage = fs62Res(FS62G.res) + '<button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="cast"' + (belli < cost || F.bag.length >= FS62_BAG ? ' disabled' : '') + '>Забросить · ' + esc(fs62Md(mcur).n) + ' · −' + fmtB(cost) + '</button>' + (F.bag.length >= FS62_BAG ? '<p class="wk-fs62-note">Садок полон: продай улов.</p>' : belli < cost ? '<p class="wk-fs62-note">Не хватает белли на наживку.</p>' : '');
+    if (idle) stage = fs62Res(FS62G.res) + '<button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="cast"' + (belli < cost || F.bag.length >= fs62Cap(F) ? ' disabled' : '') + '>Забросить · ' + esc(fs62Md(mcur).n) + ' · −' + fmtB(cost) + '</button>' + (F.bag.length >= FS62_BAG ? '<p class="wk-fs62-note">Садок полон: продай улов.</p>' : belli < cost ? '<p class="wk-fs62-note">Не хватает белли на наживку.</p>' : '');
     else if (ph === 'wait') stage = '<div class="wk-fs62-float"><i></i></div><p class="wk-fs62-say">Ждём поклёвку…</p><button type="button" class="wk-tx-btn wk-fs62-main" data-tx="shipfish62" data-f="strike">Подсечь</button><p class="wk-fs62-note">Рано подсечёшь — рыба испугается.</p>';
     else if (ph === 'bite') stage = '<div class="wk-fs62-float bite"><i></i></div><p class="wk-fs62-say bite">Клюёт!</p><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="strike">Подсечь!</button>';
     else if (ph === 'reel') stage = '<p class="wk-fs62-say">Что-то тянет! Нажми, когда бегунок в зелёной зоне.</p><div class="wk-fs62-bar"><i class="z" style="left:' + (FS62G.zone * 100) + '%;width:' + FS62G.zw + '%"></i><i class="m" id="wkFsMk62" style="left:' + (fs62Pos(Date.now()) * 100) + '%"></i></div><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="hook">Тянуть!</button>';
@@ -43364,25 +43398,149 @@ function shpEncHTML(st, sh) {
     alb = alb.replace('<h4>Альбом уловов</h4>', '<h4>Альбом уловов · ' + got + ' из ' + tot + '</h4>');
     return { F: F, sp: sp, idle: idle, ph: ph, head: head, spots: spots, isl: isl, clk: '<div class="wk-fs62-clk" id="wkFsClk75" data-sp="' + sp.id + '">' + fs62ClockIn(sp.id) + '</div>', meths: meths, methsBuy: methsBuy, baits: baits, stage: stage, bag: bag, bagSell: bagSell, ord: fs62OrdHTML(F, idle), stove: fs62StoveHTML(F, idle, belli), man: fs62ManHTML(st, sh, F, idle), gear: gear, guide: guide, alb: alb };
   }
+
+  /* ----- v1887: вкладка «Альбом»: список пойманной рыбы с фильтрами и размерами ----- */
+  var FS87_TO = ['j', 'c', 'u', 'r', 'e', 'l', 'k'];
+  var FS87_WB = [['0', 'до 500 г', 0, 500], ['1', '0,5–5 кг', 500, 5000], ['2', '5–50 кг', 5000, 50000], ['3', '50–500 кг', 50000, 500000], ['4', 'от 500 кг', 500000, 1e15]];
+  var FS87_PB = [['0', 'до 100', 0, 100], ['1', '100–500', 100, 500], ['2', '500–2 000', 500, 2000], ['3', '2 000–10 000', 2000, 10000], ['4', '10 000–50 000', 10000, 50000], ['5', 'от 50 000', 50000, 1e15]];
+  var FS87_SO = [['isl', 'По островам'], ['rar', 'По редкости'], ['w', 'По обычному весу'], ['p', 'По цене'], ['rw', 'По моему рекорду веса'], ['rl', 'По моему рекорду длины'], ['n', 'По числу уловов'], ['name', 'По названию']];
+  function fs87S() { if (!FS80.alb) FS80.alb = { q: '', r: {}, sp: '', st: 'all', w: '', p: '', so: 'isl', d: 1 }; return FS80.alb; }
+  /* Обычные размер, вес и цена рыбы: считаются по тем же формулам, что и улов (разброс 75–125%, трофей до +50%). */
+  function fs87Typ(sp, x) {
+    var t = FS62_T[x[2]] || FS62_T.c, len = Math.round(t.s * (1 + .12 * (sp.k - 1))), pr = Math.round(t.v * FS62_VK * sp.m);
+    return { t: t, len: len, lo: Math.round(len * .75), hi: Math.round(len * 1.25), tro: Math.round(len * 1.875), w: fs62Weight(len, 1), pr: pr, pl: Math.round(pr * .75), ph: Math.round(pr * 1.25) };
+  }
+  function fs87TypOf(fid) { var r = null; FS62_SPOT.forEach(function (sp) { sp.f.forEach(function (x) { if (x[0] === fid) r = fs87Typ(sp, x); }); }); return r; }
+  function fs87Items(F, S) {
+    var wb = FS87_WB.filter(function (b) { return b[0] === S.w; })[0], pb = FS87_PB.filter(function (b) { return b[0] === S.p; })[0], rs = Object.keys(S.r).filter(function (k) { return S.r[k]; }), q = S.q.trim().toLowerCase(), out = [];
+    FS62_SPOT.forEach(function (sp) {
+      if (S.sp && sp.id !== S.sp) return;
+      sp.f.forEach(function (x) {
+        var a = F.alb[x[0]], ty = fs87Typ(sp, x);
+        if (S.st === 'got' && !a) return; if (S.st === 'new' && a) return; if (rs.length && rs.indexOf(x[2]) < 0) return;
+        if (wb && !(ty.w >= wb[2] && ty.w < wb[3])) return; if (pb && !(ty.pr >= pb[2] && ty.pr < pb[3])) return;
+        if (q && !(a && x[1].toLowerCase().indexOf(q) >= 0)) return;
+        out.push({ x: x, sp: sp, a: a, ty: ty, ri: FS87_TO.indexOf(x[2]), i: out.length });
+      });
+    });
+    var k = S.so, d = S.d;
+    function val(o) { var a = o.a; return k === 'rar' ? o.ri : k === 'w' ? o.ty.w : k === 'p' ? o.ty.pr : k === 'rw' ? (a ? (a.w || fs62Weight(a.b, 1)) : -1) : k === 'rl' ? (a ? a.b : -1) : k === 'n' ? (a ? a.n : -1) : 0; }
+    if (k === 'name') out.sort(function (A, B) { if (!A.a !== !B.a) return A.a ? -1 : 1; return (A.a ? A.x[1].localeCompare(B.x[1], 'ru') * d : 0) || A.i - B.i; });
+    else if (k !== 'isl') out.sort(function (A, B) { return (val(A) - val(B)) * d || A.i - B.i; });
+    else if (d < 0) out.reverse();
+    return out;
+  }
+  function fs87Card(o) {
+    var a = o.a, x = o.x, ty = o.ty, t = ty.t;
+    if (!a) return '<div class="wk-fs62-af off wk-fs87-c" data-tx="shipfish62" data-f="finfo" data-i="' + x[0] + '" role="button" tabindex="0" style="--tc:' + t.c + '"><i>?</i><b>Не поймано</b><small>' + t.n + ' · остров ' + o.sp.k + '</small><small>≈ ' + fs62FmtW(ty.w) + ' · ' + fmtB(ty.pr) + '</small></div>';
+    return '<div class="wk-fs62-af wk-fs87-c" data-tx="shipfish62" data-f="finfo" data-i="' + x[0] + '" role="button" tabindex="0" style="--tc:' + t.c + '" title="' + esc(x[1]) + '"><i>' + x[3] + '</i><b>' + esc(x[1]) + '</b><small>' + t.n + ' · остров ' + o.sp.k + ' · ×' + a.n + '</small><small>рекорд ' + a.b + ' см · ' + fs62FmtW(a.w || fs62Weight(a.b, 1)) + '</small><small>цена ≈ ' + fmtB(ty.pr) + '</small></div>';
+  }
+  function fs87List(F, S) {
+    var it = fs87Items(F, S), tot = 0; FS62_SPOT.forEach(function (sp) { tot += sp.f.length; });
+    var cnt = '<p class="wk-fs62-note left wk-fs87-cnt">Показано ' + it.length + ' из ' + tot + '</p>';
+    if (!it.length) return cnt + '<p class="wk-fs62-note">Ничего не найдено. Измени фильтры или нажми «Сбросить».</p>';
+    if (S.so !== 'isl') return cnt + '<div class="wk-fs62-ag wk-fs87-g">' + it.map(fs87Card).join('') + '</div>';
+    var html = cnt, order = FS62_SPOT.slice(); if (S.d < 0) order.reverse();
+    order.forEach(function (sp) {
+      var rows = it.filter(function (o) { return o.sp === sp; }); if (!rows.length) return;
+      var nj = sp.f.filter(function (x) { return x[2] !== 'j'; }), have = nj.filter(function (x) { return F.alb[x[0]]; }).length;
+      html += '<div class="wk-fs62-ah wk-fs87-ih"><b>' + sp.k + '. ' + esc(sp.n) + '</b><small>' + have + ' из ' + nj.length + (F.done[sp.id] ? ' · награда получена' : ' · награда ' + fmtB(sp.bonus)) + '</small></div><div class="wk-fs62-ag wk-fs87-g">' + rows.map(fs87Card).join('') + '</div>';
+    });
+    return html;
+  }
+  function fs87Album(st, sh) {
+    var F = fs62Get(sh), S = fs87S(), s = fs62Stats(fs62Clean(F));
+    function opt(v, n, cur) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }
+    var stats = '<div class="wk-fs87-st"><div><small>Собрано</small><b>' + s.have + ' из ' + s.tot + '</b></div><div><small>Поймано всего</small><b>' + s.caught + '</b></div><div><small>Легендарных</small><b>' + s.leg + '</b></div>' +
+      '<div><small>Тяжелее всего</small><b>' + (s.bw ? fs62FmtW(s.bw.w) : '—') + '</b><span>' + (s.bw ? s.bw.f[3] + ' ' + esc(s.bw.f[1]) : '') + '</span></div><div><small>Длиннее всего</small><b>' + (s.bl ? s.bl.s + ' см' : '—') + '</b><span>' + (s.bl ? s.bl.f[3] + ' ' + esc(s.bl.f[1]) : '') + '</span></div></div>';
+    var rar = FS87_TO.map(function (k) { var t = FS62_T[k]; return '<button type="button" class="wk-fs87-chip' + (S.r[k] ? ' on' : '') + '" data-alb="r" data-v="' + k + '" style="--tc:' + t.c + '">' + t.n + '</button>'; }).join('');
+    var ctl = '<div class="wk-fs87-f"><input type="search" data-alb="q" placeholder="Поиск по пойманным" value="' + esc(S.q) + '" aria-label="Поиск по названию">' +
+      '<select data-alb="sp" aria-label="Локация">' + opt('', 'Все локации', S.sp) + FS62_SPOT.map(function (q) { return opt(q.id, q.k + '. ' + q.n, S.sp); }).join('') + '</select>' +
+      '<select data-alb="st" aria-label="Статус">' + opt('all', 'Все', S.st) + opt('got', 'Пойманные', S.st) + opt('new', 'Не пойманные', S.st) + '</select>' +
+      '<select data-alb="w" aria-label="Вес">' + opt('', 'Любой вес', S.w) + FS87_WB.map(function (b) { return opt(b[0], b[1], S.w); }).join('') + '</select>' +
+      '<select data-alb="p" aria-label="Цена">' + opt('', 'Любая цена', S.p) + FS87_PB.map(function (b) { return opt(b[0], b[1], S.p); }).join('') + '</select>' +
+      '<span class="wk-fs87-so"><select data-alb="so" aria-label="Сортировка">' + FS87_SO.map(function (b) { return opt(b[0], b[1], S.so); }).join('') + '</select><button type="button" class="wk-tx-btn" data-alb="dir" aria-label="Направление сортировки">' + (S.d > 0 ? '↑' : '↓') + '</button></span></div>' +
+      '<div class="wk-fs87-r">' + rar + '<button type="button" class="wk-tx-btn" data-alb="reset">Сбросить</button></div>';
+    return '<section class="wk-fs62-card wide wk-fs87"><h4>Альбом уловов</h4><p class="wk-fs62-note left">Нажми на рыбу: покажу твои размеры и рекорды друзей. Вес и цена в фильтрах — обычные для этой рыбы.</p>' + stats + ctl + '<div id="wkAlbList">' + fs87List(F, S) + '</div></section>';
+  }
+  function fs87Act(a) {
+    var S = fs87S(), k = a.getAttribute('data-alb'), v = a.getAttribute('data-v');
+    if (k === 'reset') { FS80.alb = null; fs80Render(); return; }
+    if (k === 'q') S.q = String(a.value || ''); else if (k === 'r') S.r[v] = !S.r[v]; else if (k === 'dir') S.d = -S.d;
+    else if (k === 'so') { S.so = a.value; S.d = (S.so === 'isl' || S.so === 'name') ? 1 : -1; } else if (k === 'sp' || k === 'st' || k === 'w' || k === 'p') S[k] = a.value;
+    var el = FS80.el, L = el && el.querySelector('#wkAlbList'); if (!L) return;
+    var st = load(); L.innerHTML = fs87List(fs62Get(st.ship && typeof st.ship === 'object' ? st.ship : {}), S);
+    el.querySelectorAll('[data-alb=r]').forEach(function (c) { c.classList.toggle('on', !!S.r[c.getAttribute('data-v')]); });
+    var d = el.querySelector('[data-alb=dir]'); if (d) d.textContent = S.d > 0 ? '↑' : '↓';
+  }
+  function fs87InfoBox(ty, a) {
+    if (!ty) return '';
+    var me = a ? '<div class="me"><small>Твой улов · ×' + a.n + '</small><b>рекорд ' + a.b + ' см, ' + fs62FmtW(a.w || fs62Weight(a.b, 1)) + '</b><span>' + (a.k > 0 ? 'мин. ' + a.l + ' см · средний ' + Math.round(a.s / a.k) + ' см (по ' + a.k + ' ' + (a.k % 10 === 1 && a.k % 100 !== 11 ? 'улову' : 'уловам') + ')' : 'минимум и средний размер считаются с новых уловов') + (a.p > 0 ? ' · лучшая цена ' + fmtB(a.p) : '') + '</span></div>' : '';
+    return '<div class="wk-fs87-ib"><div><small>Обычный размер</small><b>' + ty.lo + '–' + ty.hi + ' см</b><span>трофей до ' + ty.tro + ' см</span></div><div><small>Обычный вес</small><b>≈ ' + fs62FmtW(ty.w) + '</b><span>цена ' + fmtB(ty.pl) + '–' + fmtB(ty.ph) + '</span></div>' + me + '</div>';
+  }
+  function fs87Scale(ty, have) {
+    if (!ty || !have.length) return '';
+    var dots = []; have.forEach(function (h) { dots.push({ v: h.a.b, me: h.r.me, t: fs62Name(h.r) + ': рекорд ' + h.a.b + ' см' }); if (h.r.me && h.a.l > 0) dots.push({ v: h.a.l, me: 1, lo: 1, t: 'Твой минимум: ' + h.a.l + ' см' }); });
+    var lo = Math.min(ty.lo, Math.min.apply(null, dots.map(function (d) { return d.v; }))), hi = Math.max(ty.tro, Math.max.apply(null, dots.map(function (d) { return d.v; }))), sp = Math.max(1, hi - lo);
+    function pos(v) { return Math.max(0, Math.min(100, (v - lo) / sp * 100)); }
+    return '<div class="wk-fs87-sc"><div class="wk-fs87-tr"><i class="n" style="left:' + pos(ty.lo) + '%;width:' + (pos(ty.hi) - pos(ty.lo)) + '%"></i><i class="t" style="left:' + pos(ty.hi) + '%;width:' + (pos(ty.tro) - pos(ty.hi)) + '%"></i>' +
+      dots.map(function (d) { return '<u class="' + (d.me ? 'me' : '') + (d.lo ? ' lo' : '') + '" style="left:' + pos(d.v) + '%" title="' + esc(d.t) + '"></u>'; }).join('') + '</div><div class="wk-fs87-lg"><span>' + lo + ' см</span><span><u class="me"></u> ты · <u></u> друзья · зелёная зона обычная, жёлтая трофейная</span><span>' + hi + ' см</span></div></div>';
+  }
   /* ----- v1880: «Рыбалка» как отдельный раздел главного экрана: вкладки Рыбалка · Готовка · Рынок · Друзья ----- */
-  var FS80 = { el: null, tab: 'fish', pushed: 0 };
-  var FS80_TABS = [['fish', 'Рыбалка', '🎣'], ['cook', 'Готовка', '🍳'], ['market', 'Рынок', '💰'], ['friends', 'Друзья', '👥']];
+  var FS80 = { el: null, tab: 'fish', pushed: 0, tm: 0 };
+  var FS80_IDS = ['fish', 'album', 'cook', 'market', 'friends'];
+  /* v1886: у каждой вкладки рыбалки своя ссылка: ?fish=fish | cook | market | friends */
+  function fs80Param() { try { var v = new URLSearchParams(location.search).get('fish'); return FS80_IDS.indexOf(v) >= 0 ? v : ''; } catch (e) { return ''; } }
+  function fs80Url(tab) { var u = new URL(location.href); if (tab) u.searchParams.set('fish', tab); else u.searchParams.delete('fish'); return u.href; }
+  function fs80Sync(tab) { try { var h = fs80Url(tab); if (h !== location.href) history.replaceState(history.state, '', h); } catch (e) {} }
+  /* v1886: понятный статус облака прямо в шапке рыбалки */
+  function fs80Cloud() {
+    try {
+      if (SHP_G || guestOnly1809() || isViewer1841()) return ['loc', 'Только на устройстве', 'Войди в аккаунт: гостевая рыба в облако не пишется'];
+      if (window.__wkStale) return ['err', 'Нужно обновить', 'Версия устарела: запись в облако остановлена. Обнови страницу'];
+      if (!CLOUD.ready) return ['wait', 'Подключение…', 'Ждём облако'];
+      if (CLOUD.lock) return ['err', 'Запись остановлена', 'Открой «Облако»: там лежит локальный снимок'];
+      if (CLOUD.fails) return ['err', 'Облако не отвечает', 'Повторяю. Не закрывай вкладку'];
+      var d = deckParse();
+      if (CLOUD.busy || CLOUD.dirty || CLOUD.flight1199 || saveRev1199(d) !== CLOUD.rev) return ['wait', 'Сохраняется…', 'Улов уходит в облако'];
+      return ['ok', 'В облаке', 'Улов сохранён в облаке'];
+    } catch (e) { return ['wait', '…', '']; }
+  }
+  function fs80CloudPaint() {
+    var el = document.getElementById('wkF80Cl'); if (!el) return; var c = fs80Cloud();
+    if (el.getAttribute('data-k') !== c[0] || el.getAttribute('data-t') !== c[1]) { el.setAttribute('data-k', c[0]); el.setAttribute('data-t', c[1]); el.title = c[2]; el.innerHTML = '<i aria-hidden="true"></i><span>' + c[1] + '</span>'; }
+  }
+  /* v1886: при конфликте двух устройств облачная версия побеждает, но найденные виды рыбы не теряем */
+  function fs62MergeConf(rem, loc) {
+    var lf = loc && loc.ship && loc.ship.fish62, rs = rem && rem.ship; if (!lf || typeof lf !== 'object' || !lf.alb || !rs || typeof rs !== 'object') return 0;
+    var rf = rs.fish62; if (!rf || typeof rf !== 'object') rf = rs.fish62 = {}; if (!rf.alb || typeof rf.alb !== 'object') rf.alb = {};
+    var ch = 0; Object.keys(lf.alb).forEach(function (id) {
+      var a = lf.alb[id], b = rf.alb[id]; if (!a || typeof a !== 'object') return;
+      if (!b || typeof b !== 'object') { rf.alb[id] = { n: +a.n || 0, b: +a.b || 0, w: +a.w || 0, l: +a.l || 0, lw: +a.lw || 0, k: +a.k || 0, s: +a.s || 0, p: +a.p || 0 }; ch = 1; return; }
+      ['n', 'b', 'w', 'p'].forEach(function (k) { var x = +a[k] || 0; if (x > (+b[k] || 0)) { b[k] = x; ch = 1; } });
+      ['l', 'lw'].forEach(function (k) { var x = +a[k] || 0, y = +b[k] || 0; if (x > 0 && (y <= 0 || x < y)) { b[k] = x; ch = 1; } });
+      if ((+a.k || 0) > (+b.k || 0)) { b.k = +a.k || 0; b.s = +a.s || 0; ch = 1; }
+    });
+    return ch;
+  }
+  var FS80_TABS = [['fish', 'Рыбалка', '🎣'], ['album', 'Альбом', '📖'], ['cook', 'Готовка', '🍳'], ['market', 'Рынок', '💰'], ['friends', 'Друзья', '👥']];
   function shpFishHTML(st, sh, v) {
     if (SHP_ADM) return '<p class="wk-sh-hint wk-shp-intro">В режиме просмотра рыбалка недоступна.</p>';
     return '<div class="wk-fs62"><section class="wk-fs62-head"><div><h3>Рыбалка</h3><p>Рыбалка переехала на главный экран: там вкладки «Рыбалка», «Готовка», «Рынок» и «Друзья».</p></div></section><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="open80">Открыть рыбалку</button></div>';
   }
   function fs80Body(st, sh) {
     var P = fs62Parts(st, sh), t = FS80.tab;
+    if (t === 'album') return fs87Album(st, sh);
     if (t === 'cook') return '<div class="wk-fs62-play"><div class="wk-fs62-sea">' + P.stove + '</div><div class="wk-fs62-side">' + P.bag + '</div></div>';
-    if (t === 'market') return '<div class="wk-fs62-play"><div class="wk-fs62-sea">' + P.bagSell + P.ord + '</div><div class="wk-fs62-side">' + P.gear + '<section class="wk-fs62-card"><h4>Магазин снастей</h4><p class="wk-fs62-note left">Сеть, верша, гарпун и другие снасти открывают рыбу, которую удочкой не взять. Купленное остаётся навсегда.</p>' + P.methsBuy + '</section></div></div>';
+    if (t === 'market') return '<div class="wk-fs62-play"><div class="wk-fs62-sea">' + P.bagSell + P.ord + '</div><div class="wk-fs62-side">' + P.gear + fs62BagShopHTML(P.F, P.idle, +st.belli || 0) + '<section class="wk-fs62-card"><h4>Магазин снастей</h4><p class="wk-fs62-note left">Сеть, верша, гарпун и другие снасти открывают рыбу, которую удочкой не взять. Купленное остаётся навсегда.</p>' + P.methsBuy + '</section></div></div>';
     if (t === 'friends') return '<div class="wk-fs62-fr79"><p class="wk-fs62-note left">Нажми на рыбу в коллекции, чтобы увидеть, кто её поймал и какие у них рекорды.</p>' + fs62Others(st) + '</div>';
-    return '<div class="wk-fs62-play"><div class="wk-fs62-sea">' + P.spots + P.isl + P.clk + '<h4 class="wk-fs62-h">Снасть</h4>' + P.meths + '<h4 class="wk-fs62-h">Наживка</h4>' + P.baits + '<div class="wk-fs62-stage" data-ph="' + P.ph + '">' + P.stage + '</div></div><div class="wk-fs62-side">' + P.bag + P.man + '</div></div>' + P.guide + P.alb;
+    return '<div class="wk-fs62-play"><div class="wk-fs62-sea">' + P.spots + P.isl + P.clk + '<h4 class="wk-fs62-h">Снасть</h4>' + P.meths + '<h4 class="wk-fs62-h">Наживка</h4>' + P.baits + '<div class="wk-fs62-stage" data-ph="' + P.ph + '">' + P.stage + '</div></div><div class="wk-fs62-side">' + P.bag + P.man + '</div></div>' + P.guide + '<button type="button" class="wk-tx-btn wk-fs87-go" data-f80="tab" data-v="album"' + (P.idle ? '' : ' disabled') + '>📖 Открыть альбом уловов</button>';
   }
   function fs80Render() {
     var el = FS80.el; if (!el) return;
     var st = load(), sh = st.ship && typeof st.ship === 'object' ? st.ship : {}, F = fs62Get(sh), idle = FS62G.ph === 'idle' || FS62G.ph === 'res';
     var body = el.querySelector('.wk-f80-body'), y = body.scrollTop;
-    el.querySelector('.wk-f80-bel').innerHTML = '<small>Белли</small><b>' + fmtB(+st.belli || 0) + '</b>';
+    el.querySelector('.wk-f80-bel').innerHTML = '<small>Белли</small><b>' + fmtB(+st.belli || 0) + '</b>'; fs80CloudPaint();
     el.querySelector('.wk-f80-tabs').innerHTML = FS80_TABS.map(function (q) { return '<button type="button" class="' + (q[0] === FS80.tab ? 'on' : '') + '" data-f80="tab" data-v="' + q[0] + '"' + (idle || q[0] === FS80.tab ? '' : ' disabled') + '><i aria-hidden="true">' + q[2] + '</i><span>' + q[1] + '</span></button>'; }).join('');
     var note = st.ship && typeof st.ship === 'object' ? '' : '<p class="wk-fs62-note">Рыбалка сохраняется вместе с кораблём: сначала открой раздел «Флот» и заведи корабль.</p>';
     body.innerHTML = '<div class="wk-fs62">' + note + fs80Body(st, sh) + '</div>';
@@ -43391,30 +43549,41 @@ function shpEncHTML(st, sh) {
   function fs80Close(fromPop) {
     var el = FS80.el; if (!el) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') fs62Reset();
     FS80.el = null; el.remove(); document.documentElement.classList.remove('wk-f80-open'); document.removeEventListener('keydown', fs80Key, true);
-    if (!fromPop && FS80.pushed) { FS80.pushed = 0; try { history.back(); } catch (e) {} } else FS80.pushed = 0;
+    clearInterval(FS80.tm); FS80.tm = 0; try { cloudFlushSoon(); } catch (e) {}
+    if (!fromPop && FS80.pushed) { FS80.pushed = 0; try { history.back(); } catch (e) {} } else { FS80.pushed = 0; if (!fromPop) fs80Sync(''); }
   }
   function fs80Key(e) {
     if (e.key !== 'Escape' || !FS80.el || document.querySelector('.wk-fsv66')) return; e.preventDefault(); e.stopPropagation(); fs80Close(false);
   }
-  function fs80Open(tab) {
-    if (FS80.el) { if (tab) { FS80.tab = tab; fs80Render(); } return true; }
+  function fs80Open(tab, link) {
+    if (FS80_IDS.indexOf(tab) < 0) tab = '';
+    if (FS80.el) { if (tab) { FS80.tab = tab; fs80Sync(tab); fs80Render(); } return true; }
     if (SHP_ADM) { txToast('В режиме просмотра рыбалка недоступна.'); return false; }
     if (SHP_G) { txToast('Войди в аккаунт, чтобы рыбачить.'); return false; }
     FS80.tab = tab || FS80.tab || 'fish'; fs62ClkStart();
     var el = document.createElement('div'); el.id = 'wkFish80'; el.className = 'wk-fish80'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Рыбалка');
-    el.innerHTML = '<header class="wk-f80-top"><button type="button" class="wk-f80-back" data-f80="close" aria-label="Вернуться на главный экран">← Главная</button><div class="wk-f80-title"><img src="assets/webp/mobile-hub/fishing.webp?v=1885" alt="" width="44" height="44" draggable="false"><span><small>ПАНОРАМА</small><strong>Рыбалка</strong></span></div><div class="wk-f80-bel"></div></header><nav class="wk-f80-tabs" aria-label="Разделы рыбалки"></nav><main class="wk-f80-body"></main>';
+    el.innerHTML = '<header class="wk-f80-top"><button type="button" class="wk-f80-back" data-f80="close" aria-label="Вернуться на главный экран">← Главная</button><div class="wk-f80-title"><img src="assets/webp/mobile-hub/fishing.webp?v=1885" alt="" width="44" height="44" draggable="false"><span><small>ПАНОРАМА</small><strong>Рыбалка</strong></span></div><div class="wk-f80-cl" id="wkF80Cl" data-k="wait" role="status" aria-live="polite"></div><div class="wk-f80-bel"></div></header><nav class="wk-f80-tabs" aria-label="Разделы рыбалки"></nav><main class="wk-f80-body"></main>';
     el.addEventListener('click', function (e) {
       var a = e.target.closest('[data-f80]');
-      if (a) { var k = a.getAttribute('data-f80'); if (k === 'close') fs80Close(false); else if (k === 'tab' && !a.disabled) { FS80.tab = a.getAttribute('data-v'); fs80Render(); el.querySelector('.wk-f80-body').scrollTop = 0; } return; }
+      if (a) { var k = a.getAttribute('data-f80'); if (k === 'close') fs80Close(false); else if (k === 'tab' && !a.disabled) { FS80.tab = a.getAttribute('data-v'); fs80Sync(FS80.tab); fs80Render(); el.querySelector('.wk-f80-body').scrollTop = 0; } return; }
+      var al = e.target.closest('[data-alb]'); if (al && al.tagName !== 'INPUT' && al.tagName !== 'SELECT') { fs87Act(al); return; }
       var b = e.target.closest('[data-tx=shipfish62]'); if (b && el.contains(b)) { e.preventDefault(); shpFishClick62(b, fs80Render); }
     });
+    var alIn = function (e) { var a = e.target.closest && e.target.closest('[data-alb]'); if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT')) fs87Act(a); };
+    el.addEventListener('input', alIn); el.addEventListener('change', alIn);
     document.body.appendChild(el); FS80.el = el; document.documentElement.classList.add('wk-f80-open');
     document.addEventListener('keydown', fs80Key, true);
-    try { history.pushState({ wkFish80: 1 }, '', location.href); FS80.pushed = 1; } catch (e) { FS80.pushed = 0; }
+    if (link) { FS80.pushed = 0; fs80Sync(FS80.tab); } else { try { history.pushState({ wkFish80: 1 }, '', fs80Url(FS80.tab)); FS80.pushed = 1; } catch (e) { FS80.pushed = 0; } }
+    clearInterval(FS80.tm); FS80.tm = setInterval(fs80CloudPaint, 1200);
     fs80Render(); return true;
   }
-  window.addEventListener('popstate', function () { if (FS80.el) { FS80.pushed = 0; fs80Close(true); } });
-  window.__wkFish80 = { open: fs80Open, close: function () { fs80Close(false); }, isOpen: function () { return !!FS80.el; }, render: fs80Render };
+  window.addEventListener('popstate', function () {
+    var p = fs80Param();
+    if (FS80.el) { if (p && p !== FS80.tab) { FS80.tab = p; fs80Render(); } else if (!p) { FS80.pushed = 0; fs80Close(true); } return; }
+    if (p && CLOUD.ready) fs80Open(p, true);
+  });
+  window.addEventListener('wiki:cloud-ready', function () { if (FS80.el && (FS62G.ph === 'idle' || FS62G.ph === 'res')) fs80Render(); });
+  window.__wkFish80 = { tab: function () { return FS80.tab; }, ready: function () { return !!CLOUD.ready; }, param: fs80Param, cloud: fs80Cloud, open: fs80Open, close: function () { fs80Close(false); }, isOpen: function () { return !!FS80.el; }, render: fs80Render };
   var SHP_VQTAB1864 = 'routes';
   function shpVqTabs1864() { return '<div class="wk-vq-tabs1864" role="tablist" aria-label="Рейсы и боссы"><button type="button" role="tab" class="' + (SHP_VQTAB1864 === 'routes' ? 'on' : '') + '" aria-selected="' + (SHP_VQTAB1864 === 'routes') + '" data-tx="shipvqtab1864" data-v="routes">Рейсы</button><button type="button" role="tab" class="' + (SHP_VQTAB1864 === 'bosses' ? 'on' : '') + '" aria-selected="' + (SHP_VQTAB1864 === 'bosses') + '" data-tx="shipvqtab1864" data-v="bosses">Боссы</button></div>'; }
   function shpDay() { try { return kyiv().d; } catch (e) { return new Date().toISOString().slice(0, 10); } }
@@ -56016,6 +56185,67 @@ html[data-wk-interface-mode^="mobile"] #wkPhoneVer1870{display:block;position:fi
 </style>
 <div id="wkPhoneVer1870" aria-hidden="true"></div>
 <script id="wk-phonever1870-js">(function(w,d){"use strict";var e=d.getElementById("wkPhoneVer1870");if(!e)return;var m=/(\d+)\s*$/.exec(String(w.__wkSiteVersion||""));e.textContent="One Piece Wiki · v"+(m?m[1]:"?");})(window,document);</script>
+<style id="wk-fish1892">.wk-fs62-spall{align-self:center;font-size:12px;min-height:34px;padding:4px 12px;white-space:nowrap}
+.wk-fs62-tabs.one{align-items:center}
+</style>
+<style id="wk-fish1891">.wk-fs62-bxneed{display:block;margin-top:6px;opacity:.7;font-size:11px}
+.wk-fs62-bxs .wk-tx-btn{margin-top:6px}
+</style>
+<style id="wk-fish1890">.wk-fs62-lic90{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);font-size:12.5px;line-height:1.45}
+.wk-fs62-lic90.warn{border-color:rgba(255,180,90,.6);background:rgba(255,160,60,.07)}
+.wk-fs62-lic90.on{border-color:rgba(111,208,140,.6);background:rgba(111,208,140,.07)}
+.wk-fs62-lic90 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wk-fs62-lic90 .lh b{font-size:14px}.wk-fs62-lic90 .lh em{font-style:normal;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.1)}
+.wk-fs62-lic90.on .lh em{background:rgba(111,208,140,.25)}.wk-fs62-lic90.warn .lh em{background:rgba(255,180,90,.25)}
+.wk-fs62-lic90 p{margin:0;opacity:.85}.wk-fs62-lic90 p.sit{opacity:1;font-weight:550}
+.wk-fs62-lic90 .wk-tx-btn{justify-self:start}.wk-fs62-lic90 .need{opacity:.7;font-size:11px}
+.wk-fs62-lic90 .wk-berry-num{color:#ffd27a;font-weight:650}
+</style>
+<style id="wk-fish1889">.wk-fs62-bagl2{display:grid;gap:6px;margin-bottom:10px}
+.wk-fs62-bi{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--tc,#9aa6b4)}
+.wk-fs62-bi>i{font-style:normal;font-size:22px;text-align:center;line-height:1}
+.wk-fs62-bi>div{display:grid;gap:2px;min-width:0}
+.wk-fs62-bi b{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-fs62-bi small{font-size:11px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-fs62-bi em{font-style:normal;font-size:13px;font-weight:700;color:#ffd27a;white-space:nowrap}
+</style>
+<style id="wk-fish1887">html .wk-f80-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media (max-width:560px){html .wk-f80-tabs{gap:4px;padding:8px 6px}html .wk-f80-tabs button{font-size:11px;letter-spacing:-.2px}}
+.wk-fs87-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 12px}
+.wk-fs87-st>div{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.wk-fs87-st small{font-size:11px;opacity:.7}.wk-fs87-st b{font-size:15px;color:#ffd27a}.wk-fs87-st span{font-size:11px;opacity:.8}
+.wk-fs87-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.wk-fs87-f input,.wk-fs87-f select{min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(8,16,30,.7);color:inherit;font:inherit;font-size:13px;min-width:0;width:100%;box-sizing:border-box}
+.wk-fs87-so{display:flex;gap:6px}.wk-fs87-so select{flex:1}.wk-fs87-so .wk-tx-btn{min-width:42px}
+.wk-fs87-r{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.wk-fs87-chip{min-height:34px;padding:4px 11px;border-radius:99px;border:1px solid var(--tc);background:transparent;color:inherit;font:600 12px/1 inherit;cursor:pointer;opacity:.75}
+.wk-fs87-chip.on{background:color-mix(in srgb,var(--tc) 28%,transparent);opacity:1;color:#fff}
+.wk-fs87-ih{margin:14px 0 6px}
+.wk-fs87-g{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.wk-fs87-c{grid-template-rows:repeat(4,auto);cursor:pointer}.wk-fs87-c i{grid-row:1/5;align-self:center}
+.wk-fs87-c:hover{border-color:rgba(240,200,110,.7)}
+.wk-fs87-go{margin:12px 0 4px;width:100%}
+.wk-fs87-ib{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 10px}
+.wk-fs87-ib>div{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.wk-fs87-ib>div.me{border-color:rgba(240,200,110,.6);grid-column:1/-1}
+.wk-fs87-ib small{font-size:11px;opacity:.7}.wk-fs87-ib b{font-size:14px}.wk-fs87-ib span{font-size:11px;opacity:.8}
+.wk-fs87-sc{margin:6px 0 12px}.wk-fs87-tr{position:relative;height:14px;border-radius:8px;background:rgba(255,255,255,.08)}
+.wk-fs87-tr i{position:absolute;top:0;bottom:0;border-radius:8px}.wk-fs87-tr i.n{background:rgba(111,208,140,.45)}.wk-fs87-tr i.t{background:rgba(255,196,77,.45)}
+.wk-fs87-tr u{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#5aa9ff;border:2px solid #0a1424;text-decoration:none}
+.wk-fs87-tr u.me{background:#ffd27a}.wk-fs87-tr u.lo{background:transparent;border-color:#ffd27a}
+.wk-fs87-lg{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11px;opacity:.75}
+.wk-fs87-lg u{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5aa9ff;text-decoration:none}.wk-fs87-lg u.me{background:#ffd27a}
+</style>
+<style id="wk-fish1886">.wk-f80-cl{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#d8e6dc;white-space:nowrap;cursor:help}
+.wk-f80-cl i{width:8px;height:8px;border-radius:50%;background:#7bd88f;box-shadow:0 0 6px #7bd88f99}
+.wk-f80-cl[data-k=wait] i{background:#f2c14e;box-shadow:0 0 6px #f2c14e99;animation:wkF80cl 1s ease-in-out infinite}
+.wk-f80-cl[data-k=err]{color:#ffd0d0;border-color:#ef6b6b88}
+.wk-f80-cl[data-k=err] i{background:#ef6b6b;box-shadow:0 0 6px #ef6b6b99}
+.wk-f80-cl[data-k=loc] i{background:#8fa3ad;box-shadow:none}
+@keyframes wkF80cl{50%{opacity:.35}}
+@media (max-width:520px){.wk-f80-cl span{display:none}.wk-f80-cl{padding:7px}}
+@media (prefers-reduced-motion:reduce){.wk-f80-cl[data-k=wait] i{animation:none}}
+</style>
 <style id="wk-fish1883">.wk-fs62-nt83{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(240,200,110,.12);border:1px solid rgba(240,200,110,.45);color:#ffe3a3;font-weight:500;line-height:1.35}
 .wk-fs62-nt83 small{display:block;margin-top:4px;opacity:.75;font-weight:400}
 </style>
@@ -56088,13 +56318,28 @@ html[data-wk-interface-mode^="mobile"] #wkHub1236 .hub-entry[data-hub-fish80]{di
 @media(max-width:600px){.wk-fs62-meths{grid-template-columns:1fr 1fr;gap:6px}.wk-fs62-meth{padding:8px 9px}.wk-fs62-meth b{font-size:13px}.wk-fs62-meth small{font-size:11px}.wk-fs62-meth .wk-tx-btn{font-size:12px;padding:6px 4px}}
 </style>
 <script id="wk-fish80-entry">(function(w,d){'use strict';
-  function open(){
-    var go=function(){var a=w.__wkFish80;if(a){a.open();return true;}return false;};
+  var IDS=['fish','album','cook','market','friends'];
+  function param(){try{var v=new URLSearchParams(location.search).get('fish');return IDS.indexOf(v)>=0?v:'';}catch(e){return '';}}
+  /* Открывает рыбалку. Ссылка (link) не добавляет запись в историю. Ждём, пока загрузятся код рыбалки и облако, чтобы улов не потерялся. */
+  function open(tab,link,now){
+    var n=0,started=false;
+    function done(){if(link)w.__wkFishLink1886='';}
+    function go(){
+      var a=w.__wkFish80;
+      if(!a){if(!started){started=true;try{if(w.__wkDeckEnsure1872)w.__wkDeckEnsure1872('fish');}catch(e){}}return false;}
+      if(!now&&!a.ready()&&a.cloud()[0]!=='loc'&&n<200)return false;
+      a.open(tab||'',!!link);done();return true;
+    }
     if(go())return;
-    try{if(w.__wkDeckEnsure1872)w.__wkDeckEnsure1872('fish');}catch(e){}
-    var n=0,t=setInterval(function(){if(go()||++n>60){clearInterval(t);if(n>60&&w.__wkToast)w.__wkToast('Рыбалка ещё загружается. Попробуй снова.');}},150);
+    var t=setInterval(function(){n++;if(go()){clearInterval(t);return;}if(n>200){clearInterval(t);done();if(w.__wkToast)w.__wkToast('Рыбалка ещё загружается. Попробуй снова.');}},150);
   }
-  d.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-hub-fish80],[data-pano80="fish"]');if(!b)return;e.preventDefault();e.stopPropagation();open();},true);
+  d.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-hub-fish80],[data-pano80="fish"]');if(!b)return;e.preventDefault();e.stopPropagation();open('',false,true);},true);
+  /* v1886: ссылка вида ?fish=fish | cook | market | friends открывает нужную вкладку рыбалки */
+  var tab=w.__wkFishLink1886||param();
+  if(tab){
+    var boot=function(){setTimeout(function(){if(w.__wkFishLink1886===tab||param()===tab)open(tab,true);},400);};
+    if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+  }
 })(window,document);</script>
 
 </body></html>
