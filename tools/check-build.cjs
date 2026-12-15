@@ -26,15 +26,18 @@ assert.match(js,/const WIKI_VERSION = String\(window\.__wkSiteVersion \|\| ""\)/
 assert.equal(deck.attrs['data-wk-deck-build'],'inline');
 assert.ok(!deck.attrs.src);
 const node=attrs=>({getAttribute:k=>attrs[k]??null,hasAttribute:k=>Object.hasOwn(attrs,k)});
-function run(actual,actualDeck,version=page[0][1]){
-  const window={__wkSiteVersion:page[0][1],__wkEncyclopediaBuild:actual,__wkDeckBuild:actualDeck};
+function run(actual,actualDeck,version=page[0][1],extra={}){
+  const window={__wkSiteVersion:page[0][1],__wkEncyclopediaBuild:actual,__wkDeckBuild:actualDeck,...extra};
   const document={getElementById:id=>id==='wk-encyclopedia1116'?node(mod.attrs):id==='wk-deck-timeline'?node(deck.attrs):null};
   vm.runInNewContext(guard.body,{window,document,WIKI_VERSION:version});
   return window.__wkBuildState1747();
 }
 const valid=run(expected,page[0][2]);
 assert.equal(run('',page[0][2]).wrongModule,true);
-assert.equal(run(expected,'').wrongDeck,true);
+assert.equal(deck.attrs['data-wk-deck-lazy'],'1872');assert.equal(deck.attrs.type,'text/plain');
+assert.equal(run(expected,'').wrongDeck,false);assert.equal(run(expected,'').deckPending,true); // v1872: deferred start
+assert.equal(run(expected,'',page[0][1],{__wkDeckLazyFailed1872:true}).wrongDeck,true);
+const lazy1872=script('wk-deck-lazy1872');new vm.Script(lazy1872.body,{filename:'deck-lazy.js'});assert.match(lazy1872.body,/wiki:cloud-ready/);
 assert.equal(valid.wrongModule,false);
 assert.equal(valid.wrongDeck,false);
 assert.equal(run('0',page[0][2]).wrongModule,true);
@@ -68,8 +71,8 @@ assert.ok(embedded1785,'Embedded cloud source');
 const source1785=JSON.parse(embedded1785[1]);
 let hash1785=2166136261;
 for(let i=0;i<source1785.length;i++)hash1785=Math.imul(hash1785^source1785.charCodeAt(i),16777619)>>>0;
-assert.equal(source1785.length,313173); // v1841: viewer role (v1837: deckCollections)
-assert.equal(hash1785,0x31fa8363);
+assert.equal(source1785.length,314634); // v1841: viewer role (v1837: deckCollections)
+assert.equal(hash1785,0x9f2427a5);
 new vm.Script(source1785,{filename:'cloud-source.js'});
 assert.ok(cloud1785.body.includes('cloud-module-source-mismatch'));
 assert.ok(cloud1785.body.includes('cloud-module-guard-mismatch'));
