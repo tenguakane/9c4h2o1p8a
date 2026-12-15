@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:15.12.2026 · 1906-->
+<!--wk-ver:15.12.2026 · 1907-->
+<!-- v1907: «Итог боя» кнопкой в строке флота (без нижней панели); панель ремонта компактнее -->
 <!-- v1906: новые иконки вкладок рыбалки (альбом, готовка, рынок, друзья) -->
 <!-- v1905: кока нанимают из колоды, как остальной персонал -->
 <!-- v1904: иконки вкладок Альбом, Рынок, Друзья -->
@@ -42127,7 +42128,7 @@ function shpEncHTML(st, sh) {
       qb.no.forEach(function(m){no[m] = 1;});
       buy = qb.h + '<p class="wk-sh-hint wk-shp-qbn">' + shpQbNo(no) + 'Покупка целыми лотами. Новая поставка через <span data-shp-end="' + (now + sl.left) + '" data-shp-mk="1">' + shpDur(sl.left) + '</span></p>' + shpShopLink('buy', 'Купить материалы в Магазине');
     }
-    return '<section class="wk-shp-repair1143' + (hp < SHP_HPMIN ? ' is-critical1212' : '') + '" aria-label="Ремонт корабля"><b>Ремонт корабля</b>' + (function () { var hv = Math.round(Math.max(0, Math.min(100, +hp || 0))), tone = hv >= 70 ? 'ok' : hv >= SHP_HPMIN ? 'warn' : 'bad'; return '<div class="wk-rephp1832 ' + tone + '"><span>Прочность</span><strong>' + hv + '%</strong><span class="wk-rephp-bar1832" role="progressbar" aria-label="Прочность корабля" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hv + '"><i style="width:' + hv + '%"></i></span><small>после ремонта: 100%' + (hv < SHP_HPMIN ? ' · сейчас в рейс выходить нельзя' : '') + '</small></div>'; })() + '<small>Материалы: на складе / требуется</small><div class="wk-shp-repmats1143">' + mats + '</div><small>Стоимость ремонта: ' + fmtArt1183(rc.belli) + ' · время: ' + shpDur(Math.max(60000, rc.ms)) + '</small>' + (moneyLack ? '<small class="no">Не хватает белли: ' + fmtArt1183(moneyLack) + '</small>' : '') + buy + '<button type="button" class="wk-tx-btn' + (can && hp < SHP_HPMIN ? ' pri' : '') + '" data-tx="shiprepair" data-t="' + t + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Починить корабль · ' + fmtArt1183(rc.belli) : lack.length ? 'Не хватает материалов' : 'Не хватает белли') + '</button></section>';
+    return '<section class="wk-shp-repair1143' + (hp < SHP_HPMIN ? ' is-critical1212' : '') + '" aria-label="Ремонт корабля"><b>Ремонт корабля</b>' + (function () { var hv = Math.round(Math.max(0, Math.min(100, +hp || 0))), tone = hv >= 70 ? 'ok' : hv >= SHP_HPMIN ? 'warn' : 'bad'; return '<div class="wk-rephp1832 ' + tone + '"><span>Прочность</span><strong>' + hv + '%</strong><span class="wk-rephp-bar1832" role="progressbar" aria-label="Прочность корабля" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hv + '"><i style="width:' + hv + '%"></i></span>' + (hv < SHP_HPMIN ? '<small>В рейс выходить нельзя</small>' : '') + '</div>'; })() + '<div class="wk-shp-repmats1143" title="Материалы: на складе / требуется">' + mats + '</div><small class="wk-repcost1907">Ремонт: ' + fmtArt1183(rc.belli) + ' · ' + shpDur(Math.max(60000, rc.ms)) + ' · прочность станет 100%</small>' + (moneyLack ? '<small class="no">Не хватает белли: ' + fmtArt1183(moneyLack) + '</small>' : '') + buy + '<button type="button" class="wk-tx-btn' + (can && hp < SHP_HPMIN ? ' pri' : '') + '" data-tx="shiprepair" data-t="' + t + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Починить корабль · ' + fmtArt1183(rc.belli) : lack.length ? 'Не хватает материалов' : 'Не хватает белли') + '</button></section>';
   }
   /* v1351: compact voyage workspace; all transaction buttons use the original handlers. */
   function shpCompactVoy1351(){return !SHP_ADM && ['mobile-game','desktop-game'].includes(document.documentElement.dataset.wkInterfaceMode);}
@@ -42263,7 +42264,7 @@ function shpEncHTML(st, sh) {
     var selected=rows.find(function(x){return x.id===t;});if(selected)SHP_VSEL[gl?'g':'n']=t;if(!selected)return '<p class="wk-sh-hint">Нет подходящих кораблей.</p>';var hp=shpHp(sh,t),vy=vs[t],repairBox='',status='',previews=shpVoyPreviewOn1436(),labels={idle:'В гавани',sail:'В плавании',hunt:'На охоте',expedition:'В экспедиции',repair:'На ремонте',waiting:'Ждёт напарника',returned:'Трюм полон',huntReady:'Итог боя готов',expeditionReady:'Экспедиция завершена'};
     var list=rows.map(function(x){
       var timed=x.end>now&&['sail','hunt','expedition','repair','waiting'].includes(x.state),rowHp=Math.round(shpHp(sh,x.id)||0),hpTone=rowHp>=70?'ok':rowHp>=SHP_HPMIN?'warn':'bad',preview=previews?shpVoyPreviewMini1436(sh,x.id):'',routeLabel=x.state==='returned'?'Вернулся из':x.state==='sail'?'Куда плывёт':x.state==='repair'?'Местонахождение':'Маршрут / цель';
-      var statusHtml='<span class="wk-vq-time1351" data-state="'+x.state+'"><small>'+labels[x.state]+'</small>'+(timed?'<strong data-shp-end="'+x.end+'">'+shpDur(x.end-now)+'</strong>':x.state==='returned'?'<span class="wk-tx-btn pri wk-vq-unload1863" role="button" tabindex="0" data-tx="shipvcol" data-t="'+x.id+'">Разгрузить трюм</span>':harborDue1283(x.state)?'<strong>Готово</strong>':'')+'</span>';
+      var statusHtml='<span class="wk-vq-time1351" data-state="'+x.state+'"><small>'+labels[x.state]+'</small>'+(timed?'<strong data-shp-end="'+x.end+'">'+shpDur(x.end-now)+'</strong>':x.state==='returned'?'<span class="wk-tx-btn pri wk-vq-unload1863" role="button" tabindex="0" data-tx="shipvcol" data-t="'+x.id+'">Разгрузить трюм</span>':x.state==='huntReady'?'<span class="wk-tx-btn pri wk-vq-unload1863 wk-vq-hunt1907" role="button" tabindex="0" data-tx="shipvcol" data-t="'+x.id+'">Итог боя</span>':harborDue1283(x.state)?'<strong>Готово</strong>':'')+'</span>';
       var detailHtml=x.detail?'<span class="wk-vq-destination1438"><small>'+routeLabel+'</small><b>'+esc(x.detail)+'</b></span>':'<span class="wk-vq-destination1438 is-empty1475"><small>Маршрут</small><b>—</b></span>';
       var prog1817=(timed&&x.start>0&&x.end>x.start)?'<span class="wk-vq-prog1817" aria-hidden="true"><i data-shp-pb="'+x.start+':'+x.end+'" style="width:'+Math.max(0,Math.min(100,(now-x.start)/(x.end-x.start)*100)).toFixed(1)+'%"></i></span>':harborDue1283(x.state)?'<span class="wk-vq-prog1817 is-done1817" aria-hidden="true"><i style="width:100%"></i></span>':'';
       return '<div class="wk-vq-entry1438 wk-vq-flat1477'+(x.id===t?' is-current1475':'')+(previews?' has-preview1436':'')+'"><button type="button" class="wk-vq-row1351'+(x.id===t?' on':'')+'" aria-pressed="'+(x.id===t)+'" data-tx="shipvsw" data-gl="'+(gl?'1':'')+'" data-t="'+x.id+'">'+(previews?'<span class="wk-vq-previewSlot1475">'+preview+'</span>':'')+'<span class="wk-vq-copy1436"><b>'+esc(x.name)+'</b><small>'+esc(shpTT(x.id).n)+'</small></span><span class="wk-vq-hpSlot1477"><em class="wk-vq-hp1436 '+hpTone+'">Прочность '+rowHp+'%</em></span>'+detailHtml+statusHtml+prog1817+'</button><span class="wk-vq-tools1821">'+shpLvlPop1821(sh,x.id,x.name)+'<button type="button" class="wk-tx-btn wk-vq-look1438 wk-vq-icon1821" data-tx="shipvlook1438" data-t="'+x.id+'" title="Оформление" aria-label="Оформление: '+esc(x.name)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.8-.9-1.6-.1-2.4.8-.8 2-.6 3.2-.6A4.5 4.5 0 0 0 21 11.7C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.6" cy="7.3" r="1.2"/></svg></button></span></div>';
@@ -42278,12 +42279,12 @@ function shpEncHTML(st, sh) {
       var bossH1823=shpVoyBossChoices1351(st,sh,v,t,tasks),lockedB1823=(bossH1823.match(/class="wk-bh-lock1479"/g)||[]).length;status='<div class="wk-vq-choices1351'+(window.__wkVqLocked1823?' show-locked1823':'')+' is-t-'+SHP_VQTAB1864+'">'+shpVqTabs1864()+'<section><div class="wk-vq-sechead1823"><h3>Маршруты</h3>'+shpMatHelp1823(t)+shpLockTog1823(lockedR1823)+'</div>'+status+shpAutoCard(st,sh,t,false,vy,hp)+'</section><section><div class="wk-vq-sechead1823"><h3>Боссы</h3>'+shpLockTog1823(lockedB1823)+'</div>'+bossH1823+'</section></div>';
     }else{
       var act='';
-      if(selected.state==='returned'||selected.state==='huntReady'){var blockUnload=selected.state==='returned'&&shpPiratePendingChoice1742(sh,t,vy,now);act=(selected.state==='returned'?'':'<button type="button" class="wk-tx-btn pri" data-tx="shipvcol" data-t="'+t+'">Узнать итог боя</button>')+(blockUnload?'<small class="wk-shp-warn">Сначала выбери тактику для морского столкновения ниже.</small>':'');}
+      if(selected.state==='returned'||selected.state==='huntReady'){var blockUnload=selected.state==='returned'&&shpPiratePendingChoice1742(sh,t,vy,now);act=(blockUnload?'<small class="wk-shp-warn">Сначала выбери тактику для морского столкновения ниже.</small>':'');}
       else if(selected.state==='expeditionReady'||selected.state==='expedition')act='<button type="button" class="wk-tx-btn" data-tx="shipst" data-t="nw">К экспедиции</button>';
       else if(vy&&vy.tb&&selected.state==='hunt')act='<button type="button" class="wk-tx-btn" data-tx="shipst" data-t="nw">К совместной охоте</button>';
       else if(selected.state==='sail'||selected.state==='hunt'||selected.state==='waiting')act='<button type="button" class="wk-tx-btn" data-tx="shipvback" data-t="'+t+'">'+(selected.state==='waiting'?'Отменить приглашение':'Вернуть досрочно, без добычи')+'</button>';
       if(selected.state==='waiting'&&selected.end<=now)act='<button type="button" class="wk-tx-btn" data-tx="shipvcol" data-t="'+t+'">Завершить ожидание</button>';
-      status=selected.state==='returned'?(act?'<div class="wk-vq-stateActions1358">'+act+'</div>':'')+shpAutoCard(st,sh,t,gl,vy,hp):shpVoyState1358(selected,sh,t,now,act,shpAutoCard(st,sh,t,gl,vy,hp));var pir1817=shpPiratePanel1448(sh,t,vy,now);
+      status=(selected.state==='returned'||selected.state==='huntReady')?(act?'<div class="wk-vq-stateActions1358">'+act+'</div>':'')+shpAutoCard(st,sh,t,gl,vy,hp):shpVoyState1358(selected,sh,t,now,act,shpAutoCard(st,sh,t,gl,vy,hp));var pir1817=shpPiratePanel1448(sh,t,vy,now);
     }
     var log = (sh.vlog || []).slice(-6).reverse();
     var logH = log.length ? shpLogHead1847() + '<div class="wk-shp-log">' + log.map(function (e) {
@@ -56845,6 +56846,24 @@ html[data-wk-interface-mode^="mobile"] #wkPhoneVer1870{display:block;position:fi
 .wk-fs62-bi b{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-fs62-bi small{font-size:11px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-fs62-bi em{font-style:normal;font-size:13px;font-weight:700;color:#ffd27a;white-space:nowrap}
+</style>
+<style id="wk-fleet1907">
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143{padding:8px 10px!important;gap:5px!important;border-radius:10px}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143>b{font-size:13px;line-height:1.2}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-rephp1832{margin:0!important;gap:2px 8px!important;grid-template-columns:auto auto minmax(60px,1fr)}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-rephp1832>span:first-child{font-size:12px}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-rephp1832>strong{font-size:14px}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-rephp-bar1832{height:6px}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-rephp1832>small{font-size:11px;margin:0}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-shp-repmats1143{display:flex!important;flex-wrap:wrap;gap:4px 6px!important}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-shp-repm1143{display:inline-flex!important;align-items:center;gap:5px!important;padding:3px 7px!important;border-radius:8px;width:auto;font-size:12px}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-shp-repm1143>small.ok{display:none}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-shp-repm1143>small.no{font-size:11px}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143 .wk-repcost1907{font-size:11.5px;line-height:1.3;margin:0;opacity:.85}
+html body #wkCabinPaneDeck .wk-shp .wk-shp-repair1143>button[data-tx="shiprepair"]{min-height:38px!important;padding:5px 10px!important}
+html body #wkCabinPaneDeck .wk-shp .wk-vq-state1358[data-state="repair"]{padding:8px 10px!important;gap:6px!important}
+html body #wkCabinPaneDeck .wk-shp .wk-vq-state1358[data-state="repair"] .wk-vq-stateHead1358{gap:8px}
+html body #wkCabinPaneDeck .wk-shp .wk-vq-state1358[data-state="repair"] .wk-shp-bar{height:5px;margin:0}
 </style>
 <style id="wk-fish1903">.wk-f80-tabs button i .wk-f80-tabimg{display:block;width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .wk-f80-tabs button i{display:inline-flex;align-items:center;justify-content:center}
