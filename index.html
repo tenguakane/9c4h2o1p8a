@@ -17,7 +17,10 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1981-->
+<!--wk-ver:16.12.2026 · 1984-->
+<!-- v1984: в приманках только открытые острова и следующий -->
+<!-- v1983: закрытые рецепты видны по когда-либо пойманной рыбе; страницы в рецептах -->
+<!-- v1982: кухня не спойлерит непойманную рыбу; закрытые рецепты только с имеющимися ингредиентами -->
 <!-- v1981: скруглённые поиск и списки фильтров в альбоме рыб -->
 <!-- v1980: на рынке рыбу можно продавать по одной -->
 <!-- v1979: в «Производстве» одна строка на базу со своей кнопкой сбора -->
@@ -3046,6 +3049,12 @@ html body .wk-al7 .wk-al7-f .sel>select{width:100%!important;min-width:0}
 html body .wk-al7 .wk-al7-f .wk-fs87-so{grid-column:1/-1;display:flex;gap:8px}
 html body .wk-al7 .wk-al7-f .wk-fs87-so select{flex:1;min-width:0}
 html body .wk-al7 .wk-al7-f .wk-fs87-so button{width:42px!important;height:42px!important;min-height:42px!important;flex:0 0 42px;padding:0!important;margin:0!important;border-radius:12px!important}
+.wk-kx-bk .wk-kx-more{margin:10px 0 0;font-size:12px;opacity:.7;grid-column:1/-1}
+html body .wk-fs62-card select, html body select[data-ad98]{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;height:40px!important;min-height:40px!important;max-width:100%;padding:0 34px 0 14px!important;border:1px solid rgba(148,163,184,.3)!important;border-radius:12px!important;background-color:rgba(148,163,184,.08)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e3bd75' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;color:#e8edf6!important;font-size:13px!important;font-weight:600!important;text-overflow:ellipsis;color-scheme:dark;cursor:pointer}
+html body .wk-fs62-card select option{background:#131c2e;color:#e8edf6}
+.wk-kx-bk .wk-kx-pg{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 2px;font-size:13px}
+html body .wk-kx-bk .wk-kx-pg button{width:44px;min-width:44px;height:40px;min-height:40px;margin:0;padding:0;font-size:18px}
+.wk-kx-bk .wk-kx-pg button:disabled{opacity:.35}
 .wk-fsi79-h{display:flex;align-items:center;gap:12px;padding-right:48px}
 .wk-fsi79-h>i{font-style:normal;font-size:34px;line-height:1}
 .wk-fsi79-h h3{margin:0}
@@ -44479,11 +44488,18 @@ function shpEncHTML(st, sh) {
     }).join('');
     return '<section class="wk-fs62-card wk-fs62-ords wk-fs98-dord"><h4>Заказы на блюда</h4>' + list + '</section>';
   }
+  var FS98_PG = { o: 0, l: 0 }, FS98_PER = 10;
+  function fs98Page(k, t, a) {
+    if (!a.length) return '';
+    var n = Math.ceil(a.length / FS98_PER), p = FS98_PG[k] = Math.max(0, Math.min(n - 1, FS98_PG[k] | 0));
+    var btn = function (to, ch, label, off) { return '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="rcpage" data-v="' + k + ':' + to + '" aria-label="' + label + '"' + (off ? ' disabled' : '') + '>' + ch + '</button>'; };
+    return '<h4>' + t + ' <small>' + a.length + '</small></h4>' + a.slice(p * FS98_PER, (p + 1) * FS98_PER).join('') + (n > 1 ? '<nav class="wk-kx-pg" aria-label="Страницы: ' + t + '">' + btn(p - 1, '‹', 'Предыдущая страница', p === 0) + '<span>' + (p + 1) + ' из ' + n + '</span>' + btn(p + 1, '›', 'Следующая страница', p === n - 1) + '</nav>' : '');
+  }
   function fs98BookHTML(F, idle, belli) {
-    var lv = fs98Lv(F), ready = [], open = [], locked = [];
+    var lv = fs98Lv(F), ready = [], open = [], locked = [], hidden = 0, seen = fs62Seen(F.rod).map(function (s) { return s.id; });
     FS98_R.slice().sort(function (a, b) { return a.lv - b.lv; }).forEach(function (r) {
       var op = !!F.rcp[r.id], pk = fs98Pick(F, r), got = 0, need = 0;
-      var ings = r.ing.map(function (g) { var q = fs62Fish(g[0]), have = F.bag.filter(function (x) { return x.i === g[0] && !x.fr; }).length; need += g[1]; got += Math.min(have, g[1]); return '<li class="' + (have >= g[1] ? 'ok' : '') + '"><i aria-hidden="true">' + q.e + '</i><span>' + esc(q.n) + '<small>' + esc(fs62Spot(q.spot).n) + '</small></span><b>' + Math.min(have, g[1]) + '/' + g[1] + '</b></li>'; }).join('');
+      var ings = r.ing.map(function (g) { var q = fs62Fish(g[0]), have = F.bag.filter(function (x) { return x.i === g[0] && !x.fr; }).length; need += g[1]; got += Math.min(have, g[1]); var known = !!F.alb[g[0]] || F.bag.some(function (x) { return x.i === g[0]; }); return '<li class="' + (have >= g[1] ? 'ok' : '') + '"><i aria-hidden="true">' + (known ? q.e : '❔') + '</i><span>' + (known ? esc(q.n) : 'Неизвестная рыба') + '<small>' + (known || seen.indexOf(q.spot) >= 0 ? esc(fs62Spot(q.spot).n) : 'с дальнего острова') + '</small></span><b>' + Math.min(have, g[1]) + '/' + g[1] + '</b></li>'; }).join('');
       var ad = FS98_ADM[FS98_SEL[r.id]] ? FS98_SEL[r.id] : '', sum = pk ? fs98Sum(pk) : 0, cost = pk ? fs98Fee(sum, ad) : 0, kg = pk ? fs62WoodNeed(F, sum) : 0;
       var why = !F.ck ? 'Нужен кок' : lv < r.lv ? 'Нужен кок ' + r.lv + ' уровня' : !pk ? 'Рыбы ' + got + ' из ' + need : !F.stk.slice(0, F.stv).some(function (c) { return !c; }) ? 'Все плиты заняты' : (+F.wd || 0) < kg ? 'Не хватает дров' : belli < cost ? 'Не хватает белли' : '';
       var head = '<summary><i aria-hidden="true">' + (op ? r.e : '🔒') + '</i><span><b>' + (op ? esc(r.n) : 'Неизвестное блюдо') + '</b><small>' + (!op ? 'собрано ' + got + ' из ' + need : why || 'можно готовить') + '</small></span><em style="--p:' + Math.round(got / Math.max(1, need) * 100) + '%"></em></summary>';
@@ -44493,10 +44509,11 @@ function shpEncHTML(st, sh) {
         body += '<p class="wk-kx-fx">Если съесть: <b>' + fs98FxTxt(r) + '</b></p><select data-ad98="' + r.id + '" aria-label="Добавка к блюду «' + esc(r.n) + '»">' + opts + '</select><dl class="wk-kx-num"><div><dt>Время</dt><dd>' + fs98N(fs98DishTm(F, r, ad)) + ' мин</dd></div>' + (pk ? '<div><dt>Цена блюда</dt><dd>≈ ' + fmtB(fs98DishV(F, pk, r, ad)) + '</dd></div><div><dt>Дрова</dt><dd>' + fs98N(kg) + ' кг</dd></div>' + (cost ? '<div><dt>Добавка</dt><dd>' + fmtB(cost) + '</dd></div>' : '') : '<div><dt>Кок</dt><dd>от ' + r.lv + ' ур.</dd></div>') + '</dl><button type="button" class="wk-tx-btn' + (!why ? ' pri' : '') + '" data-tx="shipfish62" data-f="dcook" data-v="' + r.id + '"' + (!why && idle ? '' : ' disabled') + '>' + (why || 'Готовить') + '</button>';
       }
       var html = '<details class="wk-shp-fold wk-kx-r' + (op && !why ? ' go' : '') + (op ? '' : ' lock') + '" data-fk="kxr:' + r.id + '"' + (SHP_FOLDO['kxr:' + r.id] ? ' open' : '') + '>' + head + '<div>' + body + '</div></details>';
-      (!op ? locked : !why ? ready : open).push(html);
+      if (!op && !got && !r.ing.some(function (g) { return !!F.alb[g[0]]; })) { hidden++; return; }
+      if (!op) locked.push({ h: html, p: got / Math.max(1, need) }); else (!why ? ready : open).push(html);
     });
     var sec = function (t, a) { return a.length ? '<h4>' + t + ' <small>' + a.length + '</small></h4>' + a.join('') : ''; };
-    return '<section class="wk-fs62-card wk-kx-bk">' + sec('Можно приготовить', ready) + sec('Открытые рецепты', open) + sec('Ещё не открыты', locked) + '</section>';
+    return '<section class="wk-fs62-card wk-kx-bk">' + sec('Можно приготовить', ready) + fs98Page('o', 'Открытые рецепты', open) + fs98Page('l', 'Ещё не открыты', locked.sort(function (a, b) { return b.p - a.p; }).map(function (q) { return q.h; })) + (hidden ? '<p class="wk-kx-more">Остальные рецепты появятся, когда поймаешь хотя бы одну рыбу для них.</p>' : '') + '</section>';
   }
   document.addEventListener('change', function (e) { var t = e.target, k = t && t.getAttribute ? t.getAttribute('data-ad98') : null; if (k) { FS98_SEL[k] = t.value; if (FS80.el) fs80Render(); } }, true);
   /* v1898: продажа с подтверждением: можно оставить рыбу для заказов и редкую рыбу */
@@ -44585,6 +44602,7 @@ function shpEncHTML(st, sh) {
     if (f === 'sell') { fs62SellAsk(repaint); return; }
     if (f === 'bagone') { fs57SellOne(repaint, b.getAttribute('data-v')); return; }
     if (f === 'bagopen') { var ok = b.getAttribute('data-v'); FS57_OPEN = FS57_OPEN === ok ? '' : ok; repaint(); return; }
+    if (f === 'rcpage') { var pg = String(b.getAttribute('data-v')).split(':'); FS98_PG[pg[0]] = +pg[1] || 0; repaint(); return; }
     if (f === 'bcraft') { fs97Craft(repaint, b.getAttribute('data-v')); return; }
     if (f === 'ckhire') { fs98Hire(b, repaint); return; }
     if (f === 'ckpick') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS98_PICK = !FS98_PICK; repaint(); } return; }
@@ -44807,7 +44825,8 @@ function shpEncHTML(st, sh) {
   }
   function fs97BaitHTML(F, idle, belli) {
     var sh0 = fs97Share(FS62_SBL[0]);
-    var rows = FS62_SBL.map(function (sb) {
+    var seen = fs62Seen(F.rod).map(function (q) { return q.id; });
+    var rows = FS62_SBL.filter(function (sb) { return seen.indexOf(sb.sp) >= 0 || F.bt[sb.id]; }).map(function (sb) {
       var have = F.bt[sb.id] || 0, el = fs97Elig(F, sb).length, ok = idle && el >= sb.need && belli >= sb.cost && have < 20;
       return '<div class="wk-kx-bait' + (ok ? ' go' : '') + '"><i aria-hidden="true">' + sb.e + '</i><div><b>' + esc(sb.n) + (have ? ' <em>×' + have + '</em>' : '') + '</b><small>' + esc(fs62Spot(sb.sp).n) + '</small><small>рыба ' + Math.min(el, sb.need) + ' из ' + sb.need + ' · ' + fmtB(sb.cost) + '</small></div><button type="button" class="wk-tx-btn' + (ok ? ' pri' : '') + '" data-tx="shipfish62" data-f="bcraft" data-v="' + sb.id + '"' + (ok ? '' : ' disabled') + '>Сделать</button></div>';
     }).join('');
