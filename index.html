@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1959-->
+<!--wk-ver:16.12.2026 · 1960-->
+<!-- v1960: морская сцена не грузит устройство в покое: волны движутся только во время заброса -->
 <!-- v1959: новый дизайн вкладки «Друзья»: рейтинг, сравнение, карта островов -->
 <!-- v1958: новый дизайн вкладки «Рыбалка» -->
 <!-- v1957: новый дизайн рынка рыбалки -->
@@ -2842,7 +2843,6 @@ html body .wk-merchant1186 .wk-lot1842>.wk-tx-btn,html body #wkTxBody .wk-mercha
 .wk-fsea[data-tod=dawn]{--sky1:#5d5aa8;--sky2:#ffb38a;--sea1:#4d5f93;--sea2:#152a4e}
 .wk-fsea[data-tod=dusk]{--sky1:#3b2b6b;--sky2:#ff8a57;--sea1:#6b4a72;--sea2:#1c2247}
 .wk-fsea[data-tod=night]{--sky1:#050a1f;--sky2:#1d3163;--sea1:#12305a;--sea2:#06122a}
-.wk-fsea[data-wx=cloud],.wk-fsea[data-wx=rain],.wk-fsea[data-wx=fog],.wk-fsea[data-wx=storm]{filter:saturate(.75)}
 .wk-fsea[data-wx=storm]{--sky1:#141a2c;--sky2:#46536e;--sea1:#1f3d52;--sea2:#0a1826}
 .wk-fsea .sky{position:relative;height:118px;background:linear-gradient(180deg,var(--sky1),var(--sky2));color:#fff}
 .wk-fsea .orb{position:absolute;right:26px;top:54px;width:42px;height:42px;border-radius:50%;background:#ffe07a;box-shadow:0 0 26px #ffd45c}
@@ -2851,16 +2851,15 @@ html body .wk-merchant1186 .wk-lot1842>.wk-tx-btn,html body #wkTxBody .wk-mercha
 .wk-fsea[data-wx=rain] .orb,.wk-fsea[data-wx=storm] .orb,.wk-fsea[data-wx=fog] .orb{opacity:.15}
 .wk-fsea .wx{position:absolute;inset:0;pointer-events:none}
 .wk-fsea[data-wx=cloud] .wx{background:radial-gradient(60px 22px at 22% 72%,rgba(255,255,255,.55),transparent 70%),radial-gradient(90px 30px at 58% 62%,rgba(255,255,255,.45),transparent 70%),radial-gradient(70px 24px at 88% 78%,rgba(255,255,255,.4),transparent 70%)}
-.wk-fsea[data-wx=rain] .wx,.wk-fsea[data-wx=storm] .wx{background:repeating-linear-gradient(105deg,transparent 0 11px,rgba(200,225,255,.35) 11px 12px);animation:wkrain .5s linear infinite}
+.wk-fsea[data-wx=rain] .wx,.wk-fsea[data-wx=storm] .wx{top:-47px;background:repeating-linear-gradient(105deg,transparent 0 11px,rgba(200,225,255,.35) 11px 12px);}
 .wk-fsea[data-wx=fog] .wx{background:linear-gradient(180deg,transparent 30%,rgba(215,225,235,.7))}
-.wk-fsea[data-wx=storm] .sky::after{content:'⚡';position:absolute;right:40px;top:56px;font-size:34px;animation:wkflash 3.5s infinite}
-@keyframes wkrain{to{background-position:-12px 44px}}
-@keyframes wkflash{0%,88%,100%{opacity:0}90%,94%{opacity:1}}
+.wk-fsea[data-wx=storm] .sky::after{content:'⚡';position:absolute;right:40px;top:56px;font-size:34px;opacity:.85}
 .wk-fsea .wk-fs62-clk{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;background:transparent;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .wk-fsea .wk-fs62-clk b,.wk-fsea .wk-fs62-clk small{padding:3px 10px;border-radius:999px;background:rgba(5,12,30,.45);font-size:12px;color:#fff;opacity:1;width:auto}
-.wk-fsea .wave{position:absolute;left:0;right:0;top:104px;height:28px;text-decoration:none;background:radial-gradient(22px 14px at 50% 100%,var(--sea1) 98%,transparent) 0 0/36px 100% repeat-x;animation:wkwave 7s linear infinite}
-.wk-fsea .wave.b{top:112px;opacity:.6;animation-duration:11s;animation-direction:reverse}
-@keyframes wkwave{to{background-position:360px 0}}
+.wk-fsea .wave{position:absolute;left:-36px;right:0;top:104px;height:28px;text-decoration:none;background:radial-gradient(22px 14px at 50% 100%,var(--sea1) 98%,transparent) 0 0/36px 100% repeat-x;}
+.wk-fsea:has(.wk-fs62-stage[data-ph=wait]) .wave,.wk-fsea:has(.wk-fs62-stage[data-ph=bite]) .wave{animation:wkwave .9s linear infinite}
+.wk-fsea .wave.b{top:112px;opacity:.6;animation-direction:reverse!important;animation-duration:1.4s!important}
+@keyframes wkwave{to{transform:translate3d(36px,0,0)}}
 .wk-fsea .wk-fs62-stage{position:relative;margin:0;padding:22px 12px 14px;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:10px;border:0;border-radius:0;background:linear-gradient(180deg,var(--sea1),var(--sea2));color:#fff}
 .wk-fsea .wk-fs62-res{background:rgba(5,14,32,.82);margin:0}
 .wk-fsea .wk-fs62-mg{justify-content:center}
@@ -2868,7 +2867,7 @@ html body .wk-merchant1186 .wk-lot1842>.wk-tx-btn,html body #wkTxBody .wk-mercha
 .wk-fsea .wk-fs62-mg button.on{background:#e3bd75;color:#141c2c}
 .wk-fsea .wk-fs62-main{width:100%;max-width:360px;min-height:54px;margin:0 auto;font-size:16px}
 .wk-fsea .wk-fs62-say,.wk-fsea .wk-fs62-note{text-align:center;margin:0}
-@media (prefers-reduced-motion:reduce){.wk-fsea .wave,.wk-fsea .wx,.wk-fsea .sky::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.wk-fsea .wave{animation:none!important}}
 .wk-fz9-ctl{min-width:0}
 .wk-fz9-ctl h4{margin:0 0 6px;font-size:13px;opacity:.7}
 .wk-fz9-ctl h4~h4{margin-top:10px}
