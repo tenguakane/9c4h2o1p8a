@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1984-->
+<!--wk-ver:16.12.2026 · 1985-->
+<!-- v1985: 102 новых блюда — каждая рыба теперь в рецепте; фильтр рецептов по островам -->
 <!-- v1984: в приманках только открытые острова и следующий -->
 <!-- v1983: закрытые рецепты видны по когда-либо пойманной рыбе; страницы в рецептах -->
 <!-- v1982: кухня не спойлерит непойманную рыбу; закрытые рецепты только с имеющимися ингредиентами -->
@@ -3055,6 +3056,7 @@ html body .wk-fs62-card select option{background:#131c2e;color:#e8edf6}
 .wk-kx-bk .wk-kx-pg{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 2px;font-size:13px}
 html body .wk-kx-bk .wk-kx-pg button{width:44px;min-width:44px;height:40px;min-height:40px;margin:0;padding:0;font-size:18px}
 .wk-kx-bk .wk-kx-pg button:disabled{opacity:.35}
+html body .wk-kx-bk select.wk-kx-isl{grid-column:1/-1;width:100%;margin:0 0 10px!important}
 .wk-fsi79-h{display:flex;align-items:center;gap:12px;padding-right:48px}
 .wk-fsi79-h>i{font-style:normal;font-size:34px;line-height:1}
 .wk-fsi79-h h3{margin:0}
@@ -43634,6 +43636,114 @@ function shpEncHTML(st, sh) {
     { id: 'p59', n: 'Пир великанов', e: '🍖', ing: [['eb21', 1], ['eb22', 1], ['eb31', 1]], mul: 5.5, lv: 5 }
   ); FS98_R.forEach(function (r) { FS98_RMAP[r.id] = r; });
   var FS98_FX = { p18: ['price', .06], p19: ['speed', .08], p20: ['zone', .08], p21: ['price', .08], p22: ['speed', .1], p23: ['zone', .1], p24: ['luck', .1], p25: ['price', .1], p26: ['speed', .12], p27: ['zone', .12], p28: ['luck', .15], p29: ['luck', .25], p30: ['zone', .2], p31: ['luck', .4], p32: ['price', .2], p33: ['luck', .6], p34: ['luck', .7], p35: ['luck', .8], p1: ['zone', .08], p2: ['speed', .1], p3: ['price', .06], p4: ['luck', .12], p5: ['luck', .15], p6: ['price', .08], p7: ['speed', .12], p8: ['zone', .1], p9: ['luck', .2], p10: ['price', .1], p11: ['speed', .15], p12: ['luck', .2], p13: ['luck', .25], p14: ['price', .15], p15: ['zone', .15], p16: ['luck', .35], p17: ['luck', .5] };
+  /* v1985: у каждой рыбы есть блюдо */
+  FS98_R.push(
+    { id: 'p60', n: 'Шпажки с мелководья', e: '🍢', ing: [['co17', 1], ['co18', 1], ['co19', 1]], mul: 2.5, lv: 2 },
+    { id: 'p61', n: 'Ужин морского короля мелководья', e: '👑', ing: [['co25', 1], ['co21', 1], ['co22', 1], ['kg1', 1]], mul: 2.8, lv: 4 },
+    { id: 'p62', n: 'Клоунские шарики во фритюре', e: '🍤', ing: [['is1', 1], ['is2', 1], ['is3', 1]], mul: 2.2, lv: 2 },
+    { id: 'p63', n: 'Балаганный сэндвич', e: '🥪', ing: [['is4', 1], ['is6', 1], ['is9', 1]], mul: 2.2, lv: 2 },
+    { id: 'p64', n: 'Закуска фокусника', e: '🎩', ing: [['is26', 1], ['is14', 1], ['is15', 1]], mul: 2.5, lv: 3 },
+    { id: 'p65', n: 'Горячее блюдо огнеглотателя', e: '🔥', ing: [['is16', 1], ['is17', 1], ['is18', 1]], mul: 2.9, lv: 4 },
+    { id: 'p66', n: 'Гала-ужин под шатром', e: '🎪', ing: [['is20', 1], ['is22', 1], ['kg2', 1]], mul: 2.9, lv: 4 },
+    { id: 'p67', n: 'Честная рыбная похлёбка', e: '🐟', ing: [['tr1', 1], ['tr3', 1], ['tr4', 1]], mul: 2.3, lv: 2 },
+    { id: 'p68', n: 'Огородная запеканка', e: '🥕', ing: [['tr5', 1], ['tr6', 1], ['tr9', 1]], mul: 2.3, lv: 2 },
+    { id: 'p69', n: 'Уха лгунишки', e: '🍲', ing: [['tr10', 1], ['tr11', 1], ['tr14', 1]], mul: 2.6, lv: 3 },
+    { id: 'p70', n: 'Пиратский приём в усадьбе', e: '🥂', ing: [['tr15', 1], ['tr16', 1], ['tr17', 1], ['tr19', 1]], mul: 3.0, lv: 5 },
+    { id: 'p71', n: 'Пир по мотивам небылиц', e: '🍽️', ing: [['tr20', 1], ['tr21', 1], ['tr22', 1], ['kg3', 1]], mul: 3.0, lv: 5 },
+    { id: 'p72', n: 'Дымчатые консервы', e: '🥫', ing: [['gl1', 1], ['gl2', 1], ['gl10', 1]], mul: 2.4, lv: 2 },
+    { id: 'p73', n: 'Болотный салат', e: '🌿', ing: [['gl11', 1], ['gl12', 1], ['gl13', 1]], mul: 2.4, lv: 2 },
+    { id: 'p74', n: 'Устрицы в папоротнике', e: '🦪', ing: [['gl4', 1], ['gl5', 1], ['gl6', 1]], mul: 2.6, lv: 3 },
+    { id: 'p75', n: 'Мясо первобытной рыбы', e: '🍖', ing: [['gl18', 1], ['gl19', 1], ['gl20', 1]], mul: 2.6, lv: 3 },
+    { id: 'p76', n: 'Яичница палеонтолога', e: '🍳', ing: [['gl31', 1], ['gl7', 1], ['gl21', 1]], mul: 3.0, lv: 5 },
+    { id: 'p77', n: 'Обед размером с динозавра', e: '🦕', ing: [['gl22', 1], ['gl8', 1], ['gl23', 1], ['kg4', 1]], mul: 3.0, lv: 5 },
+    { id: 'p78', n: 'Ледяная строганина', e: '🧊', ing: [['dr1', 1], ['dr2', 1], ['dr3', 1]], mul: 2.4, lv: 2 },
+    { id: 'p79', n: 'Белый суп метели', e: '🥛', ing: [['dr4', 1], ['dr5', 1], ['dr6', 1]], mul: 2.4, lv: 2 },
+    { id: 'p80', n: 'Лечебный бульон', e: '💊', ing: [['dr8', 1], ['dr13', 1], ['dr14', 1]], mul: 2.7, lv: 3 },
+    { id: 'p81', n: 'Согревающая лапша', e: '🍜', ing: [['dr15', 1], ['dr16', 1], ['dr17', 1]], mul: 2.7, lv: 3 },
+    { id: 'p82', n: 'Розовый пирог с метелью', e: '🌸', ing: [['dr31', 1], ['dr18', 1], ['dr20', 1]], mul: 3.1, lv: 5 },
+    { id: 'p83', n: 'Пир в снежном замке', e: '🏔️', ing: [['dr21', 1], ['dr22', 1], ['kg5', 1]], mul: 3.1, lv: 5 },
+    { id: 'p84', n: 'Огненные гренки', e: '🌶️', ing: [['nw1', 1], ['nw2', 1], ['nw10', 1]], mul: 2.5, lv: 3 },
+    { id: 'p85', n: 'Рулетка из мелкой рыбы', e: '🎲', ing: [['nw11', 1], ['nw12', 1], ['nw13', 1]], mul: 2.5, lv: 3 },
+    { id: 'p86', n: 'Заливное с искрой', e: '⚡', ing: [['nw3', 1], ['nw4', 1], ['nw5', 1]], mul: 2.8, lv: 4 },
+    { id: 'p87', n: 'Закуска на удачу', e: '💰', ing: [['nw6', 1], ['nw18', 1], ['nw19', 1]], mul: 2.8, lv: 4 },
+    { id: 'p88', n: 'Ставка шеф-повара', e: '🃏', ing: [['nw20', 1], ['nw31', 1], ['nw7', 1], ['nw21', 1]], mul: 3.2, lv: 5 },
+    { id: 'p89', n: 'Джекпот-банкет', e: '🏆', ing: [['nw22', 1], ['nw8', 1], ['nw23', 1], ['kg6', 1]], mul: 3.2, lv: 5 },
+    { id: 'p90', n: 'Оазисный салат', e: '🌴', ing: [['al1', 1], ['al2', 1], ['al3', 1]], mul: 2.5, lv: 3 },
+    { id: 'p91', n: 'Караванный паёк', e: '🐪', ing: [['al4', 1], ['al5', 1], ['al6', 1]], mul: 2.5, lv: 3 },
+    { id: 'p92', n: 'Рыба в глиняном горшке', e: '🏺', ing: [['al8', 1], ['al13', 1], ['al14', 1]], mul: 2.8, lv: 4 },
+    { id: 'p93', n: 'Тигровый тажин', e: '🐯', ing: [['al15', 1], ['al16', 1], ['al17', 1]], mul: 2.8, lv: 4 },
+    { id: 'p94', n: 'Фараонов завтрак', e: '🪷', ing: [['al31', 1], ['al18', 1], ['al19', 1]], mul: 3.3, lv: 5 },
+    { id: 'p95', n: 'Пир у пирамид', e: '🏜️', ing: [['al20', 1], ['al21', 1], ['al22', 1], ['kg7', 1]], mul: 3.3, lv: 5 },
+    { id: 'p96', n: 'Облачные чипсы', e: '☁️', ing: [['sk1', 1], ['sk2', 1], ['sk3', 1]], mul: 2.6, lv: 3 },
+    { id: 'p97', n: 'Воздушное суфле', e: '🎈', ing: [['sk4', 1], ['sk5', 1], ['sk6', 1]], mul: 2.6, lv: 3 },
+    { id: 'p98', n: 'Громовой гриль', e: '🌩️', ing: [['sk11', 1], ['sk13', 1], ['sk14', 1]], mul: 2.9, lv: 4 },
+    { id: 'p99', n: 'Крылатое ассорти', e: '🪶', ing: [['sk15', 1], ['sk16', 1], ['sk17', 1]], mul: 2.9, lv: 4 },
+    { id: 'p100', n: 'Радужный стейк', e: '🌈', ing: [['sk27', 1], ['sk18', 1], ['sk19', 1]], mul: 3.4, lv: 5 },
+    { id: 'p101', n: 'Пир под звон колокола', e: '🔔', ing: [['sk20', 1], ['sk21', 1], ['sk22', 1], ['kg8', 1]], mul: 3.4, lv: 5 },
+    { id: 'p102', n: 'Тыквенный суп с килькой', e: '🎃', ing: [['tb1', 1], ['tb2', 1], ['tb3', 1]], mul: 2.6, lv: 3 },
+    { id: 'p103', n: 'Паучья запеканка', e: '🕸️', ing: [['tb4', 1], ['tb5', 1], ['tb6', 1]], mul: 2.6, lv: 3 },
+    { id: 'p104', n: 'Ужин упыря', e: '🧛', ing: [['tb11', 1], ['tb13', 1], ['tb14', 1]], mul: 2.9, lv: 4 },
+    { id: 'p105', n: 'Холодец из костей', e: '💀', ing: [['tb15', 1], ['tb16', 1], ['tb17', 1]], mul: 2.9, lv: 4 },
+    { id: 'p106', n: 'Трапеза призрачного корабля', e: '⚓', ing: [['tb27', 1], ['tb18', 1], ['tb19', 1]], mul: 3.4, lv: 5 },
+    { id: 'p107', n: 'Банкет в полнолуние', e: '🌕', ing: [['tb20', 1], ['tb21', 1], ['tb22', 1], ['kg9', 1]], mul: 3.4, lv: 5 },
+    { id: 'p108', n: 'Розовые лепёшки', e: '🌺', ing: [['am1', 1], ['am2', 1], ['am3', 1]], mul: 2.7, lv: 3 },
+    { id: 'p109', n: 'Лесной суп с бычками', e: '🍄', ing: [['am4', 1], ['am5', 1], ['am6', 1]], mul: 2.7, lv: 3 },
+    { id: 'p110', n: 'Змеиные рулетики', e: '🐍', ing: [['am8', 1], ['am10', 1], ['am12', 1]], mul: 2.7, lv: 3 },
+    { id: 'p111', n: 'Отвар старейшины', e: '🫖', ing: [['am26', 1], ['am16', 1], ['am17', 1]], mul: 3.0, lv: 4 },
+    { id: 'p112', n: 'Добыча охотницы', e: '🏹', ing: [['am27', 1], ['am18', 1], ['am19', 1]], mul: 3.5, lv: 5 },
+    { id: 'p113', n: 'Пир Пояса Штиля', e: '💘', ing: [['am20', 1], ['am28', 1], ['am22', 1], ['kg10', 1]], mul: 3.5, lv: 5 },
+    { id: 'p114', n: 'Глубинные тарталетки', e: '🐚', ing: [['fi1', 1], ['fi2', 1], ['fi3', 1]], mul: 2.7, lv: 3 },
+    { id: 'p115', n: 'Пузырьковый коктейль', e: '🫧', ing: [['fi4', 1], ['fi5', 1], ['fi6', 1]], mul: 2.7, lv: 3 },
+    { id: 'p116', n: 'Коралловое желе', e: '🪸', ing: [['fi8', 1], ['fi10', 1], ['fi11', 1]], mul: 2.7, lv: 3 },
+    { id: 'p117', n: 'Тёмный бульон бездны', e: '🦈', ing: [['fi26', 1], ['fi14', 1], ['fi15', 1]], mul: 3.0, lv: 4 },
+    { id: 'p118', n: 'Щупальца на гриле', e: '🦑', ing: [['fi16', 1], ['fi18', 1], ['kg11', 1]], mul: 3.6, lv: 5 },
+    { id: 'p119', n: 'Обед с доставкой на черепахе', e: '🐢', ing: [['fi19', 1], ['fi20', 1], ['mn1', 1]], mul: 3.6, lv: 5 },
+    { id: 'p120', n: 'Дворцовое сокровище', e: '🔱', ing: [['fi28', 1], ['fi21', 1], ['mn2', 1]], mul: 3.6, lv: 5 },
+    { id: 'p121', n: 'Лавовые гренки', e: '🌋', ing: [['ph1', 1], ['ph2', 1], ['ph3', 1]], mul: 2.8, lv: 3 },
+    { id: 'p122', n: 'Мороженая нарезка', e: '❄️', ing: [['ph4', 1], ['ph5', 1], ['ph6', 1]], mul: 2.8, lv: 3 },
+    { id: 'p123', n: 'Угри на серном пару', e: '♨️', ing: [['ph8', 1], ['ph9', 1], ['ph11', 1]], mul: 2.8, lv: 3 },
+    { id: 'p124', n: 'Мясо со льда', e: '🥶', ing: [['ph12', 1], ['ph16', 1], ['ph17', 1]], mul: 3.0, lv: 4 },
+    { id: 'p125', n: 'Двухцветное фондю', e: '🧭', ing: [['ph20', 1], ['ph29', 1], ['kg12', 1]], mul: 3.7, lv: 5 },
+    { id: 'p126', n: 'Жаркое с драконьим жаром', e: '🐉', ing: [['ph18', 1], ['ph19', 1], ['ph22', 1], ['mn3', 1]], mul: 3.7, lv: 5 },
+    { id: 'p127', n: 'Ассорти из лаборатории', e: '⚗️', ing: [['ph23', 1], ['ph30', 1], ['ph31', 1], ['mn4', 1]], mul: 3.7, lv: 5 },
+    { id: 'p128', n: 'Закуска танцовщицы', e: '💃', ing: [['rz1', 1], ['rz2', 1], ['rz3', 1]], mul: 2.8, lv: 3 },
+    { id: 'p129', n: 'Игрушечные канапе', e: '🧸', ing: [['rz4', 1], ['rz5', 1], ['rz6', 1]], mul: 2.8, lv: 3 },
+    { id: 'p130', n: 'Блюдо тореадора', e: '🐂', ing: [['rz8', 1], ['rz11', 1], ['rz12', 1]], mul: 2.8, lv: 3 },
+    { id: 'p131', n: 'Шпага в соусе', e: '⚔️', ing: [['rz14', 1], ['rz16', 1], ['rz17', 1]], mul: 3.1, lv: 4 },
+    { id: 'p132', n: 'Мясо для арены', e: '🏟️', ing: [['rz29', 1], ['rz18', 1], ['kg13', 1]], mul: 3.8, lv: 5 },
+    { id: 'p133', n: 'Стейк победителя', e: '🥇', ing: [['rz19', 1], ['rz20', 1], ['mn5', 1]], mul: 3.8, lv: 5 },
+    { id: 'p134', n: 'Праздничный обед Колизея', e: '🌹', ing: [['rz30', 1], ['rz21', 1], ['mn6', 1]], mul: 3.8, lv: 5 },
+    { id: 'p135', n: 'Рыбное печенье', e: '🍪', ing: [['wc1', 1], ['wc2', 1], ['wc3', 1]], mul: 2.9, lv: 3 },
+    { id: 'p136', n: 'Вафли с сельдью', e: '🧇', ing: [['wc4', 1], ['wc5', 1], ['wc6', 1]], mul: 2.9, lv: 3 },
+    { id: 'p137', n: 'Пончики с начинкой', e: '🍩', ing: [['wc8', 1], ['wc10', 1], ['wc12', 1]], mul: 2.9, lv: 3 },
+    { id: 'p138', n: 'Эклер с морской солью', e: '🥐', ing: [['wc28', 1], ['wc15', 1], ['wc16', 1]], mul: 3.1, lv: 4 },
+    { id: 'p139', n: 'Шарлотка сладкого моря', e: '🍰', ing: [['wc17', 1], ['wc18', 1], ['kg14', 1]], mul: 3.8, lv: 5 },
+    { id: 'p140', n: 'Карамельное фламбе', e: '🍮', ing: [['wc19', 1], ['wc20', 1], ['mn7', 1]], mul: 3.8, lv: 5 },
+    { id: 'p141', n: 'Многоярусный торт с макаруном', e: '🎂', ing: [['wc30', 1], ['wc22', 1], ['mn8', 1]], mul: 3.8, lv: 5 },
+    { id: 'p142', n: 'Онигири с килькой', e: '🍙', ing: [['wn1', 1], ['wn2', 1], ['wn3', 1]], mul: 2.9, lv: 3 },
+    { id: 'p143', n: 'Чайный суп', e: '🍵', ing: [['wn4', 1], ['wn5', 1], ['wn6', 1]], mul: 2.9, lv: 3 },
+    { id: 'p144', n: 'Обед ронина', e: '🗡️', ing: [['wn8', 1], ['wn9', 1], ['wn12', 1]], mul: 2.9, lv: 3 },
+    { id: 'p145', n: 'Ужин у фонариков', e: '🎏', ing: [['wn28', 1], ['wn15', 1], ['wn16', 1]], mul: 3.2, lv: 4 },
+    { id: 'p146', n: 'Стол сёгуна', e: '🏯', ing: [['wn29', 1], ['wn18', 1], ['kg15', 1]], mul: 3.9, lv: 5 },
+    { id: 'p147', n: 'Набэ самурая', e: '🥢', ing: [['wn19', 1], ['wn20', 1], ['mn9', 1]], mul: 3.9, lv: 5 },
+    { id: 'p148', n: 'Праздник цветения', e: '🌸', ing: [['wn30', 1], ['wn22', 1], ['mn10', 1]], mul: 3.9, lv: 5 },
+    { id: 'p149', n: 'Пиксельные наггетсы', e: '👾', ing: [['eh1', 1], ['eh2', 1], ['eh3', 1]], mul: 3.0, lv: 3 },
+    { id: 'p150', n: 'Энергетические батончики', e: '🔋', ing: [['eh4', 1], ['eh5', 1], ['eh6', 1]], mul: 3.0, lv: 3 },
+    { id: 'p151', n: 'Обед механика', e: '⚙️', ing: [['eh8', 1], ['eh10', 1], ['eh12', 1]], mul: 3.0, lv: 3 },
+    { id: 'p152', n: 'Изобретательский салат', e: '💡', ing: [['eh28', 1], ['eh14', 1], ['eh17', 1]], mul: 3.2, lv: 4 },
+    { id: 'p153', n: 'Киборг-бургер', e: '🤖', ing: [['eh29', 1], ['eh18', 1], ['kg16', 1]], mul: 4.0, lv: 5 },
+    { id: 'p154', n: 'Атомное барбекю', e: '☢️', ing: [['eh19', 1], ['eh20', 1], ['mn11', 1]], mul: 4.0, lv: 5 },
+    { id: 'p155', n: 'Квантовое ассорти', e: '🛰️', ing: [['eh30', 1], ['eh22', 1], ['mn12', 1]], mul: 4.0, lv: 5 },
+    { id: 'p156', n: 'Великанская закуска', e: '🍺', ing: [['eb1', 1], ['eb2', 1], ['eb3', 1]], mul: 3.0, lv: 3 },
+    { id: 'p157', n: 'Сельдь на щите', e: '🛡️', ing: [['eb4', 1], ['eb5', 1], ['eb6', 1]], mul: 3.0, lv: 3 },
+    { id: 'p158', n: 'Походное рагу дружины', e: '🥁', ing: [['eb9', 1], ['eb11', 1], ['eb12', 1]], mul: 3.0, lv: 3 },
+    { id: 'p159', n: 'Жаркое под сиянием', e: '🌌', ing: [['eb28', 1], ['eb16', 1], ['kg17', 1]], mul: 4.1, lv: 5 },
+    { id: 'p160', n: 'Трапеза конца света', e: '🐍', ing: [['eb17', 1], ['eb29', 1], ['eb18', 1], ['mn13', 1]], mul: 4.1, lv: 5 },
+    { id: 'p161', n: 'Застолье в чертогах', e: '🪓', ing: [['eb19', 1], ['eb20', 1], ['eb30', 1], ['mn14', 1]], mul: 4.1, lv: 5 }
+  );
+  (function () { var x = { p60: ['speed', 0.1], p61: ['luck', 0.22], p62: ['price', 0.09], p63: ['luck', 0.13], p64: ['speed', 0.11], p65: ['luck', 0.25], p66: ['zone', 0.16], p67: ['luck', 0.14], p68: ['zone', 0.09], p69: ['price', 0.12], p70: ['zone', 0.18], p71: ['speed', 0.18], p72: ['zone', 0.1], p73: ['speed', 0.1], p74: ['luck', 0.19], p75: ['zone', 0.12], p76: ['price', 0.2], p77: ['luck', 0.29], p78: ['price', 0.1], p79: ['luck', 0.15], p80: ['speed', 0.13], p81: ['price', 0.13], p82: ['zone', 0.2], p83: ['speed', 0.2], p84: ['zone', 0.11], p85: ['speed', 0.11], p86: ['luck', 0.21], p87: ['zone', 0.14], p88: ['price', 0.2], p89: ['luck', 0.34], p90: ['price', 0.11], p91: ['luck', 0.17], p92: ['speed', 0.15], p93: ['price', 0.15], p94: ['zone', 0.2], p95: ['speed', 0.2], p96: ['zone', 0.12], p97: ['speed', 0.12], p98: ['luck', 0.23], p99: ['zone', 0.16], p100: ['price', 0.2], p101: ['luck', 0.38], p102: ['price', 0.12], p103: ['luck', 0.18], p104: ['speed', 0.16], p105: ['price', 0.16], p106: ['zone', 0.2], p107: ['speed', 0.2], p108: ['zone', 0.12], p109: ['speed', 0.12], p110: ['price', 0.12], p111: ['zone', 0.17], p112: ['price', 0.2], p113: ['luck', 0.43], p114: ['price', 0.13], p115: ['luck', 0.2], p116: ['zone', 0.13], p117: ['price', 0.18], p118: ['zone', 0.2], p119: ['speed', 0.2], p120: ['price', 0.2], p121: ['speed', 0.14], p122: ['price', 0.14], p123: ['luck', 0.2], p124: ['speed', 0.19], p125: ['luck', 0.47], p126: ['zone', 0.2], p127: ['speed', 0.2], p128: ['zone', 0.14], p129: ['speed', 0.14], p130: ['price', 0.14], p131: ['zone', 0.2], p132: ['price', 0.2], p133: ['luck', 0.49], p134: ['zone', 0.2], p135: ['luck', 0.22], p136: ['zone', 0.15], p137: ['speed', 0.15], p138: ['luck', 0.31], p139: ['speed', 0.2], p140: ['price', 0.2], p141: ['luck', 0.52], p142: ['price', 0.15], p143: ['luck', 0.23], p144: ['zone', 0.15], p145: ['price', 0.2], p146: ['zone', 0.2], p147: ['speed', 0.2], p148: ['price', 0.2], p149: ['speed', 0.15], p150: ['price', 0.15], p151: ['luck', 0.23], p152: ['speed', 0.2], p153: ['luck', 0.56], p154: ['zone', 0.2], p155: ['speed', 0.2], p156: ['zone', 0.16], p157: ['speed', 0.16], p158: ['price', 0.16], p159: ['speed', 0.2], p160: ['price', 0.2], p161: ['luck', 0.58] }; for (var k in x) FS98_FX[k] = x[k]; })();
+  (function () { var x = { p36: ['zone', 0.12], p37: ['speed', 0.17], p38: ['price', 0.2], p39: ['zone', 0.13], p40: ['speed', 0.18], p41: ['price', 0.2], p42: ['zone', 0.14], p43: ['speed', 0.19], p44: ['price', 0.2], p45: ['zone', 0.14], p46: ['speed', 0.2], p47: ['price', 0.2], p48: ['zone', 0.15], p49: ['speed', 0.2], p50: ['price', 0.2], p51: ['zone', 0.15], p52: ['speed', 0.2], p53: ['price', 0.2], p54: ['zone', 0.15], p55: ['speed', 0.2], p56: ['price', 0.2], p57: ['zone', 0.16], p58: ['speed', 0.2], p59: ['price', 0.2] }; for (var k in x) if (!FS98_FX[k]) FS98_FX[k] = x[k]; })();
+  FS98_R.forEach(function (r) { FS98_RMAP[r.id] = r; });
   var FS98_AD = [{ id: 'sa', e: '🧂', n: 'Соль', d: 'готовится на 25% быстрее', fee: .04 }, { id: 'sp', e: '🌶️', n: 'Перец', d: 'блюдо дороже на 20%', fee: .1 }, { id: 'he', e: '🌿', n: 'Травы', d: 'эффект блюда держится 45 минут вместо 30', fee: .08 }, { id: 'le', e: '🍋', n: 'Лимон', d: '35% шанс получить две порции', fee: .12 }], FS98_ADM = {}; FS98_AD.forEach(function (a) { FS98_ADM[a.id] = a; });
   var FS98_BUF = null, FS98_SEL = {}, FS98_DO = 2;
   function fs62Fish(id) { var r = null; FS62_SPOT.forEach(function (s) { s.f.forEach(function (f) { if (f[0] === id) r = { id: f[0], n: f[1], t: f[2], e: f[3], spot: s.id }; }); }); return r; }
@@ -44488,7 +44598,8 @@ function shpEncHTML(st, sh) {
     }).join('');
     return '<section class="wk-fs62-card wk-fs62-ords wk-fs98-dord"><h4>Заказы на блюда</h4>' + list + '</section>';
   }
-  var FS98_PG = { o: 0, l: 0 }, FS98_PER = 10;
+  var FS98_PG = { o: 0, l: 0 }, FS98_PER = 10, FS98_IS = '';
+  function fs98Isl(r) { var m = 0; r.ing.forEach(function (g) { var q = fs62Fish(g[0]); if (q) FS62_SPOT.forEach(function (sp, n) { if (sp.id === q.spot && n > m) m = n; }); }); return FS62_SPOT[m].id; }
   function fs98Page(k, t, a) {
     if (!a.length) return '';
     var n = Math.ceil(a.length / FS98_PER), p = FS98_PG[k] = Math.max(0, Math.min(n - 1, FS98_PG[k] | 0));
@@ -44496,7 +44607,7 @@ function shpEncHTML(st, sh) {
     return '<h4>' + t + ' <small>' + a.length + '</small></h4>' + a.slice(p * FS98_PER, (p + 1) * FS98_PER).join('') + (n > 1 ? '<nav class="wk-kx-pg" aria-label="Страницы: ' + t + '">' + btn(p - 1, '‹', 'Предыдущая страница', p === 0) + '<span>' + (p + 1) + ' из ' + n + '</span>' + btn(p + 1, '›', 'Следующая страница', p === n - 1) + '</nav>' : '');
   }
   function fs98BookHTML(F, idle, belli) {
-    var lv = fs98Lv(F), ready = [], open = [], locked = [], hidden = 0, seen = fs62Seen(F.rod).map(function (s) { return s.id; });
+    var lv = fs98Lv(F), ready = [], open = [], locked = [], hidden = 0, has = {}, seen = fs62Seen(F.rod).map(function (s) { return s.id; });
     FS98_R.slice().sort(function (a, b) { return a.lv - b.lv; }).forEach(function (r) {
       var op = !!F.rcp[r.id], pk = fs98Pick(F, r), got = 0, need = 0;
       var ings = r.ing.map(function (g) { var q = fs62Fish(g[0]), have = F.bag.filter(function (x) { return x.i === g[0] && !x.fr; }).length; need += g[1]; got += Math.min(have, g[1]); var known = !!F.alb[g[0]] || F.bag.some(function (x) { return x.i === g[0]; }); return '<li class="' + (have >= g[1] ? 'ok' : '') + '"><i aria-hidden="true">' + (known ? q.e : '❔') + '</i><span>' + (known ? esc(q.n) : 'Неизвестная рыба') + '<small>' + (known || seen.indexOf(q.spot) >= 0 ? esc(fs62Spot(q.spot).n) : 'с дальнего острова') + '</small></span><b>' + Math.min(have, g[1]) + '/' + g[1] + '</b></li>'; }).join('');
@@ -44508,13 +44619,18 @@ function shpEncHTML(st, sh) {
         var opts = '<option value="">Без добавки</option>' + FS98_AD.map(function (a) { return '<option value="' + a.id + '"' + (a.id === ad ? ' selected' : '') + '>' + a.e + ' ' + a.n + ': ' + a.d + (pk ? ' · ' + fs98N(fs98Fee(sum, a.id)) : '') + '</option>'; }).join('');
         body += '<p class="wk-kx-fx">Если съесть: <b>' + fs98FxTxt(r) + '</b></p><select data-ad98="' + r.id + '" aria-label="Добавка к блюду «' + esc(r.n) + '»">' + opts + '</select><dl class="wk-kx-num"><div><dt>Время</dt><dd>' + fs98N(fs98DishTm(F, r, ad)) + ' мин</dd></div>' + (pk ? '<div><dt>Цена блюда</dt><dd>≈ ' + fmtB(fs98DishV(F, pk, r, ad)) + '</dd></div><div><dt>Дрова</dt><dd>' + fs98N(kg) + ' кг</dd></div>' + (cost ? '<div><dt>Добавка</dt><dd>' + fmtB(cost) + '</dd></div>' : '') : '<div><dt>Кок</dt><dd>от ' + r.lv + ' ур.</dd></div>') + '</dl><button type="button" class="wk-tx-btn' + (!why ? ' pri' : '') + '" data-tx="shipfish62" data-f="dcook" data-v="' + r.id + '"' + (!why && idle ? '' : ' disabled') + '>' + (why || 'Готовить') + '</button>';
       }
+      var isl = fs98Isl(r); has[isl] = 1;
       var html = '<details class="wk-shp-fold wk-kx-r' + (op && !why ? ' go' : '') + (op ? '' : ' lock') + '" data-fk="kxr:' + r.id + '"' + (SHP_FOLDO['kxr:' + r.id] ? ' open' : '') + '>' + head + '<div>' + body + '</div></details>';
       if (!op && !got && !r.ing.some(function (g) { return !!F.alb[g[0]]; })) { hidden++; return; }
+      if (FS98_IS && isl !== FS98_IS) return;
       if (!op) locked.push({ h: html, p: got / Math.max(1, need) }); else (!why ? ready : open).push(html);
     });
     var sec = function (t, a) { return a.length ? '<h4>' + t + ' <small>' + a.length + '</small></h4>' + a.join('') : ''; };
-    return '<section class="wk-fs62-card wk-kx-bk">' + sec('Можно приготовить', ready) + fs98Page('o', 'Открытые рецепты', open) + fs98Page('l', 'Ещё не открыты', locked.sort(function (a, b) { return b.p - a.p; }).map(function (q) { return q.h; })) + (hidden ? '<p class="wk-kx-more">Остальные рецепты появятся, когда поймаешь хотя бы одну рыбу для них.</p>' : '') + '</section>';
+    if (FS98_IS && !has[FS98_IS]) FS98_IS = '';
+    var isls = FS62_SPOT.filter(function (q) { return has[q.id]; }), flt = isls.length > 1 ? '<select class="wk-kx-isl" data-isl98 aria-label="Остров">' + '<option value="">Все острова</option>' + isls.map(function (q) { return '<option value="' + q.id + '"' + (q.id === FS98_IS ? ' selected' : '') + '>' + esc(q.n) + '</option>'; }).join('') + '</select>' : '';
+    return '<section class="wk-fs62-card wk-kx-bk">' + flt + sec('Можно приготовить', ready) + fs98Page('o', 'Открытые рецепты', open) + fs98Page('l', 'Ещё не открыты', locked.sort(function (a, b) { return b.p - a.p; }).map(function (q) { return q.h; })) + (hidden ? '<p class="wk-kx-more">Остальные рецепты появятся, когда поймаешь хотя бы одну рыбу для них.</p>' : '') + '</section>';
   }
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-isl98')) { FS98_IS = t.value; FS98_PG = { o: 0, l: 0 }; if (FS80.el) fs80Render(); } }, true);
   document.addEventListener('change', function (e) { var t = e.target, k = t && t.getAttribute ? t.getAttribute('data-ad98') : null; if (k) { FS98_SEL[k] = t.value; if (FS80.el) fs80Render(); } }, true);
   /* v1898: продажа с подтверждением: можно оставить рыбу для заказов и редкую рыбу */
   function fs97Rare(x) { var q = fs62Fish(x.i); return !!q && (q.t === 'r' || q.t === 'e' || q.t === 'l' || q.t === 'k'); }
