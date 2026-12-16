@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1960-->
+<!--wk-ver:16.12.2026 · 1962-->
+<!-- v1962: цена дров на кнопках без минуса -->
+<!-- v1961: суммы с монетой стоят на одной линии с текстом; в покупке дров видно, сколько спишется -->
 <!-- v1960: морская сцена не грузит устройство в покое: волны движутся только во время заброса -->
 <!-- v1959: новый дизайн вкладки «Друзья»: рейтинг, сравнение, карта островов -->
 <!-- v1958: новый дизайн вкладки «Рыбалка» -->
@@ -2794,7 +2796,9 @@ html body .wk-merchant1186 .wk-lot1842>.wk-tx-btn,html body #wkTxBody .wk-mercha
 .wk-mk-wood{background:linear-gradient(160deg,rgba(150,92,40,.3),rgba(150,92,40,.06))!important}
 .wk-mk-wb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
 .wk-mk-wb button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 2px}
-.wk-mk-wb small{font-size:11px;opacity:.7}
+.wk-mk-wb small{font-size:12px;opacity:.85;white-space:nowrap}
+.wk-mk-wn{margin:8px 0 0;font-size:12px;opacity:.75}
+@media (max-width:520px){.wk-mk-wb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wk-mk-shop section>button,.wk-mk-wood>button{width:100%;margin-top:4px}
 .wk-mk-dots{display:flex;gap:4px;margin-bottom:8px}
 .wk-mk-dots span{flex:1;text-align:center;font-size:11px;padding:4px 0;border-radius:6px;background:rgba(148,163,184,.14)}
@@ -2953,6 +2957,8 @@ html body .wk-merchant1186 .wk-lot1842>.wk-tx-btn,html body #wkTxBody .wk-mercha
 .wk-ff9-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .wk-ff9-chips.seg{width:480px;align-self:center}
 }
+html body .wk-berry-inline,html body .wk-money1183{align-items:baseline!important;vertical-align:baseline!important}
+html body .wk-berry-inline>.berry-symbol,html body .wk-money1183>.wk-currency1183,html body .wk-money1183>.berry-symbol{align-self:center!important}
 .wk-fsi79-h{display:flex;align-items:center;gap:12px;padding-right:48px}
 .wk-fsi79-h>i{font-style:normal;font-size:34px;line-height:1}
 .wk-fsi79-h h3{margin:0}
@@ -45020,7 +45026,7 @@ function shpEncHTML(st, sh) {
   function fs57Shop(F, idle, belli) {
     var btn = function (f, v, text, can, pri) { return '<button type="button" class="wk-tx-btn' + (can && pri ? ' pri' : '') + '" data-tx="shipfish62" data-f="' + f + '"' + (v === null ? '' : ' data-v="' + v + '"') + (can && idle ? '' : ' disabled') + '>' + text + '</button>'; };
     var wd = +F.wd || 0, all = 0; fs62FryList(F).forEach(function (o) { all += fs62WoodNeed(F, +o.x.v || 0); }); var lack = Math.max(0, all - wd);
-    var wood = '<section class="wk-fs62-card wk-mk-wood"><div class="wk-mk-h"><i>🪵</i><h4>Дрова</h4><b>' + fs98N(wd) + ' кг</b></div><p>' + fmtB(FS62_WP) + ' за кг' + (all ? ' · на весь садок нужно ' + fs98N(all) + ' кг' : '') + '</p><div class="wk-mk-wb">' + [10, 100, 1000, 10000].map(function (n) { return btn('woodbuy', n, '<b>+' + fs98N(n) + '</b><small>' + fs98N(n * FS62_WP) + '</small>', belli >= n * FS62_WP); }).join('') + '</div>' + (lack ? btn('woodbuy', lack, 'Докупить ' + fs98N(lack) + ' кг · ' + fmtB(lack * FS62_WP), belli >= lack * FS62_WP, 1) : '') + '</section>';
+    var wood = '<section class="wk-fs62-card wk-mk-wood"><div class="wk-mk-h"><i>🪵</i><h4>Дрова</h4><b>' + fs98N(wd) + ' кг</b></div><p>' + fmtB(FS62_WP) + ' за кг' + (all ? ' · на весь садок нужно ' + fs98N(all) + ' кг' : '') + '</p><div class="wk-mk-wb">' + [10, 100, 1000, 10000].map(function (n) { return btn('woodbuy', n, '<b>+' + fs98N(n) + ' кг</b><small>' + fmtB(n * FS62_WP) + '</small>', belli >= n * FS62_WP); }).join('') + '</div>' + (lack ? btn('woodbuy', lack, 'Докупить ' + fs98N(lack) + ' кг · ' + fmtB(lack * FS62_WP), belli >= lack * FS62_WP, 1) : '') + '<p class="wk-mk-wn">На кнопке — сколько спишется. У тебя ' + fmtB(belli) + ', этого хватит на ' + fs98N(Math.floor(belli / FS62_WP)) + ' кг.</p></section>';
     var rod = FS62_ROD[F.rod - 1], next = F.rod < FS62_ROD.length ? FS62_ROD[F.rod] : null, up = '<p>Максимальный уровень.</p>';
     if (next) { var gt = fs62Gate(F), lock = !!(gt && !gt.ok); up = (gt ? '<div class="wk-mk-prog" style="--p:' + Math.min(100, Math.round(gt.have / Math.max(1, gt.need) * 100)) + '%"><span>' + (gt.nw ? 'Виды для Нового Света' : 'Виды: ' + esc(gt.s.n)) + '</span><b>' + gt.have + ' / ' + gt.need + '</b></div>' : '') + btn('rod', null, (lock ? '🔒 ' : '') + esc(next.n) + ' · ' + fmtB(next.up), belli >= next.up && !lock, 1); }
     var path = '<ol class="wk-fs62-path">' + FS62_ROD.map(function (r, i) { var l = i + 1; return '<li class="' + (l <= F.rod ? 'on' : l === F.rod + 1 ? 'nx' : '') + '"><span>' + l + '. ' + esc(r.n) + '</span><b>' + (l === 1 ? 'в комплекте' : fmtB(r.up)) + '</b></li>'; }).join('') + '</ol>';
