@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1923-->
+<!--wk-ver:16.12.2026 · 1924-->
+<!-- v1924: фон: улучшатель качества картинок узнаёт видимость новых картинок через IntersectionObserver (без раскладки страницы на каждую карточку); отложенные списки каталога проверяются через IntersectionObserver, стиль читается только у видимых -->
 <!-- v1923: фон: карточка профиля узнаёт, видна ли она, через IntersectionObserver; список достижений кэшируется (раньше полный пересчёт по всей колоде шёл 2–3 раза за проход профиля) -->
 <!-- v1922: отчёт о скорости: учёт фоновой нагрузки по источникам (таймеры, наблюдатели за страницей, медленные setTimeout/requestAnimationFrame) -->
 <!-- v1921: скорость: правила вида «… :is(.a, .b)» с простыми аргументами одной специфичности переписаны в «… .a, … .b» — браузер больше не примеряет их к каждому элементу; изменённые файлы стилей лежат в assets/css/v1921 -->
@@ -933,9 +934,15 @@ window.__wkLazy=function(id,fn){
     window.__wkCatalogStats1276 = function(){return {deferred:counts.deferred,coalesced:counts.coalesced,flushed:counts.flushed,pending:Object.keys(pend)};};
     // Preserve the existing compatibility poll, but do not measure or render
     // hidden lists behind the hub. visibility:hidden still has client rects.
+    /* v1924: сначала IntersectionObserver (без пересчёта стилей), стиль читаем только у списка на экране */
+    var listVis1924 = {}, listIo1924 = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { listVis1924[e.target.id] = e.isIntersecting; }); }) : null;
     setInterval(function () {
       if(document.hidden || covered()) return;
-      Object.keys(pend).forEach(function (t) { var el = document.getElementById(LIST[t]); if (el && el.getClientRects().length && getComputedStyle(el).visibility==='visible') window.__wkTabFlush(t); });
+      Object.keys(pend).forEach(function (t) {
+        var el = document.getElementById(LIST[t]); if (!el) return;
+        if (listIo1924) { if (el.__wkLio1924 !== listIo1924) { el.__wkLio1924 = listIo1924; listIo1924.observe(el); return; } if (!listVis1924[el.id]) return; }
+        if (el.getClientRects().length && getComputedStyle(el).visibility==='visible') window.__wkTabFlush(t);
+      });
     }, 400);
   })();
 })();
@@ -50757,10 +50764,12 @@ window.addEventListener('popstate',function(){setTimeout(fix,200);setTimeout(fix
     probe.onerror = function(){finish(false,false);};
     probe.src = job.hd;
   }
+  var inView1924 = typeof WeakSet === 'function' ? new WeakSet() : null;
   function watch(img) {
     if (!img || img.tagName !== 'IMG' || !img.isConnected) return;
-    if (!observed.has(img)) { observed.add(img); if (io) io.observe(img); }
-    if (visible(img)) consider(img);
+    /* v1924: новую картинку оценит IntersectionObserver (без принудительной раскладки страницы на каждую карточку) */
+    if (!observed.has(img)) { observed.add(img); if (io) { io.observe(img); return; } }
+    if (io && inView1924 ? inView1924.has(img) : visible(img)) consider(img);
   }
   function scan(node) {
     if (!node || node.nodeType !== 1 || !node.isConnected) return;
@@ -50772,7 +50781,7 @@ window.addEventListener('popstate',function(){setTimeout(fix,200);setTimeout(fix
   }
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (!observed.has(e.target)) return; if (e.isIntersecting) consider(e.target); else detach(e.target); });
+      entries.forEach(function (e) { if (inView1924) { if (e.isIntersecting) inView1924.add(e.target); else inView1924.delete(e.target); } if (!observed.has(e.target)) return; if (e.isIntersecting) consider(e.target); else detach(e.target); });
     }, { rootMargin: '100px 0px' });
   }
   function init() {
