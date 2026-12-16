@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1969-->
+<!--wk-ver:16.12.2026 · 1970-->
+<!-- v1970: в «Сводке по игрокам» появились расходы -->
 <!-- v1969: в режиме «Без игры» рекордные размеры, трофеи и золотые выпадают реже -->
 <!-- v1968: тестовая ловля скрыта и открывается кнопкой в верхней панели -->
 <!-- v1967: в «Кликере» нажатие во время рывка отнимает 1, а не 2 -->
@@ -2980,6 +2981,10 @@ html body .wk-berry-inline>.berry-symbol,html body .wk-money1183>.wk-currency118
 .wk-fish80 .wk-f80-test{flex:none;display:grid;place-items:center;color:#e8edf7;width:36px;height:36px;padding:0;border-radius:12px;border:1px solid rgba(148,163,184,.3);background:transparent;font-size:18px;cursor:pointer}
 .wk-fish80 .wk-f80-test[aria-pressed=true]{border-color:#e3bd75;background:rgba(227,189,117,.28)}
 @media (max-width:520px){.wk-fish80:has(.wk-f80-test) .wk-f80-title img{display:none}}
+html body #wkSummary1850 .sm-table1844 th,html body #wkSummary1850 .sm-table1844 td{padding-left:6px;padding-right:6px}
+html body #wkSummary1850 .sm-table1844 .sm-spark1844{display:block;width:84px;height:24px}
+html body #wkSummary1850 .sm-table1844 td.sp small{display:block;margin:0}
+@media (min-width:900px){html body #wkSummary1850 .sm-tiles1844{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .wk-fsi79-h{display:flex;align-items:center;gap:12px;padding-right:48px}
 .wk-fsi79-h>i{font-style:normal;font-size:34px;line-height:1}
 .wk-fsi79-h h3{margin:0}
@@ -29079,7 +29084,7 @@ window.__wkFxSelfTest = function () {
     if(mode==='create'){
       if(!t.pack)txCards1195(st,t.give,true);
       else if(t.item&&String(t.item).indexOf('shm:')===0){var mats=shmParse(t.item),inv=(st.ship||{}).inv||{};if(p||!Object.keys(mats).length||Object.keys(mats).some(function(k){return (+inv[k]||0)<mats[k];}))throw mkErr1194('market-no-material');shmAdd(st,mats,-1);shpCnt(st.ship,'gift',1);}
-      else if(p>0){if((+st.belli||0)<p)throw mkErr1194('market-no-money');if(expected.limit&&!pkLeft(st))throw mkErr1194('trade-limit');st.belli-=p;st.spent=(+st.spent||0)+p;st.bought=(+st.bought||0)+1;track(st,'spend',p);if(expected.limit)pkCount(st);}
+      else if(p>0){if((+st.belli||0)<p)throw mkErr1194('market-no-money');if(expected.limit&&!pkLeft(st))throw mkErr1194('trade-limit');st.belli-=p;st.spent=(+st.spent||0)+p;st.bought=(+st.bought||0)+1;track(st, 'spend', p, 'shop');if(expected.limit)pkCount(st);}
       tr['r:'+id]={give:t.give.slice(),pack:!!t.pack,price:p,item:String(t.item||'')};return;
     }
     if(tr[id])throw mkErr1194('trade-legacy');
@@ -30150,7 +30155,9 @@ window.addEventListener('wiki:cloud-logout', function(){BGTL=[];BGT_LOAD.at=0;bg
     Object.keys(st.incD).sort().slice(0, -30).forEach(function (q) { delete st.incD[q]; });
     st.incLog = (st.incLog || []).concat([{ t: now, s: src, b: n }]).slice(-40);
   }
-  function track(st, kind, n) {
+  function track(st, kind, n, cat) {
+    /* v1970: расходы по статьям копятся в ship.spc (корабль уже уходит в облако) */
+    if (cat && st.ship && typeof st.ship === 'object' && n > 0) { var spc = st.ship.spc = st.ship.spc && typeof st.ship.spc === 'object' ? st.ship.spc : {}; spc[cat] = (+spc[cat] || 0) + Math.round(n); }
     var m = kind === 'sold' ? 'sld' : 'spd', k = dayKey(new Date()); st[m] = st[m] || {}; st[m][k] = (st[m][k] || 0) + n;
     Object.keys(st[m]).sort().slice(0, -30).forEach(function (q) { delete st[m][q]; });
     if (kind === 'spend' && n > (st.maxBuy || 0)) st.maxBuy = n;
@@ -30775,7 +30782,7 @@ document.addEventListener('change',function(e) {
       if(st.mk['b:'+id])return;
       if(!Number.isFinite(+st.belli)||(+st.belli||0)<p)throw mkErr1194('market-no-money');
       if(!k&&!cardByKey(C,lot.key))throw mkErr1194('market-no-card');
-      st.belli=+st.belli-p;st.spent=(+st.spent||0)+p;track(st,'spend',p);
+      st.belli=+st.belli-p;st.spent=(+st.spent||0)+p;track(st, 'spend', p, 'market');
       if(k){var got={};got[k.m]=k.q;shmAdd(st,got,1);}
       else{st.bought=(+st.bought||0)+1;addCard(st,lot.key,1);st.got=st.got||{};st.got[lot.key]=Date.now();logPull(st,C,lot.key,'auction');}
       st.mk['b:'+id]=1;cleanSH(st);return;
@@ -31207,7 +31214,7 @@ document.addEventListener('change',function(e) {
   var SHP_PETSTART1772={'cat:ginger':1,'parrot:red':1,'monkey:brown':1,'rat:gray':1,'fox:red':1,'whale:blue':1},SHP_PETPRICE1772=100000;
   function shpPetStarter1772(p){return !!(p&&Object.prototype.hasOwnProperty.call(SHP_PETSTART1772,p.k));}
   function shpPetV(p) { if (Number.isFinite(p.v1774)) return p.v1774; var s = SHP_PETSP[p.sp]; return Math.max(0,Math.round(s.b * SHP_PETR[p.r].k * 100)-(shpPetStarter1772(p)?5:0)); }
-  function shpPetBuy1772(st,sh,key,sv,ba,pane,repaint){var p=shpPetGet(key),b0=+st.belli||0;if(!shpPetStarter1772(p)||(sh.pets&&sh.pets[key]))return true;if(b0<SHP_PETPRICE1772){txToast('Не хватает белли');return true;}if(!window.confirm('Купить питомца «'+p.n+'» за '+fmtB(SHP_PETPRICE1772)+'?'))return true;sh.pets=sh.pets&&typeof sh.pets==='object'&&!Array.isArray(sh.pets)?sh.pets:{};sh.pets[key]={at:Date.now(),r:'shop'};st.belli=b0-SHP_PETPRICE1772;st.spent=(+st.spent||0)+SHP_PETPRICE1772;track(st,'spend',SHP_PETPRICE1772);shpPetAuto(sh,key);shpCnt(sh,'pet',1);shpAchCheck(st);sv(st);repaint();ba(pane,b0);txToast('Питомец куплен: '+p.n);return true;}
+  function shpPetBuy1772(st,sh,key,sv,ba,pane,repaint){var p=shpPetGet(key),b0=+st.belli||0;if(!shpPetStarter1772(p)||(sh.pets&&sh.pets[key]))return true;if(b0<SHP_PETPRICE1772){txToast('Не хватает белли');return true;}if(!window.confirm('Купить питомца «'+p.n+'» за '+fmtB(SHP_PETPRICE1772)+'?'))return true;sh.pets=sh.pets&&typeof sh.pets==='object'&&!Array.isArray(sh.pets)?sh.pets:{};sh.pets[key]={at:Date.now(),r:'shop'};st.belli=b0-SHP_PETPRICE1772;st.spent=(+st.spent||0)+SHP_PETPRICE1772;track(st, 'spend', SHP_PETPRICE1772, 'pet');shpPetAuto(sh,key);shpCnt(sh,'pet',1);shpAchCheck(st);sv(st);repaint();ba(pane,b0);txToast('Питомец куплен: '+p.n);return true;}
   function shpPetHave(sh) { return SHP_PETS.filter(function (p) { return !!(sh && sh.pets && sh.pets[p.k]); }); }
   /* v670: у каждого корабля флота свой питомец (sh.c[t].pet), один питомец живёт на одном корабле; имя питомца — sh.pets[k].nm */
   function shpPetMap(sh) {
@@ -31278,7 +31285,7 @@ document.addEventListener('change',function(e) {
       if(b0<SHP_PETSKINPRICE1765){txToast('Не хватает белли');return true;}
       if(!window.confirm('Купить скин «'+skin[1]+'» за '+fmtB(SHP_PETSKINPRICE1765)+'?'))return true;
       if(!sh.petSkins1765||typeof sh.petSkins1765!=='object'||Array.isArray(sh.petSkins1765))sh.petSkins1765={};
-      sh.petSkins1765[id]=1;st.belli=b0-SHP_PETSKINPRICE1765;st.spent=(+st.spent||0)+SHP_PETSKINPRICE1765;track(st,'spend',SHP_PETSKINPRICE1765);
+      sh.petSkins1765[id]=1;st.belli=b0-SHP_PETSKINPRICE1765;st.spent=(+st.spent||0)+SHP_PETSKINPRICE1765;track(st, 'spend', SHP_PETSKINPRICE1765, 'pet');
     }
     if(id)e.skin1765=id;else delete e.skin1765;
     SHP_PETSKINTARGET1765[shpPetSkinFamily1768(p.sp)]=key;sv(st);repaint();if(paid)ba(pane,b0);
@@ -36148,7 +36155,7 @@ document.addEventListener('change',function(e) {
       var D = shpFltDiff(sh), b0 = st.belli || 0; if (!D.any) return;
       if (D.bg && shpFltBp(sh, D.eff.bg)) { txToast('Этот чертёж ещё не найден'); return; }
       if (b0 < D.sum) { txToast('Не хватает белли'); return; }
-      st.belli = b0 - D.sum; if (D.sum) { st.spent = (st.spent || 0) + D.sum; track(st, 'spend', D.sum); }
+      st.belli = b0 - D.sum; if (D.sum) { st.spent = (st.spent || 0) + D.sum; track(st, 'spend', D.sum, 'ship'); }
       if (D.eff.bg) { sh.own = sh.own || {}; sh.own['fbg:' + D.eff.bg] = 1; }
       sh.flt = D.eff; SHP_FD = null; sv(st); shpFltPaint(repaint); if (D.sum) ba(pane, b0);
       txToast('Флот в новом антураже');
@@ -36978,7 +36985,7 @@ document.addEventListener('change',function(e) {
       if (v.lv < 5 || gi >= 2 || shpBasesBuilt(sh) < [2, 4][gi] || shpGxJob1397(sh)) { txToast('Этот галеон пока недоступен или уже строится'); return; }
       var gc = shpGxCost(gi), ginv = sh.inv = shpInv(sh);
       if (b0 < gc.b || Object.keys(gc.m).some(function (m) { return ginv[m] < gc.m[m]; })) { txToast('Не хватает материалов или белли'); return; }
-      Object.keys(gc.m).forEach(function (m) { ginv[m] -= gc.m[m]; }); st.belli = b0 - gc.b; if (gc.b) { st.spent = (st.spent || 0) + gc.b; track(st, 'spend', gc.b); }
+      Object.keys(gc.m).forEach(function (m) { ginv[m] -= gc.m[m]; }); st.belli = b0 - gc.b; if (gc.b) { st.spent = (st.spent || 0) + gc.b; track(st, 'spend', gc.b, 'ship'); }
       var gt=Date.now(),gm=shpGxMs1397(gi,st);sh.gxjob1397={i:gi,t0:gt,t1:gt+gm,balance1753:1};sv(st);repaint();ba(pane,b0);txToast((gi?'Галеон III':'Галеон II')+' заложен. До спуска: '+shpDur(gm));return;
     }
     if (a === 'shipfine') { SHP_FINE = !SHP_FINE; repaint(); return; }
@@ -37028,7 +37035,7 @@ document.addEventListener('change',function(e) {
       var ids = String(b.getAttribute('data-i') || '').split(',').map(Number).filter(function (i, k, arr) { return ms.l[i] && ms.b.indexOf(i) < 0 && arr.indexOf(i) === k; });
       if (!ids.length) { if (ev) { sv(st); repaint(); } return; }
       var tot = ids.reduce(function (q, i) { return q + shpPrice(ms.l[i]); }, 0); if (b0 < tot) { txToast('Не хватает белли'); return; }
-      st.belli = b0 - tot; st.spent = (st.spent || 0) + tot; if (tot) track(st, 'spend', tot);
+      st.belli = b0 - tot; st.spent = (st.spent || 0) + tot; if (tot) track(st, 'spend', tot, 'ship');
       var gotM = {}; ids.forEach(function (i) { var l = ms.l[i]; inv[l.m] = (inv[l.m] || 0) + l.q; gotM[l.m] = (gotM[l.m] || 0) + l.q; ms.b.push(i); });
       sv(st); repaint(); ba(pane, b0);
       txToast('На склад: ' + Object.keys(gotM).map(function (m) { return SHP_MAT[m].n.toLowerCase() + ' ×' + gotM[m]; }).join(', ')); return;
@@ -37038,14 +37045,14 @@ document.addEventListener('change',function(e) {
       mk = sh.mk = JSON.parse(JSON.stringify(mk)); mk.b = mk.b || [];
       if (mk.b.indexOf(i) >= 0) return;
       var pr = shpPrice(lot); if (b0 < pr) { txToast('Не хватает белли'); return; }
-      st.belli = b0 - pr; st.spent = (st.spent || 0) + pr; if (pr) track(st, 'spend', pr);
+      st.belli = b0 - pr; st.spent = (st.spent || 0) + pr; if (pr) track(st, 'spend', pr, 'ship');
       inv[lot.m] = (inv[lot.m] || 0) + lot.q; mk.b.push(i); sv(st); repaint(); ba(pane, b0);
       txToast('На склад: ' + SHP_MAT[lot.m].n.toLowerCase() + ' ×' + lot.q); return;
     }
     if (a === 'shiproll') {
       var mk2 = shpMarket(sh), r = mk2.r || 0; if (r >= SHP_ROLL_MAX) return;
       var rp = shpRollPrice1177(v,r); if (b0 < rp) { txToast('Не хватает белли'); return; }
-      st.belli = b0 - rp; st.spent = (st.spent || 0) + rp; if (rp) track(st, 'spend', rp);
+      st.belli = b0 - rp; st.spent = (st.spent || 0) + rp; if (rp) track(st, 'spend', rp, 'ship');
       var nm2 = shpGen(sh, mk2.k, r + 1); nm2.r = r + 1; sh.mk = nm2; SHP_MK = null; sv(st); repaint(); ba(pane, b0);
       txToast('Пришли другие купцы'); return;
     }
@@ -37068,7 +37075,7 @@ document.addEventListener('change',function(e) {
     if (a === 'shipfast') {
       if (!v.job) { if (ev) { sv(st); repaint(); } return; }
       var fp = shpFastPrice(v.job); if (b0 < fp) { txToast('Не хватает белли'); return; }
-      st.belli = b0 - fp; st.spent = (st.spent || 0) + fp; if (fp) track(st, 'spend', fp);
+      st.belli = b0 - fp; st.spent = (st.spent || 0) + fp; if (fp) track(st, 'spend', fp, 'ship');
       sh.job.t1 = Date.now() - 1; var e2 = shpSettle(st); sv(st); repaint(); ba(pane, b0); shpAnnounce(e2); return;
     }
     if (a === 'shipcancel') {
@@ -38929,7 +38936,7 @@ document.addEventListener('change',function(e) {
       if (bad.length) { txToast('Сначала построй ' + (SHP_REQN[bad[0].req] || bad[0].req)); return true; }
       if (!df.list.length) return true;
       if (b0 < df.sum) { txToast('Не хватает белли'); return true; }
-      st.belli = b0 - df.sum; if (df.sum) { st.spent = (st.spent || 0) + df.sum; track(st, 'spend', df.sum); }
+      st.belli = b0 - df.sum; if (df.sum) { st.spent = (st.spent || 0) + df.sum; track(st, 'spend', df.sum, 'ship'); }
       var e = shpEffCos(sh); sh.own = sh.own || {};
       df.list.forEach(function (x) { if (x.t !== 'paint' && !/Url$/.test(x.t) && x.v && (x.t !== 'dec' || x.on)) sh.own[x.t + ':' + x.v] = 1; });
       var pnt = {}; Object.keys(e.paint).forEach(function (q) { if(q!=='bottom'&&e.paint[q]&&(SHP_SPLIT1497[q]||e.paint[q]!==SHP_PAINT[q]))pnt[q]=e.paint[q]; });
@@ -39915,7 +39922,7 @@ function shpPiratePanel1448(sh,t,vy,now){
     if (cell.t === 'sea') { if (rnd() < .2) { out.mv = 1; out.t = 'Попутный ветер: клетка открыта, ход вернулся.'; } else out.t = 'Штиль: ничего, кроме волн. Карта пополнена.'; }
     else if (cell.t === 'storm') { var d = Math.max(2, Math.round((6 + 2 * t) * (1 - nav))); if (team.ships.length) { dmg(d); out.t = 'Шторм! Корабли потеряли по ' + d + '% прочности.'; out.k = 'b'; } else out.t = 'Шторм налетел, но на воде нет кораблей.'; }
     else if (cell.t === 'trap') {
-      if (rnd() < .5) { var lb = FREE() ? 0 : Math.min(st.belli || 0, Math.round(1500 * t * (1 - nav) / 100) * 100); st.belli = (st.belli || 0) - lb; if (lb) { st.spent = (st.spent || 0) + lb; track(st, 'spend', lb); } out.t = 'Ловушка контрабандистов: ушло ' + (lb ? fmtB(lb) : 'ничего, всё обошлось') + '.'; }
+      if (rnd() < .5) { var lb = FREE() ? 0 : Math.min(st.belli || 0, Math.round(1500 * t * (1 - nav) / 100) * 100); st.belli = (st.belli || 0) - lb; if (lb) { st.spent = (st.spent || 0) + lb; track(st, 'spend', lb, 'nw'); } out.t = 'Ловушка контрабандистов: ушло ' + (lb ? fmtB(lb) : 'ничего, всё обошлось') + '.'; }
       else { var m = SHP_MAT_BASE[Math.floor(rnd() * SHP_MAT_BASE.length)], lq = Math.min(inv[m], Math.max(1, Math.round((3 + 2 * t) * (1 - nav)))); inv[m] -= lq; out.t = 'Ловушка: отобрали ' + SHP_MAT[m].n.toLowerCase() + ' ×' + lq + '.'; }
       out.k = 'b';
     }
@@ -39946,7 +39953,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       var renew = a === 'shipnwxl', old = shpNxAl(sh, id), cst = shpNxAlCost(I, renew);
       if (shpNwO(sh, id) || x.bt) return true; if (!shpNxDisc(sh, id)) return true; if (renew && !shpNxAlOn(sh, id, now)) return true; if (!renew && shpNxAlOn(sh, id, now)) return true;
       if (b0 < cst) { txToast('Не хватает белли'); return true; }
-      if (cst) { st.belli = b0 - cst; st.spent = (st.spent || 0) + cst; track(st, 'spend', cst); }
+      if (cst) { st.belli = b0 - cst; st.spent = (st.spent || 0) + cst; track(st, 'spend', cst, 'nw'); }
       if (old && !renew) { sh.nwp = (+sh.nwp || 0) + shpNxAlAcc(sh, I, old, now); }
       x.al[id] = renew && old ? { c: old.c, at: old.at, u: Math.max(+old.u, now) + SHP_NXTR } : { c: now, at: now, u: now + SHP_NXTR };
       shpNwLog(sh, id, 'event', (renew ? 'Договор с островом ' + I.n + ' продлён' : 'Заключён договор с островом ' + I.n) + '. Хозяин ' + SHP_NXE[id].n + ' держит слово на неделю.');
@@ -39958,7 +39965,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       var bt = x.bt; if (!bt || bt.i !== id) return true;
       var ap = SHP_NXA.filter(function (q) { return q.id === b.getAttribute('data-o'); })[0]; if (!ap) return true;
       var team = shpNwTeam(st, sh, v), cs = shpNxCost(ap, I), inv = sh.inv = shpInv(sh), lack = shpNxLack(st, inv, cs); if (lack) { txToast(lack); return true; }
-      Object.keys(cs.m).forEach(function (m) { inv[m] -= cs.m[m]; }); if (cs.b) { st.belli = b0 - cs.b; st.spent = (st.spent || 0) + cs.b; track(st, 'spend', cs.b); }
+      Object.keys(cs.m).forEach(function (m) { inv[m] -= cs.m[m]; }); if (cs.b) { st.belli = b0 - cs.b; st.spent = (st.spent || 0) + cs.b; track(st, 'spend', cs.b, 'nw'); }
       var emp = SHP_NXE[id], D = Math.round(I.def * SHP_NXSF[bt.s]), S = shpNxStr(st, sh, team, ap, emp.s, bt.la), pr = shpNwWin(S, D).r, rnd = shpRng('nxb|' + id + '|' + bt.sd + '|' + bt.s), ok = rnd() < pr;
       var dm = (ok ? 2 : 6 + I.t) + (ap.id === 'land' ? 3 + I.t : 0); sh.hp = sh.hp || {}; team.ships.forEach(function (q) { shpBattleMark1091(sh,q.t,dm); sh.hp[q.t] = Math.max(0, shpHp(sh, q.t) - dm); });
       bt.h.push({ a: ap.id, ok: ok ? 1 : 0, p: Math.round(pr * 100), s: bt.s }); if (ok) bt.w++; else bt.l++; bt.s++; bt.la = ap.id;
@@ -40227,7 +40234,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       var o2 = shpNwO(sh, id), F = SHP_NWF.filter(function (q) { return q.k === b.getAttribute('data-k'); })[0]; if (!o2 || !F) return true;
       var f = shpNwF(o2), L = f[F.k]; if (L >= 5) return true; var c = shpNwFC(I, F, L + 1), inv = sh.inv = shpInv(sh);
       if (b0 < c.b || Object.keys(c.m).some(function (m) { return inv[m] < c.m[m]; })) { txToast('Не хватает материалов или белли'); return true; }
-      Object.keys(c.m).forEach(function (m) { inv[m] -= c.m[m]; }); st.belli = b0 - c.b; if (c.b) { st.spent = (st.spent || 0) + c.b; track(st, 'spend', c.b); }
+      Object.keys(c.m).forEach(function (m) { inv[m] -= c.m[m]; }); st.belli = b0 - c.b; if (c.b) { st.spent = (st.spent || 0) + c.b; track(st, 'spend', c.b, 'nw'); }
       f[F.k] = L + 1; o2.f = f; shpCnt(sh, 'nwf', 1); sv(st); repaint(); ba(pane, b0); txToast(I.n + ': ' + F.n.toLowerCase() + ', уровень ' + (L + 1)); shpAchCheck(st); return true;
     }
     if (a === 'shipnwatk') {
@@ -40237,7 +40244,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       var tm0 = shpNwTeam(st, sh, v), bc0 = shpNwCost(I, shpNwS(sh)[id]);
       if (!tm0.gal) { txToast('Нужен свободный галеон с целым корпусом'); return true; }
       if (b0 < bc0) { txToast('Не хватает белли на снаряжение флота: ' + fmtB(bc0)); return true; }
-      if (bc0) { st.belli = b0 - bc0; st.spent = (st.spent || 0) + bc0; track(st, 'spend', bc0); }
+      if (bc0) { st.belli = b0 - bc0; st.spent = (st.spent || 0) + bc0; track(st, 'spend', bc0, 'nw'); }
       xx.bt = { i: id, s: 0, w: 0, l: 0, h: [], la: '', sd: now }; SHP_NWR = null; sv(st); repaint(); ba(pane, b0); return true;
     }
     if (a === 'shipnwatk_old') {
@@ -40246,7 +40253,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       if (!team.gal) { txToast('Нужен свободный галеон с целым корпусом'); return true; }
       if (inv2.iron < cost) { txToast('Не хватает железа для ядер: нужно ' + cost); return true; }
       var bc = shpNwCost(I, shpNwS(sh)[id]); if (b0 < bc) { txToast('Не хватает белли на снаряжение флота: ' + fmtB(bc)); return true; }
-      inv2.iron -= cost; if (bc) { st.belli = b0 - bc; st.spent = (st.spent || 0) + bc; track(st, 'spend', bc); }
+      inv2.iron -= cost; if (bc) { st.belli = b0 - bc; st.spent = (st.spent || 0) + bc; track(st, 'spend', bc, 'nw'); }
       var w = shpNwWin(team.p, I.def), rnd = shpRng('nwb|' + id + '|' + now), won = 0, lostR = 0, rounds = [], R = ['Первый залп', 'Абордаж', 'Штурм крепости'];
       for (var i = 0; i < 3; i++) { var ok = rnd() < w.r; if (ok) won++; else lostR++; rounds.push({ g: ok, t: R[i] + ': ' + (ok ? 'успех' : 'гарнизон выстоял') }); if (won === 2 || lostR === 2) break; }
       var win = won >= 2;
@@ -40425,7 +40432,7 @@ function shpPiratePanel1448(sh,t,vy,now){
         var team = shpNwTeam(st, sh, v), fee = FREE() ? 0 : SHP_LTXSF;
         if (!team.p) { txToast('Нужен свободный корабль с целым корпусом'); return true; }
         if (b0 < fee) { txToast('Не хватает белли на взнос'); return true; }
-        if (fee) { st.belli = b0 - fee; st.spent = (st.spent || 0) + fee; track(st, 'spend', fee); }
+        if (fee) { st.belli = b0 - fee; st.spent = (st.spent || 0) + fee; track(st, 'spend', fee, 'nw'); }
         var mine = team.p * (1 + .6 * (shpCrewB(st, 'gun') + shpCrewB(st, 'nav') + shpCrewB(st, 'bos'))), sh2 = team.p * .95 + 10, pr = shpNwWin(mine, sh2).r, rnd = shpRng('ltxs|' + shpLtSeed() + '|' + now), ok = rnd() < pr;
         sh.hp = sh.hp || {}; team.ships.forEach(function (q) { shpBattleMark1091(sh,q.t,(ok ? 4 : 10)); sh.hp[q.t] = Math.max(0, shpHp(sh, q.t) - (ok ? 4 : 10)); });
         if (!ok) { sv(st); repaint(); ba(pane, b0); txToast('Тень оказалась сильнее (шанс был ' + Math.round(pr * 100) + '%). Попробуй ещё раз'); return true; }
@@ -40439,7 +40446,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       var tm = shpNwTeam(st, sh, v), fe = FREE() ? 0 : SHP_LTXFEE;
       if (!tm.gal) { txToast('Нужен свободный галеон с целым корпусом'); return true; }
       if (b0 < fe) { txToast('Не хватает белли на снаряжение: ' + fmtB(fe)); return true; }
-      if (fe) { st.belli = b0 - fe; st.spent = (st.spent || 0) + fe; track(st, 'spend', fe); }
+      if (fe) { st.belli = b0 - fe; st.spent = (st.spent || 0) + fe; track(st, 'spend', fe, 'nw'); }
       x.bb = { s: 0, w: 0, l: 0, h: [], la: '', sd: now }; SHP_LTXR = null; sv(st); repaint(); ba(pane, b0); return true;
     }
     if (a === 'shipltxr') { if (x.bb) { x.bb = null; SHP_LTXR = null; sv(st); repaint(); txToast('Флот отступил'); } return true; }
@@ -40447,7 +40454,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       var bb = x.bb; if (!bb) return true;
       var ap = SHP_NXA.filter(function (q) { return q.id === b.getAttribute('data-o'); })[0]; if (!ap) return true;
       var tn = shpNwTeam(st, sh, v), cs = shpNxCost(ap, SHP_LTXB), inv = sh.inv = shpInv(sh), lack = shpNxLack(st, inv, cs); if (lack) { txToast(lack); return true; }
-      Object.keys(cs.m).forEach(function (m) { inv[m] -= cs.m[m]; }); if (cs.b) { st.belli = b0 - cs.b; st.spent = (st.spent || 0) + cs.b; track(st, 'spend', cs.b); }
+      Object.keys(cs.m).forEach(function (m) { inv[m] -= cs.m[m]; }); if (cs.b) { st.belli = b0 - cs.b; st.spent = (st.spent || 0) + cs.b; track(st, 'spend', cs.b, 'nw'); }
       var ph = SHP_LTXP[bb.s], seals = shpLtxN(sh), D = Math.round(SHP_LTXB.def * ph.f * (1 - .05 * seals)), Sv = shpNxStr(st, sh, tn, ap, ph.s, bb.la), p2 = shpNwWin(Sv, D).r, r2 = shpRng('ltxb|' + bb.sd + '|' + bb.s), ok2 = r2() < p2;
       var dm = (ok2 ? 2 : 6 + SHP_LTXB.t) + (ap.id === 'land' ? 3 + SHP_LTXB.t : 0); sh.hp = sh.hp || {}; tn.ships.forEach(function (q) { shpBattleMark1091(sh,q.t,dm); sh.hp[q.t] = Math.max(0, shpHp(sh, q.t) - dm); });
       bb.h.push({ a: ap.id, ok: ok2 ? 1 : 0, p: Math.round(p2 * 100), s: bb.s }); if (ok2) bb.w++; else bb.l++; bb.s++; bb.la = ap.id;
@@ -40501,7 +40508,7 @@ function shpPiratePanel1448(sh,t,vy,now){
       if (shpLt(sh) || shpPgF(sh).length < 4 || t < 4 || t >= shpFleetN(sh, v) || pq[t] || vs[t] || (sh.rep && sh.rep[t]) || shpHp(sh, t) < SHP_LTHP) { txToast('Этот галеон не готов к последнему плаванию'); return true; }
       if (Object.keys(pq).some(function (k) { return pq[k] && pq[k].op; })) return true;
       if (b0 < c.b || Object.keys(c.m).some(function (m) { return inv[m] < c.m[m]; })) { txToast('Не хватает белли или припасов'); return true; }
-      Object.keys(c.m).forEach(function (m) { inv[m] -= c.m[m]; }); st.belli = b0 - c.b; if (c.b) { st.spent = (st.spent || 0) + c.b; track(st, 'spend', c.b); }
+      Object.keys(c.m).forEach(function (m) { inv[m] -= c.m[m]; }); st.belli = b0 - c.b; if (c.b) { st.spent = (st.spent || 0) + c.b; track(st, 'spend', c.b, 'nw'); }
       var nav = shpCrewB(st, 'nav'); pq[t] = { t0: now, t1: now + Math.round(SHP_LTH * (1 - nav) * 3600000), id: now.toString(36), op: 1 };
       sv(st); repaint(); ba(pane, b0); txToast(shpTT(t).n + ' отправился к Лафтелю!'); return true;
     }
@@ -41012,7 +41019,7 @@ function shpEncHTML(st, sh) {
     if(e.ctx1180)Object.keys(c.cost||{}).forEach(function(k){inv[k]-=c.cost[k];txt+=' Потрачено: '+SHP_MAT[k].n+' ×'+c.cost[k]+'.';});
     st.belli = Math.max(0, b0 + d); if (d > 0) income(st, 'voyage', d);
     if (d) txt += ' ' + (d > 0 ? '+' : '−') + fmtB(Math.abs(d)) + '.';
-    if(e.ctx1180&&d<0){st.spent=(+st.spent||0)-d;track(st,'spend',-d);}
+    if(e.ctx1180&&d<0){st.spent=(+st.spent||0)-d;track(st, 'spend', -d, 'voy');}
     if (o.m) { var pool = SHP_MAT_BASE.filter(function (m) { return m !== 'bronze'; }), m = pool[Math.floor(rnd() * pool.length)], qn = Math.max(1, Math.round(e.b / 9000)); inv[m] = (inv[m] || 0) + qn; txt += ' В трюм: ' + SHP_MAT[m].n.toLowerCase() + ' ×' + qn + '.'; }
     if (o.h) { sh.hp = sh.hp || {};var hp0=shpHp(sh,e.t); sh.hp[e.t] = Math.max(0, Math.min(100, hp0 + o.h));var change=e.ctx1180?sh.hp[e.t]-hp0:o.h; txt += change < 0 ? ' Корпус потерял ' + (-change) + ' прочности.' : change>0?' Корпус окреп на ' + change + '.':' Прочность не изменилась.'; }
     if (o.pk) { if(e.ctx1180){var C=allCards(),pk=drawPack(C,st,{shop:true}),now=Date.now();luckSafe1198(st,C,pk,{shop:true},'voyage');st.got=st.got||{};pk.forEach(function(x){x.isNew=!st.owned[x.key];addCard(st,x.key,1);st.got[x.key]=now;logPull(st,C,x.key,'voyage');});if(pk.length){st.packs=(st.packs||0)+1;queuePack1799(st,'voyage','Находка в плавании',pk,saveToken1199());txt+=' Получено карточек: '+pk.length+'.';}else txt+=' Нет доступных карточек для набора.';}else{voyPackGrant1216(st,1); txt += ' Набор карточек сохранён для открытия.';} }
@@ -41634,7 +41641,7 @@ function shpEncHTML(st, sh) {
   function shpArStart(st, sh, t, at) {
     var rc = shpRepCost(sh, t, shpCrewB(st, 'carp', t)), inv = sh.inv = shpInv(sh), b0 = st.belli || 0;
     if (!rc.miss || inv.wood < rc.wood || inv.tar < rc.tar || b0 < rc.belli) return -1;
-    inv.wood -= rc.wood; inv.tar -= rc.tar; st.belli = b0 - rc.belli; if (rc.belli) { st.spent = (st.spent || 0) + rc.belli; track(st, 'spend', rc.belli); }
+    inv.wood -= rc.wood; inv.tar -= rc.tar; st.belli = b0 - rc.belli; if (rc.belli) { st.spent = (st.spent || 0) + rc.belli; track(st, 'spend', rc.belli, 'voy'); }
     var ms = Math.max(60000, rc.ms); sh.rep = sh.rep || {}; sh.rep[t] = { t0: at, t1: at + ms }; shpCnt(sh, 'aur', 1); return ms;
   }
   function shpAutoRun(st, sh) {
@@ -42394,7 +42401,7 @@ function shpEncHTML(st, sh) {
     vs[t] = { crew1455: shpCrewSnapshot1455(st,sh,t), econ1178: 1, boss1182: plan1182, r: 'bh:' + id, dz: dz, t0: t0, t1: t0 + Math.round(Math.max(6, b.h * (1 - nav)) * 3600000), id: t0.toString(36) + Math.floor(Math.random() * 1e6).toString(36), bh: 1, bp: Math.round(p * 1000) / 1000, cb: { gun: shpCrewB(st, 'gun', t) }, pb: shpPetFx(sh, t) };
     sh.bhd = sh.bhd && typeof sh.bhd === 'object' ? sh.bhd : {}; sh.bhd[id] = shpDay();
     Object.assign(vs[t].cb, shpCapCb(st, t));
-    if (insF) { vs[t].ins = insF; st.belli = (st.belli || 0) - insF; st.spent = (st.spent || 0) + insF; track(st, 'spend', insF); shpCnt(sh, 'ins', 1); shpCnt(sh, 'insf', insF); SHP_BHINS = false; }
+    if (insF) { vs[t].ins = insF; st.belli = (st.belli || 0) - insF; st.spent = (st.spent || 0) + insF; track(st, 'spend', insF, 'voy'); shpCnt(sh, 'ins', 1); shpCnt(sh, 'insf', insF); SHP_BHINS = false; }
     sv(st); repaint(); if (insF && ba) ba(pane, b0); txToast(shpTT(t).n + ' идёт на «' + esc(shpBhNm(b, dz)) + '»: шанс победы ' + Math.round(p * 100) + '%' + (insF ? ' · застраховано, взнос ' + fmtB(insF) : ''));
   }
   function shpBhSettle(st, sh, t, vy, b0, sv, ba, pane, repaint) {
@@ -42946,7 +42953,7 @@ function shpEncHTML(st, sh) {
       vs[t] = { crew1455: shpCrewSnapshot1455(st,sh,t), econ1178: 1, events1179: 1, events1180: 1, pirates1448: 1, pirates1449: 1, pirates1450: 1, pirates1451: 1, perks1750: 1, mat1775: 1, level1453: shpLevelOf1453(sh,t), r: r.id, t0: t0, t1: t0 + Math.round((dh ? dh * (1 - nav) : shpVoyH(r, nav)) * shpPerksOf1750(sh,t).time * 3600000), id: t0.toString(36) + Math.floor(Math.random() * 1e6).toString(36), cb: { cook: shpCrewB(st, 'cook', t), gun: shpCrewB(st, 'gun', t), bos: shpCrewB(st, 'bos', t) }, pb: shpPetFx(sh, t) }; if (dh) vs[t].h = dh;
       Object.assign(vs[t].cb, shpCapCb(st, t));
       vs[t].cb.nav=nav;vs[t].cb.carp=shpCrewB(st,'carp',t);
-      if (insF) { vs[t].ins = insF; st.belli = b0 - insF; st.spent = (st.spent || 0) + insF; track(st, 'spend', insF); shpCnt(sh, 'ins', 1); shpCnt(sh, 'insf', insF); SHP_INS[rk] = false; }
+      if (insF) { vs[t].ins = insF; st.belli = b0 - insF; st.spent = (st.spent || 0) + insF; track(st, 'spend', insF, 'voy'); shpCnt(sh, 'ins', 1); shpCnt(sh, 'insf', insF); SHP_INS[rk] = false; }
       sv(st); repaint(); if (insF) ba(pane, b0); txToast(shpTT(t).n + ' отплывает: ' + r.n + (insF ? ' · застраховано, взнос ' + fmtB(insF) : '')); return true;
     }
     if (a === 'shiprepair') {
@@ -42954,7 +42961,7 @@ function shpEncHTML(st, sh) {
       var rc = shpRepCost(sh, t, shpCrewB(st, 'carp', t)), inv1 = sh.inv = shpInv(sh); if (!rc.miss) return true;
       if (inv1.wood < rc.wood || inv1.tar < rc.tar) { txToast('Для ремонта нужны доски ×' + rc.wood + ' и смола ×' + rc.tar); return true; }
       if (b0 < rc.belli) { txToast('Не хватает белли'); return true; }
-      inv1.wood -= rc.wood; inv1.tar -= rc.tar; st.belli = b0 - rc.belli; if (rc.belli) { st.spent = (st.spent || 0) + rc.belli; track(st, 'spend', rc.belli); }
+      inv1.wood -= rc.wood; inv1.tar -= rc.tar; st.belli = b0 - rc.belli; if (rc.belli) { st.spent = (st.spent || 0) + rc.belli; track(st, 'spend', rc.belli, 'voy'); }
       var n0 = Date.now(); sh.rep = sh.rep || {}; sh.rep[t] = { t0: n0, t1: n0 + Math.max(60000, rc.ms) };
       sv(st); repaint(); ba(pane, b0); txToast('Корабль встал в док на ремонт'); return true;
     }
@@ -43040,7 +43047,7 @@ function shpEncHTML(st, sh) {
       var t = shpCrewT(k), fee = moved ? 0 : shpCrewFee(t); if (b0 < fee) { txToast('Не хватает белли'); return true; }
       if (moved) shpCrewUnassign(sh, C, k.c.id);
       crw = sh.cw[cst];
-      st.belli = b0 - fee; if (fee) { st.spent = (st.spent || 0) + fee; track(st, 'spend', fee); }
+      st.belli = b0 - fee; if (fee) { st.spent = (st.spent || 0) + fee; track(st, 'spend', fee, 'crew'); }
       crw[rid] = { k: key, t: t, at: Date.now() }; SHP_PICK = '';
       sv(st); repaint(); ba(pane, b0); txToast(esc(cName(k)) + ' теперь ' + role.n.toLowerCase() + (moved ? ' (перевод бесплатный)' : '')); return true;
     }
@@ -43752,7 +43759,7 @@ function shpEncHTML(st, sh) {
     var F = fs62Get(sh), m = FS62_SET[id]; if (!m || !F.gear[id] || F.nets[id]) return; var sp = fs62Spot(FS62G.spot), cost = fs62SetCost(id, sp);
     if ((+st.belli || 0) < cost) { txToast('Не хватает белли на наживку: нужно ' + fmtB(cost)); return; }
     var sb = fs62BaitOf(FS62G.bait), bt = sb.sp === sp.id && F.bt[sb.id] > 0 && sp.f.some(function (f) { return FS62_Q[f[0]] === id && FS99_B[f[0]]; }) ? sb.id : ''; if (bt) { F.bt[sb.id]--; if (!F.bt[sb.id]) delete F.bt[sb.id]; }
-    st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost); } catch (e) {} F.sp += cost; var now = Date.now(); F.nets[id] = { s: sp.id, a: now, e: now + m.min * 60000, r: fs62SetRoll(id, sp, Math.random, F.alb, bt) }; save(st); txToast(m.e + ' ' + m.n + ': поставлено, ' + sp.n); repaint();
+    st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost, 'fish'); } catch (e) {} F.sp += cost; var now = Date.now(); F.nets[id] = { s: sp.id, a: now, e: now + m.min * 60000, r: fs62SetRoll(id, sp, Math.random, F.alb, bt) }; save(st); txToast(m.e + ' ' + m.n + ': поставлено, ' + sp.n); repaint();
   }
   function fs62SetTake(repaint, id) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
@@ -43849,7 +43856,7 @@ function shpEncHTML(st, sh) {
     if (F.bag.length >= fs62Cap(F)) { txToast('Садок полон: сначала продай улов'); return; }
     var b0 = +st.belli || 0; if (b0 < cost) { txToast('Не хватает белли на наживку: нужно ' + fmtB(cost)); return; }
     var ev0 = fs62Roll(F, sp, Math.random); if (ev0) { fs62Stop(); FS62G.ev = ev0; FS62G.ph = 'event'; FS62G.res = null; repaint(); return; }
-    st.belli = b0 - cost; st.spent = (+st.spent || 0) + cost; if (cost) { try { track(st, 'spend', cost); } catch (e) {} } F.sp += cost; if (b.sp) { F.bt[b.id] = Math.max(0, (F.bt[b.id] | 0) - 1); if (!F.bt[b.id]) delete F.bt[b.id]; } save(st);
+    st.belli = b0 - cost; st.spent = (+st.spent || 0) + cost; if (cost) { try { track(st, 'spend', cost, 'fish'); } catch (e) {} } F.sp += cost; if (b.sp) { F.bt[b.id] = Math.max(0, (F.bt[b.id] | 0) - 1); if (!F.bt[b.id]) delete F.bt[b.id]; } save(st);
     fs62Stop(); var id = FS62G.id; FS62G.fish = fs62Pick(FS62G.spot, FS62G.bait, Math.random); FS62G.ph = 'wait'; FS62G.res = null;
     FS62G.bite = Date.now() + (1200 + Math.random() * 3300) * (1 - fs98Bf('speed'));
     FS62G.tm = setTimeout(function () { if (FS62G.id !== id) return; FS62G.ph = 'bite'; fs62Paint();
@@ -44033,7 +44040,7 @@ function shpEncHTML(st, sh) {
     return null;
   }
   function fs62Hm(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  function fs62Pay(st, F, n) { n = Math.min(+st.belli || 0, Math.max(0, Math.round(n))); if (!n) return 0; st.belli -= n; st.spent = (+st.spent || 0) + n; try { track(st, 'spend', n); } catch (e) {} F.sp += n; return n; }
+  function fs62Pay(st, F, n) { n = Math.min(+st.belli || 0, Math.max(0, Math.round(n))); if (!n) return 0; st.belli -= n; st.spent = (+st.spent || 0) + n; try { track(st, 'spend', n, 'fish'); } catch (e) {} F.sp += n; return n; }
   function fs62Gain(st, n) { n = Math.max(0, Math.round(n)); st.belli = (+st.belli || 0) + n; try { income(st, 'fish', n); } catch (e) {} return n; }
   function fs62Steal(F) { if (!F.bag.length) return null; var i = Math.floor(Math.random() * F.bag.length), x = F.bag.splice(i, 1)[0], q = fs62Fish(x.i); return q ? q.n : 'рыбу'; }
   function fs62EvRes(ok, title, text) { FS62G.ph = 'res'; FS62G.ev = null; FS62G.res = { k: ok ? 'evok' : 'evbad', t: title, d: text }; }
@@ -44150,7 +44157,7 @@ function shpEncHTML(st, sh) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh), nx = FS62_BX[F.bx + 1];
     if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return; if (!nx) return; if (F.rod < nx.rod) { txToast('Расширение откроется на острове ' + nx.rod); return; }
     if ((+st.belli || 0) < nx.p) { txToast('Не хватает белли: нужно ' + fmtB(nx.p)); return; }
-    st.belli -= nx.p; st.spent = (+st.spent || 0) + nx.p; try { track(st, 'spend', nx.p); } catch (e) {} F.sp += nx.p; F.bx++; save(st); txToast('Садок расширен: теперь ' + nx.cap + ' мест'); repaint();
+    st.belli -= nx.p; st.spent = (+st.spent || 0) + nx.p; try { track(st, 'spend', nx.p, 'fish'); } catch (e) {} F.sp += nx.p; F.bx++; save(st); txToast('Садок расширен: теперь ' + nx.cap + ' мест'); repaint();
   }
   function fs62BagShopHTML(F, idle, belli) {
     var nx = FS62_BX[F.bx + 1], steps = FS62_BX.slice(1).map(function (q, i) { var l = i + 1; return '<li class="' + (l <= F.bx ? 'on' : l === F.bx + 1 ? 'nx' : '') + '"><span>' + q.cap + ' мест · остров ' + q.rod + '</span><b>' + fmtB(q.p) + '</b></li>'; }).join('');
@@ -44162,7 +44169,7 @@ function shpEncHTML(st, sh) {
   function fs62FryBuy(repaint) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh); if (F.stv >= 3) return; var p = FS62_SP2[F.stv];
     if ((+st.belli || 0) < p) { txToast('Не хватает белли: нужно ' + fmtB(p)); return; }
-    st.belli -= p; st.spent = (+st.spent || 0) + p; try { track(st, 'spend', p); } catch (e) {} F.sp += p; F.stv++; save(st); txToast('Куплена плита ' + F.stv); repaint();
+    st.belli -= p; st.spent = (+st.spent || 0) + p; try { track(st, 'spend', p, 'fish'); } catch (e) {} F.sp += p; F.stv++; save(st); txToast('Куплена плита ' + F.stv); repaint();
   }
   function fs62FryMs(ms) { var t = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(t / 60), h = Math.floor(m / 60); return h ? h + ' ч ' + ('0' + (m % 60)).slice(-2) + ' мин' : m + ':' + ('0' + (t % 60)).slice(-2); }
   function fs62StoveHTML(F, idle, belli) {
@@ -44248,7 +44255,7 @@ function shpEncHTML(st, sh) {
     var x = F.ck ? F.ck.x : (+F.cx || 0);
     if (moved) shpCrewUnassign(sh, C, k.c.id);
     F = fs62Get(sh); x = Math.max(x, +F.cx || 0); delete F.cx;
-    st.belli = b0 - fee; if (fee) { st.spent = (+st.spent || 0) + fee; try { track(st, 'spend', fee); } catch (e) {} F.sp += fee; }
+    st.belli = b0 - fee; if (fee) { st.spent = (+st.spent || 0) + fee; try { track(st, 'spend', fee, 'fish'); } catch (e) {} F.sp += fee; }
     F.ck = { k: key, t: t, at: Date.now(), x: x }; FS98_PICK = false; FS98_BC.t = 0; save(st);
     txToast('👨‍🍳 ' + esc(cName(k)) + ' теперь кок' + (moved ? ' (перевод бесплатный)' : '')); repaint();
   }
@@ -44265,7 +44272,7 @@ function shpEncHTML(st, sh) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
     var F = fs62Get(sh); n = Math.floor(+n || 0); if (n < 1) return; var cost = n * FS62_WP;
     if ((+st.belli || 0) < cost) { txToast('Не хватает белли: нужно ' + fmtB(cost)); return; }
-    st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost); } catch (e) {} F.sp += cost; F.wd = (+F.wd || 0) + n; save(st); txToast('🪵 Куплено дров: ' + fs98N(n) + ' кг'); repaint();
+    st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost, 'fish'); } catch (e) {} F.sp += cost; F.wd = (+F.wd || 0) + n; save(st); txToast('🪵 Куплено дров: ' + fs98N(n) + ' кг'); repaint();
   }
   function fs62WoodShopHTML(F, idle, belli) {
     var have = +F.wd || 0, all = 0; fs62FryList(F).forEach(function (o) { all += fs62WoodNeed(F, +o.x.v || 0); }); var lack = Math.max(0, all - have);
@@ -44281,7 +44288,7 @@ function shpEncHTML(st, sh) {
     var pk = fs98Pick(F, r); if (!pk) { txToast('Не хватает рыбы в садке'); return; }
     var ad = fs98AdOf(rid), sum = fs98Sum(pk), kg = fs62WoodNeed(F, sum), cost = fs98Fee(sum, ad); if ((+F.wd || 0) < kg) { txToast('Не хватает дров: нужно ' + fs98N(kg) + ' кг. Купи на рынке'); return; } if ((+st.belli || 0) < cost) { txToast('Не хватает белли на добавку: нужно ' + fmtB(cost)); return; }
     var val = fs98DishV(F, pk, r, ad), now = Date.now(), tm = fs98DishTm(F, r, ad), q = ad === 'le' && Math.random() < .35 ? 2 : 1;
-    F.wd -= kg; F.bag = F.bag.filter(function (x) { return pk.indexOf(x) < 0; }); st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost); } catch (e) {} F.sp += cost;
+    F.wd -= kg; F.bag = F.bag.filter(function (x) { return pk.indexOf(x) < 0; }); st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost, 'fish'); } catch (e) {} F.sp += cost;
     F.stk[slot] = { d: rid, v: val, a: now, e: now + tm * 60000, o: ad, q: q, h: ad === 'he' ? 1 : 0 }; save(st); txToast(r.e + ' ' + r.n + ': готовится ' + fs98N(tm) + ' мин'); repaint();
   }
   function fs98DishTake(st, F, c, slot, repaint) {
@@ -44449,7 +44456,7 @@ function shpEncHTML(st, sh) {
   function fs62Rod(repaint) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh);
     if (F.rod >= FS62_ROD.length) return; var gt = fs62Gate(F); if (gt && !gt.ok) { txToast(gt.nw ? 'Для Нового Света поймай ' + gt.need + ' из ' + gt.tot + ' видов на всех островах: сейчас ' + gt.have : 'Сначала поймай ' + gt.need + ' из ' + gt.tot + ' видов на острове «' + gt.s.n + '»: сейчас ' + gt.have); return; } var c = FS62_ROD[F.rod].up, b0 = +st.belli || 0; if (b0 < c) { txToast('Не хватает белли: нужно ' + fmtB(c)); return; }
-    st.belli = b0 - c; st.spent = (+st.spent || 0) + c; try { track(st, 'spend', c); } catch (e) {} F.sp += c; F.rod++; save(st); txToast(FS62_ROD[F.rod - 1].n + ' готово. ' + (F.rod === FS62_NW ? 'Открыт Новый Свет!' : 'Теперь тебе по силам остров ' + Math.min(F.rod, FS62_SPOT.length) + '.')); repaint();
+    st.belli = b0 - c; st.spent = (+st.spent || 0) + c; try { track(st, 'spend', c, 'fish'); } catch (e) {} F.sp += c; F.rod++; save(st); txToast(FS62_ROD[F.rod - 1].n + ' готово. ' + (F.rod === FS62_NW ? 'Открыт Новый Свет!' : 'Теперь тебе по силам остров ' + Math.min(F.rod, FS62_SPOT.length) + '.')); repaint();
   }
   function shpFishClick62(b, repaint) {
     var f = b.getAttribute('data-f'); if (SHP_ADM) return;
@@ -44465,7 +44472,7 @@ function shpEncHTML(st, sh) {
     if (f === 'side') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS62G.side = b.getAttribute('data-v') === 'ice' ? 'ice' : 'fire'; fs62Reset(); repaint(); } return; }
     if (f === 'spotsall') { FS62_SPALL = !FS62_SPALL; repaint(); return; }
     if (f === 'meth') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st0 = load(), sh0 = st0.ship; if (!sh0 || typeof sh0 !== 'object') return; var F0 = fs62Get(sh0), mm = fs62Md(b.getAttribute('data-v')).id; if (mm !== 'rod' && (!F0.gear[mm] || FS62_SET[mm])) return; FS62G.meth = mm; F0.meth = mm; save(st0); if (FS62G.ph === 'res') fs62Reset(); repaint(); } return; }
-    if (f === 'gbuy') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st1 = load(), sh1 = st1.ship; if (!sh1 || typeof sh1 !== 'object' || SHP_ADM || st1.__fake) return; var F1 = fs62Get(sh1), md = fs62Md(b.getAttribute('data-v')); if (!md.p || F1.gear[md.id]) return; if ((+st1.belli || 0) < md.p) { txToast('Не хватает белли: нужно ' + fmtB(md.p)); return; } st1.belli -= md.p; st1.spent = (+st1.spent || 0) + md.p; try { track(st1, 'spend', md.p); } catch (e) {} F1.sp += md.p; F1.gear[md.id] = 1; if (!FS62_SET[md.id]) { F1.meth = md.id; FS62G.meth = md.id; } save(st1); try { shpAchCheck(load()); } catch (e) {} txToast('Куплено: ' + md.n); repaint(); } return; }
+    if (f === 'gbuy') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st1 = load(), sh1 = st1.ship; if (!sh1 || typeof sh1 !== 'object' || SHP_ADM || st1.__fake) return; var F1 = fs62Get(sh1), md = fs62Md(b.getAttribute('data-v')); if (!md.p || F1.gear[md.id]) return; if ((+st1.belli || 0) < md.p) { txToast('Не хватает белли: нужно ' + fmtB(md.p)); return; } st1.belli -= md.p; st1.spent = (+st1.spent || 0) + md.p; try { track(st1, 'spend', md.p, 'fish'); } catch (e) {} F1.sp += md.p; F1.gear[md.id] = 1; if (!FS62_SET[md.id]) { F1.meth = md.id; FS62G.meth = md.id; } save(st1); try { shpAchCheck(load()); } catch (e) {} txToast('Куплено: ' + md.n); repaint(); } return; }
     if (f === 'bait') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS62G.bait = b.getAttribute('data-v'); if (FS62G.ph === 'res') fs62Reset(); repaint(); } return; }
     if (f === 'cast') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') fs62Cast(repaint); return; }
     if (f === 'strike') { fs62Strike(repaint); return; }
@@ -44525,7 +44532,7 @@ function shpEncHTML(st, sh) {
     if (emp && !(emp.ship === 'fish' && emp.rid === 'fish')) { if (emp.key !== key) { txToast('Этот персонаж уже работает с другой карточкой: сначала уволь его'); return; } moved = true; }
     var t = shpCrewT(k), fee = moved ? 0 : shpCrewFee(t), b0 = +st.belli || 0; if (b0 < fee) { txToast('Не хватает белли: нужно ' + fmtB(fee)); return; }
     if (moved) shpCrewUnassign(sh, C, k.c.id);
-    st.belli = b0 - fee; if (fee) { st.spent = (+st.spent || 0) + fee; try { track(st, 'spend', fee); } catch (e) {} }
+    st.belli = b0 - fee; if (fee) { st.spent = (+st.spent || 0) + fee; try { track(st, 'spend', fee, 'fish'); } catch (e) {} }
     F.man = { k: key, t: t, at: Date.now() }; FS62_PICK = false; save(st);
     txToast(esc(cName(k)) + ' теперь рыбак' + (moved ? ' (перевод бесплатный)' : '')); repaint();
   }
@@ -44718,7 +44725,7 @@ function shpEncHTML(st, sh) {
     var el = fs97Elig(F, sb); if (el.length < sb.need) { txToast('Не хватает рыбы острова: нужно ' + sb.need + ' шт. (необычная и выше)'); return; }
     if ((+st.belli || 0) < sb.cost) { txToast('Не хватает белли: нужно ' + fmtB(sb.cost)); return; }
     var use = el.slice(0, sb.need); F.bag = F.bag.filter(function (x) { return use.indexOf(x) < 0; });
-    st.belli -= sb.cost; st.spent = (+st.spent || 0) + sb.cost; try { track(st, 'spend', sb.cost); } catch (e) {} F.sp += sb.cost; F.bt[sb.id] = (F.bt[sb.id] || 0) + 1; save(st);
+    st.belli -= sb.cost; st.spent = (+st.spent || 0) + sb.cost; try { track(st, 'spend', sb.cost, 'fish'); } catch (e) {} F.sp += sb.cost; F.bt[sb.id] = (F.bt[sb.id] || 0) + 1; save(st);
     txToast('Готово: ' + sb.n + ' · в запасе ' + F.bt[sb.id]); repaint();
   }
   function fs97F() { try { var sh = load().ship; return fs62Get(sh && typeof sh === 'object' ? sh : {}); } catch (e) { return null; } }
@@ -44823,7 +44830,7 @@ function shpEncHTML(st, sh) {
       if (st.mk['b:' + id]) return;
       if (!Number.isFinite(+st.belli) || (+st.belli || 0) < p) throw mkErr1194('market-no-money');
       if (F.bag.length >= fs62Cap(F)) throw mkErr1194('market-bag-full');
-      st.belli = +st.belli - p; st.spent = (+st.spent || 0) + p; track(st, 'spend', p); F.bag.push(fs62MkItem(f)); st.mk['b:' + id] = 1; return;
+      st.belli = +st.belli - p; st.spent = (+st.spent || 0) + p; track(st, 'spend', p, 'fish'); F.bag.push(fs62MkItem(f)); st.mk['b:' + id] = 1; return;
     }
     if (st.mk[id]) return;
     if (mode === 'settle') { var cr = Math.floor(p * .95); st.belli = (+st.belli || 0) + cr; st.sold = (+st.sold || 0) + cr; income(st, 'market', cr); track(st, 'sold', cr); st.mk[id] = 1; }
@@ -47020,7 +47027,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     var lv=shpProdLevel1399(sh,id),b=shpBases(sh)[id],c=shpProdCost1399(id,lv+1);
     if(!b||!lv||lv!==expected||!c||lv>=shpBaseLv(sh,id)||b.prodJob1399||!Number.isSafeInteger(now)||now<=0)return {error:'Улучшение пока недоступно или уже запущено'};
     var inv=shpInv(sh),bel=+st.belli||0;if(!shpBcan(c,inv,bel))return {error:'Не хватает белли или материалов'};
-    Object.keys(c.m).forEach(function(m){inv[m]-=c.m[m];});sh.inv=inv;st.belli=bel-c.b;st.spent=(st.spent||0)+c.b;track(st,'spend',c.b);b.prodJob1399={tr:lv+1,t0:now,t1:now+c.ms};var worker1457=shpStaffPerson1457(st,sh,id,'bld');if(worker1457)b.prodJob1399.staff1457=worker1457;return {message:'Модернизация началась · '+shpDur(c.ms)};
+    Object.keys(c.m).forEach(function(m){inv[m]-=c.m[m];});sh.inv=inv;st.belli=bel-c.b;st.spent=(st.spent||0)+c.b;track(st, 'spend', c.b, 'base');b.prodJob1399={tr:lv+1,t0:now,t1:now+c.ms};var worker1457=shpStaffPerson1457(st,sh,id,'bld');if(worker1457)b.prodJob1399.staff1457=worker1457;return {message:'Модернизация началась · '+shpDur(c.ms)};
   }
   function shpProdUpgradeHTML1399(st,sh,id,now){var lv=shpProdLevel1399(sh,id),j=shpProdJob1399(sh,id),c=shpProdCost1399(id,lv+1),inv=shpInv(sh),bel=st.belli||0;
     var h='<section class="wk-prod-card1396 wk-prod-upgrade1399" data-prod-upgrade1399="'+id+'"><div class="wk-base-line1396"><b>Мастерская · уровень '+lv+' из 5</b><small>Склад: '+SHP_PROD_CAP1399[lv]+' ед./яч.</small></div><small>Время производства: '+SHP_PROD_SPEED1399[lv]+'% от базового (без персонала).</small>';
@@ -47545,7 +47552,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var fcd = shpFestCd(fb, now); if (fcd > 0) { txToast('Следующую ярмарку можно устроить через ' + shpDur(fcd)); return true; }
       var fc = shpFestCost(id, flv, fb); if (b0 < fc) { txToast('Не хватает белли на ярмарку'); return true; }
       var fgot = take(id); st.belli = b0 - fc + fgot;
-      if (fc) { st.spent = (st.spent || 0) + fc; track(st, 'spend', fc); } if (fgot) { income(st, 'base', fgot); shpCnt(sh, 'binc', fgot); }
+      if (fc) { st.spent = (st.spent || 0) + fc; track(st, 'spend', fc, 'base'); } if (fgot) { income(st, 'base', fgot); shpCnt(sh, 'binc', fgot); }
       fb.fx = { t0: now, t1: now + SHP_FEST_H * 3600000, p: now }; shpCnt(sh, 'fest', 1);
       sv(st); repaint(); ba(pane, b0); txToast('Ярмарка на базе «' + esc(shpBaseNm(sh, id)) + '»: доход ×2 на ' + SHP_FEST_H + ' ч' + (fgot ? '. Накопленное собрано: +' + fmtB(fgot) : '')); return true;
     }
@@ -47557,7 +47564,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       if (b0 < c.b || Object.keys(c.m).some(function (m) { return inv[m] < c.m[m]; })) { txToast('Не хватает материалов или белли'); return true; }
       var got = lv ? take(id) : 0;
       Object.keys(c.m).forEach(function (m) { inv[m] -= c.m[m]; });
-      st.belli = b0 - c.b + got; if (c.b) { st.spent = (st.spent || 0) + c.b; track(st, 'spend', c.b); } if (got) { income(st, 'base', got); shpCnt(sh, 'binc', got); }
+      st.belli = b0 - c.b + got; if (c.b) { st.spent = (st.spent || 0) + c.b; track(st, 'spend', c.b, 'base'); } if (got) { income(st, 'base', got); shpCnt(sh, 'binc', got); }
       var ms = shpBaseJobMs(id, lv + 1, st), bo = bs[id] && typeof bs[id] === 'object' ? bs[id] : {};
       bo.lv = lv; bo.at = now; bo.t0 = bo.t0 || now; bo.job = { tr: lv + 1, t0: now, t1: now + ms, balance1753:1 }; bs[id] = bo; var worker1457=shpStaffPerson1457(st,sh,id,'bld');if(worker1457)bo.job.staff1457=worker1457;
       shpCnt(sh, 'bld', 1);
@@ -47569,7 +47576,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var sc = shpBspCost(id, sp), sinv = sh.inv = shpInv(sh);
       if (b0 < sc.b || Object.keys(sc.m).some(function (m) { return sinv[m] < sc.m[m]; })) { txToast('Не хватает материалов или белли'); return true; }
       var sgot = take(id); Object.keys(sc.m).forEach(function (m) { sinv[m] -= sc.m[m]; });
-      st.belli = b0 - sc.b + sgot; if (sc.b) { st.spent = (st.spent || 0) + sc.b; track(st, 'spend', sc.b); } if (sgot) { income(st, 'base', sgot); shpCnt(sh, 'binc', sgot); }
+      st.belli = b0 - sc.b + sgot; if (sc.b) { st.spent = (st.spent || 0) + sc.b; track(st, 'spend', sc.b, 'base'); } if (sgot) { income(st, 'base', sgot); shpCnt(sh, 'binc', sgot); }
       var sms = shpBaseJobMs(id, 6, st, sp.id); sb.job = { tr: 6, sp: sp.id, t0: now, t1: now + sms };var worker1457=shpStaffPerson1457(st,sh,id,'bld');if(worker1457)sb.job.staff1457=worker1457;
       sv(st); repaint(); ba(pane, b0); txToast('Стройка началась: ' + sp.n.toLowerCase() + '. Будет готово через ' + shpDur(sms)); return true;
     }
@@ -47582,7 +47589,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var mc = shpBmainCost(id, mq), minv = sh.inv = shpInv(sh);
       if (b0 < mc.b || Object.keys(mc.m).some(function (m) { return minv[m] < mc.m[m]; })) { txToast('Не хватает материалов или белли'); return true; }
       var mgot = take(id); Object.keys(mc.m).forEach(function (m) { minv[m] -= mc.m[m]; });
-      st.belli = b0 - mc.b + mgot; if (mc.b) { st.spent = (st.spent || 0) + mc.b; track(st, 'spend', mc.b); } if (mgot) { income(st, 'base', mgot); shpCnt(sh, 'binc', mgot); }
+      st.belli = b0 - mc.b + mgot; if (mc.b) { st.spent = (st.spent || 0) + mc.b; track(st, 'spend', mc.b, 'base'); } if (mgot) { income(st, 'base', mgot); shpCnt(sh, 'binc', mgot); }
       mb2.mo = mb2.mo && typeof mb2.mo === 'object' ? mb2.mo : {}; mb2.mo[mq.id] = 1; mb2.mb = mq.id;
       sv(st); repaint(); ba(pane, b0); txToast('Главное здание заменено: ' + mq.n.toLowerCase()); return true;
     }
@@ -47600,7 +47607,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
         var vc2 = shpBtvCost(id, vq), vinv = sh.inv = shpInv(sh);
         if (b0 < vc2.b || Object.keys(vc2.m).some(function (m) { return vinv[m] < vc2.m[m]; })) { txToast('Не хватает материалов или белли'); return true; }
         var vgot = take(id); Object.keys(vc2.m).forEach(function (m) { vinv[m] -= vc2.m[m]; });
-        st.belli = b0 - vc2.b + vgot; if (vc2.b) { st.spent = (st.spent || 0) + vc2.b; track(st, 'spend', vc2.b); } if (vgot) { income(st, 'base', vgot); shpCnt(sh, 'binc', vgot); }
+        st.belli = b0 - vc2.b + vgot; if (vc2.b) { st.spent = (st.spent || 0) + vc2.b; track(st, 'spend', vc2.b, 'base'); } if (vgot) { income(st, 'base', vgot); shpCnt(sh, 'binc', vgot); }
         vb.tvo = vb.tvo && typeof vb.tvo === 'object' ? vb.tvo : {}; vb.tvo[vq.id] = 1;
       }
       if (vq.id === 'fort') delete vb.tv; else vb.tv = vq.id;
@@ -47612,7 +47619,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var tc = shpBtwCost(id), tinv = sh.inv = shpInv(sh);
       if (b0 < tc.b || Object.keys(tc.m).some(function (m) { return tinv[m] < tc.m[m]; })) { txToast('Не хватает материалов или белли'); return true; }
       var tgot = take(id); Object.keys(tc.m).forEach(function (m) { tinv[m] -= tc.m[m]; });
-      st.belli = b0 - tc.b + tgot; if (tc.b) { st.spent = (st.spent || 0) + tc.b; track(st, 'spend', tc.b); } if (tgot) { income(st, 'base', tgot); shpCnt(sh, 'binc', tgot); }
+      st.belli = b0 - tc.b + tgot; if (tc.b) { st.spent = (st.spent || 0) + tc.b; track(st, 'spend', tc.b, 'base'); } if (tgot) { income(st, 'base', tgot); shpCnt(sh, 'binc', tgot); }
       tb.tw = 2; sv(st); repaint(); ba(pane, b0); txToast('Башни усилены до 2 уровня'); return true;
     }
     if (a === 'shipbpk') { var pr = b.getAttribute('data-r') || '', pid = pr ? id + '|' + pr : ''; SHP_BPK = SHP_BPK === pid ? '' : pid; repaint(); return true; }
@@ -47639,7 +47646,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var ht = shpCrewT(kc), hfee = hmv ? 0 : shpCrewFee(ht); if (b0 < hfee) { txToast('Не хватает белли'); return true; }
       if (hmv) shpCrewUnassign(sh, HC, kc.c.id);
       var hgot = take(id); hb.crew = hb.crew && typeof hb.crew === 'object' ? hb.crew : {}; shpStaffInvalidate1457(hb,hr); hb.crew[hr] = { k: hk, t: ht }; shpProdStaffSync1400(sh,id,Date.now());
-      st.belli = b0 - hfee + hgot; if (hfee) { st.spent = (st.spent || 0) + hfee; track(st, 'spend', hfee); } if (hgot) { income(st, 'base', hgot); shpCnt(sh, 'binc', hgot); }
+      st.belli = b0 - hfee + hgot; if (hfee) { st.spent = (st.spent || 0) + hfee; track(st, 'spend', hfee, 'base'); } if (hgot) { income(st, 'base', hgot); shpCnt(sh, 'binc', hgot); }
       SHP_BPK = ''; sv(st); repaint(); ba(pane, b0); txToast(esc(cName(kc)) + ': ' + hrole.n.toLowerCase() + ' на базе' + (hmv ? ' (перевод бесплатный)' : '')); return true;
     }
     if (a === 'shipbev') {
@@ -47678,7 +47685,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var c2 = shpBdecCost(id, d), inv2 = sh.inv = shpInv(sh);
       if (b0 < c2.b || Object.keys(c2.m).some(function (m) { return inv2[m] < c2.m[m]; })) { txToast('Не хватает материалов или белли'); return true; }
       var got2 = take(id); Object.keys(c2.m).forEach(function (m) { inv2[m] -= c2.m[m]; });
-      st.belli = b0 - c2.b + got2; if (c2.b) { st.spent = (st.spent || 0) + c2.b; track(st, 'spend', c2.b); } if (got2) { income(st, 'base', got2); shpCnt(sh, 'binc', got2); }
+      st.belli = b0 - c2.b + got2; if (c2.b) { st.spent = (st.spent || 0) + c2.b; track(st, 'spend', c2.b, 'base'); } if (got2) { income(st, 'base', got2); shpCnt(sh, 'binc', got2); }
       bb.dec = bb.dec && typeof bb.dec === 'object' ? bb.dec : {}; bb.dec[d.id] = 1; shpCnt(sh, 'bdec', 1);
       sv(st); repaint(); ba(pane, b0); txToast('База украшена: ' + d.n.toLowerCase()); return true;
     }
@@ -48029,8 +48036,8 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var money=0;
       /* ставка вызывающего списана при отправке вызова; если списание не сохранилось, расчёт идёт без него */
       var esc0=!!(z&&z.e);
-      if(stake){if(role==='a'){if(win){money=stake;st.belli=(+st.belli||0)+stake*(esc0?2:1);income(st,'duel',stake);}else{money=-stake;if(!esc0){st.belli=Math.max(0,(+st.belli||0)-stake);st.spent=(+st.spent||0)+stake;track(st,'spend',stake);}}}
-                else{if(win){money=stake;st.belli=(+st.belli||0)+stake;income(st,'duel',stake);}else{money=-stake;st.belli=Math.max(0,(+st.belli||0)-stake);st.spent=(+st.spent||0)+stake;track(st,'spend',stake);}}}
+      if(stake){if(role==='a'){if(win){money=stake;st.belli=(+st.belli||0)+stake*(esc0?2:1);income(st,'duel',stake);}else{money=-stake;if(!esc0){st.belli=Math.max(0,(+st.belli||0)-stake);st.spent=(+st.spent||0)+stake;track(st, 'spend', stake, 'duel');}}}
+                else{if(win){money=stake;st.belli=(+st.belli||0)+stake;income(st,'duel',stake);}else{money=-stake;st.belli=Math.max(0,(+st.belli||0)-stake);st.spent=(+st.spent||0)+stake;track(st, 'spend', stake, 'duel');}}}
       /* прежние счётчики нужны только достижениям верфи */
       shpCnt(sh,win?'dw':'dls',1);if(win&&du26Num(foe.t,0,999)>du26Num(mine.t,0,999)+10)shpCnt(sh,'dup',1);sh.dst=win?(+sh.dst||0)+1:0;sh.dbest=Math.max(+sh.dbest||0,sh.dst);sh.dp=Math.max(0,(+sh.dp||0)+pts);if(win){var dwt=du26Num(mine.s,0,9);sh.dws=sh.dws&&typeof sh.dws==='object'?sh.dws:{};sh.dws[dwt]=(+sh.dws[dwt]||0)+1;}
       var myTac=role==='a'?r.ft:r.tt,foeTac=role==='a'?r.tt:r.ft,frames=du26Mine(r.frames,role);
@@ -48105,7 +48112,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     var salt=du26Hex(8),now=Date.now(),ref=f.fs.doc(f.fs.collection(f.db,'duels')),id=ref.id;
     var data={v:1826,from:me,fromUid:f.uid,fromEmail:f.mail,fromName:String(accName(me)||me).slice(0,40),to:login,toEmail:du26Mail(login),toName:String(accName(login)||login).slice(0,40),status:'pending',createdAt:now,expiresMs:now+DU26_TTL,stake:stake,fromTac:du26Hide(SHP_DTAC1181,salt),salt:salt,fromRating:du26Snap(sh,st.owned,t)};
     f.fs.setDoc(ref,data).then(function(){
-      var st2=load();if(!st2||st2.__fake)return;var D=du26State(st2.ship);if(stake){st2.belli=Math.max(0,(+st2.belli||0)-stake);st2.spent=(+st2.spent||0)+stake;track(st2,'spend',stake);}D.z[id]={r:'a',s:stake,e:stake?1:0,at:Date.now()};save(st2);
+      var st2=load();if(!st2||st2.__fake)return;var D=du26State(st2.ship);if(stake){st2.belli=Math.max(0,(+st2.belli||0)-stake);st2.spent=(+st2.spent||0)+stake;track(st2, 'spend', stake, 'duel');}D.z[id]={r:'a',s:stake,e:stake?1:0,at:Date.now()};save(st2);
       DU26.docs[id]=Object.assign({id:id},data);repaint();if(stake)ba(pane,b0);txToast('Вызов отправлен: '+esc(accName(login))+'. Он увидит его и выберет свою тактику.');
     }).catch(function(e){txToast(/permission/.test(String(e&&e.code))?'Облако не принимает дуэли: нужно опубликовать правила для дуэлей':'Не удалось отправить вызов. Попробуй ещё раз.');}).then(function(){delete DU26.busy['new:'+login];});
   }
@@ -48849,7 +48856,7 @@ if (a === 'bgtexdel') {
     if (a === 'pigbuy') {
       var nS = pigSlots(st); if (nS >= 3) return;
       var pPr = FREE() ? 0 : PIG_SLOT[nS]; if ((st.belli || 0) < pPr) { txToast('Не хватает белли'); return; }
-      var bP = st.belli || 0; st.belli = bP - pPr; st.pigX = nS; if (pPr) { st.spent = (st.spent || 0) + pPr; track(st, 'spend', pPr); } save(st); repaint(); belliAnim(pane, bP);
+      var bP = st.belli || 0; st.belli = bP - pPr; st.pigX = nS; if (pPr) { st.spent = (st.spent || 0) + pPr; track(st, 'spend', pPr, 'shop'); } save(st); repaint(); belliAnim(pane, bP);
       txToast('Куплена копилка №' + (nS + 1)); return;
     }
     if (a === 'pigput') {
@@ -48888,7 +48895,7 @@ if (a === 'bgtexdel') {
       }
       var isPk = pkIsPack('x:' + u2.id); if (isPk && !pkLeft(st)) { txToast(PK_OUT); repaint(); return; }
       if (!pickKeys && u2.opt && DK.pack) finish(pane, true);
-      st = load(); if(st.__fake||(st.belli||0)<u2.price||(isPk&&!pkLeft(st)))return; var pk2=u2.opt?drawPack(C,st,Object.assign({},u2.opt,u2.arc?{arcId:arcId}:{})):null; if(u2.opt&&(!pk2||!pk2.length)){txToast('Нет доступных карточек для этого набора или арки');return;} st.belli -= u2.price; st.spent = (st.spent || 0) + u2.price; st.bought = (st.bought || 0) + 1; track(st, 'spend', u2.price); if (isPk) pkCount(st);
+      st = load(); if(st.__fake||(st.belli||0)<u2.price||(isPk&&!pkLeft(st)))return; var pk2=u2.opt?drawPack(C,st,Object.assign({},u2.opt,u2.arc?{arcId:arcId}:{})):null; if(u2.opt&&(!pk2||!pk2.length)){txToast('Нет доступных карточек для этого набора или арки');return;} st.belli -= u2.price; st.spent = (st.spent || 0) + u2.price; st.bought = (st.bought || 0) + 1; track(st, 'spend', u2.price, 'shop'); if (isPk) pkCount(st);
       if (u2.id === 'sand') { st.last = 0; save(st); try { if (window.__wkDeckCloud && window.__wkDeckCloud.push) window.__wkDeckCloud.push(); } catch (e) {} repaint(); txToast('Таймер сброшен: бесплатный набор можно открыть сейчас'); return; }
       if (u2.id === 'auto') { st.auto = Math.min(AUTO_MAX, (st.auto || 0) + 1); st.autoOff = 0; save(st); repaint(); txToast('Юнга получил ещё 1 набор. В запасе: ' + st.auto); setTimeout(autoTick, 400); return; }
       if (u2.id === 'fake') { st.vBoost = 1; save(st); repaint(); txToast('Поддельная награда активна: следующий бесплатный набор чаще даст особые версии'); return; }
@@ -48914,7 +48921,7 @@ if (a === 'bgtexdel') {
       if (xsum > (st.belli || 0)) return;
       st.cos = st.cos || {};
       xneed.forEach(function (p) { st.cos[BKX_P[p[0]] + p[1].id] = 1; st.bought = (st.bought || 0) + 1; });
-      if (xsum > 0) { st.belli -= xsum; st.spent = (st.spent || 0) + xsum; track(st, 'spend', xsum); }
+      if (xsum > 0) { st.belli -= xsum; st.spent = (st.spent || 0) + xsum; track(st, 'spend', xsum, 'shop'); }
       /* Надеваем только то, что игрок выбрал в примерочной. Иначе, пока авторские фоны и орнаменты ещё грузятся,
          покупка знака «надела» бы стандартные Туманность и Классику поверх купленных. */
       ['back', 'orn', 'bgt'].forEach(function (k) { if (DK.bkx && DK.bkx[k] != null && bkxItem(xl, k, xs[k])) bkxEquip(st, k, xs[k]); });
@@ -48925,7 +48932,7 @@ if (a === 'bgtexdel') {
     if (a === 'cosbuy') {
       var ck = b.getAttribute('data-c'), px = ck.charAt(0), kn = px === 'f' ? 'frame' : px === 'a' ? 'alb' : px === 'k' ? 'back' : px === 'o' ? 'orn' : px === 'v' ? 'avf' : px === 'n' ? 'nkc' : px === 't' ? 'bgt' : 'bg', cd = (px === 'f' ? FRAMES : px === 'a' ? ALBS : px === 'k' ? allBacks() : px === 'o' ? ornGoods() : px === 'v' ? AVF : px === 'n' ? NKC : px === 't' ? BGT.slice(1) : BGS).filter(function (q) { return q.id === ck.slice(2); })[0];
       if (!cd || (st.cos || {})[ck] || (st.belli || 0) < cd.price || (cd.cu && !bkOk(cd))) return;
-      st.cos = st.cos || {}; st.cos[ck] = 1; st[kn] = kn === 'nkc' ? nkJoin(cd.id, st.nkc ? nkSplit(st.nkc)[1] : 't') : cd.id; st.belli -= cd.price; st.spent = (st.spent || 0) + cd.price; st.bought = (st.bought || 0) + 1; track(st, 'spend', cd.price);
+      st.cos = st.cos || {}; st.cos[ck] = 1; st[kn] = kn === 'nkc' ? nkJoin(cd.id, st.nkc ? nkSplit(st.nkc)[1] : 't') : cd.id; st.belli -= cd.price; st.spent = (st.spent || 0) + cd.price; st.bought = (st.bought || 0) + 1; track(st, 'spend', cd.price, 'shop');
       save(st); repaint(); try { if (window.__wkCosApply) window.__wkCosApply(); } catch (e) {} txToast('«' + cd.n + '» куплена и уже выбрана'); return;
     }
     if (a === 'cossel') {
@@ -48969,14 +48976,14 @@ if (a === 'bgtexdel') {
     if (a === 'buyup') {
       var cap0 = Number(b.getAttribute('data-u')), u0 = SHOW_UP.filter(function (q) { return q.cap === cap0; })[0]; st = load();
       if (!u0 || st.__fake || showCap(st) >= cap0 || (cap0 === 7 && showCap(st) < 5) || (st.belli || 0) < u0.price) return;
-      var b2 = st.belli || 0; st.belli -= u0.price; st.spent = (st.spent || 0) + u0.price; st.showCap = cap0; track(st, 'spend', u0.price); save(st); repaint(); belliAnim(pane, b2);
+      var b2 = st.belli || 0; st.belli -= u0.price; st.spent = (st.spent || 0) + u0.price; st.showCap = cap0; track(st, 'spend', u0.price, 'shop'); save(st); repaint(); belliAnim(pane, b2);
       txToast('Витрина расширена: теперь до ' + cardsWord(cap0)); return;
     }
     if (a === 'dayroll') {
       var rI = dayRollInfo(st); if (rI.left <= 0) return;
       if ((st.belli || 0) < rI.price) { txToast('Не хватает белли'); return; }
       var dY = kyiv().d, dR = st.dl && st.dl.d === dY ? st.dl : { d: dY, b: [], r: 0 }, bR = st.belli || 0;
-      st.belli = bR - rI.price; st.spent = (st.spent || 0) + rI.price; track(st, 'spend', rI.price);
+      st.belli = bR - rI.price; st.spent = (st.spent || 0) + rI.price; track(st, 'spend', rI.price, 'shop');
       dR.r = (dR.r || 0) + 1; st.dl = dR; save(st); repaint(); belliAnim(pane, bR);
       txToast('Карточки в лавке обновлены'); return;
     }
@@ -48985,7 +48992,7 @@ if (a === 'bgtexdel') {
       if (!dsh || !dsh.k || dsh.bought) return;
       if ((st.belli || 0) < dsh.price) { txToast('Не хватает белли'); return; }
       var day0 = kyiv().d, dl0 = st.dl && st.dl.d === day0 ? st.dl : { d: day0, b: [], r: 0 }, bd0 = st.belli || 0;
-      st.belli = bd0 - dsh.price; st.spent = (st.spent || 0) + dsh.price; st.bought = (st.bought || 0) + 1; track(st, 'spend', dsh.price);
+      st.belli = bd0 - dsh.price; st.spent = (st.spent || 0) + dsh.price; st.bought = (st.bought || 0) + 1; track(st, 'spend', dsh.price, 'shop');
       addCard(st, dsh.key, 1); st.got = st.got || {}; st.got[dsh.key] = Date.now();
       dl0.b = dl0.b.concat([dsh.key]); st.dl = dl0;
       logPull(st, C, dsh.key, 'day'); save(st); repaint(); belliAnim(pane, bd0);
@@ -48997,7 +49004,7 @@ if (a === 'bgtexdel') {
       if (DK.pack) finish(pane, true);
       st = load(); var price1177=p.price; if(st.__fake || (st.belli||0)<price1177 || !pkLeft(st)) {repaint();return;}
       var pk = drawPack(C, st, p.opt); if(!pk.length){txToast('Пока нет доступных карточек для этого набора');repaint();return;}
-      st.belli -= price1177; st.spent = (st.spent || 0) + price1177; st.bought = (st.bought || 0) + 1; track(st, 'spend', price1177); pkCount(st);
+      st.belli -= price1177; st.spent = (st.spent || 0) + price1177; st.bought = (st.bought || 0) + 1; track(st, 'spend', price1177, 'shop'); pkCount(st);
       DK.sealKind = p.id; applyPack(st,C,pk,true,p.opt,p.id);
       DK.tab = 'me'; renderDeck(pane);
       var row = pane.querySelector('.wk-wrp,.wk-dk-row'); if (row && row.scrollIntoView) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -50036,7 +50043,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
     ready: function () { var s = load(); return !!(CLOUD.ready && s && !s.__fake); },
     pay: function (n) {
       var st = load(), p = this.price(n); if (!st || st.__fake || !CLOUD.ready || (st.belli || 0) < p) return 0;
-      st.belli -= p; st.spent = (st.spent || 0) + p; st.bought = (st.bought || 0) + 1; track(st, 'spend', p); save(st); return p;
+      st.belli -= p; st.spent = (st.spent || 0) + p; st.bought = (st.bought || 0) + 1; track(st, 'spend', p, 'shop'); save(st); return p;
     }
   };
   window.__wkQuizSwap = {
@@ -50047,7 +50054,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
     use: function () { var st = load(); if (!st || st.__fake || !CLOUD.ready || (st.qsw || 0) < 1) return false; st.qsw--; save(st); return true; },
     buy: function () {
       var st = load(); if (!st || st.__fake || !CLOUD.ready || (st.belli || 0) < 1500 || (st.qsw || 0) >= 15) return false;
-      st.belli -= 1500; st.spent = (st.spent || 0) + 1500; st.bought = (st.bought || 0) + 1; track(st, 'spend', 1500); st.qsw = Math.min(15, (st.qsw || 0) + 5); save(st); return true;
+      st.belli -= 1500; st.spent = (st.spent || 0) + 1500; st.bought = (st.bought || 0) + 1; track(st, 'spend', 1500, 'shop'); st.qsw = Math.min(15, (st.qsw || 0) + 5); save(st); return true;
     }
   };
   /* v1236: strictly read-only mobile home snapshot, bound to the current cloud account.
@@ -54896,9 +54903,11 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
 /* v1844: «Сводка» — обзор всех игроков для администратора и наблюдателя. Только чтение: колоды из облака (tops), ничего не пишет. */
 (function () {
   'use strict';
-  var SRC = { voyage: 'Плавания', boss: 'Боссы', sell: 'Продажа карточек', exam: 'Экзамены', quest: 'Задания Верфи', ach: 'Достижения', base: 'Базы', pig: 'Копилка', daily: 'Вход', quiz: 'Опросы', quizTask1227: 'Задания опросов', trophy: 'Трофеи', island: 'Острова', laugh: 'Лафтель', duel: 'Дуэли', market: 'Аукцион', refund: 'Возвраты', sal: 'Салюты', fish: 'Рыбалка', artifact: 'Артефакты' };
+  var SRC = { voyage: 'Плавания', boss: 'Боссы', sell: 'Продажа карточек', exam: 'Экзамены', quest: 'Задания Верфи', ach: 'Достижения', base: 'Базы', pig: 'Копилка', daily: 'Вход', quiz: 'Опросы', quizTask1227: 'Задания опросов', trophy: 'Трофеи', island: 'Острова', laugh: 'Лафтель', duel: 'Дуэли', market: 'Аукцион', refund: 'Возвраты', sal: 'Салюты', fish: 'Рыбалка', artifact: 'Артефакты', port: 'Порт' };
   var COL = { voyage: '#4f9be8', boss: '#e0645c', sell: '#9b7be0', exam: '#e8bf4f', quest: '#4fc3a1', ach: '#f08bc3', base: '#8fbf4a', pig: '#c99a5b', daily: '#7fa8c9', quiz: '#61c0e0', trophy: '#d98a3f', duel: '#b0b8c4' };
   var other = '#6b7787';
+  var SPN = { shop: 'Лавка и наборы', market: 'Аукцион игроков', ship: 'Корабли и припасы', voy: 'Плавания', nw: 'Новый Свет', crew: 'Экипаж', base: 'Базы', fish: 'Рыбалка', pet: 'Питомцы', duel: 'Дуэли', old: 'Без разбивки' };
+  var SPC = { shop: '#9b7be0', market: '#b0b8c4', ship: '#c99a5b', voy: '#4f9be8', nw: '#e0645c', crew: '#e8bf4f', base: '#8fbf4a', fish: '#4fc3a1', pet: '#f08bc3', duel: '#d98a3f', old: '#55606f' };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var nf = new Intl.NumberFormat('ru-RU');
   function n(v) { return nf.format(Math.round(+v || 0)); }
@@ -54913,16 +54922,28 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
       var uniq = 0, copies = 0; Object.keys(owned).forEach(function (k) { var v = +owned[k] || 0; if (v > 0) { uniq++; copies += v; } });
       var src = Object.keys(inc).map(function (k) { return { k: k, b: +(inc[k] && inc[k].b) || 0 }; }).filter(function (q) { return q.b > 0; }).sort(function (a, b) { return b.b - a.b; });
       var earned = src.reduce(function (s, q) { return s + q.b; }, 0);
+      var spent = +d.spent || 0, spc = Object.assign({}, sh.spc || {}), fsp = +(sh.fish62 && sh.fish62.sp) || 0; if (fsp > (+spc.fish || 0)) spc.fish = fsp;
+      var cats = Object.keys(spc).map(function (k) { return { k: k, b: +spc[k] || 0 }; }).filter(function (q) { return q.b > 0 && SPN[q.k]; }), known = cats.reduce(function (s, q) { return s + q.b; }, 0);
+      spent = Math.max(spent, known); if (spent > known) cats.push({ k: 'old', b: spent - known }); cats.sort(function (a, b) { return (a.k === 'old') - (b.k === 'old') || b.b - a.b; });
+      var sdays = [], nw0 = new Date(); for (var z = 13; z >= 0; z--) { var dz = new Date(nw0); dz.setDate(nw0.getDate() - z); sdays.push(+((d.spd || {})[dayKey(dz)]) || 0); }
       var bases = sh.base || {}, bl = Object.keys(bases).map(function (id) { return +(bases[id] && bases[id].lv) || 0; }).filter(function (v) { return v > 0; });
       var arts = 0; Object.keys(bases).forEach(function (id) { var a = bases[id] && bases[id].artifacts1441; if (a && typeof a === 'object') arts += Object.keys(a).length; });
       var days = [], now = new Date(); for (var i = 13; i >= 0; i--) { var dt = new Date(now); dt.setDate(now.getDate() - i); days.push(+((d.incD || {})[dayKey(dt)]) || 0); }
-      return { login: login, name: x.name || login, at: x.at, belli: +d.belli || 0, earned: earned, src: src, uniq: uniq, copies: copies, lv: +sh.lv || 0, voy: +cnt.voy || 0, miles: +cnt.miles || 0, boss: +cnt.bhw || 0, bases: bl.length, baseMax: bl.length ? Math.max.apply(null, bl) : 0, arts: arts, days: days };
+      return { login: login, name: x.name || login, at: x.at, belli: +d.belli || 0, spent: spent, cats: cats, sdays: sdays, earned: earned, src: src, uniq: uniq, copies: copies, lv: +sh.lv || 0, voy: +cnt.voy || 0, miles: +cnt.miles || 0, boss: +cnt.bhw || 0, bases: bl.length, baseMax: bl.length ? Math.max.apply(null, bl) : 0, arts: arts, days: days };
     }).sort(function (a, b) { return b.earned - a.earned || b.uniq - a.uniq; });
   }
   function spark(days) {
     var max = Math.max.apply(null, days.concat([1])), w = 140, h = 30, step = w / (days.length - 1);
     var pts = days.map(function (v, i) { return (i * step).toFixed(1) + ',' + (h - 2 - (v / max) * (h - 6)).toFixed(1); }).join(' ');
     return '<svg class="sm-spark1844" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function spendHTML(rows) {
+    var list = rows.filter(function (r) { return r.spent > 0; }).sort(function (a, b) { return b.spent - a.spent; }); if (!list.length) return '';
+    var max = list[0].spent, used = {}, tot = 0; list.forEach(function (r) { tot += r.spent; r.cats.forEach(function (q) { used[q.k] = (used[q.k] || 0) + q.b; }); });
+    var keys = Object.keys(used).sort(function (a, b) { return (a === 'old') - (b === 'old') || used[b] - used[a]; });
+    return '<section class="sm-inc1844"><h3>Куда белли</h3><div class="sm-legend1844">' + keys.map(function (k) { return '<span><i style="background:' + SPC[k] + '"></i>' + SPN[k] + ' <b>' + Math.round(used[k] / Math.max(1, tot) * 100) + '%</b></span>'; }).join('') + '</div>' +
+      list.map(function (r) { return '<div class="sm-row1844"><span class="nm">' + esc(r.name) + '</span><div class="sm-bar1844" style="width:' + Math.max(4, r.spent / max * 100) + '%">' + r.cats.map(function (q) { return '<i style="flex:' + q.b + ';background:' + SPC[q.k] + '" title="' + esc(SPN[q.k] + ': ' + n(q.b)) + '"></i>'; }).join('') + '</div><b>' + short(r.spent) + '</b></div>'; }).join('') +
+      '<p class="sm-note1844">По статьям расходы записываются с этого обновления. Всё, что потрачено раньше, показано серым «Без разбивки»; у рыбалки есть и прежняя история.</p></section>';
   }
   function render(pane, rows, at) {
     var maxE = Math.max.apply(null, rows.map(function (r) { return r.earned; }).concat([1]));
@@ -54932,13 +54953,13 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
     var legend = Object.keys(used).sort(function (a, b) { return used[b] - used[a]; });
     var tot = rows.reduce(function (s, r) { return s + r.earned; }, 0);
     pane.innerHTML = '<div class="wk-pane-head"><div><h2>Сводка по игрокам</h2><p>Колоды и Верфь всех участников. Только просмотр · данные облака на ' + esc(at) + '</p></div><button type="button" class="sm-btn1844" data-sm-refresh1844>Обновить</button></div>' +
-      '<div class="sm-tiles1844"><div><small>Игроков с колодой</small><b>' + rows.length + '</b></div><div><small>Белли у всех сейчас</small><b>' + short(rows.reduce(function (s, r) { return s + r.belli; }, 0)) + '</b></div><div><small>Заработано всего</small><b>' + short(tot) + '</b></div><div><small>Активны за сутки</small><b>' + rows.filter(function (r) { return Date.now() - Date.parse(r.at || '') < 864e5; }).length + '</b></div></div>' +
-      '<div class="sm-scroll1844"><table class="sm-table1844"><thead><tr><th>Игрок</th><th>Был</th><th>Белли</th><th>Заработано</th><th>Доход за 14 дней</th><th>Карточек</th><th>Флот</th><th>Рейсов</th><th>Миль</th><th>Боссы</th><th>Базы</th><th>Артефакты</th></tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr><th scope="row">' + esc(r.name) + '</th><td class="dim">' + ago(r.at) + '</td>' + td(r, 'belli', n(r.belli)) + td(r, 'earned', short(r.earned)) + '<td class="sp">' + spark(r.days) + '<small>' + short(r.days.reduce(function (s, v) { return s + v; }, 0)) + '</small></td>' + td(r, 'uniq', n(r.uniq) + '<small> · ' + n(r.copies) + ' экз.</small>') + td(r, 'lv', r.lv ? r.lv + ' / 5' : '—') + td(r, 'voy', r.voy ? n(r.voy) : '—') + td(r, 'miles', r.miles ? short(r.miles) : '—') + td(r, 'boss', r.boss ? n(r.boss) : '—') + td(r, 'bases', r.bases ? r.bases + '<small> · до ур. ' + r.baseMax + '</small>' : '—') + td(r, 'arts', r.arts ? n(r.arts) : '—') + '</tr>'; }).join('') +
+      '<div class="sm-tiles1844"><div><small>Игроков с колодой</small><b>' + rows.length + '</b></div><div><small>Белли у всех сейчас</small><b>' + short(rows.reduce(function (s, r) { return s + r.belli; }, 0)) + '</b></div><div><small>Заработано всего</small><b>' + short(tot) + '</b></div><div><small>Потрачено всего</small><b>' + short(rows.reduce(function (s, r) { return s + r.spent; }, 0)) + '</b></div><div><small>Активны за сутки</small><b>' + rows.filter(function (r) { return Date.now() - Date.parse(r.at || '') < 864e5; }).length + '</b></div></div>' +
+      '<div class="sm-scroll1844"><table class="sm-table1844"><thead><tr><th>Игрок</th><th>Был</th><th>Белли</th><th>Заработано</th><th>Доход за 14 дней</th><th>Потрачено</th><th>Расход за 14 дней</th><th>Карточек</th><th>Флот</th><th>Рейсов</th><th>Миль</th><th>Боссы</th><th>Базы</th><th>Артефакты</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th scope="row">' + esc(r.name) + '</th><td class="dim">' + ago(r.at) + '</td>' + td(r, 'belli', n(r.belli)) + td(r, 'earned', short(r.earned)) + '<td class="sp">' + spark(r.days) + '<small>' + short(r.days.reduce(function (s, v) { return s + v; }, 0)) + '</small></td>' + '<td class="num">' + short(r.spent) + '</td><td class="sp">' + spark(r.sdays) + '<small>' + short(r.sdays.reduce(function (s, v) { return s + v; }, 0)) + '</small></td>' + td(r, 'uniq', n(r.uniq) + '<small> · ' + n(r.copies) + ' экз.</small>') + td(r, 'lv', r.lv ? r.lv + ' / 5' : '—') + td(r, 'voy', r.voy ? n(r.voy) : '—') + td(r, 'miles', r.miles ? short(r.miles) : '—') + td(r, 'boss', r.boss ? n(r.boss) : '—') + td(r, 'bases', r.bases ? r.bases + '<small> · до ур. ' + r.baseMax + '</small>' : '—') + td(r, 'arts', r.arts ? n(r.arts) : '—') + '</tr>'; }).join('') +
       '</tbody></table></div>' +
       '<section class="sm-inc1844"><h3>Откуда белли</h3><div class="sm-legend1844">' + legend.map(function (k) { return '<span><i style="background:' + (COL[k] || other) + '"></i>' + esc(SRC[k] || k) + ' <b>' + Math.round(used[k] / Math.max(1, tot) * 100) + '%</b></span>'; }).join('') + '</div>' +
       rows.filter(function (r) { return r.earned > 0; }).map(function (r) { return '<div class="sm-row1844"><span class="nm">' + esc(r.name) + '</span><div class="sm-bar1844" style="width:' + Math.max(4, r.earned / maxE * 100) + '%">' + r.src.map(function (q) { return '<i style="flex:' + q.b + ';background:' + (COL[q.k] || other) + '" title="' + esc((SRC[q.k] || q.k) + ': ' + n(q.b)) + '"></i>'; }).join('') + '</div><b>' + short(r.earned) + '</b></div>'; }).join('') +
-      '<p class="sm-note1844">Наведи на сегмент, чтобы увидеть точную сумму. В таблице лучшее значение каждого столбца подсвечено золотым.</p></section>';
+      '<p class="sm-note1844">Наведи на сегмент, чтобы увидеть точную сумму. В таблице лучшее значение каждого столбца подсвечено золотым.</p></section>' + spendHTML(rows);
   }
   function load(pane) {
     if (!allowed()) { pane.innerHTML = '<div class="wk-st-empty">Сводка доступна администратору.</div>'; return; }
