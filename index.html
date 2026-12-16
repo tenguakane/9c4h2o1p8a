@@ -17,7 +17,15 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1926-->
+<!--wk-ver:16.12.2026 · 1934-->
+<!-- v1934: рыбалка: у каждого режима своё пояснение, почему сорвалась рыба -->
+<!-- v1933: у Димы разово сбрасывается вся рыбалка, включая садок -->
+<!-- v1932: задания на боссов (дневное и недельное) в плаваниях -->
+<!-- v1931: производство на базах вдвое медленнее; в магазине «Заказы порта» (три в день) -->
+<!-- v1930: базы: экспедицию и раскопки можно отозвать до возвращения, без награды -->
+<!-- v1929: повторки артефактов можно продавать во вкладке «Повторки» магазина -->
+<!-- v1928: телефон: лоты на рынке материалов снова в одну колонку, кнопка цены не наезжает на название -->
+<!-- v1927: рыбалка, кликер: улов показывается отдельным окном; «Забрать» включается после паузы в нажатиях, чтобы итог нельзя было случайно проскочить -->
 <!-- v1926: фон: скрытая карточка профиля пересчитывается только после изменений (колода, облако, прогресс, другая вкладка) и страховочно раз в 2 минуты, без перерисовки; запасной поиск элементов навигации на телефоне — раз в 8 с вместо 2 с -->
 <!-- v1925: фон: перерисовка кнопки аккаунта (#wkMe) раз в несколько секунд больше не запускает полный проход эффектов карт, кадрирования превью и навигации; текстовые изменения не запускают кадрирование превью -->
 <!-- v1924: фон: улучшатель качества картинок узнаёт видимость новых картинок через IntersectionObserver (без раскладки страницы на каждую карточку); отложенные списки каталога проверяются через IntersectionObserver, стиль читается только у видимых -->
@@ -2535,6 +2543,13 @@ html body .wk-merchant-sold1186{position:absolute;left:50%;top:50%;transform:tra
 html body .wk-merchant1186 .wk-shp-roll{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px;padding:12px;border:1px solid var(--merch-line);border-radius:12px;background:#262e3d;color:#e6e9ef}
 html body .wk-shp-shop .wk-shp-shopnav button[aria-pressed="true"]{border-color:#d3ad6b;color:#f5d79d}
 @media(max-width:640px){html body .wk-merchant-head1186{padding:12px;min-height:128px;gap:4px}html body .wk-merchant-display1186{flex-basis:105px}html body .wk-merchant-display1186 .wk-shp-ic{width:58%!important;margin-left:-25%}html body .wk-merchant-display1186 .wk-shp-ic:first-child{margin-left:0}html body .wk-merchant1186 .wk-shp-lots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html body .wk-merchant1186 .wk-shp-lot{padding:6px 7px 9px}html body .wk-merchant-art1186{min-height:102px}html body .wk-merchant-art1186 .wk-shp-ic{height:96px!important}html body .wk-merchant1186 .wk-shp-roll>.wk-tx-btn{width:100%}}
+/* v1928: телефон — лот материала во всю ширину (старое правило «две колонки» ломало строку: кнопка цены наезжала на название) */
+@media(max-width:760px){
+html body .wk-merchant1186 .wk-shp-lots.wk-lots1842,html body #wkTxBody .wk-merchant1186 .wk-shp-lots.wk-lots1842{grid-template-columns:minmax(0,1fr)!important}
+html body .wk-merchant1186 .wk-lot1842 .wk-lot-b1842 small{white-space:normal;overflow:visible;text-overflow:clip}
+html body .wk-merchant1186 .wk-lot1842>.wk-tx-btn,html body #wkTxBody .wk-merchant1186 .wk-lot1842>.wk-tx-btn{width:auto!important;min-width:92px!important;min-height:44px!important;margin:0!important}
+}
+@media(max-width:640px){html body .wk-shp-shop .wk-shp-shopnav,html body #wkTxBody .wk-shp-shop .wk-shp-shopnav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;border-radius:14px!important}}
 </style>
 <link id="wk-notice1187" rel="stylesheet" href="./assets/css/v1914/wk-notice1187-4c73e3d4.css" data-wk-static-css="1914" data-wk-css-ids="wk-notice1187 wk-audit1188 wk-push1189 wk-push1192">
 <style id="wk-v1210-currency-css">
@@ -20165,7 +20180,8 @@ function islandChangesValid1413(oldDeck,nextDeck){
     /* v1838: sale of duplicates — same artifacts, every count lowered or equal and never below 1, dates unchanged. */
     function artSale1838(o,n){if(!map(o)||!map(n)||!validInventory(o)||!validInventory(n))return false;var ko=Object.keys(o).sort(),kn=Object.keys(n).sort();if(!same(ko,kn))return false;var less=false;for(var q of ko){var x=o[q],y=n[q];if(y.firstAt!==x.firstAt||y.lastAt!==x.lastAt||y.count>x.count||y.count<1)return false;if(y.count<x.count)less=true;}return less;}
     function validInventory(raw){return raw===undefined||map(raw)&&Object.keys(raw).every(function(k){var rec=raw[k];return pool.some(function(x){return x[0]===k;})&&map(rec)&&Object.keys(rec).length===3&&int(rec.count,1,999999)&&time(rec.firstAt)&&time(rec.lastAt)&&rec.firstAt<=rec.lastAt;});}
-    if(oldDig&&digChanged&&!digMigration){
+    var digCancel1930=!!oldDig&&newDig===undefined&&Date.now()<oldDig.t1&&same(a.artifacts1441,b.artifacts1441)&&same(a.expProgress1409,b.expProgress1409);
+    if(oldDig&&digChanged&&!digMigration&&!digCancel1930){
       var job=oldDig;if(newDig!==undefined||!ready(job,true)||!validInventory(a.artifacts1441)||!same(a.expProgress1409,b.expProgress1409))return false;
       var n=0,odds=job.digOdds1755>=1?cfg.digOdds:cfg.oldDigOdds,hit=pool.filter(function(x){return x[1]===job.k&&(x.length<5||(job.digOdds1755||0)>=(x[5]||2));}).find(function(x){n+=x.length>=5?x[4]:odds[x[3]];return job.dig1442<n;});
       if(hit){
@@ -20192,7 +20208,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
     if(!delta(a.expProgress1409,b.expProgress1409,function(n,o){return map(n)&&Object.keys(n).every(function(k){return !!route(k)&&int(n[k],0,5);})&&r.every(function(rr){var k=rr.k;return !(o&&int(o[k],0,5))||Number(n[k]||0)>=o[k];});}))return false;
     if(!delta(a.evd,b.evd,function(n,o){return count(n)&&(!count(o)||n>=o);}))return false;
     return delta(oldExp,newExp,function(j,prev){
-      if(j===undefined)return !!prev&&ready(prev,false)&&!(prev.event1410&&!prev.event1410.choice);
+      if(j===undefined)return !!prev&&(ready(prev,false)&&!(prev.event1410&&!prev.event1410.choice)||Date.now()<prev.t1&&same(a.expProgress1409,b.expProgress1409));
       if(!validExp(j,b))return false;
       var ranked=Array.isArray(j.team1403)&&j.team1403.some(function(m){return map(m)&&own(m,'rank1458');});
       if(!prev){
@@ -36394,11 +36410,50 @@ document.addEventListener('change',function(e) {
   /* v1027: «Магазин»: купцы, рынок участников и повторки в одном месте */
   var SHP_SHOPT = 'buy';
   var SHP_MKTRY = 0; /* не чаще раза в минуту, даже если облако ответило ошибкой */
+  /* v1931: «Заказы порта» — три заказа в день (по Киеву), свои у каждого участника. Крупный заказ даёт ещё и трофейный декор. */
+  function shpPortOrders1931(day){
+    var rnd=shpRng(day+'|port|'+myLogin());
+    return [[60,1,.3],[90,2,.3],[150,2,.2]].map(function(t,i){
+      var pool=SHP_MAT_BASE.slice(),m={},pay=0;
+      for(var k=0;k<t[1];k++){var id=pool.splice(Math.floor(rnd()*pool.length),1)[0],q=id==='bronze'?Math.round(t[0]/3):t[0];m[id]=q;pay+=q*SHP_MAT[id].p*t[2];}
+      var dec=null;if(i===2){var rar=rnd()<.7?'r':'e',ds=SHP_LOOT.filter(function(q){return q.r===rar;});if(ds.length)dec=ds[Math.floor(rnd()*ds.length)].id;}
+      return {i:i,n:['Малый заказ','Средний заказ','Крупный заказ'][i],m:m,b:Math.round(pay/100)*100,dec:dec};
+    });
+  }
+  function shpPortState1931(sh){var day=kyiv().d,p=sh&&sh.port1931;return p&&p.d===day&&p.done&&typeof p.done==='object'?p:{d:day,done:{}};}
+  function shpPortLeft1931(sh){var p=shpPortState1931(sh);return 3-[0,1,2].filter(function(i){return p.done[i];}).length;}
+  function shpPortHTML1931(sh){
+    var p=shpPortState1931(sh),inv=shpInv(sh);
+    return '<h3 class="wk-dk-h">Заказы порта</h3><p class="wk-sh-hint">Три заказа в день, новые придут после полуночи по Киеву. Сданные материалы уходят со склада.</p><div class="wk-shp-dups">'+shpPortOrders1931(p.d).map(function(o){
+      var done=!!p.done[o.i],ok=!done&&Object.keys(o.m).every(function(m){return (inv[m]||0)>=o.m[m];}),d=o.dec&&shpLootGet(o.dec);
+      var need=Object.keys(o.m).map(function(m){return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">'+shpIco(m,24)+'<span>'+esc(SHP_MAT[m].n)+' '+o.m[m]+' <small>(есть '+(inv[m]||0)+')</small></span></div>';}).join('');
+      return '<div class="wk-shp-dup"><div class="wk-shp-dup-i" style="width:100%"><b>'+o.n+'</b><div>'+need+'</div><small>Награда: '+fmtB(o.b)+(d?' и декор «'+esc(d.n)+'»'+(sh.own&&sh.own['dec:'+d.id]?' (будет повторкой)':''):'')+'</small></div><div class="wk-shp-dup-a"><button type="button" class="wk-tx-btn'+(ok?' pri':'')+'" data-port1931="'+o.i+'" data-day="'+p.d+'"'+(ok?'':' disabled')+'>'+(done?'✓ Выполнен':ok?'Сдать заказ':'Не хватает материалов')+'</button></div></div>';
+    }).join('')+'</div>';
+  }
+  function shpPortGo1931(i,day){
+    var st=load(),err=shpArtSellGuard1838(st);if(err)return {error:err==='Режим просмотра: продажа недоступна'?'Режим просмотра: заказы недоступны':err};
+    var sh=shpGet(st),p=shpPortState1931(sh);if(p.d!==day)return {error:'Заказы обновились, проверь список'};
+    var o=shpPortOrders1931(p.d)[i];if(!o||p.done[i])return {error:'Заказ уже выполнен'};
+    var inv=shpInv(sh);if(Object.keys(o.m).some(function(m){return !((inv[m]||0)>=o.m[m]);}))return {error:'Не хватает материалов'};
+    Object.keys(o.m).forEach(function(m){inv[m]-=o.m[m];});sh.inv=inv;
+    var d=o.dec&&shpLootGet(o.dec);if(d){var k='dec:'+d.id;sh.own=sh.own||{};if(sh.own[k]){sh.dup=sh.dup&&typeof sh.dup==='object'?sh.dup:{};sh.dup[k]=shpDup(sh,d.id)+1;}else sh.own[k]=1;}
+    p.done[i]=1;sh.port1931=p;st.belli=(+st.belli||0)+o.b;income(st,'port',o.b);save(st);
+    try{shpRepaint();}catch(e){}
+    return {b:o.b,dec:d&&d.n};
+  }
+  try{INC_SRC.port='Заказы порта';}catch(e){}
+  if(!window.__port1931){window.__port1931=1;document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-port1931]'):null;if(!b||b.disabled)return;
+    e.preventDefault();e.stopPropagation();
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Сдать? Нажми ещё раз';return;}
+    var r=shpPortGo1931(+b.getAttribute('data-port1931'),b.getAttribute('data-day'));
+    txToast(r.error?r.error:'Заказ сдан: +'+fmtB(r.b)+(r.dec?' и «'+esc(r.dec)+'»':''));
+  },true);}
   function shpShopHTML(st, sh, v, store, market) {
     if (myLogin() && Date.now() - SHP_MKTRY > 60000) { SHP_MKTRY = Date.now(); try { refreshMarket(txPane(), false); } catch (e) {} }
-    var dn = shpLootSum(sh).n, T = [['buy', 'Купцы', ''], ['mk', 'Рынок участников', ''], ['dup', 'Повторки', dn ? '<small>' + dn + '</small>' : '']];
+    var dn = shpLootSum(sh).n + shpArtDupCount1929(sh), T = [['buy', 'Купцы', ''], ['mk', 'Рынок участников', ''], ['dup', 'Повторки', dn ? '<small>' + dn + '</small>' : ''], ['port', 'Заказы порта', shpPortLeft1931(sh) ? '<small>' + shpPortLeft1931(sh) + '</small>' : '']];
     var nav = '<div class="wk-shp-sizes wk-shp-shopnav" role="group" aria-label="Разделы магазина">' + T.map(function (q) { return '<button type="button" data-tx="shipshop" data-v="' + q[0] + '" aria-pressed="' + (q[0] === SHP_SHOPT) + '">' + q[1] + q[2] + '</button>'; }).join('') + '</div>';
-    var body = SHP_SHOPT === 'mk' ? '<div class="wk-shp-port">' + shpMkHTML(st, sh) + '</div>' : SHP_SHOPT === 'dup' ? shpDupHTML(sh) + store : market + store;
+    var body = SHP_SHOPT === 'mk' ? '<div class="wk-shp-port">' + shpMkHTML(st, sh) + '</div>' : SHP_SHOPT === 'dup' ? shpDupHTML(sh) + store : SHP_SHOPT === 'port' ? shpPortHTML1931(sh) + store : market + store;
     return '<div class="wk-shp-shop">' + nav + body + '</div>';
   }
   function shpShopLink(v, label) { return '<div class="wk-shp-golink"><button type="button" class="wk-tx-btn" data-tx="shipshop" data-v="' + v + '">' + label + ' →</button></div>'; }
@@ -36444,7 +36499,7 @@ document.addEventListener('change',function(e) {
     sh.inv = inv; if (shpRepSettle(sh)) ev = ev || { rep: 1 };
     if (shpTick(st, sh)) ev = ev || { au: 1 };
     if (a === 'shipmapref') { DK.frAt = 0; shpFrEnsure(true); txToast('Обновляю корабли участников…'); return; }
-    if (a==='shipexpstart1402'||a==='shipexpcollect1402'||a==='shipexpchoice1410'||a==='shipexpdigstart1442'||a==='shipexpdigcollect1442') { if(ev)sv(st); shpExpClick1402(a,b,st,sh,v,repaint); return; }
+    if (a==='shipexpstart1402'||a==='shipexpcollect1402'||a==='shipexpchoice1410'||a==='shipexpdigstart1442'||a==='shipexpdigcollect1442'||a==='shipexpcancel1930'||a==='shipexpdigcancel1930') { if(ev)sv(st); shpExpClick1402(a,b,st,sh,v,repaint); return; }
     if (['shipprodstart1396','shipprodcollect1396','shipprodstop1396','shipprodupgrade1399'].indexOf(a)>=0) { if(ev)sv(st); shpProdClick1396(a,b,st,sh,v,repaint,ba,pane); return; }
     if (/^shipb(ld|col|dec|nm|vis|sel|sp|dsel|drs|dz|main|pal|psel|wx|ph|tw|tv|tab|ev|hire|fire|pk|fest)$/.test(a)) { if (ev) sv(st); shpBaseClick(a, b, st, sh, v, sv, ba, pane, repaint); return; }
     if (a === 'shipdueltac1181') { var k=b.getAttribute('data-k'); if(Object.prototype.hasOwnProperty.call(SHP_TACT1181,k))SHP_DTAC1181=k; if(ev)sv(st); repaint(); return; }
@@ -37991,7 +38046,32 @@ document.addEventListener('change',function(e) {
     SHP_LOOT.forEach(function (q) { var d = shpDup(sh, q.id); if (!d) return; n += d; belli += d * SHP_LOOTR[q.r].sell; Object.keys(q.m).forEach(function (m) { mats[m] = (mats[m] || 0) + q.m[m] * d; }); });
     return { n: n, belli: belli, mats: mats };
   }
+  /* v1929: повторки артефактов из раскопок продаются и во вкладке «Повторки» (та же продажа и те же цены, что в музее) */
+  function shpArtDupCount1929(sh){try{return shpMuseumModel1447(sh).reduce(function(n,row){return n+shpArtDups1838(row.inv,row.cat).n;},0);}catch(e){return 0;}}
+  function shpArtDupHTML1929(sh){
+    var head='<h3 class="wk-dk-h">Повторки артефактов</h3>',rows=shpMuseumModel1447(sh).filter(function(row){return shpArtDups1838(row.inv,row.cat).n>0;});
+    if(!rows.length)return head+'<p class="wk-sh-hint">Повторок артефактов пока нет. Они появятся, когда раскопки на базах принесут уже найденную вещь.</p>';
+    return head+'<p class="wk-sh-hint">Первый экземпляр остаётся в музее, наборы и бонусы не пострадают.</p>'+rows.map(function(row){
+      var d=shpArtDups1838(row.inv,row.cat),ok=row.inv.valid,off=ok?'':' disabled';
+      var btn=function(mode,key,text,ask){return '<button type="button" class="wk-tx-btn'+(mode==='island'?' pri':'')+'" data-artsell1929="'+mode+'" data-isl="'+row.id+'" data-art="'+key+'"'+(ask?' data-ask="'+ask+'"':'')+off+'>'+text+'</button>';};
+      return '<p class="wk-sh-hint"><b>'+esc(row.name)+'</b>'+(ok?'':' · коллекция требует проверки, продажа отключена')+'</p><div class="wk-shp-dups">'+row.cat.filter(function(a){var r=row.inv.items[a[0]];return r&&r.count>1;}).map(function(a){
+        var n=row.inv.items[a[0]].count-1,price=SHP_ART_PRICE1838[a[3]]||0;
+        return '<div class="wk-shp-dup">'+shpMuseumThumb1838(row.id,a,true)+'<div class="wk-shp-dup-i"><b>'+esc(a[2])+'</b><small>'+SHP_ART_RAR1441[a[3]]+' · лишних: ×'+n+'</small></div><div class="wk-shp-dup-a">'+btn('one',a[0],'Продать одну · '+fmtB(price),'')+(n>1?btn('art',a[0],'Продать все '+n+' · '+fmtB(n*price),'Продать '+n+' шт.?'):'')+'</div></div>';
+      }).join('')+'</div><div class="wk-shp-dup-all">'+btn('island','','Продать все повторки острова ('+d.n+') · '+fmtB(d.sum),'Продать '+d.n+' шт.?')+'</div>';
+    }).join('');
+  }
+  if(!window.__artSell1929){window.__artSell1929=1;document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-artsell1929]'):null;if(!b||b.disabled)return;
+    e.preventDefault();e.stopPropagation();
+    var ask=b.getAttribute('data-ask');
+    if(ask&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=ask+' Нажми ещё раз';return;}
+    var res=shpArtSell1838(b.getAttribute('data-isl'),b.getAttribute('data-art'),b.getAttribute('data-artsell1929'));
+    txToast(res.error?res.error:'Продано повторок: '+res.n+' · +'+fmtB(res.sum));
+  },true);}
   function shpDupHTML(sh) {
+    return shpDecDupHTML1929(sh) + shpArtDupHTML1929(sh);
+  }
+  function shpDecDupHTML1929(sh) {
     var rows = SHP_LOOT.filter(function (q) { return shpDup(sh, q.id) > 0; });
     var head = '<h3 class="wk-dk-h">Повторки найденного декора</h3>';
     if (!rows.length) return head + '<p class="wk-sh-hint wk-shp-gn">Повторок пока нет. Когда из плавания придёт трофей, который уже есть в коллекции, лишнюю копию можно будет продать или разобрать на материалы.</p>';
@@ -40865,11 +40945,30 @@ function shpEncHTML(st, sh) {
     }
     return { d: key, q: q, b: b, c: {} };
   }
+  /* v1932: отдельное задание на боссов в день и в неделю. Добавляется и в уже идущий период, прогресс остальных не меняется. Считаются победы в обычной охоте и вдвоём. */
+  function shpQCnt1932(sh, k) { return k === 'bossw' ? shpCntV(sh, 'bhw') + shpCntV(sh, 'tbw') : shpCntV(sh, k); }
+  function shpQBossN1932(sh, v) {
+    var fleet = shpFleetN(sh, v);
+    return SHP_BH.filter(function (b) { if (b.min >= fleet || v.lv < Math.min(b.min, 4) + 1) return false; if (b.nw && !shpNwOpen(sh)) return false; return b.base ? !shpBaseBossGate1563(sh, b.base) : shpBhOpen(b) && !!shpBhZv(sh, b); }).length;
+  }
+  function shpQBoss1932(sh, v, wk) {
+    var S = wk ? sh.wq : sh.dq;
+    if (!S || !Array.isArray(S.q) || S.q.some(function (x) { return x && x.k === 'bossw'; })) return false;
+    var av = shpQBossN1932(sh, v); if (!av) return false;
+    var rnd = shpRng((wk ? 'wb|' : 'db|') + S.d), lo = wk ? 4 : 1, hi = wk ? 7 : 2;
+    if (av < 2) { hi = wk ? 4 : 1; }
+    var n = lo + Math.floor(rnd() * (hi - lo + 1)), r = Math.round(n * (wk ? 7000 : 8000) * shpQMul(v) / 100) * 100;
+    S.q.push({ k: 'bossw', id: 'bossw', n: n, r: r, bs: 1, t: 'Одолеть ' + n + ' ' + shpPlur(n, 'босса', 'боссов', 'боссов') + ' на охоте' });
+    S.b = S.b || {}; S.b.bossw = shpQCnt1932(sh, 'bossw');
+    return true;
+  }
   function shpQTick(sh, v) {
     if (v.lv < 1) return false;
     var ch = false;
     if (!sh.dq || sh.dq.d !== shpDay()) { sh.dq = shpQRoll(sh, v, false); ch = true; }
     if (!sh.wq || sh.wq.d !== shpWeekKey()) { sh.wq = shpQRoll(sh, v, true); ch = true; }
+    if (shpQBoss1932(sh, v, false)) ch = true;
+    if (shpQBoss1932(sh, v, true)) ch = true;
     return ch;
   }
   function shpQBonus(S, wk, v) { return Math.round((wk ? 40000 : 5000) * shpQMul(v) / 100) * 100; }
@@ -40877,10 +40976,10 @@ function shpEncHTML(st, sh) {
     if (!S || !Array.isArray(S.q)) return '';
     var done = S.q.filter(function (x, i) { return S.c && S.c[i]; }).length, bonus = shpQBonus(S, wk, v);
     var rows = S.q.map(function (x, i) {
-      var c = Math.min(x.n, Math.max(0, shpCntV(sh, x.k) - (+S.b[x.k] || 0))), ok = c >= x.n, got = S.c && S.c[i];
+      var c = Math.min(x.n, Math.max(0, shpQCnt1932(sh, x.k) - (+S.b[x.k] || 0))), ok = c >= x.n, got = S.c && S.c[i];
       return '<div class="wk-qr' + (got ? ' got' : ok ? ' ok' : '') + '"><div><b>' + esc(x.t) + '</b>' + shpBar(c, x.n) + '<small>' + c + ' из ' + x.n + ' · награда ' + fmtB(x.r) + '</small></div>' + (got ? '<span class="wk-qd">Получено</span>' : '<button type="button" class="wk-tx-btn' + (ok ? ' pri' : '') + '" data-tx="shipqc" data-w="' + (wk ? 1 : 0) + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>Забрать</button>') + '</div>';
     }).join('');
-    return '<h3 class="wk-dk-h">' + (wk ? 'Задания недели' : 'Задания дня') + ' <small class="wk-shp-achc">' + done + ' из ' + S.q.length + '</small></h3><p class="wk-sh-hint">' + (wk ? 'Обновляются каждый понедельник.' : 'Обновляются каждый день.') + ' За все три сразу бонус ' + fmtB(bonus) + '.</p>' + rows;
+    return '<h3 class="wk-dk-h">' + (wk ? 'Задания недели' : 'Задания дня') + ' <small class="wk-shp-achc">' + done + ' из ' + S.q.length + '</small></h3><p class="wk-sh-hint">' + (wk ? 'Обновляются каждый понедельник.' : 'Обновляются каждый день.') + ' За три обычных задания вместе бонус ' + fmtB(bonus) + ', задание на боссов идёт отдельно.</p>' + rows;
   }
   /* v1461: shared learning board. Read-only tasks over existing game state; no quest payouts or save migration. */
   var SHP_GUIDE1461 = null;
@@ -41043,8 +41142,8 @@ function shpEncHTML(st, sh) {
     var wk = b.getAttribute('data-w') === '1', i = +b.getAttribute('data-i'), S = wk ? sh.wq : sh.dq, b0 = st.belli || 0;
     if (!S || !S.q || !S.q[i]) return true; S.c = S.c && typeof S.c === 'object' ? S.c : {};
     var x = S.q[i]; if (S.c[i]) return true;
-    if (shpCntV(sh, x.k) - (+S.b[x.k] || 0) < x.n) return true;
-    S.c[i] = 1; var r = x.r, all = S.q.every(function (y, j) { return S.c[j]; }), bn = all ? shpQBonus(S, wk, v) : 0;
+    if (shpQCnt1932(sh, x.k) - (+S.b[x.k] || 0) < x.n) return true;
+    S.c[i] = 1; var r = x.r, all = !x.bs && S.q.every(function (y, j) { return y.bs || S.c[j]; }), bn = all ? shpQBonus(S, wk, v) : 0;
     st.belli = b0 + r + bn; income(st, 'quest', r + bn); shpCnt(sh, wk ? 'wqc' : 'dqc', 1); if (all) shpCnt(sh, wk ? 'wqa' : 'dqa', 1);
     sv(st); repaint(); ba(pane, b0); txToast('Задание выполнено: +' + fmtB(r + bn)); shpAchCheck(st); return true;
   }
@@ -42040,13 +42139,14 @@ function shpEncHTML(st, sh) {
     var rows=[];
     [[sh.dq,shpDay(),'День'],[sh.wq,shpWeekKey(),'Неделя']].forEach(function(a){
       var S=a[0];if(!S||S.d!==a[1]||!Array.isArray(S.q))return;
-      S.q.forEach(function(x,i){if(!x||S.c&&S.c[i])return;var cur=Math.min(x.n,Math.max(0,shpCntV(sh,x.k)-(+((S.b||{})[x.k])||0)));if(cur<x.n)rows.push({k:x.k,title:a[2]+': '+x.t+' · '+cur+'/'+x.n});});
+      S.q.forEach(function(x,i){if(!x||S.c&&S.c[i])return;var cur=Math.min(x.n,Math.max(0,shpQCnt1932(sh,x.k)-(+((S.b||{})[x.k])||0)));if(cur<x.n)rows.push({k:x.k,title:a[2]+': '+x.t+' · '+cur+'/'+x.n});});
     });
     return {rows:rows,goal:shpQState(sh,v).cur};
   }
   function shpVoyHints1351(sh,v,route,boss,tasks){
     var out=[],g=tasks.goal&&tasks.goal.q;
     if(route){tasks.rows.forEach(function(x){if(x.k==='voy'||x.k==='r_'+route||(x.k==='glv'&&SHP_GLIDS.indexOf(route)>=0))out.push(x.title+' · +1 после разгрузки');else if(x.k==='enc')out.push(x.title+' · если встреча выпадет и будет пройдена');});if(g&&g.id==='voy1')out.push('Путь к Ван Пис: '+g.t+' · после разгрузки');}
+    if(boss){tasks.rows.forEach(function(x){if(x.k==='bossw')out.push(x.title+' · +1 за победу');});}
     if(boss&&g&&boss.base&&!shpBossDead(sh,boss.base)){
       if(g.id==='gl1'&&boss.base==='grand')out.push('Путь к Ван Пис: первая победа откроет остров для базы');
       else if(['base2','base3','base4'].includes(g.id))out.push('Путь к Ван Пис: победа откроет место для новой базы');
@@ -43066,11 +43166,30 @@ function shpEncHTML(st, sh) {
     var nt = null; try { if (Math.random() < FS62_NOTE) nt = shpFactDrop(sh, 'fs|' + Date.now() + '|' + F.bag.length + '|' + fish[0]); } catch (e) { nt = null; }
     return { k: 'ok', f: fish, v: val, s: size, w: wg, tr: tro, rl: recL, rw: recW, p: perfect, nw: a.n === 1, bonus: bonus, sp: S.n, nt: nt ? { c: nt.f.c, t: nt.f.t } : null };
   }
+  /* v1927: после кликера итог показывается отдельным окном. «Забрать» включается, только когда игрок перестал жать,
+     иначе быстрые тапы проскакивают улов и сразу запускают новый заброс */
+  var FS27_QUIET = 900;
+  function fs62PopClose() { var o = document.getElementById('wkFsPop27'); if (o) o.__close(); }
+  function fs62Pop() {
+    if (FS62G.ph !== 'res' || !FS62G.res) return;
+    fs62PopClose();
+    var o = document.createElement('div'); o.id = 'wkFsPop27'; o.className = 'wk-fsv66'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Итог рыбалки');
+    o.style.zIndex = '2147483000'; o.style.touchAction = 'manipulation';
+    o.innerHTML = '<div class="wk-fsv66-card" style="width:min(460px,100%)">' + fs62Res(FS62G.res) + '<button type="button" class="wk-tx-btn pri" style="min-height:48px;margin-top:6px" disabled>Секунду…</button></div>';
+    var btn = o.querySelector('button.wk-tx-btn'), tm = 0;
+    var arm = function () { clearTimeout(tm); btn.disabled = true; btn.textContent = 'Секунду…'; tm = setTimeout(function () { btn.disabled = false; btn.textContent = 'Забрать'; }, FS27_QUIET); };
+    var key = function (e) { if (e.key !== 'Escape' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); e.stopImmediatePropagation(); if (btn.disabled || e.repeat) { arm(); return; } o.__close(); };
+    o.addEventListener('pointerdown', function () { if (btn.disabled) arm(); });
+    btn.addEventListener('click', function () { if (!btn.disabled) o.__close(); });
+    o.__close = function () { clearTimeout(tm); window.removeEventListener('keydown', key, true); o.remove(); };
+    window.addEventListener('keydown', key, true);
+    document.body.appendChild(o); arm();
+  }
   function fs62Hook(repaint) {
     if (FS62G.ph !== 'reel') return;
-    var J = fs62Judge(), fish = FS62G.fish; fs62Stop(); FS62G.hd = 0;
+    var J = fs62Judge(), fish = FS62G.fish, mg1934 = FS62G.mg || 'bar', snap1934 = mg1934 === 'hold' && FS62G.hp >= 1; fs62Stop(); FS62G.hd = 0;
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object') return; var F = fs62Get(sh);
-    if (!J.hit) { FS62G.ph = 'res'; FS62G.res = { k: 'lost', f: fish }; repaint(); return; }
+    if (!J.hit) { FS62G.ph = 'res'; FS62G.res = { k: 'lost', f: fish, mg: mg1934, snap: snap1934 }; repaint(); if (FS62G.mg === 'click') fs62Pop(); return; }
     var perfect = J.perfect, up = null;
     if (perfect) {
       FS62G.pl = .7;
@@ -43080,7 +43199,7 @@ function shpEncHTML(st, sh) {
     var res = fs62Land(st, sh, F, fish, perfect); if (up) res.up = up;
     save(st); FS62G.ph = 'res'; FS62G.res = res;
     try { shpAchCheck(load()); } catch (e) {}
-    repaint();
+    repaint(); if (FS62G.mg === 'click') fs62Pop();
   }
   /* ----- события при ловле: рыболюди, облава дозора, морские короли ----- */
   function fs62U(sp) { return 100 * sp.m; }
@@ -43144,7 +43263,7 @@ function shpEncHTML(st, sh) {
     if (kr.h >= 2) {
       var res = fs62Land(st, sh, F, king, kr.h === 3), prize = fs62Gain(st, 6 * U); res.king = true; res.prize = prize; res.hits = kr.h; save(st); FS62G.res = res; FS62G.ph = 'res'; FS62G.ev = null; FS62G.kr = null; try { shpAchCheck(load()); } catch (e) {}
     } else { var lost = fs62Pay(st, F, 8 * U); save(st); FS62G.ph = 'res'; FS62G.ev = null; FS62G.kr = null; FS62G.res = { k: 'evbad', t: 'Король победил', d: 'Попаданий: ' + kr.h + ' из 3. Он разнёс снасть: −' + fmtB(lost) + '. Король ушёл на глубину.' }; }
-    repaint();
+    repaint(); if (FS62G.mg === 'click') fs62Pop();
   }
   function fs62Lic(repaint) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh), sp = fs62Spot(FS62G.spot), c = 30 * fs62U(sp);
@@ -43538,7 +43657,7 @@ function shpEncHTML(st, sh) {
     if (r.k === 'evok' || r.k === 'evbad') return '<div class="wk-fs62-res ' + (r.k === 'evok' ? 'ok' : 'bad') + '" style="--tc:#8ff0b0"><div><b>' + esc(r.t) + '</b><span>' + esc(r.d) + '</span></div></div>';
     if (r.k === 'early') return '<div class="wk-fs62-res bad"><b>Подсёк слишком рано</b><span>Рыба испугалась и ушла. Наживка потеряна.</span></div>';
     if (r.k === 'miss') return '<div class="wk-fs62-res bad"><b>Проспал поклёвку</b><span>Рыба сорвалась вместе с наживкой. Жми «Подсечь», пока написано «Клюёт!».</span></div>';
-    if (r.k === 'lost') return '<div class="wk-fs62-res bad"><b>Сорвалась!</b><span>Ты нажал вне зелёной зоны. Это была ' + FS62_T[r.f[2]].n.toLowerCase() + ' рыба.</span></div>';
+    if (r.k === 'lost') return '<div class="wk-fs62-res bad"><b>Сорвалась!</b><span>' + (r.mg === 'easy' ? 'Рыба сорвалась с крючка.' : r.mg === 'click' ? 'Не хватило нажатий, рыба ушла.' : r.mg === 'hold' ? (r.snap ? 'Леска порвалась от натяжения.' : 'Ты отпустил вне зелёной зоны.') : 'Ты нажал вне зелёной зоны.') + ' Это была ' + FS62_T[r.f[2]].n.toLowerCase() + ' рыба.</span></div>';
     var t = FS62_T[r.f[2]];
     var fx = r.f[2] === 'l' || r.p || r.up || r.tr ? '<s class="fx" aria-hidden="true"></s><s class="fx" aria-hidden="true"></s><s class="fx" aria-hidden="true"></s><s class="fx" aria-hidden="true"></s><s class="fx" aria-hidden="true"></s><s class="fx" aria-hidden="true"></s><s class="fx" aria-hidden="true"></s><s class="fx" aria-hidden="true"></s>' : '';
     return '<div class="wk-fs62-res ok t-' + r.f[2] + (r.p ? ' perf' : '') + '" style="--tc:' + t.c + '">' + fx + '<i>' + r.f[3] + '</i><div><b>' + esc(r.f[1]) + (r.nw ? ' <em>новая в альбоме</em>' : '') + '</b><span>' + t.n + ' · ' + r.s + ' см · ' + fs62FmtW(r.w) + ' · стоит ' + fmtB(r.v) + (r.p ? ' · идеальная подсечка: крупнее и дороже' : '') + '</span>' + (r.up ? '<strong class="wk-fs62-up1909">✨ Идеальная подсечка подняла улов: вместо «' + esc(r.up[1]) + '» на крючке оказалась «' + esc(r.f[1]) + '»</strong>' : '') + (r.king ? '<strong class="wk-fs62-tro">Морской король побеждён (попаданий: ' + r.hits + ' из 3)! Награда: ' + fmtB(r.prize) + '</strong>' : '') + (r.tr ? '<strong class="wk-fs62-tro">Трофейный экземпляр! Есть чем похвастаться.</strong>' : '') + (r.rl || r.rw ? '<strong class="wk-fs62-rec">Личный рекорд: ' + (r.rl ? 'длина' : '') + (r.rl && r.rw ? ' и ' : '') + (r.rw ? 'вес' : '') + '</strong>' : '') + (r.nt ? '<strong class="wk-fs62-nt83">🍾 В улове бутылка с запиской! «' + esc(r.nt.c) + '»: ' + esc(r.nt.t) + '<small>Записка сохранена во вкладке «Записки» в плаваниях.</small></strong>' : '') + (r.bonus ? '<strong>Альбом «' + esc(r.sp) + '» заполнен: награда ' + fmtB(r.bonus) + '</strong>' : '') + '</div></div>';
@@ -43967,6 +44086,7 @@ function shpEncHTML(st, sh) {
   /* v1886: при конфликте двух устройств облачная версия побеждает, но найденные виды рыбы не теряем */
   function fs62MergeConf(rem, loc) {
     var lf = loc && loc.ship && loc.ship.fish62, rs = rem && rem.ship; if (!lf || typeof lf !== 'object' || !lf.alb || !rs || typeof rs !== 'object') return 0;
+    if (rs.fish62 && (+rs.fish62.rs || 0) > (+lf.rs || 0)) return 0; /* v1933: после сброса старое устройство не возвращает альбом */
     var rf = rs.fish62; if (!rf || typeof rf !== 'object') rf = rs.fish62 = {}; if (!rf.alb || typeof rf.alb !== 'object') rf.alb = {};
     var ch = 0; Object.keys(lf.alb).forEach(function (id) {
       var a = lf.alb[id], b = rf.alb[id]; if (!a || typeof a !== 'object') return;
@@ -43998,7 +44118,8 @@ function shpEncHTML(st, sh) {
   function fs80Render() {
     var el = FS80.el; if (!el) return;
     var st = load(), sh = st.ship && typeof st.ship === 'object' ? st.ship : {}, F = fs62Get(sh), idle = FS62G.ph === 'idle' || FS62G.ph === 'res';
-    if (!SHP_ADM && !st.__fake && st.ship && typeof st.ship === 'object' && !F.r1915 && myLogin() === 'dima') { F.r1915 = 1; if (F.rod > 1) { F.rod = 1; FS62G.spot = 'coast'; } save(st); }
+    /* v1933: разовый полный сброс рыбалки Димы (в v1915 сбрасывалась только снасть). */
+    if (!SHP_ADM && !st.__fake && st.ship && typeof st.ship === 'object' && !F.r1933 && idle && myLogin() === 'dima') { st.ship.fish62 = fs62Fresh1933(); save(st); FS62G.spot = 'coast'; FS62G.bait = 's'; FS62G.meth = 'rod'; fs62Reset(); FS98_BUF = null; sh = st.ship; F = fs62Get(sh); idle = true; }
     var body = el.querySelector('.wk-f80-body'), y = body.scrollTop;
     el.querySelector('.wk-f80-bel').innerHTML = '<small>Белли</small><b>' + fmtB(+st.belli || 0) + '</b>'; fs80CloudPaint();
     el.querySelector('.wk-f80-tabs').innerHTML = FS80_TABS.map(function (q) { return '<button type="button" class="' + (q[0] === FS80.tab ? 'on' : '') + '" data-f80="tab" data-v="' + q[0] + '"' + (idle || q[0] === FS80.tab ? '' : ' disabled') + '><i aria-hidden="true">' + q[2] + '</i><span>' + q[1] + '</span></button>'; }).join('');
@@ -44008,7 +44129,7 @@ function shpEncHTML(st, sh) {
     if (!FS98_BUSY) { FS98_BUSY = 1; var nn = 0; try { nn = fs98Scan(0); } catch (e) {} FS98_BUSY = 0; if (nn) { fs80Render(); return; } }
   }
   function fs80Close(fromPop) {
-    var el = FS80.el; if (!el) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') fs62Reset();
+    var el = FS80.el; if (!el) return; fs62PopClose(); if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') fs62Reset();
     FS80.el = null; el.remove(); document.documentElement.classList.remove('wk-f80-open'); document.removeEventListener('keydown', fs80Key, true);
     clearInterval(FS80.tm); FS80.tm = 0; try { cloudFlushSoon(); } catch (e) {}
     if (!fromPop && FS80.pushed) { FS80.pushed = 0; try { history.back(); } catch (e) {} } else { FS80.pushed = 0; if (!fromPop) fs80Sync(''); }
@@ -45759,11 +45880,21 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
      first authenticated tick; no retroactive staff credit on old saves. */
   function shpProdStaffStored1400(b){var v=b&&b.prodStaff1400;return Number.isInteger(v)&&v>=0&&v<=3000?v:0;}
   function shpProdStaffRoles1400(sh,id){var b=shpBases(sh)[id],lv=shpBaseLv(sh,id);return {mgr:lv>=1?Math.max(0,Math.min(2000,Math.round((shpStaffRoleB1458(sh,b,'mgr')||0)*5000))):0,bld:lv>=2?Math.max(0,Math.min(1000,Math.round((shpStaffRoleB1458(sh,b,'bld')||0)*2500))):0};}
-  function shpProdRebase1400(b,at,oldLv,newLv,oldBp,newBp,fromOld1754,toOld1754){if(fromOld1754===undefined)fromOld1754=b.prodBalance1754!==1;if(toOld1754===undefined)toOld1754=fromOld1754;var cap=SHP_PROD_CAP1399[oldLv];for(var i=0;i<3;i++){var p=b.prod1396&&b.prod1396[i];if(!p||!Object.prototype.hasOwnProperty.call(SHP_PROD1396,p.m)||!Number.isSafeInteger(p.at)||p.at<=0||p.at>at)continue;var oldMs=shpProdMs1399(p.m,oldLv,oldBp,fromOld1754),newMs=shpProdMs1399(p.m,newLv,newBp,toOld1754);if(oldMs===newMs&&oldLv===newLv)continue;var work=Math.min(cap*oldMs,Math.max(0,at-p.at)),whole=Math.floor(work/oldMs),frac=work%oldMs;p.at=at-whole*newMs-Math.floor(frac*newMs/oldMs);}}
+  function shpProdRebase1400(b,at,oldLv,newLv,oldBp,newBp,fromOld1754,toOld1754){if(fromOld1754===undefined)fromOld1754=b.prodBalance1754!==1;if(toOld1754===undefined)toOld1754=fromOld1754;var cap=SHP_PROD_CAP1399[oldLv];for(var i=0;i<3;i++){var p=b.prod1396&&b.prod1396[i];if(!p||!Object.prototype.hasOwnProperty.call(SHP_PROD1396,p.m)||!Number.isSafeInteger(p.at)||p.at<=0||p.at>at)continue;var k1931=shpProdSlowK1931(b),oldMs=shpProdMs1399(p.m,oldLv,oldBp,fromOld1754)*k1931,newMs=shpProdMs1399(p.m,newLv,newBp,toOld1754)*k1931;if(oldMs===newMs&&oldLv===newLv)continue;var work=Math.min(cap*oldMs,Math.max(0,at-p.at)),whole=Math.floor(work/oldMs),frac=work%oldMs;p.at=at-whole*newMs-Math.floor(frac*newMs/oldMs);}}
   function shpProdStaffSync1400(sh,id,now){if(!shpClockOK1413()||!Number.isSafeInteger(now)||now<=0)return false;var b=shpBases(sh)[id],lv=shpProdLevel1399(sh,id);if(!b||!lv)return false;var r=shpProdStaffRoles1400(sh,id),old=shpProdStaffStored1400(b),next=Math.min(3000,r.mgr+r.bld);if(old===next)return false;
     // Settle paid upgrades first, using the historical rate up to the deadline.
     shpProdUpgradeTick1399(sh,now);lv=shpProdLevel1399(sh,id);r=shpProdStaffRoles1400(sh,id);next=Math.min(3000,r.mgr+r.bld);shpProdRebase1400(b,now,lv,lv,old,next);if(next)b.prodStaff1400=next;else delete b.prodStaff1400;return true;}
-  function shpProdStaffTick1400(sh,now){var changed=false;SHP_BASEORD.forEach(function(id){if(shpProdStaffSync1400(sh,id,now))changed=true;});return changed;}
+  /* v1931: производство вдвое медленнее. Готовые единицы и доля следующей пересчитываются один раз на базу, чтобы ничего не пропало. */
+  var SHP_PROD_SLOW1931=2;
+  function shpProdSlowK1931(b){return b&&b.prodSlow1931===1?SHP_PROD_SLOW1931:1;}
+  function shpProdSlow1931(sh,id,now){
+    var b=shpBases(sh)[id],lv=shpProdLevel1399(sh,id);if(!b||!lv||b.prodSlow1931===1||!shpClockOK1413()||!Number.isSafeInteger(now)||now<=0)return false;
+    var cap=SHP_PROD_CAP1399[lv],bp=shpProdStaffStored1400(b),legacy=b.prodBalance1754!==1;
+    for(var i=0;i<3;i++){var p=b.prod1396&&b.prod1396[i];if(!p||!Object.prototype.hasOwnProperty.call(SHP_PROD1396,p.m)||!Number.isSafeInteger(p.at)||p.at<=0||p.at>now)continue;
+      var oldMs=shpProdMs1399(p.m,lv,bp,legacy),work=Math.min(cap*oldMs,now-p.at),next=Math.round(now-work*SHP_PROD_SLOW1931);if(next>0)p.at=next;}
+    b.prodSlow1931=1;return true;
+  }
+  function shpProdStaffTick1400(sh,now){var changed=false;SHP_BASEORD.forEach(function(id){if(shpProdSlow1931(sh,id,now))changed=true;});SHP_BASEORD.forEach(function(id){if(shpProdStaffSync1400(sh,id,now))changed=true;});return changed;}
   function shpProdStaffHTML1400(sh,id){var r=shpProdStaffRoles1400(sh,id),bp=shpProdStaffStored1400(shpBases(sh)[id]);return '<section class="wk-prod-card1396" data-prod-staff1400><div class="wk-base-line1396"><b>Бонус персонала</b><strong>−'+shpPct(bp/10000)+'%</strong></div><small>Управляющий: −'+shpPct(r.mgr/10000)+'% · Строитель: −'+shpPct(r.bld/10000)+'% времени производства.</small><small>Назначай работников в разделе «Персонал». Бонус действует только на этой базе, включая работу вне сайта.</small></section>';}
 
   function shpProdCost1399(id,target){var q=SHP_PROD_COST1399[target],k=SHP_BISL[id];if(!q||!k||!SHP_PRODSPEC1397[id])return null;var m={};Object.keys(q.m).forEach(function(x){m[x]=Math.ceil(q.m[x]*k);});return {b:Math.ceil(q.b*k),m:m,ms:q.h*3600000};}
@@ -45807,14 +45938,14 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     var bb=shpBases(sh)[id], p=bb&&bb.prod1396&&bb.prod1396[slot];
     if(!p||!Object.prototype.hasOwnProperty.call(SHP_PROD1396,p.m)||!Number.isSafeInteger(p.at)||p.at<=0)return null;
     if(!Number.isSafeInteger(now)||now<=0)return null;
-    var lv=shpProdLevel1399(sh,id),cap=SHP_PROD_CAP1399[lv||1],ms=shpProdMs1399(p.m,lv,shpProdStaffStored1400(bb),bb.prodBalance1754!==1),elapsed=Math.max(0,now-p.at),count=Math.min(cap,Math.floor(elapsed/ms));
+    var lv=shpProdLevel1399(sh,id),cap=SHP_PROD_CAP1399[lv||1],ms=shpProdMs1399(p.m,lv,shpProdStaffStored1400(bb),bb.prodBalance1754!==1)*shpProdSlowK1931(bb),elapsed=Math.max(0,now-p.at),count=Math.min(cap,Math.floor(elapsed/ms));
     return {m:p.m,at:p.at,ms:ms,count:count,legacy:!shpProdAllowed1397(sh,id,p.m),cap:cap,next:count>=cap?0:Math.max(0,p.at+(count+1)*ms-now),full:Math.max(0,p.at+cap*ms-now)};
   }
   function shpProdClock1396(p){return p.count>=p.cap?'Склад заполнен · производство приостановлено':'Следующая единица через '+shpDur(p.next)+' · до заполнения '+shpDur(p.full);}
   function shpProductionHTML1396(st,sh,id){
     var now=Date.now(),lv=shpBaseLv(sh,id),n=shpProdSlots1396(sh,id),spec=SHP_PRODSPEC1397[id],src=shpProdArt1398(id),h='<section class="wk-base-preview1395" data-base-mode1395="baseProduction"><div class="wk-base-preview-head1395 wk-prod-head1398"><img src="'+src+'" alt="'+esc(spec.name)+'" width="160" height="160"><div><h3>Производство</h3><b>'+esc(spec.name)+'</b><small>'+(n?'Производственное здание · доступно':'Предпросмотр · после основания базы')+'</small></div></div><h4>'+esc(shpBaseNm(sh,id))+'</h4>'+shpBaseJobHTML1396(sh,id,now);
     if(!n)return h+'<p>'+(shpBaseOpen(sh,id)?'Построй первую ступень базы, чтобы открыть производство.':(esc(shpBaseBossReason1563(sh,id))||'База ещё не открыта · победи босса.'))+'</p></section>';
-    var allowed=Object.keys(spec.m).filter(function(m){return shpProdAllowed1397(sh,id,m);}),opts=allowed.map(function(m){return '<option value="'+m+'">'+esc(SHP_MAT[m].n)+' · '+shpDur(shpProdMs1399(m,shpProdLevel1399(sh,id),shpProdStaffStored1400(shpBases(sh)[id]),shpBases(sh)[id].prodBalance1754!==1))+'/ед.</option>';}).join('');h+='<div class="wk-base-preview-detail1395"><b>'+esc(spec.name)+'</b><p>'+Object.keys(spec.m).map(function(m){return esc(SHP_MAT[m].n)+(spec.m[m]>lv?' · с ур. '+spec.m[m]:'');}).join(' · ')+'</p></div>';
+    var allowed=Object.keys(spec.m).filter(function(m){return shpProdAllowed1397(sh,id,m);}),opts=allowed.map(function(m){return '<option value="'+m+'">'+esc(SHP_MAT[m].n)+' · '+shpDur(shpProdMs1399(m,shpProdLevel1399(sh,id),shpProdStaffStored1400(shpBases(sh)[id]),shpBases(sh)[id].prodBalance1754!==1)*shpProdSlowK1931(shpBases(sh)[id]))+'/ед.</option>';}).join('');h+='<div class="wk-base-preview-detail1395"><b>'+esc(spec.name)+'</b><p>'+Object.keys(spec.m).map(function(m){return esc(SHP_MAT[m].n)+(spec.m[m]>lv?' · с ур. '+spec.m[m]:'');}).join(' · ')+'</p></div>';
     h+=shpProdUpgradeHTML1399(st,sh,id,now)+shpProdStaffHTML1400(sh,id)+'<p>Уровень базы '+lv+' · открыто ячеек '+n+' из 3</p><small>Производство идёт даже вне сайта. Склад каждой ячейки — '+SHP_PROD_CAP1399[shpProdLevel1399(sh,id)]+' ед. При заполнении работа останавливается. Забирай материалы в общий склад.</small>';
     for(var i=0;i<3;i++){
       h+='<article class="wk-prod-card1396" data-prod-slot1396="'+i+'" data-prod-island1396="'+id+'"><b>Ячейка '+(i+1)+'</b>';
@@ -46006,6 +46137,14 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       else{if(shpExpIsDig1564(b.exp1402)){b.dig1564=b.exp1402;delete b.exp1402;}var event=shpExpEventRoll1410();if(event)next.event1410=event;b.exp1402=next;}
       b.expLast1402=now;
       return {message:(dig?'Археолог отправился на раскопки: ':'Экспедиция отправилась: ')+r.n};
+    }
+    if(action==='cancel'||action==='digcancel'){
+      /* v1930: отзыв незаконченной работы — без добычи, опыта и изученности */
+      dig=action==='digcancel';j=shpExpJob1402(sh,id,dig);
+      if(!j||j.t0!==expected||j.k!==key)return {error:dig?'Эти раскопки уже завершены':'Эта экспедиция уже завершена'};
+      if(now>=j.t1)return {error:'Уже вернулись: забери результат'};
+      if(dig){if(b.dig1564===j)delete b.dig1564;else delete b.exp1402;}else delete b.exp1402;
+      return {message:dig?'Раскопки отозваны. Археолог свободен.':'Экспедиция отозвана. Разведчик свободен.'};
     }
     if(action==='digcollect'){
       if(!j||!Object.prototype.hasOwnProperty.call(j,'dig1442')||j.t0!==expected||j.k!==key||now<j.t1)return {error:'Раскопки не завершены или добыча уже получена'};
@@ -46204,7 +46343,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-museum-open1447]');if(!b)return;var st=SHP_ADM?SHP_ADM.st:load();shpMuseumOpen1447(shpGet(st),b.dataset.museumOpen1447,b);});
   function shpDigOddsHTML1442(id,r){var pool=shpDigPool1442(id,r.k),sum=0;var parts=pool.map(function(a){var pct=shpArtOdds1778(a);sum+=pct;return esc(a[2])+' — '+pct+'%';});parts.push('Без находки — '+(100-sum)+'%');return '<small>'+parts.join(' · ')+'</small>';}
   function shpDigRouteHTML1442(b,id,r,j,team,lv){var learned=shpExpCount1409(b,r.k)>=SHP_EXP_GOAL1409,valid=shpArtInventory1441(b,id).valid;if(!learned||lv<r.lv)return '<div class="wk-exp-act1849 is-dig"><b>Раскопки</b><small class="wk-dig-locked1442">Откроются после 3 исследований этой локации.</small></div>';return '<div class="wk-dig-route1442 wk-exp-act1849 is-dig"><b>Раскопки</b><small>Время: '+shpDur(shpDigDuration1442(r,team||[],shpExpScout1440(team)))+' · одна возможная находка</small>'+shpDigOddsHTML1442(id,r)+'<button type="button" class="wk-tx-btn'+(!j&&team&&valid?' pri':'')+'" data-tx="shipexpdigstart1442" data-i="'+id+'" data-exp-key1402="'+r.k+'"'+(j||!team||!valid?' disabled':'')+'>'+(j?'Раскопки уже выполняются':!team?'Нужен археолог':!valid?'Коллекция требует проверки':'Начать раскопки')+'</button>'+(!j&&!team?'<button type="button" class="wk-tx-btn pri" data-tx="shipbtab" data-i="'+id+'" data-t="staff" data-exp-staff1440="arc">Нанять археолога</button>':'')+'</div>';}
-  function shpDigActiveHTML1442(id,j,r,C,now){var ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0)));return '<article class="wk-prod-card1396 wk-dig-active1442" data-exp-kind1564="dig" data-exp-job1402="'+id+'" data-exp-start1402="'+j.t0+'"><div class="wk-base-line1396"><b>Раскопки · '+esc(r.n)+'</b><strong data-exp-status1402>'+(ready?'Раскопки завершены':'Идут раскопки')+'</strong></div><div class="wk-shp-bar"><i data-exp-bar1402 style="width:'+p.toFixed(1)+'%"></i></div><small data-exp-clock1402>'+(ready?'Результат готов к получению':'Осталось: '+shpDur(j.t1-now))+'</small>'+shpExpTeamSummary1403(j,C)+(j.digOdds1755===4?'':'<small>Для этой ранее начатой раскопки действуют прежние шансы и каталог.</small>')+'<button type="button" class="wk-tx-btn pri" data-tx="shipexpdigcollect1442" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'"'+(ready?'':' disabled')+'>Получить результат раскопок</button></article>';}
+  function shpDigActiveHTML1442(id,j,r,C,now){var ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0)));return '<article class="wk-prod-card1396 wk-dig-active1442" data-exp-kind1564="dig" data-exp-job1402="'+id+'" data-exp-start1402="'+j.t0+'"><div class="wk-base-line1396"><b>Раскопки · '+esc(r.n)+'</b><strong data-exp-status1402>'+(ready?'Раскопки завершены':'Идут раскопки')+'</strong></div><div class="wk-shp-bar"><i data-exp-bar1402 style="width:'+p.toFixed(1)+'%"></i></div><small data-exp-clock1402>'+(ready?'Результат готов к получению':'Осталось: '+shpDur(j.t1-now))+'</small>'+shpExpTeamSummary1403(j,C)+(j.digOdds1755===4?'':'<small>Для этой ранее начатой раскопки действуют прежние шансы и каталог.</small>')+'<button type="button" class="wk-tx-btn pri" data-tx="shipexpdigcollect1442" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'"'+(ready?'':' disabled')+'>Получить результат раскопок</button>'+(ready?'':'<button type="button" class="wk-tx-btn" data-tx="shipexpdigcancel1930" data-exp-cancel1930 data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'">Отозвать раскопки</button>')+'</article>';}
   var SHP_EXPSEL1849={};
   function shpExpSel1849(id,routes,lv,j,dj){var k=SHP_EXPSEL1849[id],has=function(x){return routes.some(function(r){return r.k===x;});};if(k&&has(k))return k;var a=(j&&j.k)||(dj&&dj.k);if(a&&has(a))return a;var f=routes.filter(function(r){return lv>=r.lv;})[0];return (f||routes[0]).k;}
   function shpExpPick1849(root,key){var sel=root.querySelector('[data-exp-sel1849]');if(!sel)return;var id=sel.getAttribute('data-exp-sel1849');SHP_EXPSEL1849[id]=key;if(sel.value!==key)sel.value=key;root.querySelectorAll('.wk-exp-place1835[data-exp-route1405]').forEach(function(el){el.classList.toggle('is-sel1849',el.dataset.expRoute1405===key);});root.querySelectorAll('[data-exp-pin1405]').forEach(function(el){el.setAttribute('aria-pressed',String(el.dataset.expPin1405===key));});}
@@ -46225,7 +46364,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     h+=evBox;
     var jobs='';
     if(expRaw&&!j)jobs+='<div class="wk-prod-card1396"><b>Данные экспедиции требуют проверки</b><small>Повторный запуск экспедиции заблокирован.</small></div>';
-    else if(j){var r=shpExpRoute1402(id,j.k),ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0)));jobs+='<article class="wk-prod-card1396" data-exp-job1402="'+id+'" data-exp-start1402="'+j.t0+'"><div class="wk-base-line1396"><b>Экспедиция · '+esc(r.n)+'</b><strong data-exp-status1402>'+(ready?'Отряд вернулся':'В экспедиции')+'</strong></div><div class="wk-shp-bar"><i data-exp-bar1402 style="width:'+p.toFixed(1)+'%"></i></div><small data-exp-clock1402>'+(ready?(shpExpEventPending1410(j)?'Отряд вернулся · выбери действие в событии':'Добыча готова к получению'):'Осталось: '+shpDur(j.t1-now))+'</small>'+shpExpTeamSummary1403(j,C)+'<div data-exp-event1410 data-exp-event-view1410="'+(j.event1410&&now>=shpExpEventDue1410(j)?(j.event1410.choice||'pending'):'')+'">'+shpExpEventHTML1410(id,j,r,now)+'</div><button type="button" class="wk-tx-btn pri" data-tx="shipexpcollect1402" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'"'+(ready&&!shpExpEventPending1410(j)?'':' disabled')+'>Забрать добычу</button></article>';}
+    else if(j){var r=shpExpRoute1402(id,j.k),ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0)));jobs+='<article class="wk-prod-card1396" data-exp-job1402="'+id+'" data-exp-start1402="'+j.t0+'"><div class="wk-base-line1396"><b>Экспедиция · '+esc(r.n)+'</b><strong data-exp-status1402>'+(ready?'Отряд вернулся':'В экспедиции')+'</strong></div><div class="wk-shp-bar"><i data-exp-bar1402 style="width:'+p.toFixed(1)+'%"></i></div><small data-exp-clock1402>'+(ready?(shpExpEventPending1410(j)?'Отряд вернулся · выбери действие в событии':'Добыча готова к получению'):'Осталось: '+shpDur(j.t1-now))+'</small>'+shpExpTeamSummary1403(j,C)+'<div data-exp-event1410 data-exp-event-view1410="'+(j.event1410&&now>=shpExpEventDue1410(j)?(j.event1410.choice||'pending'):'')+'">'+shpExpEventHTML1410(id,j,r,now)+'</div><button type="button" class="wk-tx-btn pri" data-tx="shipexpcollect1402" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'"'+(ready&&!shpExpEventPending1410(j)?'':' disabled')+'>Забрать добычу</button>'+(ready?'':'<button type="button" class="wk-tx-btn" data-tx="shipexpcancel1930" data-exp-cancel1930 data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'">Отозвать экспедицию</button>')+'</article>';}
     else jobs+=shpExpScoutHTML1440(st,sh,id,C,preview);
     if(dj)jobs+=shpDigActiveHTML1442(id,dj,shpExpRoute1402(id,dj.k),C,now);
     else if(!digRaw)jobs+=shpDigArcHTML1894(st,sh,id,C,digTeam);
@@ -46253,11 +46392,12 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
   function shpExpClick1402(a,b,st,sh,v,repaint){
     if(SHP_ADM||st.__fake||!CLOUD.ready||CLOUD.lock||window.__wkStale||CLOUD.login!==myLogin()||!myLogin()||v.lv<5)return;
     var id=b.getAttribute('data-i');if(id!==SHP_VB||SHP_BTAB!=='baseExplore'||!shpResearchAllowed1566(sh,id))return;
+    if((a==='shipexpcancel1930'||a==='shipexpdigcancel1930')&&b.dataset.armed1930!=='1'){b.dataset.armed1930='1';b.textContent='Без награды. Нажми ещё раз';return;}
     var keys=[]; // The server-bound save uses the current appointment, never a client-selected participant.
-    var result=shpExpChange1402(sh,id,a==='shipexpdigstart1442'?'digstart':a==='shipexpdigcollect1442'?'digcollect':a==='shipexpstart1402'?'start':a==='shipexpchoice1410'?'choice':'collect',b.getAttribute('data-exp-key1402'),+b.getAttribute('data-exp-at1402'),Date.now(),st,keys,b.getAttribute('data-exp-choice1410'));
+    var result=shpExpChange1402(sh,id,a==='shipexpcancel1930'?'cancel':a==='shipexpdigcancel1930'?'digcancel':a==='shipexpdigstart1442'?'digstart':a==='shipexpdigcollect1442'?'digcollect':a==='shipexpstart1402'?'start':a==='shipexpchoice1410'?'choice':'collect',b.getAttribute('data-exp-key1402'),+b.getAttribute('data-exp-at1402'),Date.now(),st,keys,b.getAttribute('data-exp-choice1410'));
     if(result.error){txToast(result.error);repaint();return;}save(st);repaint();if(result.research1746){try{var receipt=shpResearchReceipt1746(result.research1746);if(document.getElementById('wkVoyChest1103'))txToast(result.message);else shpChestShow1103(receipt.rows,receipt.route,receipt.notes,null,receipt.kind,receipt.mode);}catch(e){console.warn('research receipt v1746',e);txToast(result.message);}}else txToast(result.message);if(a==='shipexpcollect1402'||a==='shipexpdigcollect1442')try{shpAchCheck(st);}catch(e){}
   }
-  function shpExpLive1402(sh,now){document.querySelectorAll('[data-exp-job1402]').forEach(function(el){var j=shpExpJob1402(sh,el.dataset.expJob1402,el.dataset.expKind1564==='dig');if(!j||String(j.t0)!==el.dataset.expStart1402)return;var ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0))),bar=el.querySelector('[data-exp-bar1402]'),status=el.querySelector('[data-exp-status1402]'),clock=el.querySelector('[data-exp-clock1402]'),btn=el.querySelector('[data-tx="shipexpcollect1402"],[data-tx="shipexpdigcollect1442"]'),text=ready?(shpExpEventPending1410(j)?'Отряд вернулся · выбери действие в событии':'Добыча готова к получению'):'Осталось: '+shpDur(j.t1-now),label=ready?'Отряд вернулся':'В экспедиции',w=p.toFixed(1)+'%';if(Object.prototype.hasOwnProperty.call(j,'dig1442')){label=ready?'Раскопки завершены':'Идут раскопки';text=ready?'Результат готов к получению':'Осталось: '+shpDur(j.t1-now);}if(bar.style.width!==w)bar.style.width=w;if(status.textContent!==label)status.textContent=label;if(clock.textContent!==text)clock.textContent=text;var eventBox=el.querySelector('[data-exp-event1410]'),evView=j.event1410&&now>=shpExpEventDue1410(j)?(j.event1410.choice||'pending'):'';if(eventBox&&eventBox.dataset.expEventView1410!==evView){eventBox.innerHTML=shpExpEventHTML1410(el.dataset.expJob1402,j,shpExpRoute1402(el.dataset.expJob1402,j.k),now);eventBox.dataset.expEventView1410=evView;}var canCollect=ready&&!shpExpEventPending1410(j);if(btn.disabled===canCollect)btn.disabled=!canCollect;var root=el.closest('.wk-exp1402'),pin=root&&root.querySelector('[data-exp-pin1405="'+j.k+'"]');if(pin){var id=el.dataset.expJob1402,r=shpExpRoute1402(id,j.k),pstate=shpExpPin1564(r,shpBaseLv(sh,id),shpExpJob1402(sh,id,false),shpExpJob1402(sh,id,true),now),labelEl=pin.querySelector('.wk-exp-pin-label1405 small');if(pin.dataset.expState1405!==pstate.state)pin.dataset.expState1405=pstate.state;if(labelEl&&labelEl.textContent!==pstate.label){labelEl.textContent=pstate.label;pin.setAttribute('aria-label',r.n+' — '+pstate.label);}}});}
+  function shpExpLive1402(sh,now){document.querySelectorAll('[data-exp-job1402]').forEach(function(el){var j=shpExpJob1402(sh,el.dataset.expJob1402,el.dataset.expKind1564==='dig');if(!j||String(j.t0)!==el.dataset.expStart1402)return;var ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0))),bar=el.querySelector('[data-exp-bar1402]'),status=el.querySelector('[data-exp-status1402]'),clock=el.querySelector('[data-exp-clock1402]'),btn=el.querySelector('[data-tx="shipexpcollect1402"],[data-tx="shipexpdigcollect1442"]'),text=ready?(shpExpEventPending1410(j)?'Отряд вернулся · выбери действие в событии':'Добыча готова к получению'):'Осталось: '+shpDur(j.t1-now),label=ready?'Отряд вернулся':'В экспедиции',w=p.toFixed(1)+'%';if(Object.prototype.hasOwnProperty.call(j,'dig1442')){label=ready?'Раскопки завершены':'Идут раскопки';text=ready?'Результат готов к получению':'Осталось: '+shpDur(j.t1-now);}var cancel1930=el.querySelector('[data-exp-cancel1930]');if(cancel1930&&cancel1930.hidden!==ready)cancel1930.hidden=ready;if(bar.style.width!==w)bar.style.width=w;if(status.textContent!==label)status.textContent=label;if(clock.textContent!==text)clock.textContent=text;var eventBox=el.querySelector('[data-exp-event1410]'),evView=j.event1410&&now>=shpExpEventDue1410(j)?(j.event1410.choice||'pending'):'';if(eventBox&&eventBox.dataset.expEventView1410!==evView){eventBox.innerHTML=shpExpEventHTML1410(el.dataset.expJob1402,j,shpExpRoute1402(el.dataset.expJob1402,j.k),now);eventBox.dataset.expEventView1410=evView;}var canCollect=ready&&!shpExpEventPending1410(j);if(btn.disabled===canCollect)btn.disabled=!canCollect;var root=el.closest('.wk-exp1402'),pin=root&&root.querySelector('[data-exp-pin1405="'+j.k+'"]');if(pin){var id=el.dataset.expJob1402,r=shpExpRoute1402(id,j.k),pstate=shpExpPin1564(r,shpBaseLv(sh,id),shpExpJob1402(sh,id,false),shpExpJob1402(sh,id,true),now),labelEl=pin.querySelector('.wk-exp-pin-label1405 small');if(pin.dataset.expState1405!==pstate.state)pin.dataset.expState1405=pstate.state;if(labelEl&&labelEl.textContent!==pstate.label){labelEl.textContent=pstate.label;pin.setAttribute('aria-label',r.n+' — '+pstate.label);}}});}
   function shpBaseHTML(st, sh, v) {
     shpStaffSync(st, sh);
     var inv = shpInv(sh), now = Date.now(), isl = sh.isl && typeof sh.isl === 'object' ? sh.isl : {}, tot = shpBaseTotal(sh), cards = '';
@@ -48500,12 +48640,13 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   window.__wkShipOn = function () { return !!DK.ship; };
   window.__wkMobileDeckEntry1238=function(route){if(!window.matchMedia('(max-width:760px)').matches&&window.WKInterfaceMode1299?.getState().active!=='desktop-game')return false;DK.fr='';DK.tab=route==='friends'?'feed':'me';if(DK.ship)DK.tab0=DK.tab;var p=DK.paneEl;if(p&&p.isConnected&&!DK.ship&&CLOUD.ready)renderDeck(p);return true;};
   /* Обнуление коллекции: кнопки в Колоде больше нет, вызывается только из Настроек («Опасная зона») */
+  function fs62Fresh1933() { return { r1915: 1, r1933: 1, rs: Date.now() }; }
   window.__wkFishReset = function () {
     if (!CLOUD.ready) return false;
     var S = load(); if (!S.ship || typeof S.ship !== 'object') return true;
     try { fs62Reset(); } catch (e) {}
     /* Стирается только рыбалка: снасть, альбом, садок, наживка, снаряжение, кухня, кок, рыбак, заказы. Белли и всё остальное остаются. */
-    delete S.ship.fish62; save(S);
+    S.ship.fish62 = fs62Fresh1933(); save(S);
     FS62G.spot = 'coast'; FS62G.bait = 's'; FS62G.meth = 'rod'; FS62G.res = null; FS98_BUF = null;
     try { if (FS80.el) fs80Render(); else if (SHP_ST === 'fish') shpRepaint(); } catch (e) {}
     return true;
@@ -48967,8 +49108,8 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   function harborTasks1283(sh,S,key,countOnly){
     if(!S||S.d!==key||!Array.isArray(S.q))return countOnly?0:null;
     var rows=countOnly?null:[], count=0;
-    S.q.slice(0,3).forEach(function(x,i){
-      var total=Math.max(1,+x.n||1),current=Math.min(total,Math.max(0,shpCntV(sh,x.k)-(+((S.b||{})[x.k])||0))),claimed=!!(S.c&&S.c[i]);
+    S.q.slice(0,4).forEach(function(x,i){
+      var total=Math.max(1,+x.n||1),current=Math.min(total,Math.max(0,shpQCnt1932(sh,x.k)-(+((S.b||{})[x.k])||0))),claimed=!!(S.c&&S.c[i]);
       if(countOnly){if(!claimed&&current>=total)count++;}
       else rows.push({title:String(x.t||''),current:current,total:total,reward:Math.max(0,+x.r||0),claimed:claimed});
     });
@@ -49053,7 +49194,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
       else if(r.panel&&r.panel!=='build')SHP_VB='';
       var ship=Number(r.ship);if(r.ship!=null&&Number.isInteger(ship)&&ship>=0&&shpSel(sh,v).opts.includes(ship)){SHP_SEL=ship;SHP_VSEL[SHP_ST==='gl'?'g':'n']=ship;}
       shpMergeGrandTab1476(sh,v);
-      if(SHP_ST==='shop'&&['buy','mk','dup'].includes(r.detail))SHP_SHOPT=r.detail;
+      if(SHP_ST==='shop'&&['buy','mk','dup','port'].includes(r.detail))SHP_SHOPT=r.detail;
       if(SHP_ST==='dz'){if(r.detail==='menu')SHP_DMENU=true;else if(SHP_DTABS.some(t=>t[0]===r.detail)){SHP_DT=r.detail;SHP_DMENU=false;}}
       if(SHP_ST==='build'&&!SHP_VB&&r.detail==='fleet')SHP_FLV=true;
     }else if(l.deck(r.view)&&r.view!=='pack'){
