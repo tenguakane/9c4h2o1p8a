@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1962-->
+<!--wk-ver:16.12.2026 · 1963-->
+<!-- v1963: сеть, верша и донная только на время; их рыба добывается этими снастями -->
 <!-- v1962: цена дров на кнопках без минуса -->
 <!-- v1961: суммы с монетой стоят на одной линии с текстом; в покупке дров видно, сколько спишется -->
 <!-- v1960: морская сцена не грузит устройство в покое: волны движутся только во время заброса -->
@@ -2959,6 +2960,7 @@ html body .wk-merchant1186 .wk-lot1842>.wk-tx-btn,html body #wkTxBody .wk-mercha
 }
 html body .wk-berry-inline,html body .wk-money1183{align-items:baseline!important;vertical-align:baseline!important}
 html body .wk-berry-inline>.berry-symbol,html body .wk-money1183>.wk-currency1183,html body .wk-money1183>.berry-symbol{align-self:center!important}
+.wk-fz9 .wk-fs62-meths{flex-wrap:wrap!important;overflow:visible!important}
 .wk-fsi79-h{display:flex;align-items:center;gap:12px;padding-right:48px}
 .wk-fsi79-h>i{font-style:normal;font-size:34px;line-height:1}
 .wk-fsi79-h h3{margin:0}
@@ -43404,9 +43406,9 @@ function shpEncHTML(st, sh) {
   /* ----- снасти (способы ловли): часть рыбы ловится только своей снастью ----- */
   var FS62_MD = [
     { id: 'rod', n: 'Удочка', p: 0, d: 'Базовая снасть. Берёт всю обычную рыбу.', cm: 1, zm: 1, dm: 1, bm: 1 },
-    { id: 'net', n: 'Сеть', p: 2500, d: 'Стайная мелочь: сельдь, килька, сардина. Дешёвый заброс, широкая зона. Можно ставить на время.', cm: .7, zm: 1.25, dm: 1, bm: 1 },
-    { id: 'trap', n: 'Верша', p: 6000, d: 'Крабы, омары, осьминоги, ракушки. Поклёвка длится дольше. Можно ставить на время.', cm: .8, zm: 1.15, dm: 1, bm: 1.5 },
-    { id: 'bottom', n: 'Донная снасть с живцом', p: 15000, d: 'Сомы, угри, осётры, палтусы. Тяжёлая рыба тянет медленнее. Можно ставить перемётом на ночь.', cm: 1, zm: 1.05, dm: 1.1, bm: 1.3 },
+    { id: 'net', n: 'Сеть', p: 2500, d: 'Стайная мелочь: сельдь, килька, сардина. Ставится на 30 минут и ловит сама.', cm: .7, zm: 1.25, dm: 1, bm: 1 },
+    { id: 'trap', n: 'Верша', p: 6000, d: 'Крабы, омары, осьминоги, ракушки. Ставится на 2 часа и ловит сама.', cm: .8, zm: 1.15, dm: 1, bm: 1.5 },
+    { id: 'bottom', n: 'Донная снасть с живцом', p: 15000, d: 'Сомы, угри, осётры, палтусы. Ставится перемётом на 8 часов и ловит сама.', cm: 1, zm: 1.05, dm: 1.1, bm: 1.3 },
     { id: 'fly', n: 'Нахлыст', p: 22000, d: 'Лёгкая снасть для осторожной рыбы: зона уже, зато поклёвка длится дольше. Серия уловов: +10% к цене за каждый, до +50%.', cm: 1, zm: .9, dm: 1, bm: 1.4 },
     { id: 'lure', n: 'Блесна', p: 35000, d: 'Хищники: щуки, марлины, тунцы, форель. Рыба быстрее. Идеальная подсечка: +25% к цене.', cm: 1.15, zm: .95, dm: .9, bm: .9 },
     { id: 'ice', n: 'Подлёдная блесна', p: 55000, d: 'Для холодных вод: зона шире, рыба тянет вяло. Иногда из лунки сразу две рыбы.', cm: 1.1, zm: 1.1, dm: 1.15, bm: 1.2 },
@@ -43466,7 +43468,7 @@ function shpEncHTML(st, sh) {
     return '<details class="wk-shp-fold wk-fs62-guidefold" data-fk="fs62guide"' + (SHP_FOLDO.fs62guide ? ' open' : '') + '><summary>Справка</summary><section class="wk-fs62-card wide wk-fs62-guide"><h4>Справочник рыбака</h4><p class="wk-fs62-note">Сутки идут 36 минут вместо 24 часов. Время и погода одинаковы у всех игроков. Часть рыбы клюёт только в своё время, в свою погоду или своей снастью. Неоткрытые рыбы скрыты, но условия видны. Остальная рыба ловится в любое время любой снастью.</p><div class="wk-fs62-gcols"><div><h5>Время суток</h5><ul>' + phs + '</ul></div><div><h5>Погода</h5><ul>' + wxs + '</ul></div></div><h5>Прогноз для острова «' + esc(sp.n) + '»</h5><ul class="wk-fs62-fc">' + fc + '</ul><h5>Условная рыба по островам</h5>' + isl + '</section></details>';
   }
   function fs62Md(id) { return FS62_MD.filter(function (m) { return m.id === id; })[0] || FS62_MD[0]; }
-  function fs62Meth(F) { var m = FS62G.meth; if (!m) m = fs62Md(F.meth).id; if (m !== 'rod' && !F.gear[m]) m = 'rod'; FS62G.meth = fs62Md(m).id; return FS62G.meth; }
+  function fs62Meth(F) { var m = FS62G.meth; if (!m) m = fs62Md(F.meth).id; if (m !== 'rod' && (!F.gear[m] || FS62_SET[m])) m = 'rod'; FS62G.meth = fs62Md(m).id; return FS62G.meth; }
 
   var FS62_VIEW = 'mine';
   var FS62G = { id: 0, ph: 'idle', bait: 's', spot: 'coast', fish: null, bite: 0, t0: 0, zone: 0, zw: 0, dur: 1500, res: null, raf: 0, tm: 0 };
@@ -43707,27 +43709,31 @@ function shpEncHTML(st, sh) {
   /* v1952: снасти на время */
   var FS62_SET = {
     net: { n: 'Сеть', e: '🕸️', min: 30, k: 8, w: { j: 8, c: 70, u: 22 }, d: 'много мелочи' },
-    trap: { n: 'Верша', e: '🧺', min: 120, k: 6, w: { j: 5, c: 35, u: 42, r: 18 }, d: 'улов получше' },
+    trap: { n: 'Верша', e: '🧺', min: 120, k: 6, w: { j: 5, c: 35, u: 42, r: 18, e: 6, l: 1 }, d: 'улов получше' },
     bottom: { n: 'Перемёт (донная)', e: '⚓', min: 480, k: 5, w: { u: 30, r: 45, e: 22, l: 3 }, d: 'редкая рыба' }
   };
   function fs62SetCost(id, sp) { return Math.max(1, Math.round(FS62_SET[id].k * .5 * FS62_BAIT[0].c * sp.m * fs62Md(id).cm)); }
   function fs62SizeGold() { return { u: 1, t: 0, b: 1, gold: 1 }; }
-  function fs62SetRoll(id, sp, rnd) {
+  function fs62SetRoll(id, sp, rnd, alb, bt) {
     var m = FS62_SET[id], out = [];
     for (var n = 0; n < m.k; n++) {
       var keys = Object.keys(m.w), sum = 0; keys.forEach(function (k) { sum += m.w[k]; }); var x = rnd() * sum, ti = 0; for (; ti < keys.length - 1; ti++) { x -= m.w[keys[ti]]; if (x <= 0) break; }
       var at = FS62_TO.indexOf(keys[ti]), pool = [];
-      for (; at >= 0 && !pool.length; at--) sp.f.forEach(function (f) { var i = f[0]; if (f[2] === FS62_TO[at] && !FS99_B[i] && (!FS62_Q[i] || FS62_Q[i] === id)) { var w = FS62_Q[i] === id ? 3 : 1; while (w--) pool.push(f); } });
+      for (; at >= 0 && !pool.length; at--) sp.f.forEach(function (f) { var i = f[0]; if (f[2] === FS62_TO[at] && (!FS99_B[i] || (FS62_Q[i] === id && bt && fs99BaitOk(FS99_B[i], bt))) && (!FS62_Q[i] || FS62_Q[i] === id)) { var w = FS62_Q[i] === id ? 3 : 1; while (w--) pool.push(f); } });
       if (!pool.length) continue; var f = pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))], gold = f[2] !== 'j' && rnd() < .01;
       out.push({ i: f[0], u: gold ? 1 : Math.round(rnd() * 100) / 100, g: gold ? 1 : 0 });
     }
+    /* в каждом улове до двух ещё не пойманных рыб этой снасти, чтобы альбом пополнялся */
+    var need = sp.f.filter(function (f) { var i = f[0]; return FS62_Q[i] === id && !(alb && alb[i]) && (!FS99_B[i] || (bt && fs99BaitOk(FS99_B[i], bt))); });
+    for (var k = 0; k < 2 && need.length && k < out.length; k++) { var q = need.splice(Math.floor(rnd() * need.length), 1)[0]; out[k] = { i: q[0], u: Math.round(rnd() * 100) / 100, g: 0 }; }
     return out;
   }
   function fs62SetPut(repaint, id) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
     var F = fs62Get(sh), m = FS62_SET[id]; if (!m || !F.gear[id] || F.nets[id]) return; var sp = fs62Spot(FS62G.spot), cost = fs62SetCost(id, sp);
     if ((+st.belli || 0) < cost) { txToast('Не хватает белли на наживку: нужно ' + fmtB(cost)); return; }
-    st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost); } catch (e) {} F.sp += cost; var now = Date.now(); F.nets[id] = { s: sp.id, a: now, e: now + m.min * 60000, r: fs62SetRoll(id, sp, Math.random) }; save(st); txToast(m.e + ' ' + m.n + ': поставлено, ' + sp.n); repaint();
+    var sb = fs62BaitOf(FS62G.bait), bt = sb.sp === sp.id && F.bt[sb.id] > 0 && sp.f.some(function (f) { return FS62_Q[f[0]] === id && FS99_B[f[0]]; }) ? sb.id : ''; if (bt) { F.bt[sb.id]--; if (!F.bt[sb.id]) delete F.bt[sb.id]; }
+    st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost); } catch (e) {} F.sp += cost; var now = Date.now(); F.nets[id] = { s: sp.id, a: now, e: now + m.min * 60000, r: fs62SetRoll(id, sp, Math.random, F.alb, bt) }; save(st); txToast(m.e + ' ' + m.n + ': поставлено, ' + sp.n); repaint();
   }
   function fs62SetTake(repaint, id) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
@@ -43747,11 +43753,11 @@ function shpEncHTML(st, sh) {
     var rows = Object.keys(FS62_SET).map(function (id) {
       var m = FS62_SET[id], c = F.nets[id], head = '<div class="wk-fs62-stv' + (c ? (c.e <= now ? ' ok' : ' busy') : '') + '"><b>' + m.e + ' ' + m.n + (c ? ' · ' + esc(fs62Spot(c.s).n) : '') + '</b>', time = m.min < 60 ? m.min + ' мин' : (m.min / 60) + ' ч';
       if (!F.gear[id]) return head + '<small>Купи снасть «' + esc(fs62Md(id).n) + '» на рынке.</small></div>';
-      if (!c) { var cost = fs62SetCost(id, sp); return head + '<small>' + time + ' · до ' + m.k + ' рыб, ' + m.d + '</small><button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="setput" data-v="' + id + '"' + (idle && belli >= cost ? '' : ' disabled') + '>Поставить · ' + fmtB(cost) + '</button></div>'; }
+      if (!c) { var cost = fs62SetCost(id, sp); return head + '<small>' + time + ' · до ' + m.k + ' рыб, ' + m.d + ' · новых здесь: ' + sp.f.filter(function (f) { return FS62_Q[f[0]] === id && !F.alb[f[0]]; }).length + '</small><button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="setput" data-v="' + id + '"' + (idle && belli >= cost ? '' : ' disabled') + '>Поставить · ' + fmtB(cost) + '</button></div>'; }
       if (c.e <= now) return head + '<small>Готово: рыб внутри ' + c.r.length + '</small><button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="settake" data-v="' + id + '"' + (idle && F.bag.length < fs62Cap(F) ? '' : ' disabled') + '>' + (F.bag.length < fs62Cap(F) ? 'Вытащить' : 'Садок полон') + '</button></div>';
       return head + '<small>Стоит: <span class="wk-fs62-fcd" data-fe="' + c.e + '">' + fs62FryMs(c.e - now) + '</span></small><i class="bar"><u class="wk-fs62-fb" data-fa="' + c.a + '" data-fe="' + c.e + '" style="width:' + Math.min(100, Math.round((now - c.a) / (c.e - c.a) * 100)) + '%"></u></i></div>';
     }).join('');
-    return '<section class="wk-fs62-card wk-fs62-stoves"><h4>Снасти на время</h4><p class="wk-fs62-note">Поставь и уходи: время идёт и без тебя. Ставится на выбранном острове.</p>' + rows + '</section>';
+    return '<section class="wk-fs62-card wk-fs62-stoves"><h4>Снасти на время</h4><p class="wk-fs62-note">Поставь и уходи: время идёт и без тебя. Ставится на выбранном острове. Для рыбы, которой нужна особая приманка, выбери приманку перед постановкой.</p>' + rows + '</section>';
   }
   function fs62Seen(rod) {
     rod = Math.max(1, Math.min(FS62_SPOT.length, +rod || 1));
@@ -44411,8 +44417,8 @@ function shpEncHTML(st, sh) {
     if (f === 'settake') { fs62SetTake(repaint, b.getAttribute('data-v')); return; }
     if (f === 'side') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS62G.side = b.getAttribute('data-v') === 'ice' ? 'ice' : 'fire'; fs62Reset(); repaint(); } return; }
     if (f === 'spotsall') { FS62_SPALL = !FS62_SPALL; repaint(); return; }
-    if (f === 'meth') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st0 = load(), sh0 = st0.ship; if (!sh0 || typeof sh0 !== 'object') return; var F0 = fs62Get(sh0), mm = fs62Md(b.getAttribute('data-v')).id; if (mm !== 'rod' && !F0.gear[mm]) return; FS62G.meth = mm; F0.meth = mm; save(st0); if (FS62G.ph === 'res') fs62Reset(); repaint(); } return; }
-    if (f === 'gbuy') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st1 = load(), sh1 = st1.ship; if (!sh1 || typeof sh1 !== 'object' || SHP_ADM || st1.__fake) return; var F1 = fs62Get(sh1), md = fs62Md(b.getAttribute('data-v')); if (!md.p || F1.gear[md.id]) return; if ((+st1.belli || 0) < md.p) { txToast('Не хватает белли: нужно ' + fmtB(md.p)); return; } st1.belli -= md.p; st1.spent = (+st1.spent || 0) + md.p; try { track(st1, 'spend', md.p); } catch (e) {} F1.sp += md.p; F1.gear[md.id] = 1; F1.meth = md.id; FS62G.meth = md.id; save(st1); try { shpAchCheck(load()); } catch (e) {} txToast('Куплено: ' + md.n); repaint(); } return; }
+    if (f === 'meth') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st0 = load(), sh0 = st0.ship; if (!sh0 || typeof sh0 !== 'object') return; var F0 = fs62Get(sh0), mm = fs62Md(b.getAttribute('data-v')).id; if (mm !== 'rod' && (!F0.gear[mm] || FS62_SET[mm])) return; FS62G.meth = mm; F0.meth = mm; save(st0); if (FS62G.ph === 'res') fs62Reset(); repaint(); } return; }
+    if (f === 'gbuy') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { var st1 = load(), sh1 = st1.ship; if (!sh1 || typeof sh1 !== 'object' || SHP_ADM || st1.__fake) return; var F1 = fs62Get(sh1), md = fs62Md(b.getAttribute('data-v')); if (!md.p || F1.gear[md.id]) return; if ((+st1.belli || 0) < md.p) { txToast('Не хватает белли: нужно ' + fmtB(md.p)); return; } st1.belli -= md.p; st1.spent = (+st1.spent || 0) + md.p; try { track(st1, 'spend', md.p); } catch (e) {} F1.sp += md.p; F1.gear[md.id] = 1; if (!FS62_SET[md.id]) { F1.meth = md.id; FS62G.meth = md.id; } save(st1); try { shpAchCheck(load()); } catch (e) {} txToast('Куплено: ' + md.n); repaint(); } return; }
     if (f === 'bait') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') { FS62G.bait = b.getAttribute('data-v'); if (FS62G.ph === 'res') fs62Reset(); repaint(); } return; }
     if (f === 'cast') { if (FS62G.ph === 'idle' || FS62G.ph === 'res') fs62Cast(repaint); return; }
     if (f === 'strike') { fs62Strike(repaint); return; }
@@ -44583,6 +44589,11 @@ function shpEncHTML(st, sh) {
     rows.push(['📍', 'Где', 'Остров ' + sp.k + ' · ' + esc(sp.n), 'Остров рассчитан на удилище уровня ' + sp.k + ' («' + rn + '»). ' + (rod >= sp.k ? 'Твоё удилище (уровень ' + rod + ') подходит.' : 'Твоё удилище — уровень ' + rod + ': зона будет уже, а рыба быстрее. Улучши удилище на вкладке «Рыбалка».')]);
     if (q.t === 'k') {
       rows.push(['⚔️', 'Как', 'Бой с морским королём', 'Король всплывает случайно: примерно 1 заброс из 80 на этом острове, в шторм чаще. Нужно принять бой и попасть в зелёную зону хотя бы в двух раундах из трёх.']);
+    } else if (md && FS62_SET[md.id]) {
+      var st9 = FS62_SET[md.id], has = F && F.gear && F.gear[md.id];
+      rows.push([st9.e, 'Чем', esc(st9.n) + ' · на время', (has ? 'Снасть у тебя есть: поставь её в блоке «Снасти на время» на вкладке «Рыбалка».' : 'Этой снасти у тебя нет: она стоит ' + fmtB(md.p) + ', покупается на вкладке «Рынок».') + ' Забросом эту рыбу не поймать.']);
+      rows.push(['🕒', 'Когда', 'Любое время', 'Время суток и погода для снасти не важны. Готовый улов бывает через ' + (st9.min < 60 ? st9.min + ' мин' : st9.min / 60 + ' ч') + '.']);
+      if (FS99_B[fid]) rows.push(['🧿', 'Особое условие', 'Нужна ' + fs99BN(fid), 'Выбери эту приманку перед тем, как ставить снасть: потратится одна штука.']);
     } else {
       var own = !md || (F && F.gear && F.gear[md.id]);
       rows.push(['🎣', 'Чем', md ? esc(md.n) : 'Удочка', md ? (own ? 'Снасть у тебя есть: выбери её перед забросом.' : 'Этой снасти у тебя нет: она стоит ' + fmtB(md.p) + ', покупается на вкладке «Рынок». Другими снастями эта рыба не клюёт.') : 'Подойдёт обычная удочка. Берёт её и любая другая снасть.']);
@@ -44731,9 +44742,10 @@ function shpEncHTML(st, sh) {
   }
   function fs62Meths(F, sp, mcur, idle, belli, mode) {
     return '<div class="wk-fs62-meths' + (mode === 'sel' ? ' sel' : '') + '">' + FS62_MD.map(function (m) {
-      var own = !m.p || F.gear[m.id]; if (mode === 'sel' && !own) return ''; if (mode === 'buy' && !m.p) return '';
+      var own = !m.p || F.gear[m.id]; if (mode === 'sel' && (!own || FS62_SET[m.id])) return ''; if (mode === 'buy' && !m.p) return '';
       var ids = sp.f.filter(function (x) { return x[2] !== 'k' && x[2] !== 'j' && (m.id === 'rod' ? !FS62_Q[x[0]] : FS62_Q[x[0]] === m.id); }), miss = ids.filter(function (x) { return !F.alb[x[0]]; }).length;
       if (mode === 'sel') return '<button type="button" class="wk-fs62-mc' + (m.id === mcur ? ' on' : '') + '" data-tx="shipfish62" data-f="meth" data-v="' + m.id + '"' + (idle ? '' : ' disabled') + ' title="' + esc(m.d) + '"><i aria-hidden="true">' + ({ rod: '🎣', net: '🕸️', trap: '🧺', bottom: '⚓', fly: '🪶', lure: '🪝', ice: '❄️', harp: '🔱', kite: '🪁', lamp: '🏮' }[m.id] || '🎣') + '</i><b>' + esc(m.n.replace('Донная снасть с живцом', 'Донная')) + '</b><small>' + (ids.length ? (miss ? 'новых: ' + miss : 'всё поймано') : 'нет рыбы') + '</small></button>';
+      if (FS62_SET[m.id] && own && mode !== 'buy') return '<div class="wk-fs62-meth"><b>' + esc(m.n) + '</b><small>' + esc(m.d) + '</small><span>Здесь рыб: ' + ids.length + (ids.length ? ' · не поймано ' + miss : '') + '</span><small class="wk-fs62-own">Уже куплено</small></div>';
       var act = mode === 'buy' ? (own ? '<small class="wk-fs62-own">Уже куплено</small>' : '<button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="gbuy" data-v="' + m.id + '"' + (idle && belli >= m.p ? '' : ' disabled') + '>Купить · ' + fmtB(m.p) + '</button>') : own ? '<button type="button" class="wk-tx-btn' + (m.id === mcur ? ' pri' : '') + '" data-tx="shipfish62" data-f="meth" data-v="' + m.id + '"' + (idle ? '' : ' disabled') + '>' + (m.id === mcur ? 'Выбрано' : 'Выбрать') + '</button>' : '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="gbuy" data-v="' + m.id + '"' + (idle && belli >= m.p ? '' : ' disabled') + '>Купить · ' + fmtB(m.p) + '</button>';
       return '<div class="wk-fs62-meth' + (m.id === mcur ? ' on' : '') + (own ? '' : ' lock') + '"><b>' + esc(m.n) + '</b><small>' + esc(m.d) + '</small><span>Здесь рыб: ' + ids.length + (ids.length ? ' · не поймано ' + miss : '') + '</span>' + act + '</div>';
     }).join('') + '</div>';
@@ -44822,7 +44834,7 @@ function shpEncHTML(st, sh) {
     var mcur = fs62Meth(F), meths = fs62Meths(F, sp, mcur, idle, belli, 'sel'), methsBuy = fs62Meths(F, sp, mcur, idle, belli, 'buy');
     var baits = '<div class="wk-fs62-baits">' + FS62_BAIT.map(function (q) { return '<button type="button" class="wk-fs62-bait' + (q.id === bait.id ? ' on' : '') + '" data-tx="shipfish62" data-f="bait" data-v="' + q.id + '"' + (idle ? '' : ' disabled') + ' title="' + esc(q.d) + '"><i aria-hidden="true">' + ({ s: '🪱', g: '🦐', r: '✨' }[q.id] || '🪱') + '</i><b>' + esc(q.n.replace(' наживка', '').replace(' приманка', '')) + '</b><span>' + fmtB(fs62Cost(q, sp, mb)) + '</span></button>'; }).join('') + fs97SbBtn(F, sp, bait, idle) + '</div>';
     var stage = '', ph = FS62G.ph;
-    if (idle) stage = fs62Res(FS62G.res) + fs62MgRow(true) + '<button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="cast"' + (belli < cost || F.bag.length >= fs62Cap(F) ? ' disabled' : '') + '>Забросить · ' + esc(fs62Md(mcur).n) + ' · ' + (bait.sp ? 'приманка −1' : '−' + fmtB(cost)) + '</button>' + (F.bag.length >= FS62_BAG ? '<p class="wk-fs62-note">Садок полон: продай улов.</p>' : belli < cost ? '<p class="wk-fs62-note">Не хватает белли на наживку.</p>' : '');
+    if (idle) stage = fs62Res(FS62G.res) + fs62MgRow(true) + '<button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="cast"' + (belli < cost || F.bag.length >= fs62Cap(F) ? ' disabled' : '') + '>Забросить · ' + esc(fs62Md(mcur).n) + ' · ' + (bait.sp ? '1 приманка' : fmtB(cost)) + '</button>' + (F.bag.length >= FS62_BAG ? '<p class="wk-fs62-note">Садок полон: продай улов.</p>' : belli < cost ? '<p class="wk-fs62-note">Не хватает белли на наживку.</p>' : '');
     else if (ph === 'wait') stage = '<div class="wk-fs62-float"><i></i></div><p class="wk-fs62-say">Ждём поклёвку…</p><button type="button" class="wk-tx-btn wk-fs62-main" data-tx="shipfish62" data-f="strike">Подсечь</button>';
     else if (ph === 'bite') stage = '<div class="wk-fs62-float bite"><i></i></div><p class="wk-fs62-say bite">Клюёт!</p><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="strike">Подсечь!</button>';
     else if (ph === 'reel') stage = fs62GameHTML('reel'); else if (ph === 'reel_old') stage = '<div class="wk-fs62-bar"><i class="z" style="left:' + (FS62G.zone * 100) + '%;width:' + FS62G.zw + '%"></i><i class="pz" style="left:' + (FS62G.zone * 100 + FS62G.zw / 2 - fs62Ph(FS62G.zw / 100) * 100) + '%;width:' + (fs62Ph(FS62G.zw / 100) * 200) + '%"></i><i class="m" id="wkFsMk62" style="left:' + (fs62Pos(Date.now()) * 100) + '%"></i></div><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="hook">Тянуть!</button>';
