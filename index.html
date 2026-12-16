@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:16.12.2026 · 1924-->
+<!--wk-ver:16.12.2026 · 1926-->
+<!-- v1926: фон: скрытая карточка профиля пересчитывается только после изменений (колода, облако, прогресс, другая вкладка) и страховочно раз в 2 минуты, без перерисовки; запасной поиск элементов навигации на телефоне — раз в 8 с вместо 2 с -->
+<!-- v1925: фон: перерисовка кнопки аккаунта (#wkMe) раз в несколько секунд больше не запускает полный проход эффектов карт, кадрирования превью и навигации; текстовые изменения не запускают кадрирование превью -->
 <!-- v1924: фон: улучшатель качества картинок узнаёт видимость новых картинок через IntersectionObserver (без раскладки страницы на каждую карточку); отложенные списки каталога проверяются через IntersectionObserver, стиль читается только у видимых -->
 <!-- v1923: фон: карточка профиля узнаёт, видна ли она, через IntersectionObserver; список достижений кэшируется (раньше полный пересчёт по всей колоде шёл 2–3 раза за проход профиля) -->
 <!-- v1922: отчёт о скорости: учёт фоновой нагрузки по источникам (таймеры, наблюдатели за страницей, медленные setTimeout/requestAnimationFrame) -->
@@ -21799,6 +21801,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
   new MutationObserver(function (muts) {
     for (var i = 0; i < muts.length; i++) {
       var m = muts[i]; if (own(m.target)) continue;
+      if (m.target.closest && m.target.closest('#wkMe')) continue; /* v1925: кнопка аккаунта к карточкам отношения не имеет */
       var onlyOwn = m.addedNodes.length + m.removedNodes.length > 0;
       for (var j = 0; j < m.addedNodes.length && onlyOwn; j++) if (!own(m.addedNodes[j])) onlyOwn = false;
       for (var k = 0; k < m.removedNodes.length && onlyOwn; k++) if (!own(m.removedNodes[k])) onlyOwn = false;
@@ -24684,7 +24687,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
 })();
 
 </script>
-<datalist id="wkTfNames2"><option value="Bebas Neue"></option><option value="Alice"></option><option value="Arsenal"></option><option value="Bad Script"></option><option value="Forum"></option><option value="Lora"></option><option value="Merriweather"></option><option value="Neucha"></option><option value="Old Standard TT"></option><option value="Oranienbaum"></option><option value="Pattaya"></option><option value="Poiret One"></option><option value="Prosto One"></option><option value="PT Serif"></option><option value="Rubik Glitch"></option><option value="Rubik Wet Paint"></option><option value="Rubik Burned"></option><option value="Rubik Beastly"></option><option value="Kelly Slab"></option><option value="Kurale"></option></datalist><script id="wk-v3-js" src="./assets/js/v1122/wk-v3-js.js" data-wk-static-js="1122"></script><script id="wk-v4-js" src="./assets/js/v1115/wk-v4-js.js" data-wk-static-js="1115"></script><script id="wk-v5-js" src="./assets/js/v1115/wk-v5-js.js" data-wk-static-js="1115"></script><script id="wk-v6-js" src="./assets/js/v1115/wk-v6-js.js" data-wk-static-js="1115"></script><script id="wk-v7-js" src="./assets/js/v1122/wk-v7-js.js" data-wk-static-js="1122"></script><script id="wk-v8-js" src="./assets/js/v1115/wk-v8-js.js" data-wk-static-js="1115"></script><script id="wk-v9-js">
+<datalist id="wkTfNames2"><option value="Bebas Neue"></option><option value="Alice"></option><option value="Arsenal"></option><option value="Bad Script"></option><option value="Forum"></option><option value="Lora"></option><option value="Merriweather"></option><option value="Neucha"></option><option value="Old Standard TT"></option><option value="Oranienbaum"></option><option value="Pattaya"></option><option value="Poiret One"></option><option value="Prosto One"></option><option value="PT Serif"></option><option value="Rubik Glitch"></option><option value="Rubik Wet Paint"></option><option value="Rubik Burned"></option><option value="Rubik Beastly"></option><option value="Kelly Slab"></option><option value="Kurale"></option></datalist><script id="wk-v3-js" src="./assets/js/v1122/wk-v3-js.js" data-wk-static-js="1122"></script><script id="wk-v4-js" src="./assets/js/v1115/wk-v4-js.js" data-wk-static-js="1115"></script><script id="wk-v5-js" src="./assets/js/v1115/wk-v5-js.js" data-wk-static-js="1115"></script><script id="wk-v6-js" src="./assets/js/v1115/wk-v6-js.js" data-wk-static-js="1115"></script><script id="wk-v7-js" src="./assets/js/v1925/wk-v7-js.js" data-wk-static-js="1925"></script><script id="wk-v8-js" src="./assets/js/v1115/wk-v8-js.js" data-wk-static-js="1115"></script><script id="wk-v9-js">
 (function () {
   // Описание на обороте занимает всё свободное место и обрезается по словам только там, где карточка заканчивается.
   function fits(box) { return box.scrollHeight <= box.clientHeight + 1; }
@@ -49798,7 +49801,7 @@ setInterval(function(){tick();var o=document.getElementById('wikiEditorOverlay')
 </script>
 
 
-<script id="wk-nav-merge-js" src="./assets/js/v1810/wk-nav-merge-js.js" data-wk-static-js="1810"></script>
+<script id="wk-nav-merge-js" src="./assets/js/v1925/wk-nav-merge-js.js" data-wk-static-js="1925"></script>
 <script id="wk-update-watch">
 (function () {
   'use strict';
@@ -50166,10 +50169,18 @@ setInterval(function(){tick();var o=document.getElementById('wikiEditorOverlay')
     }
     return pfVis;
   }
+  /* v1926: скрытый профиль пересчитываем только после изменений; страховочно — раз в 100 ходов (~2 мин) */
+  var pfDirty = true;
+  ['wk-deck-changed', 'wiki:cloud-ready', 'wiki:spoiler-progress-restored', 'storage'].forEach(function (ev) { window.addEventListener(ev, function () { pfDirty = true; }); });
   function tick(force) {
     var r = mount(); if (!r) return;
-    /* пока профиль не на экране, пересчёт (десятки мс) идёт раз в 25 ходов — только чтобы прогресс уходил в облако */
-    if (!pfSeen(r) && !force && (++hidTicks % 25)) return;
+    if (!force && !pfSeen(r)) {
+      if (!pfDirty && (++hidTicks % 100)) return;
+      pfDirty = false; hidTicks = 0;
+      /* скрытую карточку не перерисовываем: при появлении на экране она обновится сразу; прогресс уходит в облако */
+      try { mirror(collect()); } catch (e) {}
+      return;
+    }
     var ae = document.activeElement; if (!force && ae && r.contains(ae) && /^(INPUT|SELECT)$/.test(ae.tagName)) return;
     var D = collect(), s = JSON.stringify(D);
     if (!force && s === sig && r.firstChild) return;
@@ -52338,7 +52349,7 @@ html[data-wk-mobile-shell1259] body.wk-shell-auth1259 #wkShellAuth1259:not([hidd
   }
   function refreshShellTargets1272(){
     if(!observing1272)return;
-    protectShell1259();bindAttributes1272();nextDiscovery1272=Date.now()+2000;
+    protectShell1259();bindAttributes1272();nextDiscovery1272=Date.now()+8000; /* v1926: было 2 с — структурные изменения и так ловит наблюдатель */
   }
   function handleAttributes1272(records,allowRebind=true){
     if(!observing1272)return;
