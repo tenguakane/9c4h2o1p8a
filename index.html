@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:17.12.2026 · 2008-->
+<!--wk-ver:18.12.2026 · 2010-->
+<!-- v2010: в производстве баз можно сменить ресурс в работающей ячейке -->
+<!-- v2009: в ленте друзей у карточек нет рамки -->
 <!-- v2008: «Поддельная награда» убрана из магазина -->
 <!-- v2007: зерно не накладывается на цельные рубашки с фигурным контуром -->
 <!-- v2006: в магазине превью фона витрины показывает три карточки на полке -->
@@ -2419,6 +2421,7 @@ window.__wkGrainSet1992=function(on){off=!on;try{localStorage.setItem(K,on?'on':
 <style id="wk-zoomline2003">@layer wk-gate1990{.wk-zoom-front1490 .character-item,.wk-zoom-front1490 .catalog-item-shell{border-color:transparent!important;outline:0!important;box-shadow:none!important}}</style>
 <style id="wk-alline2004">@layer wk-gate1990{.wk-al-s.has .catalog-item-shell{box-shadow:none!important}.wk-al-s.has .character-item{border-color:transparent!important;box-shadow:none!important}.wk-sc .wk-dk-slot .catalog-item-shell,.wk-sh3-it .catalog-item-shell{box-shadow:none!important}.wk-sc .wk-dk-slot .character-item,.wk-sh3-it .character-item{border-color:transparent!important;box-shadow:none!important}}</style>
 <style id="wk-bgs2006">@layer wk-gate1990{.wk-sh-bgs2006 .wk-sc-row{gap:6px!important;padding:14px 8px 6px!important}.wk-sh-bgs2006 .wk-sc-h,.wk-sh-bgs2006 .wk-sc-leg,.wk-sh-bgs2006 .wk-sc-hd{display:none!important}.wk-sh-bgs2006 .wk-sh3-it{width:auto!important;flex:1 1 0!important;min-width:0!important}}</style>
+<style id="wk-fdframe2009">@layer wk-gate1990{.wk-fd-it .wk-tx-mini .wk-cf{display:none!important}.wk-fd-it .wk-tx-mini,.wk-fd-it .wk-tx-mini.wk-dk-slot,.wk-fd-it .wk-tx-mini .catalog-item-shell,.wk-fd-it .wk-tx-mini .character-item{outline:0!important;box-shadow:none!important;border-color:transparent!important;border-radius:6px!important}.wk-fd-it .wk-tx-mini .character-grid-image-wrap{border-radius:6px!important}}</style>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -37188,7 +37191,7 @@ document.addEventListener('change',function(e) {
     if (shpTick(st, sh)) ev = ev || { au: 1 };
     if (a === 'shipmapref') { DK.frAt = 0; shpFrEnsure(true); txToast('Обновляю корабли участников…'); return; }
     if (a==='shipexpstart1402'||a==='shipexpcollect1402'||a==='shipexpchoice1410'||a==='shipexpdigstart1442'||a==='shipexpdigcollect1442'||a==='shipexpcancel1930'||a==='shipexpdigcancel1930') { if(ev)sv(st); shpExpClick1402(a,b,st,sh,v,repaint); return; }
-    if (['shipprodstart1396','shipprodcollect1396','shipprodstop1396','shipprodupgrade1399'].indexOf(a)>=0) { if(ev)sv(st); shpProdClick1396(a,b,st,sh,v,repaint,ba,pane); return; }
+    if (['shipprodstart1396','shipprodcollect1396','shipprodstop1396','shipprodswitch2010','shipprodupgrade1399'].indexOf(a)>=0) { if(ev)sv(st); shpProdClick1396(a,b,st,sh,v,repaint,ba,pane); return; }
     if (/^shipb(ld|col|dec|nm|vis|sel|sp|dsel|drs|dz|main|pal|psel|wx|ph|tw|tv|tab|ev|hire|fire|pk|fest)$/.test(a)) { if (ev) sv(st); shpBaseClick(a, b, st, sh, v, sv, ba, pane, repaint); return; }
     if (a === 'shipdueltac1181') { var k=b.getAttribute('data-k'); if(Object.prototype.hasOwnProperty.call(SHP_TACT1181,k))SHP_DTAC1181=k; if(ev)sv(st); repaint(); return; }
     if (a === 'shipduelsel') { SHP_DUELT = +b.getAttribute('data-t'); repaint(); return; }
@@ -47466,7 +47469,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       var p=shpProdState1396(sh,id,i,now), attr=' data-i="'+id+'" data-slot="'+i+'"';
       if(!p&&shpBases(sh)[id].prod1396&&Object.prototype.hasOwnProperty.call(shpBases(sh)[id].prod1396,String(i))){h+='<small>Данные ячейки требуют проверки. Обнови данные из облака.</small></article>';continue;}
       if(!p){h+='<div class="wk-prod-controls1396"><select aria-label="Ресурс для ячейки '+(i+1)+'">'+opts+'</select><button type="button" class="wk-tx-btn pri" data-tx="shipprodstart1396"'+attr+'>Начать</button></div><small>Выбери ресурс из специализации острова.</small></article>';continue;}
-      h+='<div class="wk-prod-mat1396">'+shpIco(p.m,44)+'<div><b>'+esc(SHP_MAT[p.m].n)+'</b><small>1 ед. / '+shpDur(p.ms)+'</small></div><strong data-prod-count1396>'+p.count+' / '+p.cap+'</strong></div><div class="wk-shp-bar"><i data-prod-bar1396 style="width:'+(p.count/p.cap*100).toFixed(1)+'%"></i></div><small data-prod-clock1396>'+shpProdClock1396(p)+'</small><div class="wk-prod-controls1396"><button type="button" class="wk-tx-btn pri" data-tx="shipprodcollect1396"'+attr+' data-prod-at1396="'+p.at+'" data-prod-m1413="'+p.m+'"'+(p.count?'':' disabled')+'>Забрать ×'+p.count+'</button><button type="button" class="wk-tx-btn" data-tx="shipprodstop1396"'+attr+' data-prod-at1396="'+p.at+'" data-prod-m1413="'+p.m+'"'+(p.count?' disabled':'')+'>Остановить</button></div><small>'+(p.legacy?'Старая ячейка: после сбора этой партии производство завершится.':'Перед сменой ресурса забери готовое. При остановке неполная единица сбрасывается.')+'</small></article>';
+      h+='<div class="wk-prod-mat1396">'+shpIco(p.m,44)+'<div><b>'+esc(SHP_MAT[p.m].n)+'</b><small>1 ед. / '+shpDur(p.ms)+'</small></div><strong data-prod-count1396>'+p.count+' / '+p.cap+'</strong></div><div class="wk-shp-bar"><i data-prod-bar1396 style="width:'+(p.count/p.cap*100).toFixed(1)+'%"></i></div><small data-prod-clock1396>'+shpProdClock1396(p)+'</small><div class="wk-prod-controls1396"><button type="button" class="wk-tx-btn pri" data-tx="shipprodcollect1396"'+attr+' data-prod-at1396="'+p.at+'" data-prod-m1413="'+p.m+'"'+(p.count?'':' disabled')+'>Забрать ×'+p.count+'</button><button type="button" class="wk-tx-btn" data-tx="shipprodstop1396"'+attr+' data-prod-at1396="'+p.at+'" data-prod-m1413="'+p.m+'"'+(p.count?' disabled':'')+'>Остановить</button></div>'+(p.legacy?'':'<div class="wk-prod-controls1396"><select aria-label="Другой ресурс для ячейки '+(i+1)+'">'+opts.split('</option>').filter(function(o){return o&&o.indexOf('value="'+p.m+'"')<0;}).join('</option>')+'</option></select><button type="button" class="wk-tx-btn" data-tx="shipprodswitch2010"'+attr+' data-prod-at1396="'+p.at+'" data-prod-m1413="'+p.m+'">Сменить</button></div>')+'<small>'+(p.legacy?'Старая ячейка: после сбора этой партии производство завершится.':'При смене ресурса готовое уходит на склад, а неполная единица сбрасывается. При остановке — тоже.')+'</small></article>';
     }return h+'</section>';
   }
   /* No write on rendering or clock tick. Only explicit start/collect/stop changes state. */
@@ -47484,6 +47487,14 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
       bb.prod1396[slot]={m:material,at:now};shpStaffProdGrant1457(st,sh,id,slot,0);return {message:'Производство запущено: '+SHP_MAT[material].n};
     }
     if(!p||p.at!==expected||p.at>now)return {error:'Ячейка уже изменилась или время устройства некорректно. Проверь её состояние.'};
+    if(action==='switch'){
+      /* v2010: смена ресурса в работающей ячейке: готовое сразу уходит на склад, неполная единица сбрасывается */
+      if(material===p.m||!shpProdAllowed1397(sh,id,material))return {error:'Выбери другой доступный ресурс'};
+      var got=p.count,oldM=p.m;
+      if(got){var r0=shpProdChange1396(st,sh,id,slot,'collect',null,expected,now);if(r0.error)return r0;}
+      if(bb.prod1457)delete bb.prod1457[slot];bb.prod1396[slot]={m:material,at:now};shpStaffProdGrant1457(st,sh,id,slot,0);
+      return {message:'Теперь: '+SHP_MAT[material].n+(got?' · собрано '+SHP_MAT[oldM].n+' ×'+got:''),count:got};
+    }
     if(action==='stop'){
       if(p.count)return {error:'Сначала забери готовые материалы'};
       delete bb.prod1396[slot];if(bb.prod1457)delete bb.prod1457[slot];return {message:'Производство остановлено'};
@@ -47504,11 +47515,11 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     if(shpProdUpgradeTick1399(sh,Date.now())){save(st);repaint();return;}
     if(a==='shipprodupgrade1399'){var before=st.belli||0,u=shpProdUpgrade1399(st,sh,id,+b.getAttribute('data-prod-lv1399'),Date.now());if(u.error){txToast(u.error);repaint();return;}save(st);repaint();if(ba)ba(pane,before);txToast(u.message);return;}
     if(!/^[0-2]$/.test(raw||''))return;
-    var select=b.closest('[data-prod-slot1396]')?.querySelector('select'),act=a==='shipprodstart1396'?'start':a==='shipprodcollect1396'?'collect':'stop';
+    var select=b.closest('[data-prod-slot1396]')?.querySelector('select'),act=a==='shipprodstart1396'?'start':a==='shipprodcollect1396'?'collect':a==='shipprodswitch2010'?'switch':'stop';
     var current1413=shpProdState1396(sh,id,+raw,Date.now());if(act!=='start'&&(!current1413||current1413.m!==b.getAttribute('data-prod-m1413'))){txToast('Ячейка изменилась. Проверь её состояние.');repaint();return;}
     var result=shpProdChange1396(st,sh,id,+raw,act,select&&select.value,+b.getAttribute('data-prod-at1396'),Date.now());
     if(result.error){txToast(result.error);repaint();return;}
-    save(st);repaint();txToast(result.message);if(act==='collect')try{shpAchCheck(st);}catch(e){}
+    save(st);repaint();txToast(result.message);if(act==='collect'||(act==='switch'&&result.count))try{shpAchCheck(st);}catch(e){}
   }
   function shpProdLive1396(sh,now){
     document.querySelectorAll('[data-prod-slot1396]').forEach(function(el){var count=el.querySelector('[data-prod-count1396]');if(!count)return;var p=shpProdState1396(sh,el.dataset.prodIsland1396,+el.dataset.prodSlot1396,now);if(!p)return;
