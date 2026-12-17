@@ -17,7 +17,11 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:17.12.2026 · 1995-->
+<!--wk-ver:17.12.2026 · 1999-->
+<!-- v1999: добавки для готовки покупаются на рынке рыбалки -->
+<!-- v1998: две разные рыбы больше не называются одинаково -->
+<!-- v1997: на телефоне подсказки открываются долгим нажатием -->
+<!-- v1996: в панели «Исследования» видно, какая база выбрана -->
 <!-- v1995: у строящегося галеона своё место во флоте, его этапы не показываются под первым галеоном -->
 <!-- v1994: дополнительные галеоны строятся по этапам, как остальные корабли -->
 <!-- v1993: фактура бумаги на картах мельче и мягче -->
@@ -2374,6 +2378,34 @@ x.putImageData(d,0,0);R.style.setProperty('--wk-grain1992','url('+c.toDataURL()+
 function apply(){R.classList.toggle('wk-grain-off1992',off);if(!off)make()}
 try{off=localStorage.getItem(K)==='off'}catch(e){}
 window.__wkGrainSet1992=function(on){off=!on;try{localStorage.setItem(K,on?'on':'off')}catch(e){}apply()};apply()})();</script>
+<style id="wk-basechip1996-css">@layer wk-gate1990{
+  html:root #wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-exp-tabs1974 button[aria-pressed="true"]{background:#e3bd75!important;background-image:none!important;border:1px solid #ffe0a0!important;color:#141c2c!important;-webkit-text-fill-color:#141c2c!important;box-shadow:0 0 0 2px rgba(227,189,117,.35)!important;font-weight:800!important}
+  html:root #wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-exp-tabs1974 button[aria-pressed="false"]{background:transparent!important;background-image:none!important;border:1px solid rgba(148,163,184,.35)!important;color:#9aa8bf!important;-webkit-text-fill-color:#9aa8bf!important;box-shadow:none!important}
+}</style>
+<style id="wk-touchtip1997-css">@layer wk-gate1990{
+  @media (hover:none){button[title],[role="button"][title],[data-tx][title]{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}}
+  .wk-tip1997{position:fixed!important;z-index:2147483647!important;box-sizing:border-box;max-width:min(320px,calc(100vw - 16px));margin:0!important;padding:10px 13px!important;border-radius:12px!important;border:1px solid #e3bd75!important;background:#131d30!important;color:#f7ecd6!important;-webkit-text-fill-color:#f7ecd6;font:14px/1.4 system-ui,sans-serif!important;text-align:left;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;visibility:visible!important;opacity:1!important;display:block!important}
+}</style>
+<script id="wk-touchtip1997-js">(function(){
+  /* v1997: на сенсорном экране подсказка title открывается долгим нажатием; нажатие после этого не выполняется. */
+  var D=document,tip=null,timer=0,hide=0,start=null,eat=0;
+  function close(){clearTimeout(hide);if(tip){tip.remove();tip=null;}}
+  function cancel(){clearTimeout(timer);timer=0;start=null;}
+  function show(el,text){close();tip=D.createElement('div');tip.className='wk-tip1997';tip.setAttribute('role','tooltip');tip.textContent=text;
+    (el.closest('dialog[open]')||D.fullscreenElement||D.body).appendChild(tip);
+    var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)),y=r.top-h-10;
+    if(y<8)y=Math.min(innerHeight-h-8,r.bottom+10);tip.style.left=x+'px';tip.style.top=y+'px';hide=setTimeout(close,5000);}
+  D.addEventListener('pointerdown',function(e){close();cancel();eat=0;if(e.pointerType==='mouse'||!e.isPrimary)return;
+    var el=e.target&&e.target.closest&&e.target.closest('[title]');if(!el||el.closest('input,textarea,select,iframe,[contenteditable="true"],.pano-widget-head1473'))return;
+    var text=(el.getAttribute('title')||'').trim();if(!text)return;start={x:e.clientX,y:e.clientY};
+    timer=setTimeout(function(){timer=0;if(!el.isConnected)return;eat=Date.now()+60000;show(el,text);},450);},true);
+  D.addEventListener('pointermove',function(e){if(start&&Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)>12)cancel();},true);
+  D.addEventListener('pointerup',function(){cancel();if(eat)eat=Date.now()+700;},true);
+  D.addEventListener('pointercancel',function(){cancel();if(eat)eat=Date.now()+700;},true);
+  D.addEventListener('scroll',function(){cancel();close();},true);
+  D.addEventListener('click',function(e){if(eat&&Date.now()<eat){eat=0;e.preventDefault();e.stopImmediatePropagation();}},true);
+  D.addEventListener('contextmenu',function(e){if(timer||tip)e.preventDefault();},true);
+})();</script>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -43449,7 +43481,7 @@ function shpEncHTML(st, sh) {
     { id: 'isles', k: 2, m: 2, n: 'Орандж-Таун', d: 'Городок под красным шатром пирата Багги: рыба здесь с клоунским носом и цирковыми трюками.', bonus: 90000, f: [
       ['is1', 'Клоунская килька', 'c', '🤡'], ['is2', 'Красноносая рыбка', 'c', '🔴'], ['is3', 'Цирковой гольян', 'c', '🎪'], ['is4', 'Бродячий окунь', 'c', '🎭'], ['is5', 'Попкорновая плотва', 'c', '🍿'], ['is6', 'Балаганная пикша', 'c', '🎠'],
       ['is7', 'Жонглёр-налим', 'u', '🤹'], ['is8', 'Рыба-канатоходец', 'u', '🤸'], ['is9', 'Рыба-шпагоглотатель', 'u', '🗡️'], ['is10', 'Сом-фокусник', 'u', '🎩'], ['is11', 'Зубатка-львёнок', 'u', '🦁'], ['is12', 'Усатый налим', 'u', '🐱'],
-      ['is13', 'Рыба-клоун', 'r', '🤡'], ['is14', 'Барабанная рыба', 'r', '🥁'], ['is15', 'Угорь-акробат', 'r', '🐍'], ['is16', 'Сабельная рыба', 'r', '⚔️'], ['is17', 'Огнеглотатель-скат', 'r', '🔥'],
+      ['is13', 'Рыба Багги', 'r', '🤡'], ['is14', 'Барабанная рыба', 'r', '🥁'], ['is15', 'Угорь-акробат', 'r', '🐍'], ['is16', 'Сабельная рыба', 'r', '⚔️'], ['is17', 'Огнеглотатель-скат', 'r', '🔥'],
       ['is18', 'Осётр-шапито', 'e', '🎪'], ['is19', 'Кальмар-иллюзионист', 'e', '🦑'], ['is20', 'Акула-дрессировщик', 'e', '🦈'],
       ['is21', 'Король арены', 'l', '🤡'], ['is22', 'Призрак шапито', 'l', '👻'],
       ['is23', 'Лопнувший шарик', 'j', '🎈'], ['is24', 'Накладной нос', 'j', '🔴'], ['is25', 'Рваный колпак', 'j', '🤡']] },
@@ -43846,7 +43878,7 @@ function shpEncHTML(st, sh) {
   (function () { var x = { p60: ['speed', 0.1], p61: ['luck', 0.22], p62: ['price', 0.09], p63: ['luck', 0.13], p64: ['speed', 0.11], p65: ['luck', 0.25], p66: ['zone', 0.16], p67: ['luck', 0.14], p68: ['zone', 0.09], p69: ['price', 0.12], p70: ['zone', 0.18], p71: ['speed', 0.18], p72: ['zone', 0.1], p73: ['speed', 0.1], p74: ['luck', 0.19], p75: ['zone', 0.12], p76: ['price', 0.2], p77: ['luck', 0.29], p78: ['price', 0.1], p79: ['luck', 0.15], p80: ['speed', 0.13], p81: ['price', 0.13], p82: ['zone', 0.2], p83: ['speed', 0.2], p84: ['zone', 0.11], p85: ['speed', 0.11], p86: ['luck', 0.21], p87: ['zone', 0.14], p88: ['price', 0.2], p89: ['luck', 0.34], p90: ['price', 0.11], p91: ['luck', 0.17], p92: ['speed', 0.15], p93: ['price', 0.15], p94: ['zone', 0.2], p95: ['speed', 0.2], p96: ['zone', 0.12], p97: ['speed', 0.12], p98: ['luck', 0.23], p99: ['zone', 0.16], p100: ['price', 0.2], p101: ['luck', 0.38], p102: ['price', 0.12], p103: ['luck', 0.18], p104: ['speed', 0.16], p105: ['price', 0.16], p106: ['zone', 0.2], p107: ['speed', 0.2], p108: ['zone', 0.12], p109: ['speed', 0.12], p110: ['price', 0.12], p111: ['zone', 0.17], p112: ['price', 0.2], p113: ['luck', 0.43], p114: ['price', 0.13], p115: ['luck', 0.2], p116: ['zone', 0.13], p117: ['price', 0.18], p118: ['zone', 0.2], p119: ['speed', 0.2], p120: ['price', 0.2], p121: ['speed', 0.14], p122: ['price', 0.14], p123: ['luck', 0.2], p124: ['speed', 0.19], p125: ['luck', 0.47], p126: ['zone', 0.2], p127: ['speed', 0.2], p128: ['zone', 0.14], p129: ['speed', 0.14], p130: ['price', 0.14], p131: ['zone', 0.2], p132: ['price', 0.2], p133: ['luck', 0.49], p134: ['zone', 0.2], p135: ['luck', 0.22], p136: ['zone', 0.15], p137: ['speed', 0.15], p138: ['luck', 0.31], p139: ['speed', 0.2], p140: ['price', 0.2], p141: ['luck', 0.52], p142: ['price', 0.15], p143: ['luck', 0.23], p144: ['zone', 0.15], p145: ['price', 0.2], p146: ['zone', 0.2], p147: ['speed', 0.2], p148: ['price', 0.2], p149: ['speed', 0.15], p150: ['price', 0.15], p151: ['luck', 0.23], p152: ['speed', 0.2], p153: ['luck', 0.56], p154: ['zone', 0.2], p155: ['speed', 0.2], p156: ['zone', 0.16], p157: ['speed', 0.16], p158: ['price', 0.16], p159: ['speed', 0.2], p160: ['price', 0.2], p161: ['luck', 0.58] }; for (var k in x) FS98_FX[k] = x[k]; })();
   (function () { var x = { p36: ['zone', 0.12], p37: ['speed', 0.17], p38: ['price', 0.2], p39: ['zone', 0.13], p40: ['speed', 0.18], p41: ['price', 0.2], p42: ['zone', 0.14], p43: ['speed', 0.19], p44: ['price', 0.2], p45: ['zone', 0.14], p46: ['speed', 0.2], p47: ['price', 0.2], p48: ['zone', 0.15], p49: ['speed', 0.2], p50: ['price', 0.2], p51: ['zone', 0.15], p52: ['speed', 0.2], p53: ['price', 0.2], p54: ['zone', 0.15], p55: ['speed', 0.2], p56: ['price', 0.2], p57: ['zone', 0.16], p58: ['speed', 0.2], p59: ['price', 0.2] }; for (var k in x) if (!FS98_FX[k]) FS98_FX[k] = x[k]; })();
   FS98_R.forEach(function (r) { FS98_RMAP[r.id] = r; });
-  var FS98_AD = [{ id: 'sa', e: '🧂', n: 'Соль', d: 'готовится на 25% быстрее', fee: .04 }, { id: 'sp', e: '🌶️', n: 'Перец', d: 'блюдо дороже на 20%', fee: .1 }, { id: 'he', e: '🌿', n: 'Травы', d: 'эффект блюда держится 45 минут вместо 30', fee: .08 }, { id: 'le', e: '🍋', n: 'Лимон', d: '35% шанс получить две порции', fee: .12 }], FS98_ADM = {}; FS98_AD.forEach(function (a) { FS98_ADM[a.id] = a; });
+  var FS98_AD = [{ id: 'sa', e: '🧂', n: 'Соль', d: 'готовится на 25% быстрее', pr: 80 }, { id: 'sp', e: '🌶️', n: 'Перец', d: 'блюдо дороже на 20%', pr: 150 }, { id: 'he', e: '🌿', n: 'Травы', d: 'эффект блюда держится 45 минут вместо 30', pr: 120 }, { id: 'le', e: '🍋', n: 'Лимон', d: '35% шанс получить две порции', pr: 180 }], FS98_ADM = {}; FS98_AD.forEach(function (a) { FS98_ADM[a.id] = a; });
   var FS98_BUF = null, FS98_SEL = {}, FS98_DO = 2;
   function fs62Fish(id) { var r = null; FS62_SPOT.forEach(function (s) { s.f.forEach(function (f) { if (f[0] === id) r = { id: f[0], n: f[1], t: f[2], e: f[3], spot: s.id }; }); }); return r; }
   function fs62Get(sh) { var f = sh.fish62; if (!f || typeof f !== 'object') f = sh.fish62 = {}; f.rod = Math.max(1, Math.min(FS62_ROD.length, +f.rod || 1)); f.bx = Math.max(0, Math.min(FS62_BX.length - 1, Math.floor(+f.bx || 0))); f.bag = Array.isArray(f.bag) ? f.bag : []; f.alb = f.alb && typeof f.alb === 'object' ? f.alb : {}; f.done = f.done && typeof f.done === 'object' ? f.done : {}; if (f.man && (typeof f.man !== 'object' || typeof f.man.k !== 'string')) delete f.man; f.lic = f.lic && typeof f.lic === 'object' ? f.lic : {}; f.gear = f.gear && typeof f.gear === 'object' ? f.gear : {}; FS62_MD.forEach(function (m) { if (m.p && f.gear[m.id]) f.gear[m.id] = 1; else delete f.gear[m.id]; }); if (typeof f.meth !== 'string') f.meth = 'rod'; f.nets = f.nets && typeof f.nets === 'object' ? f.nets : {}; Object.keys(f.nets).forEach(function (k) { var c = f.nets[k]; if (!FS62_SET[k] || !c || !Array.isArray(c.r)) delete f.nets[k]; }); f.stv = Math.max(1, Math.min(3, Math.floor(+f.stv || 1))); f.fr = Math.max(0, Math.floor(+f.fr || 0)); f.stk = (Array.isArray(f.stk) ? f.stk : []).slice(0, 3); while (f.stk.length < 3) f.stk.push(null); f.stk = f.stk.map(function (c, i) { if (i < f.stv && c && typeof c === 'object' && typeof c.d === 'string' && FS98_RMAP[c.d] && +c.e > 0) return { d: c.d, v: Math.max(0, Math.floor(+c.v || 0)), a: +c.a || 0, e: +c.e, o: FS98_ADM[c.o] ? c.o : '', q: +c.q === 2 ? 2 : 1, h: c.h ? 1 : 0 }; return i < f.stv && c && typeof c === 'object' && c.x && typeof c.x === 'object' && typeof c.x.i === 'string' && fs62Fish(c.x.i) && +c.e > 0 ? { x: { i: c.x.i, v: Math.max(0, +c.x.v || 0), s: Math.max(0, +c.x.s || 0), w: Math.max(0, +c.x.w || 0), tr: c.x.tr ? 1 : 0 }, a: +c.a || 0, e: +c.e } : null; }); f.ordN = Math.max(0, Math.floor(+f.ordN || 0)); f.ordNx = +f.ordNx || 0; f.ord = (Array.isArray(f.ord) ? f.ord : []).filter(function (o) { return o && typeof o === 'object' && typeof o.id === 'string' && typeof o.f === 'string' && fs62Fish(o.f) && +o.n >= 1 && +o.n <= 5 && +o.ex > 0 && +o.rw >= 0; }).slice(0, 3).map(function (o) { return { id: o.id.slice(0, 24), f: o.f, n: Math.floor(+o.n), min: Math.max(0, Math.floor(+o.min || 0)), rw: Math.floor(+o.rw), cl: Math.max(0, Math.min(FS62_CL.length - 1, Math.floor(+o.cl || 0))), ex: +o.ex }; }); var bt = {}; if (f.bt && typeof f.bt === 'object') FS62_SBL.forEach(function (z) { var n = Math.floor(+f.bt[z.id] || 0); if (n > 0) bt[z.id] = Math.min(20, n); }); f.bt = bt;
@@ -44542,7 +44574,19 @@ function shpEncHTML(st, sh) {
   function fs98Sum(a) { var s = 0; a.forEach(function (x) { s += +x.v || 0; }); return s; }
   function fs98DishV(F, a, r, ad) { return Math.round(fs98Sum(a) * r.mul * (1 + .04 * fs98Lv(F) + .5 * fs98B(F)) * (ad === 'sp' ? 1.2 : 1)); }
   function fs98DishTm(F, r, ad) { var m = 0; r.ing.forEach(function (g) { var q = fs62Fish(g[0]); m += (q ? FS62_FT[q.t] || 2 : 2) * g[1]; }); return Math.max(3, fs98Tm(F, Math.round(m * .6 * (ad === 'sa' ? .75 : 1) * 10) / 10)); }
-  function fs98Fee(sum, ad) { return FS98_ADM[ad] ? Math.round(sum * FS98_ADM[ad].fee) : 0; }
+  /* v1999: добавки покупаются на рынке порциями; на каждую 1000 белли рыбы в блюде нужна одна порция */
+  function fs98AdNeed(sum, ad) { return FS98_ADM[ad] ? Math.max(1, Math.ceil(sum / 1000)) : 0; }
+  function fs98AdHave(F, ad) { return Math.max(0, Math.floor(+(F.ad && F.ad[ad]) || 0)); }
+  function fs98AdBuy(repaint, v) {
+    var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
+    var F = fs62Get(sh), q = String(v).split(':'), a = FS98_ADM[q[0]], n = Math.floor(+q[1] || 0); if (!a || n < 1) return; var cost = n * a.pr;
+    if ((+st.belli || 0) < cost) { txToast('Не хватает белли: нужно ' + fmtB(cost)); return; }
+    st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost, 'fish'); } catch (e) {} F.sp += cost; if (!F.ad || typeof F.ad !== 'object') F.ad = {}; F.ad[a.id] = fs98AdHave(F, a.id) + n; save(st); txToast(a.e + ' ' + a.n + ': +' + fs98N(n)); repaint();
+  }
+  function fs98AdShopHTML(F, idle, belli) {
+    return '<section class="wk-fs62-card"><h4>🧂 Добавки</h4><p class="wk-fs62-note left">Расходуются при готовке: одна порция на каждую 1 000 белли стоимости рыбы в блюде.</p>' + FS98_AD.map(function (a) {
+      return '<div style="margin:0 0 12px"><p class="wk-fs62-note left" style="margin:0 0 6px"><b>' + a.e + ' ' + a.n + '</b> · ' + a.d + '. В запасе: <b>' + fs98N(fs98AdHave(F, a.id)) + '</b></p><div style="display:flex;flex-wrap:wrap;gap:8px">' + [1, 10, 100].map(function (n) { return '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="adbuy" data-v="' + a.id + ':' + n + '"' + (idle && belli >= n * a.pr ? '' : ' disabled') + '>+' + n + ' · ' + fmtB(n * a.pr) + '</button>'; }).join('') + '</div></div>'; }).join('') + '</section>';
+  }
   function fs98Bf(kind) { var b = FS98_BUF; if (!b || b.e <= Date.now()) return 0; var fx = FS98_FX[b.r]; return fx && fx[0] === kind ? fx[1] : 0; }
   function fs98Pm(F) { return 1 + fs98Bf('price'); }
   function fs98FxTxt(r) {
@@ -44591,7 +44635,7 @@ function shpEncHTML(st, sh) {
   function fs62WoodShopHTML(F, idle, belli) {
     var have = +F.wd || 0, all = 0; fs62FryList(F).forEach(function (o) { all += fs62WoodNeed(F, +o.x.v || 0); }); var lack = Math.max(0, all - have);
     var btn = function (n, text) { return '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="woodbuy" data-v="' + n + '"' + (idle && belli >= n * FS62_WP ? '' : ' disabled') + '>' + text + ' · ' + fmtB(n * FS62_WP) + '</button>'; };
-    return '<section class="wk-fs62-card"><h4>🪵 Дрова</h4><p class="wk-fs62-note left">Без дров плиты не работают. Запас: <b>' + fs98N(have) + ' кг</b>. Цена: ' + fmtB(FS62_WP) + ' за килограмм.' + (all ? ' Чтобы пожарить всю рыбу из садка, нужно ' + fs98N(all) + ' кг.' : '') + '</p><div style="display:flex;flex-wrap:wrap;gap:8px">' + [10, 100, 1000, 10000].map(function (n) { return btn(n, '+' + fs98N(n) + ' кг'); }).join('') + (lack ? btn(lack, 'Докупить ' + fs98N(lack) + ' кг на весь садок') : '') + '</div></section>';
+    return '<section class="wk-fs62-card"><h4>🪵 Дрова</h4><p class="wk-fs62-note left">Без дров плиты не работают. Запас: <b>' + fs98N(have) + ' кг</b>. Цена: ' + fmtB(FS62_WP) + ' за килограмм.' + (all ? ' Чтобы пожарить всю рыбу из садка, нужно ' + fs98N(all) + ' кг.' : '') + '</p><div style="display:flex;flex-wrap:wrap;gap:8px">' + [10, 100, 1000, 10000].map(function (n) { return btn(n, '+' + fs98N(n) + ' кг'); }).join('') + (lack ? btn(lack, 'Докупить ' + fs98N(lack) + ' кг на весь садок') : '') + '</div></section>' + fs98AdShopHTML(F, idle, belli);
   }
   function fs98Cook(repaint, rid) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
@@ -44600,9 +44644,9 @@ function shpEncHTML(st, sh) {
     if (fs98Lv(F) < r.lv) { txToast('Это блюдо умеет готовить кок от ' + r.lv + ' уровня'); return; }
     var slot = -1; for (var i = 0; i < F.stv; i++) if (!F.stk[i]) { slot = i; break; } if (slot < 0) { txToast('Все плиты заняты'); return; }
     var pk = fs98Pick(F, r); if (!pk) { txToast('Не хватает рыбы в садке'); return; }
-    var ad = fs98AdOf(rid), sum = fs98Sum(pk), kg = fs62WoodNeed(F, sum), cost = fs98Fee(sum, ad); if ((+F.wd || 0) < kg) { txToast('Не хватает дров: нужно ' + fs98N(kg) + ' кг. Купи на рынке'); return; } if ((+st.belli || 0) < cost) { txToast('Не хватает белли на добавку: нужно ' + fmtB(cost)); return; }
+    var ad = fs98AdOf(rid), sum = fs98Sum(pk), kg = fs62WoodNeed(F, sum), need = fs98AdNeed(sum, ad); if ((+F.wd || 0) < kg) { txToast('Не хватает дров: нужно ' + fs98N(kg) + ' кг. Купи на рынке'); return; } if (need && fs98AdHave(F, ad) < need) { txToast('Не хватает добавки «' + FS98_ADM[ad].n + '»: нужно ' + fs98N(need) + '. Купи на рынке'); return; }
     var val = fs98DishV(F, pk, r, ad), now = Date.now(), tm = fs98DishTm(F, r, ad), q = ad === 'le' && Math.random() < .35 ? 2 : 1;
-    F.wd -= kg; F.bag = F.bag.filter(function (x) { return pk.indexOf(x) < 0; }); st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost, 'fish'); } catch (e) {} F.sp += cost;
+    F.wd -= kg; F.bag = F.bag.filter(function (x) { return pk.indexOf(x) < 0; }); if (need) F.ad[ad] = fs98AdHave(F, ad) - need;
     F.stk[slot] = { d: rid, v: val, a: now, e: now + tm * 60000, o: ad, q: q, h: ad === 'he' ? 1 : 0 }; save(st); txToast(r.e + ' ' + r.n + ': готовится ' + fs98N(tm) + ' мин'); repaint();
   }
   function fs98DishTake(st, F, c, slot, repaint) {
@@ -44713,13 +44757,13 @@ function shpEncHTML(st, sh) {
     FS98_R.slice().sort(function (a, b) { return a.lv - b.lv; }).forEach(function (r) {
       var op = !!F.rcp[r.id], pk = fs98Pick(F, r), got = 0, need = 0;
       var ings = r.ing.map(function (g) { var q = fs62Fish(g[0]), have = F.bag.filter(function (x) { return x.i === g[0] && !x.fr; }).length; need += g[1]; got += Math.min(have, g[1]); var known = !!F.alb[g[0]] || F.bag.some(function (x) { return x.i === g[0]; }); return '<li class="' + (have >= g[1] ? 'ok' : '') + '"><i aria-hidden="true">' + (known ? q.e : '❔') + '</i><span>' + (known ? esc(q.n) : 'Неизвестная рыба') + '<small>' + (known || seen.indexOf(q.spot) >= 0 ? esc(fs62Spot(q.spot).n) : 'с дальнего острова') + '</small></span><b>' + Math.min(have, g[1]) + '/' + g[1] + '</b></li>'; }).join('');
-      var ad = FS98_ADM[FS98_SEL[r.id]] ? FS98_SEL[r.id] : '', sum = pk ? fs98Sum(pk) : 0, cost = pk ? fs98Fee(sum, ad) : 0, kg = pk ? fs62WoodNeed(F, sum) : 0;
-      var why = !F.ck ? 'Нужен кок' : lv < r.lv ? 'Нужен кок ' + r.lv + ' уровня' : !pk ? 'Рыбы ' + got + ' из ' + need : !F.stk.slice(0, F.stv).some(function (c) { return !c; }) ? 'Все плиты заняты' : (+F.wd || 0) < kg ? 'Не хватает дров' : belli < cost ? 'Не хватает белли' : '';
+      var ad = FS98_ADM[FS98_SEL[r.id]] ? FS98_SEL[r.id] : '', sum = pk ? fs98Sum(pk) : 0, anz = pk ? fs98AdNeed(sum, ad) : 0, kg = pk ? fs62WoodNeed(F, sum) : 0;
+      var why = !F.ck ? 'Нужен кок' : lv < r.lv ? 'Нужен кок ' + r.lv + ' уровня' : !pk ? 'Рыбы ' + got + ' из ' + need : !F.stk.slice(0, F.stv).some(function (c) { return !c; }) ? 'Все плиты заняты' : (+F.wd || 0) < kg ? 'Не хватает дров' : anz && fs98AdHave(F, ad) < anz ? 'Не хватает добавки' : '';
       var head = '<summary><i aria-hidden="true">' + (op ? r.e : '🔒') + '</i><span><b>' + (op ? esc(r.n) : 'Неизвестное блюдо') + '</b><small>' + (!op ? 'собрано ' + got + ' из ' + need : why || 'можно готовить') + '</small></span><em style="--p:' + Math.round(got / Math.max(1, need) * 100) + '%"></em></summary>';
       var body = '<ul class="wk-kx-ing">' + ings + '</ul>';
       if (op) {
-        var opts = '<option value="">Без добавки</option>' + FS98_AD.map(function (a) { return '<option value="' + a.id + '"' + (a.id === ad ? ' selected' : '') + '>' + a.e + ' ' + a.n + ': ' + a.d + (pk ? ' · ' + fs98N(fs98Fee(sum, a.id)) : '') + '</option>'; }).join('');
-        body += '<p class="wk-kx-fx">Если съесть: <b>' + fs98FxTxt(r) + '</b></p><select data-ad98="' + r.id + '" aria-label="Добавка к блюду «' + esc(r.n) + '»">' + opts + '</select><dl class="wk-kx-num"><div><dt>Время</dt><dd>' + fs98N(fs98DishTm(F, r, ad)) + ' мин</dd></div>' + (pk ? '<div><dt>Цена блюда</dt><dd>≈ ' + fmtB(fs98DishV(F, pk, r, ad)) + '</dd></div><div><dt>Дрова</dt><dd>' + fs98N(kg) + ' кг</dd></div>' + (cost ? '<div><dt>Добавка</dt><dd>' + fmtB(cost) + '</dd></div>' : '') : '<div><dt>Кок</dt><dd>от ' + r.lv + ' ур.</dd></div>') + '</dl><button type="button" class="wk-tx-btn' + (!why ? ' pri' : '') + '" data-tx="shipfish62" data-f="dcook" data-v="' + r.id + '"' + (!why && idle ? '' : ' disabled') + '>' + (why || 'Готовить') + '</button>';
+        var opts = '<option value="">Без добавки</option>' + FS98_AD.map(function (a) { return '<option value="' + a.id + '"' + (a.id === ad ? ' selected' : '') + '>' + a.e + ' ' + a.n + ': ' + a.d + (pk ? ' · ' + fs98N(fs98AdHave(F, a.id)) + ' из ' + fs98N(fs98AdNeed(sum, a.id)) : '') + '</option>'; }).join('');
+        body += '<p class="wk-kx-fx">Если съесть: <b>' + fs98FxTxt(r) + '</b></p><select data-ad98="' + r.id + '" aria-label="Добавка к блюду «' + esc(r.n) + '»">' + opts + '</select><dl class="wk-kx-num"><div><dt>Время</dt><dd>' + fs98N(fs98DishTm(F, r, ad)) + ' мин</dd></div>' + (pk ? '<div><dt>Цена блюда</dt><dd>≈ ' + fmtB(fs98DishV(F, pk, r, ad)) + '</dd></div><div><dt>Дрова</dt><dd>' + fs98N(kg) + ' кг</dd></div>' + (anz ? '<div><dt>Добавка</dt><dd>' + fs98N(anz) + ' шт. (есть ' + fs98N(fs98AdHave(F, ad)) + ')</dd></div>' : '') : '<div><dt>Кок</dt><dd>от ' + r.lv + ' ур.</dd></div>') + '</dl><button type="button" class="wk-tx-btn' + (!why ? ' pri' : '') + '" data-tx="shipfish62" data-f="dcook" data-v="' + r.id + '"' + (!why && idle ? '' : ' disabled') + '>' + (why || 'Готовить') + '</button>';
       }
       var isl = fs98Isl(r); has[isl] = 1;
       var html = '<details class="wk-shp-fold wk-kx-r' + (op && !why ? ' go' : '') + (op ? '' : ' lock') + '" data-fk="kxr:' + r.id + '"' + (SHP_FOLDO['kxr:' + r.id] ? ' open' : '') + '>' + head + '<div>' + body + '</div></details>';
@@ -44794,6 +44838,7 @@ function shpEncHTML(st, sh) {
     if (f === 'clone') { fs62Clone(repaint); return; }
     if (f === 'trait') { fs62Trait(repaint, b.getAttribute('data-v')); return; }
     if (f === 'woodbuy') { fs62WoodBuy(repaint, b.getAttribute('data-v')); return; }
+    if (f === 'adbuy') { fs98AdBuy(repaint, b.getAttribute('data-v')); return; }
     if (f === 'gowood') { FS80.tab = 'market'; FS80.msub = 'gear'; repaint(); return; }
     if (f === 'setput') { fs62SetPut(repaint, b.getAttribute('data-v')); return; }
     if (f === 'settake') { fs62SetTake(repaint, b.getAttribute('data-v')); return; }
