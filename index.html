@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:17.12.2026 · 1999-->
+<!--wk-ver:17.12.2026 · 2000-->
+<!-- v2000: добавки показаны в Лавке (раньше блок попадал в неиспользуемую функцию) -->
 <!-- v1999: добавки для готовки покупаются на рынке рыбалки -->
 <!-- v1998: две разные рыбы больше не называются одинаково -->
 <!-- v1997: на телефоне подсказки открываются долгим нажатием -->
@@ -44584,8 +44585,8 @@ function shpEncHTML(st, sh) {
     st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost, 'fish'); } catch (e) {} F.sp += cost; if (!F.ad || typeof F.ad !== 'object') F.ad = {}; F.ad[a.id] = fs98AdHave(F, a.id) + n; save(st); txToast(a.e + ' ' + a.n + ': +' + fs98N(n)); repaint();
   }
   function fs98AdShopHTML(F, idle, belli) {
-    return '<section class="wk-fs62-card"><h4>🧂 Добавки</h4><p class="wk-fs62-note left">Расходуются при готовке: одна порция на каждую 1 000 белли стоимости рыбы в блюде.</p>' + FS98_AD.map(function (a) {
-      return '<div style="margin:0 0 12px"><p class="wk-fs62-note left" style="margin:0 0 6px"><b>' + a.e + ' ' + a.n + '</b> · ' + a.d + '. В запасе: <b>' + fs98N(fs98AdHave(F, a.id)) + '</b></p><div style="display:flex;flex-wrap:wrap;gap:8px">' + [1, 10, 100].map(function (n) { return '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="adbuy" data-v="' + a.id + ':' + n + '"' + (idle && belli >= n * a.pr ? '' : ' disabled') + '>+' + n + ' · ' + fmtB(n * a.pr) + '</button>'; }).join('') + '</div></div>'; }).join('') + '</section>';
+    return '<section class="wk-fs62-card wk-mk-ad"><div class="wk-mk-h"><i>🧂</i><h4>Добавки</h4></div><p>1 шт. на каждую 1 000 белли рыбы в блюде</p>' + FS98_AD.map(function (a) {
+      return '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + a.e + ' ' + a.n + '</b><span>есть <b>' + fs98N(fs98AdHave(F, a.id)) + '</b></span></div><small style="display:block;opacity:.75;margin-top:2px">' + a.d + '</small><div class="wk-mk-wb" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0">' + [1, 10, 100].map(function (n) { return '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="adbuy" data-v="' + a.id + ':' + n + '"' + (idle && belli >= n * a.pr ? '' : ' disabled') + '><b>+' + n + '</b><small>' + fmtB(n * a.pr) + '</small></button>'; }).join('') + '</div></div>'; }).join('') + '</section>';
   }
   function fs98Bf(kind) { var b = FS98_BUF; if (!b || b.e <= Date.now()) return 0; var fx = FS98_FX[b.r]; return fx && fx[0] === kind ? fx[1] : 0; }
   function fs98Pm(F) { return 1 + fs98Bf('price'); }
@@ -44635,7 +44636,7 @@ function shpEncHTML(st, sh) {
   function fs62WoodShopHTML(F, idle, belli) {
     var have = +F.wd || 0, all = 0; fs62FryList(F).forEach(function (o) { all += fs62WoodNeed(F, +o.x.v || 0); }); var lack = Math.max(0, all - have);
     var btn = function (n, text) { return '<button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="woodbuy" data-v="' + n + '"' + (idle && belli >= n * FS62_WP ? '' : ' disabled') + '>' + text + ' · ' + fmtB(n * FS62_WP) + '</button>'; };
-    return '<section class="wk-fs62-card"><h4>🪵 Дрова</h4><p class="wk-fs62-note left">Без дров плиты не работают. Запас: <b>' + fs98N(have) + ' кг</b>. Цена: ' + fmtB(FS62_WP) + ' за килограмм.' + (all ? ' Чтобы пожарить всю рыбу из садка, нужно ' + fs98N(all) + ' кг.' : '') + '</p><div style="display:flex;flex-wrap:wrap;gap:8px">' + [10, 100, 1000, 10000].map(function (n) { return btn(n, '+' + fs98N(n) + ' кг'); }).join('') + (lack ? btn(lack, 'Докупить ' + fs98N(lack) + ' кг на весь садок') : '') + '</div></section>' + fs98AdShopHTML(F, idle, belli);
+    return '<section class="wk-fs62-card"><h4>🪵 Дрова</h4><p class="wk-fs62-note left">Без дров плиты не работают. Запас: <b>' + fs98N(have) + ' кг</b>. Цена: ' + fmtB(FS62_WP) + ' за килограмм.' + (all ? ' Чтобы пожарить всю рыбу из садка, нужно ' + fs98N(all) + ' кг.' : '') + '</p><div style="display:flex;flex-wrap:wrap;gap:8px">' + [10, 100, 1000, 10000].map(function (n) { return btn(n, '+' + fs98N(n) + ' кг'); }).join('') + (lack ? btn(lack, 'Докупить ' + fs98N(lack) + ' кг на весь садок') : '') + '</div></section>';
   }
   function fs98Cook(repaint, rid) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
@@ -45491,7 +45492,7 @@ function shpEncHTML(st, sh) {
     var nx = FS62_BX[F.bx + 1], bx = '<section class="wk-fs62-card"><div class="wk-mk-h"><i>🧺</i><h4>Садок</h4><b>' + fs62Cap(F) + ' мест</b></div><div class="wk-mk-dots">' + FS62_BX.slice(1).map(function (q, i) { return '<span class="' + (i + 1 <= F.bx ? 'on' : '') + '">' + q.cap + '</span>'; }).join('') + '</div>' + (!nx ? '<p>Расширен до максимума.</p>' : F.rod >= nx.rod ? btn('bxbuy', null, 'До ' + nx.cap + ' мест · ' + fmtB(nx.p), belli >= nx.p, 1) : '<p>🔒 ' + nx.cap + ' мест откроются на острове ' + nx.rod + '</p>') + '</section>';
     var cur = fs62Meth(F), icons = { net: '🕸️', trap: '🧺', bottom: '⚓', fly: '🪶', lure: '🪝', ice: '❄️', harp: '🔱', kite: '🪁', lamp: '🏮' };
     var meths = FS62_MD.filter(function (m) { return m.p; }).map(function (m) { var own = !!F.gear[m.id]; return '<div class="wk-mk-g' + (own ? ' own' : '') + '"><i aria-hidden="true">' + icons[m.id] + '</i><b>' + esc(m.n) + '</b><small>' + esc(m.d) + '</small>' + (own ? btn('meth', m.id, m.id === cur ? '✓ В руках' : 'Взять', m.id !== cur) : btn('gbuy', m.id, fmtB(m.p), belli >= m.p, 1)) + '</div>'; }).join('');
-    return '<div class="wk-mk-shop"><div class="col">' + wood + rodc + bx + '</div><div class="wk-mk-gear">' + meths + '</div></div>';
+    return '<div class="wk-mk-shop"><div class="col">' + wood + fs98AdShopHTML(F, idle, belli) + rodc + bx + '</div><div class="wk-mk-gear">' + meths + '</div></div>';
   }
   function fs57Market(st, P) {
     var F = P.F, belli = +st.belli || 0, cap = fs62Cap(F), tabs = [['sell', '💰', 'Продажа'], ['gear', '🛠', 'Лавка'], ['orders', '📜', 'Заказы'], ['players', '🤝', 'Игроки']];
