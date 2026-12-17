@@ -17,7 +17,13 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:17.12.2026 · 2002-->
+<!--wk-ver:17.12.2026 · 2008-->
+<!-- v2008: «Поддельная награда» убрана из магазина -->
+<!-- v2007: зерно не накладывается на цельные рубашки с фигурным контуром -->
+<!-- v2006: в магазине превью фона витрины показывает три карточки на полке -->
+<!-- v2005: те же лишние рамки убраны на витрине -->
+<!-- v2004: в альбоме убраны лишние тонкие рамки позади карточек -->
+<!-- v2003: в крупном просмотре карточки убрана тонкая внешняя линия вокруг рамки -->
 <!-- v2002: зерно на всей карточке (арт, рамка, название) и на рубашке -->
 <!-- v2001: участники на планке рыбы разными цветами -->
 <!-- v2000: добавки показаны в Лавке (раньше блок попадал в неиспользуемую функцию) -->
@@ -2410,6 +2416,9 @@ window.__wkGrainSet1992=function(on){off=!on;try{localStorage.setItem(K,on?'on':
   D.addEventListener('contextmenu',function(e){if(timer||tip)e.preventDefault();},true);
 })();</script>
 <style id="wk-fccolor2001">@layer wk-gate1990{.wk-fc-rule .lg{flex-wrap:wrap}.wk-fc-rule .lg .fr::before{background:var(--c,#6fb4ff)!important}}</style>
+<style id="wk-zoomline2003">@layer wk-gate1990{.wk-zoom-front1490 .character-item,.wk-zoom-front1490 .catalog-item-shell{border-color:transparent!important;outline:0!important;box-shadow:none!important}}</style>
+<style id="wk-alline2004">@layer wk-gate1990{.wk-al-s.has .catalog-item-shell{box-shadow:none!important}.wk-al-s.has .character-item{border-color:transparent!important;box-shadow:none!important}.wk-sc .wk-dk-slot .catalog-item-shell,.wk-sh3-it .catalog-item-shell{box-shadow:none!important}.wk-sc .wk-dk-slot .character-item,.wk-sh3-it .character-item{border-color:transparent!important;box-shadow:none!important}}</style>
+<style id="wk-bgs2006">@layer wk-gate1990{.wk-sh-bgs2006 .wk-sc-row{gap:6px!important;padding:14px 8px 6px!important}.wk-sh-bgs2006 .wk-sc-h,.wk-sh-bgs2006 .wk-sc-leg,.wk-sh-bgs2006 .wk-sc-hd{display:none!important}.wk-sh-bgs2006 .wk-sh3-it{width:auto!important;flex:1 1 0!important;min-width:0!important}}</style>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -27977,7 +27986,7 @@ window.__wkFxSelfTest = function () {
     if (v === 'gold') { ex += '<div class="wk-bkfl"><i></i><i></i><i></i><i></i><i></i></div>'; [[22, 0], [40, .6], [58, 1.4], [78, 2]].forEach(function (x) { ex += '<i class="wk-bksp" style="left:' + x[0] + '%;bottom:8px;animation-delay:' + x[1] + 's"></i>'; }); }
     if (v === 'neg') BK_SP.forEach(function (x) { ex += '<i class="wk-bkst" style="left:' + x[0] + '%;top:' + x[1] + '%;animation-delay:' + x[2] + 's">✦</i>'; });
     var full = backChoice(emb);
-    if (fullBackId(full)) return '<img class="wk-fullback-art' + (fullBackHasRarities(full) ? ' wk-fullback-rarity' : '') + '" src="' + fullBackArt(full, r, v) + '" alt="" draggable="false" decoding="async"' + (lazy1280?' loading="lazy"':'') + '>' + (fullBackHasRarities(full) && noPips ? '' : ex) + '<i class="wk-grain1992" aria-hidden="true"></i>';
+    if (fullBackId(full)) return '<img class="wk-fullback-art' + (fullBackHasRarities(full) ? ' wk-fullback-rarity' : '') + '" src="' + fullBackArt(full, r, v) + '" alt="" draggable="false" decoding="async"' + (lazy1280?' loading="lazy"':'') + '>' + (fullBackHasRarities(full) && noPips ? '' : ex);
     return '<div class="wk-bkt"></div><div class="wk-bkf' + (noPips ? ' nf' : '') + '"></div><i class="wk-bk-edge" aria-hidden="true"></i>' + ex + emblem(v, emb) + '<i class="wk-grain1992" aria-hidden="true"></i>';
   }
   function pct(x) { return Math.round(x * 100); }
@@ -29892,7 +29901,8 @@ window.__wkFxSelfTest = function () {
     var key = pvKey(C, st), cos = pref === 'f_' ? { frame: id, alb: st.alb } : { bg: id, alb: st.alb };
     if (!key && pref === 'b_' && /^(deck|map|night|cabin|abyss|sky|sunset|sakura|treasure)$/.test(id)) return '<div class="wk-sh-art wk-sh-pv wk-sh-wall-preview" aria-hidden="true"><img src="./assets/webp/showcase/' + id + '.webp" alt="" loading="lazy" decoding="async"></div>';
     if (!key) return '<div class="wk-sh-art wk-sh-sw ' + pref + '-' + id + '" aria-hidden="true">' + (pref === 'f_' ? frameSVG() : bgSVG()) + '</div>';
-    return '<div class="wk-sh-art wk-sh-pv" aria-hidden="true">' + showcaseHTML(C, [key], false, 3, cos) + '</div>';
+    /* v2006: на витрине-превью фона три карточки на полке, чтобы был виден сам фон */
+    return '<div class="wk-sh-art wk-sh-pv' + (pref === 'b_' ? ' wk-sh-bgs2006' : '') + '" aria-hidden="true">' + showcaseHTML(C, pref === 'b_' ? [key, key, key] : [key], false, 3, cos) + '</div>';
   }
   function frameSVG() { return '<svg viewBox="0 0 96 136" aria-hidden="true" focusable="false"><rect x="9" y="9" width="78" height="118" rx="7" fill="#0b1020"/><rect x="9" y="9" width="78" height="118" rx="7" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><circle cx="48" cy="52" r="15" fill="#2b3a5c"/><path d="M20 100c2-18 14-27 28-27s26 9 28 27z" fill="#2b3a5c"/><rect x="24" y="108" width="48" height="5" rx="2.5" fill="#4a5c85"/></svg>'; }
   function bgSVG() { return '<svg viewBox="0 0 96 136" aria-hidden="true" focusable="false"><rect x="30" y="38" width="36" height="52" rx="4" fill="#0b1020" stroke="rgba(255,255,255,.75)" stroke-width="2"/><circle cx="48" cy="58" r="8" fill="#2b3a5c"/><path d="M36 82c1-9 7-13 12-13s11 4 12 13z" fill="#2b3a5c"/><rect x="14" y="96" width="68" height="6" rx="2" fill="rgba(0,0,0,.45)"/></svg>'; }
@@ -30403,7 +30413,7 @@ window.addEventListener('wiki:cloud-logout', function(){BGTL=[];BGT_LOAD.at=0;bg
     };
     var pick = function (ids) { return ids.map(function (id) { var ix = -1; SHOP2.forEach(function (q, n) { if (q.id === id) ix = n; }); return ix >= 0 ? itemsA[ix] : ''; }).join(''); };
     return {
-      boost: '<h3 class="wk-dk-h">Усиления</h3><p class="wk-sh-hint">Расходуются сами, когда пригодятся: щит спасает серию входов, благословение добавляет шанс переработке.</p><div class="wk-sh-pks">' + pick(['sand', 'auto', 'shield', 'bless', 'fake']) + '</div>' +
+      boost: '<h3 class="wk-dk-h">Усиления</h3><p class="wk-sh-hint">Расходуются сами, когда пригодятся: щит спасает серию входов, благословение добавляет шанс переработке.</p><div class="wk-sh-pks">' + pick(['sand', 'auto', 'shield', 'bless']) + '</div>' +
         '<h3 class="wk-dk-h">Особые находки</h3><p class="wk-sh-hint">Наборы и выбор карточек под конкретную цель.</p>' + pkBarHTML(st) + '<div class="wk-sh-pks">' + pick(['compass', 'map', 'key', 'warrant']) + '</div>',
       save: '<h3 class="wk-dk-h">Сбережения</h3><p class="wk-sh-hint">Копилка запечатывает белли минимум на 3 дня. После 3-го дня вклад можно забрать, но чем дольше он лежит, тем больше бонус: он растёт каждый день до 14-го. За неделю первая копилка даёт +10%, вторая +15%, третья +20%, а за 14 дней вдвое больше. Пока белли лежат в копилке, потратить их нельзя. Вторую и третью копилку можно докупить, чтобы вклады шли одновременно и приносили больше.</p><div class="wk-sh-pks">' + piggyAll(st, bel) + '</div>',
       des: '<h3 class="wk-dk-h">Фон витрины</h3><p class="wk-sh-hint">Дополнительное оформление окружения витрины: меняет фон и полку, не отменяя стиль выбранного альбома. Можно снять или сменить в любой момент; фон виден другим участникам.</p><div class="wk-sh-pks">' + cosRow('bg', BGS, 'b_') + '</div>' + wallAdminHTML() + '<h3 class="wk-dk-h">Дизайн альбома</h3><p class="wk-sh-hint">Каждый альбом включает собственную витрину избранных карточек в том же стиле. Навигация по аркам слева, страницы и фильтры остаются прежними. «Капитанский фолиант» бесплатный.</p><div class="wk-sh-pks">' + '<article class="wk-sh-pk p-x p-cos' + (!st.alb ? ' is-on' : '') + '">' + albPreview(C, st, 'captain') + '<div class="wk-sh-info"><h4>Капитанский фолиант <em class="wk-sh-st' + (!st.alb ? ' on' : '') + '">' + (!st.alb ? 'Выбрано' : 'Бесплатно') + '</em></h4><p class="wk-sh-note">Классический переплёт, страницы пергамента, боковая навигация и витрина в стиле капитанской книги.</p></div><span class="wk-sh-bw"><button type="button" class="wk-tx-btn' + (!st.alb ? '' : ' pri') + '" data-tx="cossel" data-kind="alb" data-id="captain">' + (!st.alb ? 'Выбрано' : 'Выбрать бесплатно') + '</button></span></article>' + cosRow('alb', ALBS, 'a_') + '</div><h3 class="wk-dk-h">Рамки аватара</h3><p class="wk-sh-hint">Эффект вокруг твоего аватара везде, где он показан: в обмене, в списках участников, в колоде. Другие участники тоже его видят.</p><div class="wk-sh-pks">' + cosRow('avf', AVF, 'v_') + '</div><h3 class="wk-dk-h">Эффект имени и титула</h3><p class="wk-sh-hint">Цвет или свечение для имени, для титула или для обоих сразу: в обменах, списках, колоде и профиле. Покупается один раз, выбрать или снять можно в любой момент. Титул выбирается в профиле.</p>' + nkTgtHTML(st) + '<div class="wk-sh-pks">' + cosRow('nkc', NKC, 'n_') + '</div>',
