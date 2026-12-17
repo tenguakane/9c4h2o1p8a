@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:17.12.2026 · 1993-->
+<!--wk-ver:17.12.2026 · 1994-->
+<!-- v1994: дополнительные галеоны строятся по этапам, как остальные корабли -->
 <!-- v1993: фактура бумаги на картах мельче и мягче -->
 <!-- v1992: фактура бумаги на карточках колоды, выключается в настройках -->
 <!-- v1991: при выборе персонала и экипажа можно скрыть занятые карточки -->
@@ -35993,7 +35994,7 @@ document.addEventListener('change',function(e) {
   }
   function shpSettle(st) { if(marineLite1512)return null;
     var sh = st.ship = st.ship && typeof st.ship === 'object' ? st.ship : {}, migrated=shpMigrateBuild1753(sh,Date.now()), v = shpView(sh);
-    var gxFin=shpGxTick1397(sh,Date.now());if (!v.fin && !v.up && !(sh.job && !v.job)) return gxFin?{gxFin:true}:migrated?{balance1753:true}:null;
+    var gxFin=shpGxTick1397(sh,Date.now());if (!v.fin && !v.up && !(sh.job && !v.job)) return gxFin?{gxFin:gxFin}:migrated?{balance1753:true}:null;
     if (v.up) shpBuiltNote(sh, SHP_T[v.lv - 1].n + ' на плаву');
     else if (v.fin) { var bp = shpPart(v.lv, v.fin); shpBuiltNote(sh, bp ? '«' + bp.n + '»' : 'этап корабля'); }
     sh.lv = v.lv; sh.done = v.done; sh.job = v.job; return v;
@@ -36040,7 +36041,9 @@ document.addEventListener('change',function(e) {
     var building = v.lv < 5 && (Object.keys(v.done).length > 0 || !!v.job), opts = [];
     for (var i = 0; i < shpFleetN(sh, v); i++) opts.push(i);
     if (building) opts.push(v.lv);
-    var t = SHP_SEL; if (opts.indexOf(t) < 0) t = building ? v.lv : v.lv > 0 ? shpShowT(sh, v) : null;
+    var gw = shpGxWork(sh, v); if (gw && !gw.started) gw = null; if (gw) opts.push(5 + gw.gx);
+    var t = SHP_SEL; if (opts.indexOf(t) < 0) t = building ? v.lv : gw ? 5 + gw.gx : v.lv > 0 ? shpShowT(sh, v) : null;
+    if (gw && t === 5 + gw.gx) return { t: t, built: gw.done, bld: gw.job && gw.job.p, all: false, opts: opts, cur: true };
     if (t == null) return { t: 0, built: {}, all: false, opts: opts, none: true };
     if (building && t === v.lv) return { t: t, built: v.done, bld: v.job && v.job.p, all: false, opts: opts, cur: true };
     return { t: t, built: {}, all: true, opts: opts };
@@ -36051,7 +36054,9 @@ document.addEventListener('change',function(e) {
   var SHP_GXH1753=[120,168], SHP_GXOLD1753=[312,384];
   function shpGxJob1397(sh){var j=sh&&sh.gxjob1397;return j&&Number.isInteger(j.i)&&j.i===shpGx(sh)&&j.i>=0&&j.i<2&&Number.isSafeInteger(j.t0)&&Number.isSafeInteger(j.t1)&&j.t0>0&&j.t1>j.t0?j:null;}
   function shpGxMs1397(i,st){if(FREE())return 8000;return Math.round(SHP_GXH1753[i]*3600000*(1-(st?shpCrewB(st,'carp'):0)));}
-  function shpGxTick1397(sh,now){if(!shpClockOK1413())return false;var j=shpGxJob1397(sh);if(!j||j.t1>now)return false;sh.gx=j.i+1;delete sh.gxjob1397;shpCnt(sh,'gxb',1);shpBuiltNote(sh,j.i?'Галеон III на плаву':'Галеон II на плаву');return true;}
+  function shpGxTick1397(sh,now){if(!shpClockOK1413())return false;var j=shpGxJob1397(sh);if(!j&&sh&&sh.gxp){var w=shpGxView(sh,now);if(!w.fin)return false;var list=shpGxParts(w.gx),pp=list.filter(function(q){return q.id===w.fin;})[0];
+      if(list.every(function(q){return w.done[q.id];})){sh.gx=w.gx+1;delete sh.gxp;shpCnt(sh,'gxb',1);shpBuiltNote(sh,shpGxName1994(w.gx)+' на плаву');return true;}
+      sh.gxp={i:w.gx,done:w.done,job:null};shpBuiltNote(sh,shpGxName1994(w.gx)+': «'+(pp?pp.n:'этап')+'»');return 'part';}if(!j||j.t1>now)return false;sh.gx=j.i+1;delete sh.gxjob1397;shpCnt(sh,'gxb',1);shpBuiltNote(sh,j.i?'Галеон III на плаву':'Галеон II на плаву');return true;}
   function shpGx(sh) { return Math.max(0, Math.min(2, +(sh && sh.gx) || 0)); }
   function shpFleetN(sh, v) { return v.lv >= 5 ? 5 + shpGx(sh) : v.lv; }
   function shpBasesBuilt(sh) { return Object.keys(SHP_BISL).filter(function (k) { return shpBaseLv(sh, k) > 0; }).length; }
@@ -36060,16 +36065,63 @@ document.addEventListener('change',function(e) {
     var o = {}; Object.keys(b).forEach(function (k) { o[k] = b[k]; }); o.n = t === 5 ? 'Галеон II' : 'Галеон III'; return o;
   }
   function shpGxCost(i) { var c = SHP_GXC[i], o = { b: FREE() ? 0 : c.b, m: {} }; SHP_MAT_ORDER.forEach(function (m) { if (c[m]) o.m[m] = c[m]; }); return o; }
+  /* v1994: 2-й и 3-й галеоны строятся теми же этапами, что и первый. Общие цена и время прежние. */
+  var SHP_GXW1994={adam:{keel:8,hull:8,mast:4},sea:{keel:4,hull:5,guns:3},silk:{cabin:3,sail:7},dial:{rudder:5,guns:10,lamps:5},tar:{hull:6,deck:2,rudder:2}},SHP_GXP1994={};
+  function shpGxParts(i){
+    if(SHP_GXP1994[i])return SHP_GXP1994[i];
+    var base=SHP_PARTS[4],c=SHP_GXC[i],list=base.map(function(p){return{id:p.id,n:p.n,req:p.req,m:{},b:0,h:0};});
+    function split(total,w,step){var sum=w.reduce(function(a,x){return a+x;},0),units=Math.round(total/step),raw=w.map(function(x){return units*x/sum;}),out=raw.map(Math.floor),left=units-out.reduce(function(a,x){return a+x;},0);
+      raw.map(function(x,k){return[x-Math.floor(x),k];}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1];}).slice(0,left).forEach(function(q){out[q[1]]++;});return out.map(function(x){return x*step;});}
+    var hs=base.map(function(p){return p.h;}),htot=hs.reduce(function(a,x){return a+x;},0);
+    split(c.b,hs,500).forEach(function(x,k){list[k].b=x;});
+    Object.keys(c).forEach(function(m){if(m==='b')return;split(c[m],base.map(function(p){return SHP_GXW1994[m]?SHP_GXW1994[m][p.id]||0:p.m[m]||0;}),1).forEach(function(x,k){if(x)list[k].m[m]=x;});});
+    list.forEach(function(p,k){p.h=SHP_GXH1753[i]*hs[k]/htot;});
+    return SHP_GXP1994[i]=list;
+  }
+  function shpGxView(sh,now){
+    now=now||Date.now();var i=shpGx(sh),g=sh&&sh.gxp&&sh.gxp.i===i?sh.gxp:null,done={},job=g&&g.job&&g.job.p?g.job:null,fin=null;
+    if(g)Object.keys(g.done||{}).forEach(function(k){if(g.done[k])done[k]=1;});
+    if(job&&+job.t1<=now){done[job.p]=1;fin=job.p;job=null;}
+    return{lv:4,gx:i,done:done,job:job,fin:fin,started:!!(job||Object.keys(done).length)};
+  }
+  function shpGxWork(sh,v){
+    if(!v||v.lv<5||shpGx(sh)>=2||shpGxJob1397(sh))return null;
+    var w=shpGxView(sh);return w.started||shpBasesBuilt(sh)>=[2,4][w.gx]?w:null;
+  }
+  function shpGxName1994(i){return i?'Галеон III':'Галеон II';}
+  function shpGxAct1994(a,b,st,sh,inv,b0,pane,repaint,sv,ba){
+    var w=shpGxWork(sh,shpView(sh));if(!w)return;var list=shpGxParts(w.gx);
+    function part(id){return list.filter(function(q){return q.id===id;})[0];}
+    if(a==='shipbuild'){
+      var p=part(b.getAttribute('data-p'));if(!p||w.job)return;
+      if(!shpCanBuild(w,inv,p).ok){txToast('Не хватает материалов');return;}
+      var cost=FREE()?0:p.b;if(b0<cost){txToast('Не хватает белли');return;}
+      Object.keys(p.m).forEach(function(m){inv[m]-=p.m[m];});
+      st.belli=b0-cost;if(cost){st.spent=(st.spent||0)+cost;track(st,'spend',cost,'ship');}
+      var t0=Date.now(),ms=FREE()?8000:Math.round(p.h*3600000*(1-shpCrewB(st,'carp')));
+      sh.gxp={i:w.gx,done:w.done,job:{p:p.id,t0:t0,t1:t0+ms,b:cost}};SHP_SEL=5+w.gx;
+      sv(st);repaint();ba(pane,b0);txToast('Мастера взялись за работу: «'+esc(p.n)+'»');return;
+    }
+    if(!w.job)return;var cp=part(w.job.p);
+    if(a==='shipfast'){
+      var fp=shpFastPrice(w.job);if(b0<fp){txToast('Не хватает белли');return;}
+      st.belli=b0-fp;st.spent=(st.spent||0)+fp;if(fp)track(st,'spend',fp,'ship');
+      sh.gxp.job.t1=Date.now()-1;var e=shpSettle(st);sv(st);repaint();ba(pane,b0);shpAnnounce(e);return;
+    }
+    if(a==='shipcancel'){
+      if(!window.confirm('Остановить работу над «'+(cp?cp.n:'')+'»? Материалы и белли вернутся, потраченное время пропадёт.'))return;
+      if(cp)Object.keys(cp.m).forEach(function(m){inv[m]=(inv[m]||0)+cp.m[m];});
+      var back=+w.job.b||0;st.belli=b0+back;st.spent=Math.max(0,(st.spent||0)-back);
+      sh.gxp.job=null;sv(st);repaint();ba(pane,b0);txToast('Работа остановлена, материалы на складе');
+    }
+  }
   function shpGxHTML(st, sh, v) {
     if (v.lv < 5) return '';
     var gx = shpGx(sh), bl = shpBasesBuilt(sh), inv = shpInv(sh), need = [2, 4];
     var gxc = [0, 1].map(function (i) {
       var name = i === 0 ? 'Галеон II' : 'Галеон III';
       if (gx > i) return '<article class="wk-gx on"><b>' + name + '</b><small>Построен. Рейсы и оформление: вкладки «Ближние рейсы», «Гранд Лайн» и «Оформление».</small></article>';
-      var job=shpGxJob1397(sh);if(job&&job.i===i){var now=Date.now(),pct=Math.max(0,Math.min(100,(now-job.t0)/(job.t1-job.t0)*100));return '<article class="wk-gx on"><b>'+name+' · строится</b><small>Осталось: <strong data-shp-end="'+job.t1+'">'+shpDur(job.t1-now)+'</strong></small><div class="wk-shp-bar"><i data-shp-pb="'+job.t0+':'+job.t1+'" style="width:'+pct.toFixed(1)+'%"></i></div></article>';}var open = gx === i && bl >= need[i], c = shpGxCost(i);
-      if (!open) return '';
-      var can = (st.belli || 0) >= c.b && Object.keys(c.m).every(function (m) { return inv[m] >= c.m[m]; });
-      return '<article class="wk-gx"><b>' + name + '</b><small>Строительство: '+shpDur(shpGxMs1397(i,st))+'</small><small>Можно построить. Нужно: ' + [c.b ? fmtB(c.b) : ''].concat(Object.keys(c.m).map(function (m) { return (inv[m] >= c.m[m] ? '' : '!') + SHP_MAT[m].n.toLowerCase() + ' ×' + c.m[m]; })).filter(Boolean).join(', ').replace(/!([^,]+)/g, '<u>$1</u>') + '</small>' + (function () { var q = shpQuickBuy(sh, inv, c.m, st.belli || 0); if (!q.lack) return ''; var sl9 = shpSlot(), no = {}; q.no.forEach(function (m) { no[m] = 1; }); return q.h + '<small class="wk-shp-qbn">' + shpQbNo(no) + 'Новая поставка через <span data-shp-end="' + (Date.now() + sl9.left) + '" data-shp-mk="1">' + shpDur(sl9.left) + '</span></small>'; })() + '<button type="button" class="wk-tx-btn pri" data-tx="shipgxbuy"' + (can ? '' : ' disabled') + '>Построить ' + name + '</button></article>';
+      var job=shpGxJob1397(sh);if(job&&job.i===i){var now=Date.now(),pct=Math.max(0,Math.min(100,(now-job.t0)/(job.t1-job.t0)*100));return '<article class="wk-gx on"><b>'+name+' · строится</b><small>Осталось: <strong data-shp-end="'+job.t1+'">'+shpDur(job.t1-now)+'</strong></small><div class="wk-shp-bar"><i data-shp-pb="'+job.t0+':'+job.t1+'" style="width:'+pct.toFixed(1)+'%"></i></div></article>';}return '';
     }).join('');
     if (!gxc) return '';
     return '<h3 class="wk-dk-h">Дополнительные галеоны <small class="wk-shp-achc">' + gx + ' из 2</small></h3><p class="wk-sh-hint">Каждый галеон ходит в плавания сам и приносит свою добычу.</p><div class="wk-gx-g">' + gxc + '</div>';
@@ -36761,9 +36813,9 @@ document.addEventListener('change',function(e) {
     var nameBox = SHP_EDIT
       ? '<span class="wk-shp-nmf"><input id="wkShipNameIn" type="text" maxlength="24" value="' + esc(cc.name || '') + '" placeholder="Например, «Мерри»" aria-label="Имя корабля" autocomplete="off"><button type="button" class="wk-tx-btn pri" data-tx="shipname">Сохранить</button><button type="button" class="wk-tx-btn" data-tx="shipnameedit">Отмена</button></span>'
       : '<span class="wk-shp-nm">' + (cc.name ? '«' + esc(cc.name) + '»' : '<em>Без имени</em>') + '<button type="button" class="wk-shp-ed" data-tx="shipnameedit" title="Назвать корабль" aria-label="Назвать корабль">✎</button></span>';
-    var stage = sc.none ? 'Чертёж: ' + SHP_T[0].n.toLowerCase() : sc.cur ? 'Строится: ' + T.n.toLowerCase() : T.n + ' на плаву'; if(sc.all)stage += ' · прочность '+Math.round(shpHp(sh,sc.t))+'%';
+    var stage = sc.none ? 'Чертёж: ' + SHP_T[0].n.toLowerCase() : sc.cur ? 'Строится: ' + (sc.t < 5 ? T.n.toLowerCase() : T.n) : T.n + ' на плаву'; if(sc.all)stage += ' · прочность '+Math.round(shpHp(sh,sc.t))+'%';
     var fleet = sc.opts.length > 1 || (sc.opts.length === 1 && !sc.cur) ? '<div class="wk-shp-fleet" role="group" aria-label="Твой флот"><span class="wk-shp-fl-t">Флот:</span>' + sc.opts.map(function (t) {
-      var on = t === sc.t && !(SHP_VB && v.lv >= 5), bld = v.lv < 5 && t === v.lv && !(t < v.lv), c2 = shpC(sh, t);
+      var on = t === sc.t && !(SHP_VB && v.lv >= 5), bld = t >= shpFleetN(sh, v), c2 = shpC(sh, t);
       return '<button type="button" class="wk-shp-fl' + (on ? ' on' : '') + (bld ? ' bld' : '') + '" data-tx="shipsel" data-t="' + t + '" aria-pressed="' + on + '" title="' + esc(c2.name ? '«' + c2.name + '»' : 'Без имени') + '">' + (t === showT ? '<i aria-label="на витрине">★</i>' : '') + shpTT(t).n + (bld ? ' <small>строится</small>' : '') + (c2.name ? '<span class="wk-ship-name1254" hidden>' + esc(c2.name) + '</span>' : '') + '</button>';
     }).join('') + (shpFleetN(sh, v) > 1 ? '<button type="button" class="wk-shp-fl wk-shp-fl-all' + (SHP_FLV ? ' on' : '') + '" data-tx="shipfleet" aria-pressed="' + (!!SHP_FLV) + '">⚓ Флот рядом</button>' : '') + (v.lv > 0 ? '<button type="button" class="wk-shp-fl wk-shp-fl-duo' + (SHP_DUO ? ' on' : '') + '" data-tx="shipduo" aria-pressed="' + (!!SHP_DUO) + '">⇆ Лицом к лицу</button>' : '') + '</div>' : '';
     var bview = v.lv >= 5 && (research1566 || (!!SHP_VB && SHP_BASEORD.indexOf(SHP_VB) >= 0));
@@ -36778,29 +36830,30 @@ document.addEventListener('change',function(e) {
       var cls = i < v.lv ? 'done' : i === v.lv ? 'cur' : '';
       return '<li class="' + cls + '"><span>' + (i < v.lv ? '✓' : i + 1) + '</span>' + t.n + '</li>';
     }).join('') + '</ol>';
-    var job = '';
-    if (v.job) {
-      var jp = shpPart(v.lv, v.job.p) || { n: v.job.p }, tot = Math.max(1, v.job.t1 - v.job.t0), pc = Math.max(0, Math.min(100, (now - v.job.t0) / tot * 100)), fp = shpFastPrice(v.job);
-      job = '<div class="wk-shp-job" role="status"><div class="wk-shp-job-h"><span class="wk-shp-saw" aria-hidden="true">⚒</span><div><b>' + esc(jp.n) + '</b><small>Мастера за работой · осталось <span data-shp-end="' + v.job.t1 + '">' + shpDur(v.job.t1 - now) + '</span></small></div></div>' +
-        '<div class="wk-shp-bar"><i data-shp-pb="' + v.job.t0 + ':' + v.job.t1 + '" style="width:' + pc.toFixed(1) + '%"></i></div>' +
-        '<div class="wk-shp-job-a"><button type="button" class="wk-tx-btn' + (bel >= fp ? ' pri' : '') + '" data-tx="shipfast"' + (bel >= fp ? '' : ' disabled') + '>Ускорить · <span data-shp-fp="' + v.job.t1 + '">' + fmtB(fp) + '</span>' + '</button><button type="button" class="wk-tx-btn" data-tx="shipcancel">Остановить и вернуть материалы</button></div></div>';
+    var job = '', gw = maxed ? shpGxWork(sh, v) : null, bv = gw || v, blist = gw ? shpGxParts(gw.gx) : SHP_PARTS[v.lv] || [];
+    if (bv.job) {
+      var jp = blist.filter(function (q) { return q.id === bv.job.p; })[0] || { n: bv.job.p }, tot = Math.max(1, bv.job.t1 - bv.job.t0), pc = Math.max(0, Math.min(100, (now - bv.job.t0) / tot * 100)), fp = shpFastPrice(bv.job);
+      job = '<div class="wk-shp-job" role="status"><div class="wk-shp-job-h"><span class="wk-shp-saw" aria-hidden="true">⚒</span><div><b>' + esc(jp.n) + '</b><small>' + (gw ? shpGxName1994(gw.gx) + ' · ' : '') + 'мастера за работой · осталось <span data-shp-end="' + bv.job.t1 + '">' + shpDur(bv.job.t1 - now) + '</span></small></div></div>' +
+        '<div class="wk-shp-bar"><i data-shp-pb="' + bv.job.t0 + ':' + bv.job.t1 + '" style="width:' + pc.toFixed(1) + '%"></i></div>' +
+        '<div class="wk-shp-job-a"><button type="button" class="wk-tx-btn' + (bel >= fp ? ' pri' : '') + '" data-tx="shipfast"' + (bel >= fp ? '' : ' disabled') + '>Ускорить · <span data-shp-fp="' + bv.job.t1 + '">' + fmtB(fp) + '</span>' + '</button><button type="button" class="wk-tx-btn" data-tx="shipcancel">Остановить и вернуть материалы</button></div></div>';
     }
     var buildParts1109 = function () {
     var parts = '', qbLack = false, qbNo = {};
-    if (!maxed) {
-      var nextT = SHP_T[v.lv], started = Object.keys(v.done).length || v.job;
-      parts = '<h3 class="wk-dk-h">' + (started ? 'Этапы: ' + nextT.n.toLowerCase() : v.lv ? 'Следующий уровень: ' + nextT.n.toLowerCase() : 'Этапы: ' + nextT.n.toLowerCase()) + '</h3>' +
+    if (!maxed || gw) {
+      var nextT = gw ? { n: shpGxName1994(gw.gx) } : SHP_T[v.lv], started = Object.keys(bv.done).length || bv.job;
+      parts = gw ? '<h3 class="wk-dk-h">Этапы: ' + nextT.n + ' <small class="wk-shp-achc">' + Object.keys(bv.done).length + ' из ' + blist.length + '</small></h3><p class="wk-sh-hint">Строится так же, как первый галеон. Каждый галеон ходит в плавания сам и приносит свою добычу.</p><div class="wk-shp-pts">' : '<h3 class="wk-dk-h">' + (started ? 'Этапы: ' + nextT.n.toLowerCase() : v.lv ? 'Следующий уровень: ' + nextT.n.toLowerCase() : 'Этапы: ' + nextT.n.toLowerCase()) + '</h3>' +
         (v.lv && !started ? '<p class="wk-sh-hint">Начни любой этап — и на стапеле заложат ' + ['лодку', 'шлюп', 'бриг', 'фрегат', 'галеон'][v.lv] + '. Пока он строится, в профиле остаётся твой нынешний корабль.</p>' : '') +
-        '<div class="wk-shp-pts">' + SHP_PARTS[v.lv].map(function (p) {
-          var done = v.done[p.id], bld = v.job && v.job.p === p.id, c = shpCanBuild(v, inv, p), act, cls;
+        '<div class="wk-shp-pts">';
+      parts += blist.map(function (p) {
+          var done = bv.done[p.id], bld = bv.job && bv.job.p === p.id, c = shpCanBuild(bv, inv, p), act, cls, cost = gw && !FREE() ? p.b : 0, poor = cost > bel;
           if (done) { cls = 'done'; act = '<span class="wk-shp-st ok">✓ Готово</span>'; }
           else if (bld) { cls = 'bld'; act = '<span class="wk-shp-st bld">Строится</span>'; }
-          else if (c.req) { cls = 'lock'; act = '<span class="wk-shp-st">Сначала: ' + c.req.map(function (r) { return esc((shpPart(v.lv, r) || {}).n || r).toLowerCase(); }).join(', ') + '</span>'; }
-          else if (v.job) { cls = 'wait'; act = '<button type="button" class="wk-tx-btn" disabled>Стапель занят</button>'; }
-          else { cls = c.ok ? 'can' : 'wait'; act = '<button type="button" class="wk-tx-btn' + (c.ok ? ' pri' : '') + '" data-tx="shipbuild" data-p="' + p.id + '"' + (c.ok ? '' : ' disabled') + '>' + (c.ok ? 'Строить' : 'Не хватает материалов') + '</button>'; }
-          var mats = done ? '' : '<span class="wk-shp-ms">' + Object.keys(p.m).map(function (m) { return shpMatChip(m, inv[m], p.m[m]); }).join('') + '</span>';
+          else if (c.req) { cls = 'lock'; act = '<span class="wk-shp-st">Сначала: ' + c.req.map(function (r) { return esc((blist.filter(function (q) { return q.id === r; })[0] || {}).n || r).toLowerCase(); }).join(', ') + '</span>'; }
+          else if (bv.job) { cls = 'wait'; act = '<button type="button" class="wk-tx-btn" disabled>Стапель занят</button>'; }
+          else { var ok = c.ok && !poor; cls = ok ? 'can' : 'wait'; act = '<button type="button" class="wk-tx-btn' + (ok ? ' pri' : '') + '" data-tx="shipbuild" data-p="' + p.id + '"' + (ok ? '' : ' disabled') + '>' + (ok ? 'Строить' : c.ok ? 'Не хватает белли' : 'Не хватает материалов') + '</button>'; }
+          var mats = done ? '' : '<span class="wk-shp-ms">' + (cost ? '<span class="wk-shp-m"' + (poor ? ' style="color:#e0705c"' : '') + '>' + fmtB(cost) + '</span>' : '') + Object.keys(p.m).map(function (m) { return shpMatChip(m, inv[m], p.m[m]); }).join('') + '</span>';
           if (!done && !bld) { var qb = shpQuickBuy(sh, inv, p.m, bel); mats += qb.h; qbLack = qbLack || qb.lack; qb.no.forEach(function (m) { qbNo[m] = 1; }); }
-          return '<div class="wk-shp-pt ' + cls + '"><div class="wk-shp-pt-b"><b>' + esc(p.n) + '</b><small>' + (done ? 'построено' : 'время работы: ' + (carpB ? shpDur(p.h * 3600000 * (1 - carpB)) + ' (плотник −' + Math.round(carpB * 100) + '%)' : shpHours(p.h))) + '</small>' + mats + '</div><div class="wk-shp-pt-a">' + act + '</div></div>';
+          return '<div class="wk-shp-pt ' + cls + '"><div class="wk-shp-pt-b"><b>' + esc(p.n) + '</b><small>' + (done ? 'построено' : 'время работы: ' + (carpB ? shpDur(p.h * 3600000 * (1 - carpB)) + ' (плотник −' + Math.round(carpB * 100) + '%)' : gw ? shpDur(p.h * 3600000) : shpHours(p.h))) + '</small>' + mats + '</div><div class="wk-shp-pt-a">' + act + '</div></div>';
         }).join('') + '</div>';
       if (qbLack) { var qsl = shpSlot(); parts += '<p class="wk-sh-hint wk-shp-qbn">' + shpQbNo(qbNo) + 'Новая поставка через <span data-shp-end="' + (now + qsl.left) + '" data-shp-mk="1">' + shpDur(qsl.left) + '</span></p>'; }
     } else parts = '<p class="wk-sh-hint wk-shp-max">Самый большой корабль на Гранд Лайн готов. Теперь можно украшать его сколько душе угодно.</p>';
@@ -36810,7 +36863,8 @@ document.addEventListener('change',function(e) {
     var mk = shpMarket(sh), sl = shpSlot(), bought = mk.b || [], rp = shpRollPrice1177(v,mk.r), rl = SHP_ROLL_MAX - (mk.r || 0);
     var market = function () {
       /* v1842: купцы — компактная шапка и сетка лотов. Сначала то, что нужно для текущих этапов, купленное в конце. Действия и data-атрибуты прежние. */
-      var need = shpNeed(v, inv), roll = '<button type="button" class="wk-tx-btn" data-tx="shiproll" data-k="' + esc(mk.k + '/' + (mk.r || 0)) + '"' + (rl > 0 && bel >= rp ? '' : ' disabled') + '>' + (rl > 0 ? 'Позвать других купцов · ' + fmtArt1183(rp) : 'Купцы на сегодня закончились') + '</button><small>' + (rl > 0 ? 'Осталось ' + rl + ' из ' + SHP_ROLL_MAX + ' до следующей поставки' : 'Новые придут с поставкой') + '</small>';
+      var need = shpNeed(v, inv), gwm = v.lv >= 5 ? shpGxWork(sh, v) : null; if (gwm) { shpGxParts(gwm.gx).forEach(function (p) { if (gwm.done[p.id] || (gwm.job && gwm.job.p === p.id)) return; Object.keys(p.m).forEach(function (m) { need[m] = (need[m] || 0) + p.m[m]; }); }); Object.keys(need).forEach(function (m) { need[m] = Math.max(0, need[m] - (inv[m] || 0)); if (!need[m]) delete need[m]; }); }
+      var roll = '<button type="button" class="wk-tx-btn" data-tx="shiproll" data-k="' + esc(mk.k + '/' + (mk.r || 0)) + '"' + (rl > 0 && bel >= rp ? '' : ' disabled') + '>' + (rl > 0 ? 'Позвать других купцов · ' + fmtArt1183(rp) : 'Купцы на сегодня закончились') + '</button><small>' + (rl > 0 ? 'Осталось ' + rl + ' из ' + SHP_ROLL_MAX + ' до следующей поставки' : 'Новые придут с поставкой') + '</small>';
       var order = mk.l.map(function (l, i) { return { l: l, i: i, got: bought.indexOf(i) >= 0, need: !!need[l.m] }; }).sort(function (x, y) { return (x.got - y.got) || (y.need - x.need) || (x.i - y.i); });
       var lots = order.map(function (o) {
         var l = o.l, i = o.i, got = o.got, pr = shpPrice(l), can = !got && bel >= pr, have = inv[l.m] || 0;
@@ -37174,6 +37228,7 @@ document.addEventListener('change',function(e) {
       var nm2 = shpGen(sh, mk2.k, r + 1); nm2.r = r + 1; sh.mk = nm2; SHP_MK = null; sv(st); repaint(); ba(pane, b0);
       txToast('Пришли другие купцы'); return;
     }
+    if ((a === 'shipbuild' || a === 'shipfast' || a === 'shipcancel') && v.lv >= 5) { shpGxAct1994(a, b, st, sh, inv, b0, pane, repaint, sv, ba); return; }
     if (a === 'shipbuild') {
       if (v.lv >= 5 || v.job) return;
       var p = shpPart(v.lv, b.getAttribute('data-p')); if (!p) return;
@@ -37205,7 +37260,7 @@ document.addEventListener('change',function(e) {
   }
   function shpAnnounce(e) {
     if (!e) return;
-    if(e.gxFin){txToast('Новый галеон спущен на воду!');return;}
+    if(e.gxFin){txToast(e.gxFin==='part'?'Этап нового галеона готов':'Новый галеон спущен на воду!');return;}
     if (e.up) { var t = SHP_T[e.lv - 1]; txToast(e.lv >= 5 ? 'Галеон спущен на воду! Это вершина верфи.' : t.n + ' спущен' + (e.lv === 1 ? 'а' : '') + ' на воду!'); return; }
     if (e.fin) { var p = shpPart(e.lv, e.fin); if (p) txToast('Готово: «' + esc(p.n) + '»'); }
   }
@@ -50693,6 +50748,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
       Object.keys(s.rep||{}).forEach(function(t){var r=s.rep[t];if(r&&+r.t1>0&&+r.t1<=now)add('repair:'+t+':'+(r.t0||r.t1),'build','Ремонт завершён',njShip1187(s,t)+' · прочность восстановлена.',+r.t1);});
       Object.keys(s.base||{}).forEach(function(k){var b=s.base[k],j=b&&b.job;if(j&&+j.t1>0&&+j.t1<=now&&(+j.tr>=1&&+j.tr<=5||+j.tr===6&&shpBspec(j.sp)))add('base:'+k+':'+(j.t0||j.t1),'build','Работы на базе завершены',(b.nm?String(b.nm):shpBaseNm({},k))+' · '+shpBaseJobName(j),+j.t1);});}
     jobs(sh,null);if(prev)jobs(old,sh);
+    if(sh.gxp&&sh.gxp.job&&+sh.gxp.job.t1>0&&+sh.gxp.job.t1<=now)add('gxp:'+sh.gxp.job.t0,'build','Этап галеона готов','Мастера закончили этап нового галеона.',+sh.gxp.job.t1);
     (Array.isArray(sh.vlog)?sh.vlog:[]).forEach(function(v){if(!v||!recent(v.at))return;var battle=/охота|босс|битва/i.test(v.r||'');add('voylog:'+v.at+':'+v.s+':'+v.r,battle?'battle':'voyage',battle?'Результат охоты':'Добыча получена',[v.s,v.r,fmtBW(+v.b||0),Number.isFinite(+v.d)?'урон '+v.d:''].filter(Boolean).join(' · '),v.at);});
     var x=sh.dlast;if(x&&recent(x.at))add('duel:'+x.at+':'+x.o,'battle',x.w?'Победа в дуэли':'Поражение в дуэли',String(x.o||'Соперник')+' · '+fmtBW(+x.b||0)+' · '+(+x.pts||0)+' очков',x.at);
     var en=sh.encLast1180;if(en&&recent(en.at))add('enc:'+en.at,'voyage','Решение морской встречи',en.txt,en.at);
