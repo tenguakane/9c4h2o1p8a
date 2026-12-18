@@ -17,7 +17,10 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:18.12.2026 · 2010-->
+<!--wk-ver:18.12.2026 · 2013-->
+<!-- v2013: число брони теперь у значка замка, а не у подарка -->
+<!-- v2012: один раз всплывающее окно: автоплавание открылось и где его запускать -->
+<!-- v2011: подсказка в «Автоматике» говорит, где именно запускается автоплавание -->
 <!-- v2010: в производстве баз можно сменить ресурс в работающей ячейке -->
 <!-- v2009: в ленте друзей у карточек нет рамки -->
 <!-- v2008: «Поддельная награда» убрана из магазина -->
@@ -2422,6 +2425,7 @@ window.__wkGrainSet1992=function(on){off=!on;try{localStorage.setItem(K,on?'on':
 <style id="wk-alline2004">@layer wk-gate1990{.wk-al-s.has .catalog-item-shell{box-shadow:none!important}.wk-al-s.has .character-item{border-color:transparent!important;box-shadow:none!important}.wk-sc .wk-dk-slot .catalog-item-shell,.wk-sh3-it .catalog-item-shell{box-shadow:none!important}.wk-sc .wk-dk-slot .character-item,.wk-sh3-it .character-item{border-color:transparent!important;box-shadow:none!important}}</style>
 <style id="wk-bgs2006">@layer wk-gate1990{.wk-sh-bgs2006 .wk-sc-row{gap:6px!important;padding:14px 8px 6px!important}.wk-sh-bgs2006 .wk-sc-h,.wk-sh-bgs2006 .wk-sc-leg,.wk-sh-bgs2006 .wk-sc-hd{display:none!important}.wk-sh-bgs2006 .wk-sh3-it{width:auto!important;flex:1 1 0!important;min-width:0!important}}</style>
 <style id="wk-fdframe2009">@layer wk-gate1990{.wk-fd-it .wk-tx-mini .wk-cf{display:none!important}.wk-fd-it .wk-tx-mini,.wk-fd-it .wk-tx-mini.wk-dk-slot,.wk-fd-it .wk-tx-mini .catalog-item-shell,.wk-fd-it .wk-tx-mini .character-item{outline:0!important;box-shadow:none!important;border-color:transparent!important;border-radius:6px!important}.wk-fd-it .wk-tx-mini .character-grid-image-wrap{border-radius:6px!important}}</style>
+<style id="wk-holdbadge2013">@layer wk-gate1990{.wk-al-ic .wk-al-hold{position:relative!important}}</style>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -41866,9 +41870,25 @@ function shpEncHTML(st, sh) {
     inv.wood -= rc.wood; inv.tar -= rc.tar; st.belli = b0 - rc.belli; if (rc.belli) { st.spent = (st.spent || 0) + rc.belli; track(st, 'spend', rc.belli, 'voy'); }
     var ms = Math.max(60000, rc.ms); sh.rep = sh.rep || {}; sh.rep[t] = { t0: at, t1: at + ms }; shpCnt(sh, 'aur', 1); return ms;
   }
+  /* v2012: один раз сообщаем, что автоплавание открылось и где его запускать */
+  var SHP_AUHINT2012 = false;
+  function shpAuHint2012() {
+    if (SHP_AUHINT2012 || document.getElementById('wkAuHint2012')) return; SHP_AUHINT2012 = true;
+    var o = document.createElement('div'); o.id = 'wkAuHint2012'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'wkAuHint2012t');
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,18,.72)';
+    o.innerHTML = '<div style="max-width:440px;width:100%;max-height:90vh;overflow:auto;background:#101a2c;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:20px;color:#e8eefc;box-shadow:0 20px 60px rgba(0,0,0,.5)"><h3 id="wkAuHint2012t" style="margin:0 0 10px;font-size:20px">⟳ Открылось автоплавание</h3>' +
+      '<p style="margin:0 0 10px;line-height:1.45">Малый корабль сам ходит по выбранному маршруту рейс за рейсом. Награды копятся в автотрюме (до ' + SHP_AUCAP + ' рейсов), а ты забираешь их одной кнопкой.</p>' +
+      '<p style="margin:0 0 6px;line-height:1.45"><b>Где запустить:</b></p><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Открой «Плавания» и выбери малый корабль, который стоит в порту.</li><li>В блоке «Маршруты» выбери маршрут.</li><li>Нажми «Отправить на автоплавание».</li></ol>' +
+      '<p style="margin:0 0 14px;line-height:1.45;opacity:.85">Награду забирай в «Автоматика и автотрюм». Если у корабля мало прочности, он ждёт ремонта.</p><button type="button" class="wk-tx-btn pri" data-au-ok2012 style="width:100%">Понятно</button></div>';
+    var done = function () { try { var s = load(); if (s && s.ship && typeof s.ship === 'object') { s.ship.auHint2012 = 1; save(s); } } catch (e) {} o.remove(); };
+    o.addEventListener('click', function (e) { if (e.target === o || (e.target.closest && e.target.closest('[data-au-ok2012]'))) done(); });
+    o.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(); });
+    document.body.appendChild(o); var bt = o.querySelector('button'); if (bt) bt.focus();
+  }
   function shpAutoRun(st, sh) {
     if (!st || st.__fake || !sh || typeof sh !== 'object') return false;
     var auOn = shpAuOn(sh), arOn = shpArOn(sh); if (!auOn && !arOn) return false;
+    if (auOn && !sh.auHint2012 && !SHP_ADM) shpAuHint2012();
     var now = Date.now(), vs = sh.voy = shpVoys(sh), v = shpView(sh), nav = shpCrewB(st, 'nav'), ch = false;
     shpRepSettle(sh);
     for (var t = 0; t < shpFleetN(sh, v); t++) {
@@ -41908,7 +41928,7 @@ function shpEncHTML(st, sh) {
     if (ar) h += '<div class="wk-au-r"><button type="button" class="wk-tx-btn' + (shpArOn(sh) ? '' : ' pri') + '" data-tx="shipartog">Автопочинка: ' + (shpArOn(sh) ? 'выключить' : 'включить') + '</button><small>Корабль в порту с прочностью ниже ' + SHP_ARTH + ' чинится сам, пока хватает досок, смолы и белли.</small></div>';
     if (au) {
       var mats = Object.keys(q.m).map(function (m) { return SHP_MAT[m] ? SHP_MAT[m].n.toLowerCase() + ' ×' + q.m[m] : ''; }).filter(Boolean).join(', ');
-      h += '<div class="wk-au-s"><b>Автотрюм: ' + q.n + ' из ' + SHP_AUCAP + ' рейсов</b>' + (q.n ? '<span>+' + fmtB(q.b) + (mats ? ', ' + mats : '') + (q.pk ? ', наборов карточек: ' + q.pk : '') + '</span><button type="button" class="wk-tx-btn pri" data-tx="shipautocol">Забрать награду</button>' : '<span>Пока пусто. Отправь корабли на автоплавание в карточках ниже.</span>') + '</div>';
+      h += '<div class="wk-au-s"><b>Автотрюм: ' + q.n + ' из ' + SHP_AUCAP + ' рейсов</b>' + (q.n ? '<span>+' + fmtB(q.b) + (mats ? ', ' + mats : '') + (q.pk ? ', наборов карточек: ' + q.pk : '') + '</span><button type="button" class="wk-tx-btn pri" data-tx="shipautocol">Забрать награду</button>' : '<span>Пока пусто. Открой «Плавания», выбери маршрут и нажми «Отправить на автоплавание» у малого корабля, который стоит в порту (не в рейсе и не на ремонте).</span>') + '</div>';
     }
     return h + '</div>';
   }
