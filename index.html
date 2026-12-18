@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:18.12.2026 · 2013-->
+<!--wk-ver:18.12.2026 · 2014-->
+<!-- v2014: в «Связанных статьях» при поиске пустые категории скрываются -->
 <!-- v2013: число брони теперь у значка замка, а не у подарка -->
 <!-- v2012: один раз всплывающее окно: автоплавание открылось и где его запускать -->
 <!-- v2011: подсказка в «Автоматике» говорит, где именно запускается автоплавание -->
@@ -2426,6 +2427,7 @@ window.__wkGrainSet1992=function(on){off=!on;try{localStorage.setItem(K,on?'on':
 <style id="wk-bgs2006">@layer wk-gate1990{.wk-sh-bgs2006 .wk-sc-row{gap:6px!important;padding:14px 8px 6px!important}.wk-sh-bgs2006 .wk-sc-h,.wk-sh-bgs2006 .wk-sc-leg,.wk-sh-bgs2006 .wk-sc-hd{display:none!important}.wk-sh-bgs2006 .wk-sh3-it{width:auto!important;flex:1 1 0!important;min-width:0!important}}</style>
 <style id="wk-fdframe2009">@layer wk-gate1990{.wk-fd-it .wk-tx-mini .wk-cf{display:none!important}.wk-fd-it .wk-tx-mini,.wk-fd-it .wk-tx-mini.wk-dk-slot,.wk-fd-it .wk-tx-mini .catalog-item-shell,.wk-fd-it .wk-tx-mini .character-item{outline:0!important;box-shadow:none!important;border-color:transparent!important;border-radius:6px!important}.wk-fd-it .wk-tx-mini .character-grid-image-wrap{border-radius:6px!important}}</style>
 <style id="wk-holdbadge2013">@layer wk-gate1990{.wk-al-ic .wk-al-hold{position:relative!important}}</style>
+<style id="wk-linkcat2014">@layer wk-gate1990{.wiki-link-category[hidden]{display:none!important}}</style>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -15218,12 +15220,12 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             if(search)search.addEventListener('input',()=>{
                 const q=search.value.trim().toLocaleLowerCase('ru');
                 linkedPicker.querySelectorAll('.wiki-link-category').forEach(details=>{
-                    if(!q){details.open=false;const box=details.querySelector('.wiki-link-category-items');if(box)box.innerHTML='';details.dataset.rendered='0';return;}
+                    details.hidden=false;if(!q){details.open=false;const box=details.querySelector('.wiki-link-category-items');if(box)box.innerHTML='';details.dataset.rendered='0';return;}
                     const matches=matchingRecords(details);
                     const hasMatches=matches.length>0;
-                    details.open=hasMatches;
+                    details.open=hasMatches;details.hidden=!hasMatches;
                     if(hasMatches)renderCategoryBatch(details,true,matches);
-                    else{const box=details.querySelector('.wiki-link-category-items');if(box)box.innerHTML='<div class="wiki-link-empty">Совпадений нет.</div>';details.dataset.rendered='0';}
+                    else{const box=details.querySelector('.wiki-link-category-items');if(box)box.innerHTML='';details.dataset.rendered='0';}
                 });
             });
             updateCategoryBadges();
