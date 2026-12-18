@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:18.12.2026 · 2020-->
+<!--wk-ver:18.12.2026 · 2022-->
+<!-- v2022: вахтенного юнгу можно купить прямо на вкладке набора карт (кнопка «＋ 1 набор · цена» в блоке юнги) -->
+<!-- v2021: автоплавание выбирается рядом с «Отплыть» (кнопка «Авто» для выбранного маршрута) + лимиты: остановить при прочности ниже 50/65/80% и число рейсов 3/5/10/20 -->
 <!-- v2020: фикс: панель «Как увидит читатель» снова справа (мой override сетки редактора убрал её колонку) -->
 <!-- v2019: редизайн вкладки «Оформление» редактора: единые панели, золотая рейка, закреплённое превью карточки, ползунки и чипы в золотом -->
 <!-- v2018: редизайн блока «Настройки раскрытия по сюжету» в редакторе: заголовок с замком, карточки правил с акцентом, пунктирные «Добавить», подсказка и ошибка отдельными плашками -->
@@ -2567,6 +2569,19 @@ body.wiki-editor-open #wikiEditorForm .wk-look-sec input[type=checkbox]{accent-c
 body.wiki-editor-open #wikiEditorForm .wk-look-sec::before,body.wiki-editor-open #wikiEditorForm .wk-look-sec::after{background:#d8b45a!important;border-color:#d8b45a!important}
 @media(max-width:1100px){body.wiki-editor-open #wikiEditorForm .wk-cs-side{position:static}}
 }</style>
+<style id="wk-au2021">@layer wk-gate1990{
+.wk-vq-btns2021{display:flex;flex-wrap:wrap;gap:8px}
+.wk-vq-btns2021>.wk-tx-btn{flex:1 1 170px}
+.wk-vq-btns2021>.wk-vq-auto2021{border:1px solid rgba(216,180,90,.55)!important;color:#f1d58b}
+.wk-vq-btns2021>.wk-vq-auto2021:disabled{opacity:.45;border-color:rgba(148,163,184,.3)!important;color:inherit}
+.wk-au-set2021{display:grid;gap:6px;margin:8px 0;padding:8px 10px;border:1px dashed rgba(148,163,184,.3);border-radius:10px}
+.wk-au-set2021 .r{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wk-au-set2021 .r>span{flex:1 1 100%;font-size:12px;opacity:.75}
+.wk-au-set2021 button{min-height:28px;padding:2px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.04);color:inherit;font-size:12.5px;cursor:pointer}
+.wk-au-set2021 button.on{background:rgba(216,180,90,.2);border-color:#d8b45a;color:#f3dca0}
+.wk-au-set2021 small{font-size:11.5px;line-height:1.35;opacity:.65}
+}</style>
+<style id="wk-autobuy2022">@layer wk-gate1990{.wk-dk-autobuy2022{border-color:rgba(216,180,90,.55)!important;color:#f1d58b}.wk-dk-autobuy2022:disabled{opacity:.5;color:inherit;border-color:rgba(148,163,184,.3)!important}}</style>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -28795,8 +28810,10 @@ window.__wkFxSelfTest = function () {
   function autoHTML(st) {
     var n = +st.auto || 0, log = st.autoLog || [];
     var unseen = log.filter(function (p) { return (+p.t || 0) > (+st.autoSeen || 0); }).length;
-    if (!n && !unseen) return '';
-    return '<div class="wk-dk-auto" id="wkDkAuto"><div class="wk-dk-auto-t"><b>🤖 Вахтенный юнга</b><span>' + (n ? (st.autoOff ? 'на паузе · ' : 'работает · ') + 'в запасе ' + n + ' ' + autoWord(n) : 'запас закончился') + '</span></div><div class="wk-dk-auto-b">' +
+    /* v2022: юнгу можно купить прямо здесь, на вкладке набора карт */
+    var pr = autoPrice(st), full = n >= AUTO_MAX, can = !st.__fake && !full && (st.belli || 0) >= pr;
+    return '<div class="wk-dk-auto" id="wkDkAuto"><div class="wk-dk-auto-t"><b>🤖 Вахтенный юнга</b><span>' + (n ? (st.autoOff ? 'на паузе · ' : 'работает · ') + 'в запасе ' + n + ' ' + autoWord(n) : (log.length || unseen ? 'запас закончился' : 'откроет набор сам, когда закончится таймер')) + '</span></div><div class="wk-dk-auto-b">' +
+      '<button type="button" class="wk-dk-ghost wk-dk-autobuy2022" data-auto="buy"' + (can ? '' : ' disabled') + ' title="' + (full ? 'Максимум наборов в запасе' : can ? 'Каждая покупка добавляет в запас 1 набор' : 'Не хватает белли') + '">' + (full ? 'Запас полон' : '＋ 1 набор · ' + fmtArt1183(pr)) + '</button>' +
       (n ? '<button type="button" class="wk-dk-ghost" data-auto="pause" aria-pressed="' + (st.autoOff ? 'true' : 'false') + '">' + (st.autoOff ? '▶ Продолжить' : '⏸ Пауза') + '</button>' : '') +
       (log.length ? '<button type="button" class="wk-dk-ghost" data-auto="log">Автополученные карты · ' + autoTotal(st) + '</button>' : '') + '</div></div>';
   }
@@ -28820,6 +28837,13 @@ window.__wkFxSelfTest = function () {
   }
   function autoPaintLog(pane) { var b = pane && pane.querySelector('#wkDkAutoLog'); if (b) b.innerHTML = DK.autoLog ? autoLogHTML(allCards(), load()) : ''; }
   function autoClick(pane, a) {
+    if (a === 'buy') {
+      var Sb = load(), pb = autoPrice(Sb); if (!Sb || Sb.__fake || (Sb.auto || 0) >= AUTO_MAX || (Sb.belli || 0) < pb) return;
+      Sb.belli -= pb; Sb.spent = (Sb.spent || 0) + pb; Sb.bought = (Sb.bought || 0) + 1; track(Sb, 'spend', pb, 'shop');
+      Sb.auto = Math.min(AUTO_MAX, (Sb.auto || 0) + 1); Sb.autoOff = 0; save(Sb);
+      var bb = pane.querySelector('#wkDkAuto'); if (bb) bb.outerHTML = autoHTML(load());
+      txToast('Юнга получил ещё 1 набор. В запасе: ' + Sb.auto); setTimeout(autoTick, 400); return;
+    }
     if (a === 'pause') { var S = load(); S.autoOff = S.autoOff ? 0 : 1; save(S); var box = pane.querySelector('#wkDkAuto'); if (box) box.outerHTML = autoHTML(load()); txToast(S.autoOff ? 'Юнга на паузе: наборы открываются только вручную' : 'Юнга снова работает'); if (!S.autoOff) setTimeout(autoTick, 300); return; }
     if (a === 'log') { DK.autoLog = !DK.autoLog; DK.autoLim = 5; autoPaintLog(pane); var lb = pane.querySelector('#wkDkAutoLog'); if (DK.autoLog && lb && lb.scrollIntoView) lb.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (a === 'logclose') {
@@ -41995,6 +42019,20 @@ function shpEncHTML(st, sh) {
   function shpAuOn(sh) { return shpBaseLv(sh, 'grand') >= 5; }
   function shpArU(sh) { return shpBasesBuilt(sh) >= 3; }
   function shpArOn(sh) { return shpArU(sh) && !!sh.ar; }
+  /* v2021: лимиты автоплавания (прочность / число рейсов) и выбор рядом с кнопкой «Отплыть» */
+  var SHP_AUHP2021 = [0, 50, 65, 80], SHP_AUN2021 = [0, 3, 5, 10, 20];
+  function shpAuCfg2021(sh, t) { var c = sh.auc && typeof sh.auc === 'object' ? sh.auc[t] : null; return { hp: c && +c.hp > 0 ? +c.hp : 0, n: c && +c.n > 0 ? +c.n : 0 }; }
+  function shpAuSetHTML2021(sh, t) {
+    var c = shpAuCfg2021(sh, t), chip = function (k, v, lb, on) { return '<button type="button" class="' + (on ? 'on' : '') + '" data-tx="shipauset" data-t="' + t + '" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + on + '">' + lb + '</button>'; };
+    return '<div class="wk-au-set2021"><div class="r"><span>Остановить, если прочность ниже</span>' + SHP_AUHP2021.map(function (v) { return chip('hp', v, v ? v + '%' : 'не ограничивать', c.hp === v); }).join('') + '</div>' +
+      '<div class="r"><span>Число рейсов</span>' + SHP_AUN2021.map(function (v) { return chip('n', v, v ? String(v) : 'без лимита', c.n === v); }).join('') + '</div>' +
+      '<small>' + (shpArOn(sh) ? 'Автопочинка включена: корабль чинится сам, поэтому лимит по прочности сработает, только если ремонт не удастся.' : 'Без лимита по прочности корабль ждёт ремонта и продолжает после него.') + ' Автотрюм вмещает до ' + SHP_AUCAP + ' рейсов.</small></div>';
+  }
+  function shpAuBtn2021(sh, t, chosen, hp) {
+    if (!shpAuOn(sh) || t > 3 || !chosen) return '';
+    var ok = !chosen.gl && !chosen.dr && hp >= SHP_HPMIN;
+    return '<button type="button" class="wk-tx-btn wk-vq-auto2021" data-tx="shipauto" data-t="' + t + '" data-r="' + esc(chosen.id) + '"' + (ok ? '' : ' disabled') + ' title="' + (chosen.gl || chosen.dr ? 'Автоплавание доступно для обычных рейсов' : 'Корабль сам повторяет этот рейс') + '">⟳ Авто: ' + esc(chosen.n) + '</button>';
+  }
   function shpStash(sh) { var q = sh.stash = sh.stash && typeof sh.stash === 'object' ? sh.stash : {}; q.b = +q.b || 0; q.n = +q.n || 0; q.pk = +q.pk || 0; q.m = q.m && typeof q.m === 'object' ? q.m : {}; return q; }
   function shpAutoSettle(st, sh, t, vy) {
     var res = shpVoyRes(sh, t, vy), q = shpStash(sh), c = shpC(sh, t);
@@ -42010,6 +42048,7 @@ function shpEncHTML(st, sh) {
     shpXpReceipt1453(e.ev,sh,t,shpCrewSettle1455(sh,t,vy,shpXpVoy1452(res),'auto',res,e.ev));
     sh.vlog = (sh.vlog || []).concat([e]).slice(-12);
     shpCnt(sh, 'voy', 1); shpCnt(sh, 'r_' + vy.r, 1); if (SHP_GLIDS.indexOf(vy.r) >= 0) shpCnt(sh, 'glv', 1); shpHuntCnt(sh, res); shpCnt(sh, 'miles', SHP_DIST[vy.r] || 0); shpCnt(sh, 'auv', 1);
+    sh.aun = sh.aun && typeof sh.aun === 'object' ? sh.aun : {}; sh.aun[t] = (+sh.aun[t] || 0) + 1;
   }
   function shpArStart(st, sh, t, at) {
     var rc = shpRepCost(sh, t, shpCrewB(st, 'carp', t)), inv = sh.inv = shpInv(sh), b0 = st.belli || 0;
@@ -42025,7 +42064,7 @@ function shpEncHTML(st, sh) {
     o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,18,.72)';
     o.innerHTML = '<div style="max-width:440px;width:100%;max-height:90vh;overflow:auto;background:#101a2c;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:20px;color:#e8eefc;box-shadow:0 20px 60px rgba(0,0,0,.5)"><h3 id="wkAuHint2012t" style="margin:0 0 10px;font-size:20px">⟳ Открылось автоплавание</h3>' +
       '<p style="margin:0 0 10px;line-height:1.45">Малый корабль сам ходит по выбранному маршруту рейс за рейсом. Награды копятся в автотрюме (до ' + SHP_AUCAP + ' рейсов), а ты забираешь их одной кнопкой.</p>' +
-      '<p style="margin:0 0 6px;line-height:1.45"><b>Где запустить:</b></p><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Открой «Плавания» и выбери малый корабль, который стоит в порту.</li><li>В блоке «Маршруты» выбери маршрут.</li><li>Нажми «Отправить на автоплавание».</li></ol>' +
+      '<p style="margin:0 0 6px;line-height:1.45"><b>Где запустить:</b></p><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Открой «Плавания» и выбери малый корабль, который стоит в порту.</li><li>В блоке «Маршруты» выбери остров или маршрут.</li><li>При желании задай лимит: по прочности корабля или по числу рейсов.</li><li>Рядом с «Отплыть» нажми «⟳ Авто».</li></ol>' +
       '<p style="margin:0 0 14px;line-height:1.45;opacity:.85">Награду забирай в «Автоматика и автотрюм». Если у корабля мало прочности, он ждёт ремонта.</p><button type="button" class="wk-tx-btn pri" data-au-ok2012 style="width:100%">Понятно</button></div>';
     var done = function () { try { var s = load(); if (s && s.ship && typeof s.ship === 'object') { s.ship.auHint2012 = 1; save(s); } } catch (e) {} o.remove(); };
     o.addEventListener('click', function (e) { if (e.target === o || (e.target.closest && e.target.closest('[data-au-ok2012]'))) done(); });
@@ -42049,6 +42088,10 @@ function shpEncHTML(st, sh) {
           var ms = shpArStart(st, sh, t, tc); if (ms < 0) break; ch = true;
           if (tc + ms > now) break; sh.hp = sh.hp || {}; sh.hp[t] = 100; delete sh.rep[t]; tc += ms;
         }
+        if (au) {
+          var cf = shpAuCfg2021(sh, t), dn = (sh.aun && +sh.aun[t]) || 0, why = cf.n && dn >= cf.n ? 'n' : cf.hp && shpHp(sh, t) < cf.hp ? 'hp' : '';
+          if (why) { sh.aus = sh.aus && typeof sh.aus === 'object' ? sh.aus : {}; sh.aus[t] = why; delete sh.au[t]; ch = true; break; }
+        }
         if (!au || shpHp(sh, t) < SHP_HPMIN || shpStash(sh).n >= SHP_AUCAP) break;
         var r = SHP_ROUTES.filter(function (q) { return q.id === au && !q.gl && t >= q.min; })[0];
         if (!r) { delete sh.au[t]; ch = true; break; }
@@ -42060,10 +42103,16 @@ function shpEncHTML(st, sh) {
   }
   function shpAutoCard(st, sh, t, gl, vy, hp) {
     if (gl || t > 3 || !shpAuOn(sh)) return '';
-    var rid = sh.au && sh.au[t];
-    if (rid) { var r = SHP_ROUTES.filter(function (q) { return q.id === rid; })[0]; return '<div class="wk-au-c on"><span>⟳ Автоплавание: ' + esc(r ? r.n : '') + (!vy && hp < SHP_HPMIN ? '. <b>Ждёт ремонта</b>' : !vy && shpStash(sh).n >= SHP_AUCAP ? '. <b>Трюм полон, забери награду</b>' : '') + '</span><button type="button" class="wk-tx-btn" data-tx="shipautooff" data-t="' + t + '">Остановить</button></div>'; }
+    var rid = sh.au && sh.au[t], cf = shpAuCfg2021(sh, t), dn = (sh.aun && +sh.aun[t]) || 0;
+    if (rid) {
+      var r = SHP_ROUTES.filter(function (q) { return q.id === rid; })[0];
+      var lim = (cf.n ? ' · рейсов ' + dn + ' из ' + cf.n : dn ? ' · рейсов ' + dn : '') + (cf.hp ? ' · стоп при прочности ниже ' + cf.hp + '%' : '');
+      return '<div class="wk-au-c on"><span>⟳ Автоплавание: ' + esc(r ? r.n : '') + lim + (!vy && hp < SHP_HPMIN ? '. <b>Ждёт ремонта</b>' : !vy && shpStash(sh).n >= SHP_AUCAP ? '. <b>Трюм полон, забери награду</b>' : '') + '</span><button type="button" class="wk-tx-btn" data-tx="shipautooff" data-t="' + t + '">Остановить</button></div>';
+    }
     if (vy || (sh.rep && sh.rep[t])) return '';
-    return '<div class="wk-au-c"><button type="button" class="wk-tx-btn" data-tx="shipauto" data-t="' + t + '">⟳ Отправить на автоплавание по выбранному маршруту</button></div>';
+    var why = sh.aus && sh.aus[t], note = why ? '<div class="wk-au-c"><span>Автоплавание завершено: ' + (why === 'n' ? 'выполнено рейсов: ' + dn : 'прочность упала ниже ' + cf.hp + '%') + '. Почини корабль и запусти снова.</span></div>' : '';
+    if (shpCompactVoy1351()) return note;
+    return note + '<div class="wk-au-c">' + shpAuSetHTML2021(sh, t) + '<button type="button" class="wk-tx-btn" data-tx="shipauto" data-t="' + t + '">⟳ Отправить на автоплавание по выбранному маршруту</button></div>';
   }
   function shpAutoPanel(st, sh, v) {
     var au = shpAuOn(sh), ar = shpArU(sh), q = shpStash(sh), cn = shpCntV(sh, 'auv'), rn = shpCntV(sh, 'aur');
@@ -42075,7 +42124,7 @@ function shpEncHTML(st, sh) {
     if (ar) h += '<div class="wk-au-r"><button type="button" class="wk-tx-btn' + (shpArOn(sh) ? '' : ' pri') + '" data-tx="shipartog">Автопочинка: ' + (shpArOn(sh) ? 'выключить' : 'включить') + '</button><small>Корабль в порту с прочностью ниже ' + SHP_ARTH + ' чинится сам, пока хватает досок, смолы и белли.</small></div>';
     if (au) {
       var mats = Object.keys(q.m).map(function (m) { return SHP_MAT[m] ? SHP_MAT[m].n.toLowerCase() + ' ×' + q.m[m] : ''; }).filter(Boolean).join(', ');
-      h += '<div class="wk-au-s"><b>Автотрюм: ' + q.n + ' из ' + SHP_AUCAP + ' рейсов</b>' + (q.n ? '<span>+' + fmtB(q.b) + (mats ? ', ' + mats : '') + (q.pk ? ', наборов карточек: ' + q.pk : '') + '</span><button type="button" class="wk-tx-btn pri" data-tx="shipautocol">Забрать награду</button>' : '<span>Пока пусто. Открой «Плавания», выбери маршрут и нажми «Отправить на автоплавание» у малого корабля, который стоит в порту (не в рейсе и не на ремонте).</span>') + '</div>';
+      h += '<div class="wk-au-s"><b>Автотрюм: ' + q.n + ' из ' + SHP_AUCAP + ' рейсов</b>' + (q.n ? '<span>+' + fmtB(q.b) + (mats ? ', ' + mats : '') + (q.pk ? ', наборов карточек: ' + q.pk : '') + '</span><button type="button" class="wk-tx-btn pri" data-tx="shipautocol">Забрать награду</button>' : '<span>Пока пусто. Открой «Плавания», выбери маршрут и нажми «⟳ Авто» рядом с «Отплыть» у малого корабля, который стоит в порту (не в рейсе и не на ремонте).</span>') + '</div>';
     }
     return h + '</div>';
   }
@@ -42084,9 +42133,14 @@ function shpEncHTML(st, sh) {
     if (a === 'shipartog') { if (!shpArU(sh)) return true; sh.ar = sh.ar ? 0 : 1; shpAutoRun(st, sh); sv(st); repaint(); txToast(sh.ar ? 'Автопочинка включена' : 'Автопочинка выключена'); return true; }
     if (a === 'shipauto') {
       if (!shpAuOn(sh) || t > 3 || t >= shpFleetN(sh, v) || vs[t] || (sh.rep && sh.rep[t])) return true;
-      var av = SHP_ROUTES.filter(function (q) { return t >= q.min && !q.gl && !q.dr; }), rid = SHP_RSEL[t] && av.some(function (q) { return q.id === SHP_RSEL[t]; }) ? SHP_RSEL[t] : av[av.length - 1].id;
-      sh.au = sh.au && typeof sh.au === 'object' ? sh.au : {}; sh.au[t] = rid; shpAutoRun(st, sh); sv(st); repaint();
+      var av = SHP_ROUTES.filter(function (q) { return t >= q.min && !q.gl && !q.dr; }), pr = b.getAttribute('data-r') || SHP_RSEL[t], rid = pr && av.some(function (q) { return q.id === pr; }) ? pr : av[av.length - 1].id;
+      sh.au = sh.au && typeof sh.au === 'object' ? sh.au : {}; sh.au[t] = rid; sh.aun = sh.aun && typeof sh.aun === 'object' ? sh.aun : {}; sh.aun[t] = 0; if (sh.aus) delete sh.aus[t]; shpAutoRun(st, sh); sv(st); repaint();
       txToast(shpHp(sh, t) < SHP_HPMIN && !shpArOn(sh) ? 'Автоплавание включено, но корпус слишком потрёпан: почини корабль' : shpTT(t).n + ' ушёл на автоплавание'); return true;
+    }
+    if (a === 'shipauset') {
+      var k = b.getAttribute('data-k'), val = +b.getAttribute('data-v') || 0; if (k !== 'hp' && k !== 'n') return true;
+      sh.auc = sh.auc && typeof sh.auc === 'object' ? sh.auc : {}; var c0 = sh.auc[t] = sh.auc[t] && typeof sh.auc[t] === 'object' ? sh.auc[t] : {}; c0[k] = val;
+      sv(st); repaint(); return true;
     }
     if (a === 'shipautooff') { if (sh.au) delete sh.au[t]; if (vs[t]) vs[t].au = 0; sv(st); repaint(); txToast('Автоплавание остановлено'); return true; }
     if (a === 'shipautocol') {
@@ -43138,7 +43192,7 @@ function shpEncHTML(st, sh) {
       var routeGrand=!!chosen.gl,rk=routeGrand?t+'g':t;SHP_RSEL[rk]=sel;
       var allNear=SHP_ROUTES.filter(function(q){return !q.gl&&shpDrOk(q);}),regularNear=allNear.filter(function(q){return !q.dr;}),dailyNear=allNear.filter(function(q){return q.dr;});
       var far=t>=4?SHP_ROUTES.filter(function(q){return !!q.gl&&t>=q.min&&shpDrOk(q);}):[];
-      SHP_VQACT1823='<div class="wk-vq-act1823">'+(hp>=SHP_HPMIN?shpInsRow(sh,t,routeGrand,sel):'<p class="wk-shp-warn">Корпус слишком потрёпан, в море не выпустят. Нужен ремонт.</p>')+'<button type="button" class="wk-tx-btn'+(hp>=SHP_HPMIN?' pri':'')+' wk-vq-go1357" data-tx="shipvgo" data-gl="'+(routeGrand?1:'')+'" data-t="'+t+'"'+(hp>=SHP_HPMIN?'':' disabled')+'>Отплыть: '+esc(chosen.n)+'</button></div>';SHP_VQACTUSED1823=false;var routesH1823=shpVoyRouteGroup1357(regularNear,'Обычные рейсы','is-regular',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(dailyNear,'Ежедневные рейсы','is-daily',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(far,'Гранд Лайн · дальние острова','is-regular wk-vq-grand1476',t,true,hp,sh,v,tasks,st,sel);status='<div class="wk-shp-vy-s"><div class="wk-shp-rt wk-vq-routes1356">'+routesH1823+'</div>'+(SHP_VQACTUSED1823?'':SHP_VQACT1823)+'</div>';SHP_VQACT1823='';var lockedR1823=allNear.filter(function(q){return t<q.min;}).length;
+      SHP_VQACT1823='<div class="wk-vq-act1823">'+(hp>=SHP_HPMIN?shpInsRow(sh,t,routeGrand,sel):'<p class="wk-shp-warn">Корпус слишком потрёпан, в море не выпустят. Нужен ремонт.</p>')+(shpAuOn(sh)&&t<=3&&!(sh.au&&sh.au[t])?shpAuSetHTML2021(sh,t):'')+'<div class="wk-vq-btns2021"><button type="button" class="wk-tx-btn'+(hp>=SHP_HPMIN?' pri':'')+' wk-vq-go1357" data-tx="shipvgo" data-gl="'+(routeGrand?1:'')+'" data-t="'+t+'"'+(hp>=SHP_HPMIN?'':' disabled')+'>Отплыть: '+esc(chosen.n)+'</button>'+shpAuBtn2021(sh,t,chosen,hp)+'</div></div>';SHP_VQACTUSED1823=false;var routesH1823=shpVoyRouteGroup1357(regularNear,'Обычные рейсы','is-regular',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(dailyNear,'Ежедневные рейсы','is-daily',t,false,hp,sh,v,tasks,st,sel)+shpVoyRouteGroup1357(far,'Гранд Лайн · дальние острова','is-regular wk-vq-grand1476',t,true,hp,sh,v,tasks,st,sel);status='<div class="wk-shp-vy-s"><div class="wk-shp-rt wk-vq-routes1356">'+routesH1823+'</div>'+(SHP_VQACTUSED1823?'':SHP_VQACT1823)+'</div>';SHP_VQACT1823='';var lockedR1823=allNear.filter(function(q){return t<q.min;}).length;
       var bossH1823=shpVoyBossChoices1351(st,sh,v,t,tasks),lockedB1823=(bossH1823.match(/class="wk-bh-lock1479"/g)||[]).length;status='<div class="wk-vq-choices1351'+(window.__wkVqLocked1823?' show-locked1823':'')+' is-t-'+SHP_VQTAB1864+'">'+shpVqTabs1864()+'<section><div class="wk-vq-sechead1823"><h3>Маршруты</h3>'+shpMatHelp1823(t)+shpLockTog1823(lockedR1823)+'</div>'+status+shpAutoCard(st,sh,t,false,vy,hp)+'</section><section><div class="wk-vq-sechead1823"><h3>Боссы</h3>'+shpLockTog1823(lockedB1823)+'</div>'+bossH1823+'</section></div>';
     }else{
       var act='';
