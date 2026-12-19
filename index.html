@@ -17,7 +17,10 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:19.12.2026 · 2023-->
+<!--wk-ver:19.12.2026 · 2026-->
+<!-- v2026: на острове, где снасть слабее, нельзя ставить сеть, вершу и перемёт; обычная ловля там сложнее (зона уже и быстрее, короче поклёвка, больше нажатий, меньше шанс без игры) -->
+<!-- v2025: на панели «Производство» (Панорама) добавлена кнопка «Всё» — забрать материалы со всех баз сразу -->
+<!-- v2024: случайные задания (встречи в море, Дозор, охотники) вынесены из трёх обязательных в отдельное необязательное задание дня и недели; вместо них добавлены стабильные -->
 <!-- v2023: витрина на телефоне показывает все карты (5 или 7) сеткой вместо ленты с прокруткой на три -->
 <!-- v2022: вахтенного юнгу можно купить прямо на вкладке набора карт (кнопка «＋ 1 набор · цена» в блоке юнги) -->
 <!-- v2021: автоплавание выбирается рядом с «Отплыть» (кнопка «Авто» для выбранного маршрута) + лимиты: остановить при прочности ниже 50/65/80% и число рейсов 3/5/10/20 -->
@@ -2593,6 +2596,7 @@ html body #wkProf .pf-deck .wk-sc .wk-sh3 .wk-sc-row.wk-sc-row.wk-sc-row[data-n=
 html body #wkProf .pf-deck .wk-sc .wk-sh3 .wk-sc-row.wk-sc-row.wk-sc-row[data-n="7"]{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;scroll-snap-type:none!important;gap:12px 8px!important;padding:12px 10px 4px!important}
 html body #wkProf .pf-deck .wk-sc .wk-sh3 .wk-sc-row.wk-sc-row.wk-sc-row[data-n="7"]>*{flex:0 0 calc((100% - 24px)/4)!important;width:calc((100% - 24px)/4)!important;max-width:none!important;min-width:0!important;transform:none!important;translate:none!important;scroll-snap-align:none!important}
 }}</style>
+<style id="wk-qopt2024">@layer wk-gate1990{html body .wk-qr.wk-qopt2024{border-style:dashed!important}html body .wk-sh-hint.wk-qopt-h2024{margin-top:10px!important}}</style>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -41800,7 +41804,7 @@ function shpEncHTML(st, sh) {
   function shpWeekKey() { var p = shpDay().split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); }
   function shpQMul(v) { return Math.min(2, 1 + .25 * Math.max(0, v.lv - 1)); }
   function shpQPool(sh, v, wk) {
-    var P = [], f = wk ? 1 : 0, nw = v.lv >= 5 && shpNwOpen(sh), hl = shpBty(sh).lvl, vy = shpCntV(sh, 'voy');
+    var P = [], f = wk ? 1 : 0, nw = v.lv >= 5 && shpNwOpen(sh);
     var add = function (k, id, lo, hi, u, t) { P.push({ k: k, id: id, lo: lo, hi: hi, u: u, t: t }); };
     if (v.lv >= 1) {
       add('r_coast', 'coast', wk ? 12 : 3, wk ? 16 : 5, wk ? 2200 : 800, function (n) { return 'Сплавать ' + n + ' ' + shpPlur(n, 'раз', 'раза', 'раз') + ' в Прибрежные воды'; });
@@ -41810,9 +41814,6 @@ function shpEncHTML(st, sh) {
     if (v.lv >= 2) add('r_trade', 'trade', wk ? 6 : 2, wk ? 9 : 3, wk ? 5600 : 2200, function (n) { return 'Сплавать ' + n + ' ' + shpPlur(n, 'раз', 'раза', 'раз') + ' по Торговому пути'; });
     if (v.lv >= 5) add('glv', 'glv', wk ? 6 : 1, wk ? 10 : 3, wk ? 11000 : 4500, function (n) { return 'Совершить ' + n + ' ' + shpPlur(n, 'плавание', 'плавания', 'плаваний') + ' по Гранд Лайну'; });
     if (nw) add('nwc', 'nwc', wk ? 2 : 1, wk ? 3 : 1, wk ? 30000 : 12000, function (n) { return 'Захватить ' + n + ' ' + shpPlur(n, 'остров', 'острова', 'островов') + ' Нового Света'; });
-    if (vy >= 3) add('enc', 'enc', wk ? 3 : 1, wk ? 4 : 2, wk ? 3000 : 1200, function (n) { return 'Пройти ' + n + ' ' + shpPlur(n, 'встречу', 'встречи', 'встреч') + ' в море'; });
-    if (hl >= 1) add('huntw', 'huntw', wk ? 3 : 1, wk ? 5 : 1, wk ? 15000 : 6000, function (n) { return 'Прорваться сквозь Дозор ' + n + ' ' + shpPlur(n, 'раз', 'раза', 'раз'); });
-    if (hl >= 2) add('hntw', 'hntw', wk ? 2 : 1, wk ? 2 : 1, wk ? 40000 : 15000, function (n) { return 'Одолеть ' + n + ' ' + shpPlur(n, 'охотника', 'охотников', 'охотников') + ' за головой'; });
     return P;
   }
   function shpQRoll(sh, v, wk) {
@@ -41840,11 +41841,46 @@ function shpEncHTML(st, sh) {
     S.b = S.b || {}; S.b.bossw = shpQCnt1932(sh, 'bossw');
     return true;
   }
+  /* v2024: задания, зависящие от случайных событий (встречи, Дозор, охотники), больше не входят в три обязательных. Это отдельное необязательное задание (bs:1): для бонуса оно не нужно, награда идёт отдельно. */
+  var SHP_QRK2024 = { enc: 1, huntw: 1, hntw: 1 };
+  function shpQRPool2024(sh, v, wk) {
+    var P = [], hl = shpBty(sh).lvl, vy = shpCntV(sh, 'voy');
+    var add = function (k, id, lo, hi, u, t) { P.push({ k: k, id: id, lo: lo, hi: hi, u: u, t: t }); };
+    if (vy >= 3) add('enc', 'enc', wk ? 3 : 1, wk ? 4 : 2, wk ? 3000 : 1200, function (n) { return 'Пройти ' + n + ' ' + shpPlur(n, 'встречу', 'встречи', 'встреч') + ' в море'; });
+    if (hl >= 1) add('huntw', 'huntw', wk ? 3 : 1, wk ? 5 : 1, wk ? 15000 : 6000, function (n) { return 'Прорваться сквозь Дозор ' + n + ' ' + shpPlur(n, 'раз', 'раза', 'раз'); });
+    if (hl >= 2) add('hntw', 'hntw', wk ? 2 : 1, wk ? 2 : 1, wk ? 40000 : 15000, function (n) { return 'Одолеть ' + n + ' ' + shpPlur(n, 'охотника', 'охотников', 'охотников') + ' за головой'; });
+    return P;
+  }
+  function shpQRand2024(sh, v, wk) {
+    var S = wk ? sh.wq : sh.dq, ch = false;
+    if (!S || !Array.isArray(S.q)) return false;
+    S.b = S.b || {};
+    S.q.forEach(function (x, i) { if (x && SHP_QRK2024[x.k] && !x.bs && !(S.c && S.c[i])) { x.bs = 1; ch = true; } });
+    var have = S.q.filter(function (x) { return x && !x.bs; }).length, m = shpQMul(v);
+    if (have < 3) {
+      var used = {}; S.q.forEach(function (x) { if (x) used[x.k] = 1; });
+      var P = shpQPool(sh, v, wk).filter(function (p) { return !used[p.k]; }), rnd = shpRng((wk ? 'wm|' : 'dm|') + S.d);
+      while (have < 3 && P.length) {
+        var p = P.splice(Math.floor(rnd() * P.length), 1)[0], n = p.lo + Math.floor(rnd() * (p.hi - p.lo + 1)), r = Math.round(n * p.u * m / 100) * 100;
+        S.q.push({ k: p.k, id: p.id, n: n, r: r, t: p.t(n) }); S.b[p.k] = shpCntV(sh, p.k); have++; ch = true;
+      }
+    }
+    if (!S.q.some(function (x) { return x && SHP_QRK2024[x.k] && x.bs; })) {
+      var R = shpQRPool2024(sh, v, wk);
+      if (R.length) {
+        var rn = shpRng((wk ? 'wr|' : 'dr|') + S.d), q = R.splice(Math.floor(rn() * R.length), 1)[0], n2 = q.lo + Math.floor(rn() * (q.hi - q.lo + 1)), r2 = Math.round(n2 * q.u * m / 100) * 100;
+        S.q.push({ k: q.k, id: q.id, n: n2, r: r2, bs: 1, t: q.t(n2) }); S.b[q.k] = shpCntV(sh, q.k); ch = true;
+      }
+    }
+    return ch;
+  }
   function shpQTick(sh, v) {
     if (v.lv < 1) return false;
     var ch = false;
     if (!sh.dq || sh.dq.d !== shpDay()) { sh.dq = shpQRoll(sh, v, false); ch = true; }
     if (!sh.wq || sh.wq.d !== shpWeekKey()) { sh.wq = shpQRoll(sh, v, true); ch = true; }
+    if (shpQRand2024(sh, v, false)) ch = true;
+    if (shpQRand2024(sh, v, true)) ch = true;
     if (shpQBoss1932(sh, v, false)) ch = true;
     if (shpQBoss1932(sh, v, true)) ch = true;
     return ch;
@@ -41852,12 +41888,15 @@ function shpEncHTML(st, sh) {
   function shpQBonus(S, wk, v) { return Math.round((wk ? 40000 : 5000) * shpQMul(v) / 100) * 100; }
   function shpQHTML(sh, S, wk, v) {
     if (!S || !Array.isArray(S.q)) return '';
-    var done = S.q.filter(function (x, i) { return S.c && S.c[i]; }).length, bonus = shpQBonus(S, wk, v);
-    var rows = S.q.map(function (x, i) {
-      var c = Math.min(x.n, Math.max(0, shpQCnt1932(sh, x.k) - (+S.b[x.k] || 0))), ok = c >= x.n, got = S.c && S.c[i];
-      return '<div class="wk-qr' + (got ? ' got' : ok ? ' ok' : '') + '"><div><b>' + esc(x.t) + '</b>' + shpBar(c, x.n) + '<small>' + c + ' из ' + x.n + ' · награда ' + fmtB(x.r) + '</small></div>' + (got ? '<span class="wk-qd">Получено</span>' : '<button type="button" class="wk-tx-btn' + (ok ? ' pri' : '') + '" data-tx="shipqc" data-w="' + (wk ? 1 : 0) + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>Забрать</button>') + '</div>';
-    }).join('');
-    return '<h3 class="wk-dk-h">' + (wk ? 'Задания недели' : 'Задания дня') + ' <small class="wk-shp-achc">' + done + ' из ' + S.q.length + '</small></h3><p class="wk-sh-hint">' + (wk ? 'Обновляются каждый понедельник.' : 'Обновляются каждый день.') + ' За три обычных задания вместе бонус ' + fmtB(bonus) + ', задание на боссов идёт отдельно.</p>' + rows;
+    var main = [], opt = [];
+    S.q.forEach(function (x, i) { if (x) (x.bs ? opt : main).push(i); });
+    var done = main.filter(function (i) { return S.c && S.c[i]; }).length, bonus = shpQBonus(S, wk, v);
+    var row = function (i) {
+      var x = S.q[i], c = Math.min(x.n, Math.max(0, shpQCnt1932(sh, x.k) - (+S.b[x.k] || 0))), ok = c >= x.n, got = S.c && S.c[i], rnd = !!SHP_QRK2024[x.k];
+      return '<div class="wk-qr' + (x.bs ? ' wk-qopt2024' : '') + (got ? ' got' : ok ? ' ok' : '') + '"><div><b>' + esc(x.t) + '</b>' + shpBar(c, x.n) + '<small>' + c + ' из ' + x.n + ' · награда ' + fmtB(x.r) + (rnd ? ' · зависит от случая' : '') + '</small></div>' + (got ? '<span class="wk-qd">Получено</span>' : '<button type="button" class="wk-tx-btn' + (ok ? ' pri' : '') + '" data-tx="shipqc" data-w="' + (wk ? 1 : 0) + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>Забрать</button>') + '</div>';
+    };
+    return '<h3 class="wk-dk-h">' + (wk ? 'Задания недели' : 'Задания дня') + ' <small class="wk-shp-achc">' + done + ' из ' + main.length + '</small></h3><p class="wk-sh-hint">' + (wk ? 'Обновляются каждый понедельник.' : 'Обновляются каждый день.') + ' За все обычные задания вместе бонус ' + fmtB(bonus) + '.</p>' + main.map(row).join('') +
+      (opt.length ? '<p class="wk-sh-hint wk-qopt-h2024">Необязательные: для бонуса не нужны, награда идёт отдельно. Часть из них зависит от случайных событий в море.</p>' + opt.map(row).join('') : '');
   }
   /* v1461: shared learning board. Read-only tasks over existing game state; no quest payouts or save migration. */
   var SHP_GUIDE1461 = null;
@@ -44319,6 +44358,7 @@ function shpEncHTML(st, sh) {
   function fs62SetPut(repaint, id) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; if (FS62G.ph !== 'idle' && FS62G.ph !== 'res') return;
     var F = fs62Get(sh), m = FS62_SET[id]; if (!m || !F.gear[id] || F.nets[id]) return; var sp = fs62Spot(FS62G.spot), cost = fs62SetCost(id, sp);
+    if (F.rod < sp.k) { txToast('Здесь снасть слабее острова: ' + m.n.toLowerCase() + ' не поставить. Нужна снасть ур. ' + sp.k); return; }
     if ((+st.belli || 0) < cost) { txToast('Не хватает белли на наживку: нужно ' + fmtB(cost)); return; }
     var sb = fs62BaitOf(FS62G.bait), bt = sb.sp === sp.id && F.bt[sb.id] > 0 && sp.f.some(function (f) { return FS62_Q[f[0]] === id && FS99_B[f[0]]; }) ? sb.id : ''; if (bt) { F.bt[sb.id]--; if (!F.bt[sb.id]) delete F.bt[sb.id]; }
     st.belli -= cost; st.spent = (+st.spent || 0) + cost; try { track(st, 'spend', cost, 'fish'); } catch (e) {} F.sp += cost; var now = Date.now(); F.nets[id] = { s: sp.id, a: now, e: now + m.min * 60000, r: fs62SetRoll(id, sp, Math.random, F.alb, bt) }; save(st); txToast(m.e + ' ' + m.n + ': поставлено, ' + sp.n); repaint();
@@ -44369,15 +44409,16 @@ function shpEncHTML(st, sh) {
     timers.push(setTimeout(function () { stage.hidden = true; grid.hidden = false; Array.prototype.forEach.call(grid.children, function (el, n) { timers.push(setTimeout(function () { el.hidden = false; el.scrollIntoView({ block: 'nearest' }); }, n * 260)); }); timers.push(setTimeout(end, grid.children.length * 260 + 250)); }, 900));
   }
   function fs62SetHTML(F, idle, belli) {
-    var sp = fs62Spot(FS62G.spot), now = Date.now();
+    var sp = fs62Spot(FS62G.spot), now = Date.now(), weak = F.rod < sp.k;
     var rows = Object.keys(FS62_SET).map(function (id) {
       var m = FS62_SET[id], c = F.nets[id], head = '<div class="wk-fs62-stv' + (c ? (c.e <= now ? ' ok' : ' busy') : '') + '"><b>' + m.e + ' ' + m.n + (c ? ' · ' + esc(fs62Spot(c.s).n) : '') + '</b>', time = m.min < 60 ? m.min + ' мин' : (m.min / 60) + ' ч';
       if (!F.gear[id]) return head + '<small>Купи снасть «' + esc(fs62Md(id).n) + '» на рынке.</small></div>';
+      if (!c && weak) return head + '<small>Остров сильнее твоей снасти: здесь не поставить. Нужна снасть ур. ' + sp.k + ' (у тебя ' + F.rod + ').</small><button type="button" class="wk-tx-btn" disabled>Недоступно на этом острове</button></div>';
       if (!c) { var cost = fs62SetCost(id, sp); return head + '<small>' + time + ' · до ' + m.k + ' рыб, ' + m.d + ' · новых здесь: ' + sp.f.filter(function (f) { return FS62_Q[f[0]] === id && !F.alb[f[0]]; }).length + '</small><button type="button" class="wk-tx-btn" data-tx="shipfish62" data-f="setput" data-v="' + id + '"' + (idle && belli >= cost ? '' : ' disabled') + '>Поставить · ' + fmtB(cost) + '</button></div>'; }
       if (c.e <= now) return head + '<small>Готово: рыб внутри ' + c.r.length + '</small><button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="settake" data-v="' + id + '"' + (idle && F.bag.length < fs62Cap(F) ? '' : ' disabled') + '>' + (F.bag.length < fs62Cap(F) ? 'Вытащить' : 'Садок полон') + '</button></div>';
       return head + '<small>Стоит: <span class="wk-fs62-fcd" data-fe="' + c.e + '">' + fs62FryMs(c.e - now) + '</span></small><i class="bar"><u class="wk-fs62-fb" data-fa="' + c.a + '" data-fe="' + c.e + '" style="width:' + Math.min(100, Math.round((now - c.a) / (c.e - c.a) * 100)) + '%"></u></i></div>';
     }).join('');
-    return '<section class="wk-fs62-card wk-fs62-stoves"><h4>Снасти на время</h4><p class="wk-fs62-note">Поставь и уходи: время идёт и без тебя. Ставится на выбранном острове. Для рыбы, которой нужна особая приманка, выбери приманку перед постановкой.</p>' + rows + '</section>';
+    return '<section class="wk-fs62-card wk-fs62-stoves"><h4>Снасти на время</h4><p class="wk-fs62-note">Поставь и уходи: время идёт и без тебя. Ставится на выбранном острове, если твоя снасть не слабее острова. Для рыбы, которой нужна особая приманка, выбери приманку перед постановкой.</p>' + rows + '</section>';
   }
   function fs62Seen(rod) {
     rod = Math.max(1, Math.min(FS62_SPOT.length, +rod || 1));
@@ -44404,9 +44445,9 @@ function shpEncHTML(st, sh) {
   }
   function fs62Spot(id) { return FS62_SPOT.filter(function (q) { return q.id === id; })[0] || FS62_SPOT[0]; }
   /* Остров k требует снасть уровня k. Слабее на d уровней: зона уже в 2^d раз, рыба быстрее, поклёвка короче. */
-  function fs62Zone(tier, rod, sp, mb) { var base = Math.max(5, FS62_T[tier].z - 1.2 * (sp.k - 1)), e = rod - sp.k, z = e >= 0 ? base + 3 * Math.min(e, 4) : base * Math.pow(.5, -e); return Math.max(1.5, Math.min(72, z * (1 + .4 * (mb || 0)) * (1 + fs98Bf('zone')) * (tier === 'k' ? 1 : fs62Md(FS62G.meth).zm * fs62WxN(fs62Cond(sp.id).wx).z * (fs62Cond(sp.id).ph === 'night' ? .95 : 1)))); }
-  function fs62Dur(tier, rod, sp) { var e = rod - sp.k; return Math.max(350, Math.round(FS62_T[tier].t * (1 - .03 * (sp.k - 1)) * (e < 0 ? Math.pow(.78, -e) : 1) * (tier === 'k' ? 1 : fs62Md(FS62G.meth).dm))); }
-  function fs62BiteW(rod, sp) { var e = rod - sp.k; return Math.max(450, Math.round(900 * (e < 0 ? Math.pow(.8, -e) : 1) * fs62Md(FS62G.meth).bm)); }
+  function fs62Zone(tier, rod, sp, mb) { var base = Math.max(5, FS62_T[tier].z - 1.2 * (sp.k - 1)), e = rod - sp.k, z = e >= 0 ? base + 3 * Math.min(e, 4) : base * Math.pow(.38, -e); return Math.max(1.5, Math.min(72, z * (1 + .4 * (mb || 0)) * (1 + fs98Bf('zone')) * (tier === 'k' ? 1 : fs62Md(FS62G.meth).zm * fs62WxN(fs62Cond(sp.id).wx).z * (fs62Cond(sp.id).ph === 'night' ? .95 : 1)))); }
+  function fs62Dur(tier, rod, sp) { var e = rod - sp.k; return Math.max(350, Math.round(FS62_T[tier].t * (1 - .03 * (sp.k - 1)) * (e < 0 ? Math.pow(.68, -e) : 1) * (tier === 'k' ? 1 : fs62Md(FS62G.meth).dm))); }
+  function fs62BiteW(rod, sp) { var e = rod - sp.k; return Math.max(450, Math.round(900 * (e < 0 ? Math.pow(.68, -e) : 1) * fs62Md(FS62G.meth).bm)); }
   function fs62Cost(b, sp, mb) { if (b.sp) return 0; return Math.max(1, Math.round(b.c * sp.m * fs62Md(FS62G.meth).cm * (1 - .2 * (mb || 0)))); }
   /* ----- рыбак из колоды: бонус по редкости карты и рангу, как у экипажа ----- */
   var FS62_PICK = false;
@@ -44466,7 +44507,7 @@ function shpEncHTML(st, sh) {
   var FS62_JERK = { j: 0, c: 1, u: 1, r: 2, e: 2, l: 3, k: 3 }, FS62_JMS = 600, FS62_JGR = 160;
   function fs62Tier() { return FS62G.ph === 'kreel' ? 'k' : (FS62G.fish && FS62G.fish[2]) || 'c'; }
   function fs62ZonePos(now) {
-    var w = FS62G.zw / 100, lo = FS62G.mg === 'hold' ? Math.min(.2, 1 - w) : 0, span = 1 - w - lo, v = FS62_MOVE[fs62Tier()] || 0;
+    var w = FS62G.zw / 100, lo = FS62G.mg === 'hold' ? Math.min(.2, 1 - w) : 0, span = 1 - w - lo, v = (FS62_MOVE[fs62Tier()] || 0) * (1 + .35 * (FS62G.wk || 0));
     if (!v || span <= .01) return FS62G.zone;
     var x = (Math.max(lo, FS62G.zone) - lo + v * (now - FS62G.t0) / 1000) % (2 * span);
     return lo + (x < span ? x : 2 * span - x);
@@ -44485,12 +44526,13 @@ function shpEncHTML(st, sh) {
   function fs62ClShow(k) {
     var f = document.getElementById('wkFsCl62'), n = document.getElementById('wkFsCn62'); if (f) f.style.width = Math.min(100, k.c / k.p * 100) + '%'; if (n) { n.textContent = k.c; n.parentNode.className = 'cn' + (k.c >= k.p ? ' gold' : k.c >= k.n ? ' ok' : ''); }
   }
-  function fs62EzP(zw) { return { h: Math.min(.9, .35 + zw / 100 * 1.5), p: .08 }; }
+  function fs62EzP(zw) { return { h: Math.min(.9, .35 + zw / 100 * 1.5) * Math.pow(.85, FS62G.wk || 0), p: .08 }; }
   function fs62HoldPos(now) { if (!FS62G.hd) return FS62G.hp || 0; return Math.min(1, (now - FS62G.hd) / Math.max(600, FS62G.dur * 1.2)); }
   /* подготовка раунда: вызывается сразу после установки FS62G.zone/zw/t0 */
   function fs62RoundInit(kind, repaint) {
     var id = FS62G.id, mg = FS62G.mg = fs62Mg(); FS62G.hd = 0; FS62G.hp = 0; FS62G.cl = null; FS62G.rp = repaint;
-    if (mg === 'click') { var c = fs62ClN(FS62G.zw, kind === 'kreel' ? 'k' : (FS62G.fish && FS62G.fish[2])); FS62G.cl = { n: c.n, p: c.p, t: c.t, j: c.j, c: 0, st: 0 }; return; }
+    FS62G.wk = Math.max(0, fs62Spot(FS62G.spot).k - fs62MyRod());
+    if (mg === 'click') { var c = fs62ClN(FS62G.zw, kind === 'kreel' ? 'k' : (FS62G.fish && FS62G.fish[2])), wkm = 1 + .3 * (FS62G.wk || 0); c.n = Math.ceil(c.n * wkm); c.p = Math.ceil(c.p * wkm); FS62G.cl = { n: c.n, p: c.p, t: c.t, j: c.j, c: 0, st: 0 }; return; }
     if (mg === 'bar' || mg === 'hold') { var zl = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; fs62ZoneDraw(); requestAnimationFrame(zl); }; requestAnimationFrame(zl); }
     if (mg === 'bar') {
       var loop = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; var mk = document.getElementById('wkFsMk62'); if (mk) mk.style.left = (fs62Pos(Date.now()) * 100) + '%'; FS62G.raf = requestAnimationFrame(loop); };
@@ -54475,9 +54517,9 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
    const fish={info:make('p','pano-widget-summary1473','Загрузка…'),list:make('div','pano-widget-list1473'),open:button('pano-widget-open1473','К рыбалке','Открыть рыбалку')};fish.open.dataset.pano80='fish';panels.fish.body.append(fish.info,fish.list,fish.open);
    let fishSig='',fishAt=0,fishData=null,fishRows=[];
    install('prod','Производство');panels.prod.panel.hidden=true;
-   const prod={list:make('div','pano-widget-list1473 pano-baselist1976')};panels.prod.body.append(prod.list);
+   const prod={list:make('div','pano-widget-list1473 pano-baselist1976')};panels.prod.body.append(prod.list);const prodAll=button('pano-take1976 all','📦 Всё','Забрать материалы со всех баз');prodAll.hidden=true;panels.prod.body.append(prodAll);listen(prodAll,'click',()=>{if(typeof win.__wkProdCollect==='function'&&win.__wkProdCollect()){prodAt=0;tick();}});
    let prodSig='',prodAt=0,prodData=[],prodRows=[];
-   function prodTick(now){if(!prodData.length||now-prodAt>2000){prodAt=now;prodData=typeof win.__wkProdPeek==='function'?win.__wkProdPeek():[];}const list=prodData;panels.prod.panel.hidden=!list.length;if(!list.length){prodSig='';return;}const sig=JSON.stringify(list.map(b=>[b.id,b.slots.map(x=>x.m)]));if(sig!==prodSig){prodSig=sig;prod.list.replaceChildren();prodRows=list.map((b,i)=>{const title='База '+(i+1),u=row(prod.list,title,b.id,'baseProduction');u.desc.hidden=true;u.take=button('pano-take1976','📦','Забрать материалы: база '+(i+1));u.el.after(u.take);listen(u.take,'click',()=>{if(typeof win.__wkProdCollect==='function'&&win.__wkProdCollect(b.id)){prodAt=0;tick();}});return u;});layout();}list.forEach((b,i)=>{const u=prodRows[i];if(!u)return;const busy=b.slots.filter(x=>x.m),count=busy.reduce((a,x)=>a+x.count,0),cap=busy.reduce((a,x)=>a+x.cap,0);setText(u.v,cap?nf.format(count)+' · '+percent(count/cap)+'%':'не запущено');u.progress.hidden=!cap;setProgress(u.progress,cap?percent(count/cap):0);u.el.dataset.ready=String(!!cap&&count>=cap);u.take.disabled=!count;const tip='Открыть производство · '+b.name+(busy.length?': '+busy.map(x=>x.n+' '+x.count+'/'+x.cap).join(', '):'');if(u.el.title!==tip)u.el.title=tip;});}
+   function prodTick(now){if(!prodData.length||now-prodAt>2000){prodAt=now;prodData=typeof win.__wkProdPeek==='function'?win.__wkProdPeek():[];}const list=prodData;panels.prod.panel.hidden=!list.length;if(!list.length){prodSig='';return;}const sig=JSON.stringify(list.map(b=>[b.id,b.slots.map(x=>x.m)]));if(sig!==prodSig){prodSig=sig;prod.list.replaceChildren();prodRows=list.map((b,i)=>{const title='База '+(i+1),u=row(prod.list,title,b.id,'baseProduction');u.desc.hidden=true;u.take=button('pano-take1976','📦','Забрать материалы: база '+(i+1));u.el.after(u.take);listen(u.take,'click',()=>{if(typeof win.__wkProdCollect==='function'&&win.__wkProdCollect(b.id)){prodAt=0;tick();}});return u;});layout();}list.forEach((b,i)=>{const u=prodRows[i];if(!u)return;const busy=b.slots.filter(x=>x.m),count=busy.reduce((a,x)=>a+x.count,0),cap=busy.reduce((a,x)=>a+x.cap,0);setText(u.v,cap?nf.format(count)+' · '+percent(count/cap)+'%':'не запущено');u.progress.hidden=!cap;setProgress(u.progress,cap?percent(count/cap):0);u.el.dataset.ready=String(!!cap&&count>=cap);u.take.disabled=!count;const tip='Открыть производство · '+b.name+(busy.length?': '+busy.map(x=>x.n+' '+x.count+'/'+x.cap).join(', '):'');if(u.el.title!==tip)u.el.title=tip;});prodAll.hidden=list.length<2;prodAll.disabled=!list.some(b=>b.slots.some(x=>x.m&&x.count>0));}
    if(!doc.getElementById('wkPanoCss1974')){const css=make('style');css.id='wkPanoCss1974';css.textContent='#wkPanorama1300 .pano-widgets1473 .pano-widget1473.pano-widget1473{width:232px!important;max-width:232px!important;min-width:0!important;border-radius:14px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-head1473{min-height:30px!important;height:30px!important;padding:0 6px 0 10px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-head1473 h2{font-size:13px!important;line-height:1.2!important;margin:0!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-head1473 button{min-width:24px!important;width:24px!important;min-height:24px!important;height:24px!important;padding:0!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-body1473:not([hidden]){padding:6px!important;gap:4px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget-body1473 > .pano-widget-summary1473{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget-body1473 > .pano-widget-open1473{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-list1473{gap:4px!important;margin:0!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-row1473:not([hidden]){padding:4px 8px!important;min-height:0!important;gap:3px!important;border-radius:9px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-line1473{gap:6px!important;font-size:12px!important;line-height:1.25!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-line1473 *{font-size:12px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-row1473 progress{height:3px!important;min-height:3px!important;margin:0!important}#wkPanorama1300 .pano-widgets1473 .pano-baselist1976 small{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 button.pano-take1976:not([hidden]){width:32px!important;min-height:0!important;font-size:15px!important;border-radius:9px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 button.pano-take1976.all:not([hidden]){width:100%!important;height:26px!important;margin:0!important;font-size:12px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-exp-tabs1974:not([hidden]){margin:0!important;gap:4px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-exp-tabs1974 button{min-width:28px!important;min-height:22px!important;height:22px!important;padding:0 8px!important}button.pano-take1976{flex:none;width:44px;min-height:44px;padding:0;border-radius:12px;border:1px solid #e3bd75;background:rgba(227,189,117,.18);color:inherit;font-size:20px;cursor:pointer}button.pano-take1976:hover:not(:disabled){background:rgba(227,189,117,.34)}button.pano-take1976:disabled{opacity:.4;cursor:default}button.pano-take1976.all{width:auto;min-height:32px;padding:0 12px;margin-right:8px;font:600 13px/1.2 inherit}button.pano-take1976[hidden]{display:none}#wkPanorama1300 .pano-baselist1976{grid-template-columns:minmax(0,1fr) auto!important;column-gap:6px;align-items:stretch}#wkPanorama1300 .pano-baselist1976>.pano-widget-row1473{min-width:0}.pano-widget1473[hidden]{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget-line1473 b{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;min-width:0}#wkPanorama1300 .pano-widgets1473 .pano-widget-line1473 b>*{display:inline-block!important;width:16px!important;height:16px!important;flex:none;margin:0!important}.pano-exp-tabs1974{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pano-exp-tabs1974[hidden]{display:none}.pano-exp-tabs1974 button{min-width:34px;min-height:30px;padding:3px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:transparent;color:inherit;font:600 12px/1.2 inherit;cursor:pointer}.pano-exp-tabs1974 button[aria-pressed="true"]{background:#e3bd75;border-color:#e3bd75;color:#141c2c}.pano-exp-tabs1974 button[data-ready="true"]::after{content:" ●";color:#6fd08c}';doc.head.append(css);}
    function fishRow(title){const el=button('pano-widget-row1473 pano-widget-link1474','',title),line=make('span','pano-widget-line1473'),label=make('b','',title),v=make('strong',''),progress=make('progress','');progress.max=100;progress.value=0;progress.setAttribute('aria-label',title);el.removeAttribute('aria-label');el.dataset.pano80='fish';line.append(label,v);el.append(line,progress);fish.list.append(el);return {el,v,progress};}
    function fishTick(now){if(!fishData||now-fishAt>3000){fishAt=now;fishData=typeof win.__wkFishPeek==='function'?win.__wkFishPeek():null;}const f=fishData;if(!f){setText(fish.info,'Данные рыбалки загружаются…');return;}const sig=f.nets.map(n=>n.id).join();if(sig!==fishSig||!fishRows.length){fishSig=sig;fish.list.replaceChildren();fishRows=f.nets.map(n=>fishRow(n.e+' '+n.n));fishRows.push(fishRow('🧺 Садок'));layout();}let wait=0,ready=0;f.nets.forEach((n,i)=>{const ui=fishRows[i],done=n.end>0&&n.end<=now;if(done)ready++;else if(n.end)wait++;ui.el.dataset.ready=String(done);setText(ui.v,done?'Готово':n.end?time(n.end-now):'Не поставлена');ui.progress.hidden=!n.end;setProgress(ui.progress,n.end>n.a?percent((now-n.a)/(n.end-n.a)):0);});const bag=fishRows[f.nets.length];setText(bag.v,f.bag+' / '+f.cap);setProgress(bag.progress,f.cap?percent(f.bag/f.cap):0);bag.el.dataset.ready=String(f.cap>0&&f.bag>=f.cap);setText(fish.info,f.nets.length?'В воде: '+wait+' · готово: '+ready:'Снасти на время продаются на рынке рыбалки');}
