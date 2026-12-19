@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:19.12.2026 · 2035-->
+<!--wk-ver:19.12.2026 · 2037-->
+<!-- v2037: точечное удаление карточки «Магеллан: Гидра» из колоды владельца -->
+<!-- v2036: чистка спойлерных карточек повторена и теперь берёт и карточки со значком «скрыто спойлером» (sp), у которых нет запрета паков -->
 <!-- v2035: разовое удаление спойлерных карточек из колоды; переработка берёт только карточки, разрешённые для паков -->
 <!-- v2034: переработка больше не выдаёт карточки, закрытые спойлером (те же правила, что у паков: dropBlocked1790) -->
 <!-- v2033: альбом, узкие карточки (3-4 в ряд на телефоне): кнопки статьи/брони/подарка уменьшены и больше не прячутся под кнопкой переворота -->
@@ -27154,15 +27156,23 @@ window.__wkFxSelfTest = function () {
     var changed = false, first = {};
     cards.forEach(function (k) { if (k.first) first[k.c.id] = k.key; });
     Object.keys(st.owned).forEach(function (id) { if (id.indexOf('@') < 0 && id.indexOf(':') < 0) { var t = first[id]; if (t) st.owned[t] = (st.owned[t] || 0) + st.owned[id]; delete st.owned[id]; changed = true; } });
+    /* v2037: по просьбе владельца колоды убираем конкретную карточку «Магеллан: Гидра» (custom:card_magellan_gidra), без догадок о спойлерах. */
+    try {
+      if (!st.__fake && !st.spc2037 && !(typeof DK !== 'undefined' && DK && DK.inF)) {
+        ['custom:card_magellan_gidra'].forEach(function (key) { if (st.owned[key] > 0) { delete st.owned[key]; if (st.hold) delete st.hold[key]; if (st.got) delete st.got[key]; changed = true; try { txToast('Убрана карточка «Магеллан: Гидра»'); } catch (e) {} } });
+        st.spc2037 = 1; changed = true;
+      }
+    } catch (e) { console.warn('hydra clean v2037', e); }
     /* v2035: разовая чистка. Спойлерные карточки (закрытые правилами паков), попавшие в колоду через переработку, убираются. Защита: только если правила спойлеров загружены и закрыта небольшая часть карточек. */
     try {
-      if (!st.__fake && !st.spc2035 && cards.length > 20 && typeof window.__wikiIsSpoilerActive === 'function' && typeof window.__wikiRawRecord === 'function' && !(typeof DK !== 'undefined' && DK && DK.inF)) {
+      if (!st.__fake && !st.spc2036 && cards.length > 20 && typeof window.__wikiIsSpoilerActive === 'function' && typeof window.__wikiRawRecord === 'function' && !(typeof DK !== 'undefined' && DK && DK.inF)) {
         var okN = 0, bad = {}, badN = 0;
-        cards.forEach(function (k) { if (!k || !k.key) return; if (k.dropBlocked1790 === false) okN++; else if (k.dropBlocked1790 === true && !k.v && st.owned[k.key] > 0) { bad[k.key] = k; badN++; } });
+        cards.forEach(function (k) { if (!k || !k.key) return; if (k.dropBlocked1790 === false) okN++; else if ((k.dropBlocked1790 === true || k.sp) && !k.v && st.owned[k.key] > 0) { bad[k.key] = k; badN++; } });
         if (okN >= cards.length * .5 && badN <= 12) {
+          try { console.info('spoiler clean v2036', Object.keys(bad)); } catch (e) {}
           var names = [];
           Object.keys(bad).forEach(function (key) { names.push(cName(bad[key])); delete st.owned[key]; if (st.hold) delete st.hold[key]; if (st.got) delete st.got[key]; });
-          st.spc2035 = 1; changed = true;
+          st.spc2036 = 1; changed = true;
           if (names.length) { try { txToast('Убрано спойлерных карточек: ' + names.length + ' (' + names.join(', ') + ')'); } catch (e) {} }
         }
       }
