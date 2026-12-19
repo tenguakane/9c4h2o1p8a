@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:19.12.2026 · 2031-->
+<!--wk-ver:19.12.2026 · 2032-->
+<!-- v2032: авто-экспедиции и авто-раскопки на базе 5 уровня: кнопка «⟳ Авто» у локации, цикл на 50% дольше, плата за запуск -->
 <!-- v2031: на Панораме страница не блокируется, если низ контента закрыт нижней панелью, и получает запас прокрутки под ней -->
 <!-- v2030: итог пачки переработок показывает все выпавшие карточки (раньше только 30), сначала самые редкие -->
 <!-- v2029: переработка: можно ввести, сколько раз перерабатывать (кнопка «Макс»), результат показывается одним итогом -->
@@ -2602,6 +2603,7 @@ html body #wkProf .pf-deck .wk-sc .wk-sh3 .wk-sc-row.wk-sc-row.wk-sc-row[data-n=
 html body #wkProf .pf-deck .wk-sc .wk-sh3 .wk-sc-row.wk-sc-row.wk-sc-row[data-n="7"]>*{flex:0 0 calc((100% - 24px)/4)!important;width:calc((100% - 24px)/4)!important;max-width:none!important;min-width:0!important;transform:none!important;translate:none!important;scroll-snap-align:none!important}
 }}</style>
 <style id="wk-qopt2024">@layer wk-gate1990{html body .wk-qr.wk-qopt2024{border-style:dashed!important}html body .wk-sh-hint.wk-qopt-h2024{margin-top:10px!important}}</style>
+<style id="wk-exa2032">@layer wk-gate1990{html body button.wk-exa2032{margin-top:6px!important;width:100%!important}html body .wk-exa-stat2032 li{font-size:13px;margin:3px 0}html body .wk-exa-stat2032 li small{display:block;opacity:.8}}</style>
 <link id="wk-pano-boot1327-css" rel="stylesheet" href="./assets/css/v1914/wk-pano-boot1327-css-4bb24bd1.css" data-wk-static-css="1914" data-wk-css-ids="wk-pano-boot1327-css wk-hub-boot-css1258 wk-achievement-pack1251 wk-reward-pack1322 wk-mobile-readable1338">
 
 
@@ -37420,6 +37422,7 @@ document.addEventListener('change',function(e) {
     sh.inv = inv; if (shpRepSettle(sh)) ev = ev || { rep: 1 };
     if (shpTick(st, sh)) ev = ev || { au: 1 };
     if (a === 'shipmapref') { DK.frAt = 0; shpFrEnsure(true); txToast('Обновляю корабли участников…'); return; }
+    if (a==='shipexpauto2032') { if(ev)sv(st); shpExpAutoClick2032(b,st,sh,v,repaint); return; }
     if (a==='shipexpstart1402'||a==='shipexpcollect1402'||a==='shipexpchoice1410'||a==='shipexpdigstart1442'||a==='shipexpdigcollect1442'||a==='shipexpcancel1930'||a==='shipexpdigcancel1930') { if(ev)sv(st); shpExpClick1402(a,b,st,sh,v,repaint); return; }
     if (['shipprodstart1396','shipprodcollect1396','shipprodstop1396','shipprodswitch2010','shipprodupgrade1399'].indexOf(a)>=0) { if(ev)sv(st); shpProdClick1396(a,b,st,sh,v,repaint,ba,pane); return; }
     if (/^shipb(ld|col|dec|nm|vis|sel|sp|dsel|drs|dz|main|pal|psel|wx|ph|tw|tv|tab|ev|hire|fire|pk|fest)$/.test(a)) { if (ev) sv(st); shpBaseClick(a, b, st, sh, v, sv, ba, pane, repaint); return; }
@@ -48183,7 +48186,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-museum-open1447]');if(!b)return;var st=SHP_ADM?SHP_ADM.st:load();shpMuseumOpen1447(shpGet(st),b.dataset.museumOpen1447,b);});
   function shpDigOddsHTML1442(id,r){var pool=shpDigPool1442(id,r.k),sum=0;var parts=pool.map(function(a){var pct=shpArtOdds1778(a);sum+=pct;return esc(a[2])+' — '+pct+'%';});parts.push('Без находки — '+(100-sum)+'%');return '<small>'+parts.join(' · ')+'</small>';}
-  function shpDigRouteHTML1442(b,id,r,j,team,lv){var learned=shpExpCount1409(b,r.k)>=SHP_EXP_GOAL1409,valid=shpArtInventory1441(b,id).valid;if(!learned||lv<r.lv)return '<div class="wk-exp-act1849 is-dig"><b>Раскопки</b><small class="wk-dig-locked1442">Откроются после 3 исследований этой локации.</small></div>';return '<div class="wk-dig-route1442 wk-exp-act1849 is-dig"><b>Раскопки</b><small>Время: '+shpDur(shpDigDuration1442(r,team||[],shpExpScout1440(team)))+' · одна возможная находка</small>'+shpDigOddsHTML1442(id,r)+'<button type="button" class="wk-tx-btn'+(!j&&team&&valid?' pri':'')+'" data-tx="shipexpdigstart1442" data-i="'+id+'" data-exp-key1402="'+r.k+'"'+(j||!team||!valid?' disabled':'')+'>'+(j?'Раскопки уже выполняются':!team?'Нужен археолог':!valid?'Коллекция требует проверки':'Начать раскопки')+'</button>'+(!j&&!team?'<button type="button" class="wk-tx-btn pri" data-tx="shipbtab" data-i="'+id+'" data-t="staff" data-exp-staff1440="arc">Нанять археолога</button>':'')+'</div>';}
+  function shpDigRouteHTML1442(b,id,r,j,team,lv){var learned=shpExpCount1409(b,r.k)>=SHP_EXP_GOAL1409,valid=shpArtInventory1441(b,id).valid;if(!learned||lv<r.lv)return '<div class="wk-exp-act1849 is-dig"><b>Раскопки</b><small class="wk-dig-locked1442">Откроются после 3 исследований этой локации.</small></div>';return '<div class="wk-dig-route1442 wk-exp-act1849 is-dig"><b>Раскопки</b><small>Время: '+shpDur(shpDigDuration1442(r,team||[],shpExpScout1440(team)))+' · одна возможная находка</small>'+shpDigOddsHTML1442(id,r)+'<button type="button" class="wk-tx-btn'+(!j&&team&&valid?' pri':'')+'" data-tx="shipexpdigstart1442" data-i="'+id+'" data-exp-key1402="'+r.k+'"'+(j||!team||!valid?' disabled':'')+'>'+(j?'Раскопки уже выполняются':!team?'Нужен археолог':!valid?'Коллекция требует проверки':'Начать раскопки')+'</button>'+(!j&&!team?'<button type="button" class="wk-tx-btn pri" data-tx="shipbtab" data-i="'+id+'" data-t="staff" data-exp-staff1440="arc">Нанять археолога</button>':'')+(lv>=5?shpExpAutoBtn2032(b,id,'d',r):'')+'</div>';}
   function shpDigActiveHTML1442(id,j,r,C,now){var ready=now>=j.t1,p=Math.max(0,Math.min(100,100*(now-j.t0)/(j.t1-j.t0)));return '<article class="wk-prod-card1396 wk-dig-active1442" data-exp-kind1564="dig" data-exp-job1402="'+id+'" data-exp-start1402="'+j.t0+'"><div class="wk-base-line1396"><b>Раскопки · '+esc(r.n)+'</b><strong data-exp-status1402>'+(ready?'Раскопки завершены':'Идут раскопки')+'</strong></div><div class="wk-shp-bar"><i data-exp-bar1402 style="width:'+p.toFixed(1)+'%"></i></div><small data-exp-clock1402>'+(ready?'Результат готов к получению':'Осталось: '+shpDur(j.t1-now))+'</small>'+shpExpTeamSummary1403(j,C)+(j.digOdds1755===4?'':'<small>Для этой ранее начатой раскопки действуют прежние шансы и каталог.</small>')+'<button type="button" class="wk-tx-btn pri" data-tx="shipexpdigcollect1442" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'"'+(ready?'':' disabled')+'>Получить результат раскопок</button>'+(ready?'':'<button type="button" class="wk-tx-btn" data-tx="shipexpdigcancel1930" data-exp-cancel1930 data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-at1402="'+j.t0+'">Отозвать раскопки</button>')+'</article>';}
   var SHP_EXPSEL1849={};
   function shpExpSel1849(id,routes,lv,j,dj){var k=SHP_EXPSEL1849[id],has=function(x){return routes.some(function(r){return r.k===x;});};if(k&&has(k))return k;var a=(j&&j.k)||(dj&&dj.k);if(a&&has(a))return a;var f=routes.filter(function(r){return lv>=r.lv;})[0];return (f||routes[0]).k;}
@@ -48210,15 +48213,15 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     if(dj)jobs+=shpDigActiveHTML1442(id,dj,shpExpRoute1402(id,dj.k),C,now);
     else if(!digRaw)jobs+=shpDigArcHTML1894(st,sh,id,C,digTeam);
     if(digRaw&&!dj)jobs+='<div class="wk-prod-card1396"><b>Данные раскопок требуют проверки</b><small>Повторный запуск раскопок заблокирован.</small></div>';
-    h+='<h4 class="wk-exp-h1835">Текущие работы</h4><div class="wk-exp-jobs1835">'+jobs+'</div>';
+    h+='<h4 class="wk-exp-h1835">Текущие работы</h4><div class="wk-exp-jobs1835">'+shpExpAutoStat2032(sh,id,now)+jobs+'</div>';
     var bonus=shpExpBonus1403(preview||[],shpExpScout1440(preview));
     var places='',sel1849=shpExpSel1849(id,routes,lv,j,dj);
     routes.forEach(function(r){var locked=lv<r.lv,dig=shpDigRouteHTML1442(b,id,r,digRaw,digTeam,lv),digOpen=/data-tx="shipexpdigstart1442"[^>]*>Начать раскопки/.test(dig)||/Нанять археолога/.test(dig);
-      places+='<article class="wk-prod-card1396 wk-exp-place1835'+(locked?' is-locked':'')+(r.k===sel1849?' is-sel1849':'')+'" data-exp-route1405="'+r.k+'" tabindex="-1"><div class="wk-base-line1396"><b>'+esc(r.n)+'</b><small>Ур. '+r.lv+' · '+['','лёгкая','','средняя','','сложная'][r.lv]+' · <span data-exp-duration1403="'+r.h*3600000+'">'+shpDur(Math.round(r.h*3600000*(100-bonus)/100))+'</span></small></div>'+shpExpRouteProgressHTML1409(b,id,r)+'<div class="wk-exp-loots1402">'+shpExpLoot1402({m:shpMuseumLoot1447(b,id,r,null)})+'</div>'+shpExpBonusHTML1409(b,id,r,null)+'<div class="wk-exp-acts1849"><div class="wk-exp-act1849 is-exp"><b>Экспедиция</b><small>Время: <span data-exp-duration1403="'+r.h*3600000+'">'+shpDur(Math.round(r.h*3600000*(100-bonus)/100))+'</span> · материалы и изученность</small><button type="button" class="wk-tx-btn'+(!locked&&!expRaw&&preview?' pri':'')+'" data-tx="shipexpstart1402" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-launch1403="'+(locked?'locked':'open')+'"'+(locked||expRaw||!preview?' disabled':'')+'>'+(locked?'Откроется на ур. '+r.lv:expRaw?'Экспедиция занята':preview?'Отправить разведчика':'Нужен разведчик')+'</button>'+(!locked&&!expRaw&&!preview?'<button type="button" class="wk-tx-btn pri" data-tx="shipbtab" data-i="'+id+'" data-t="staff" data-exp-staff1440="1">Нанять разведчика</button>':'')+'</div>'+dig+'</div></article>';});
+      places+='<article class="wk-prod-card1396 wk-exp-place1835'+(locked?' is-locked':'')+(r.k===sel1849?' is-sel1849':'')+'" data-exp-route1405="'+r.k+'" tabindex="-1"><div class="wk-base-line1396"><b>'+esc(r.n)+'</b><small>Ур. '+r.lv+' · '+['','лёгкая','','средняя','','сложная'][r.lv]+' · <span data-exp-duration1403="'+r.h*3600000+'">'+shpDur(Math.round(r.h*3600000*(100-bonus)/100))+'</span></small></div>'+shpExpRouteProgressHTML1409(b,id,r)+'<div class="wk-exp-loots1402">'+shpExpLoot1402({m:shpMuseumLoot1447(b,id,r,null)})+'</div>'+shpExpBonusHTML1409(b,id,r,null)+'<div class="wk-exp-acts1849"><div class="wk-exp-act1849 is-exp"><b>Экспедиция</b><small>Время: <span data-exp-duration1403="'+r.h*3600000+'">'+shpDur(Math.round(r.h*3600000*(100-bonus)/100))+'</span> · материалы и изученность</small><button type="button" class="wk-tx-btn'+(!locked&&!expRaw&&preview?' pri':'')+'" data-tx="shipexpstart1402" data-i="'+id+'" data-exp-key1402="'+r.k+'" data-exp-launch1403="'+(locked?'locked':'open')+'"'+(locked||expRaw||!preview?' disabled':'')+'>'+(locked?'Откроется на ур. '+r.lv:expRaw?'Экспедиция занята':preview?'Отправить разведчика':'Нужен разведчик')+'</button>'+(!locked&&!expRaw&&!preview?'<button type="button" class="wk-tx-btn pri" data-tx="shipbtab" data-i="'+id+'" data-t="staff" data-exp-staff1440="1">Нанять разведчика</button>':'')+(lv>=5&&!locked?shpExpAutoBtn2032(b,id,'e',r):'')+'</div>'+dig+'</div></article>';});
     var pick1849='<div class="wk-exp-pick1849"><span>Локация</span><select id="wkExpSel1849-'+id+'" data-exp-sel1849="'+id+'" aria-label="Выбор локации">'+routes.map(function(r){var n=Math.min(shpExpCount1409(b,r.k),SHP_EXP_GOAL1409),st=lv<r.lv?'откроется на ур. '+r.lv:'изучено '+n+'/'+SHP_EXP_GOAL1409;if(j&&j.k===r.k)st+=' · экспедиция';if(dj&&dj.k===r.k)st+=' · раскопки';return '<option value="'+r.k+'"'+(r.k===sel1849?' selected':'')+'>'+esc(r.n)+' · ур. '+r.lv+' · '+st+'</option>';}).join('')+'</select></div>';
     var map1849=shpExpMap1405(id,routes,lv,j,now,dj).replace(new RegExp('(data-exp-pin1405="'+sel1849+'"[^>]*?aria-pressed=")false'),'$1true');
     h+='<h4 class="wk-exp-h1835">Остров и локации</h4><div class="wk-exp-explore1835"><div class="wk-exp-mapcol1835">'+map1849+shpExpProgressHTML1409(b,id)+'</div><div class="wk-exp-sidecol1849">'+pick1849+'<div class="wk-exp-grid1402 wk-exp-places1835">'+places+'</div></div></div>';
-    return h+'<details class="wk-exp-help1835"><summary>Как работают исследования</summary><p>Разведчик или археолог и время фиксируются при отправлении. После получения результата специалист остаётся на должности.</p><p>На базе можно одновременно вести одну экспедицию и одни раскопки разными специалистами, в том числе в одной локации.</p><p>Изученность и разовые награды начисляются только при получении добычи. Раскопки в локации открываются после трёх её исследований.</p><p>Во время новых экспедиций может возникнуть событие. Выбор сохраняется, добыча начисляется при возвращении.</p></details></section>';
+    return h+'<details class="wk-exp-help1835"><summary>Как работают исследования</summary><p>Разведчик или археолог и время фиксируются при отправлении. После получения результата специалист остаётся на должности.</p><p>На базе можно одновременно вести одну экспедицию и одни раскопки разными специалистами, в том числе в одной локации.</p><p>Изученность и разовые награды начисляются только при получении добычи. Раскопки в локации открываются после трёх её исследований.</p><p>Во время новых экспедиций может возникнуть событие. Выбор сохраняется, добыча начисляется при возвращении.</p><p>На базе 5 уровня у каждой локации есть кнопка «⟳ Авто»: экспедиции или раскопки повторяются сами. Цикл на 50% дольше обычного (отряд возвращается, затем ещё столько же ждёт автосбор), и за каждый запуск списывается плата. Работает, пока сайт открыт. В событиях автосбор выбирает безопасный вариант.</p></details></section>';
   }
   function shpResearchReceipt1746(r){
     var rows=[],colors={common:'#c5d1dc',rare:'#77bbff',epic:'#c69aff',legendary:'#ffcc73',special:'#ffdf96'},dig=r.type==='dig',a=r.artifact;
@@ -48230,6 +48233,73 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     if(!dig&&r.museum)notes+=(notes?' · ':'')+'Бонус музея: +2 основных материала.';
     return {rows:rows,route:r.route,notes:notes,kind:dig&&a&&['legendary','special'].includes(a[3])?'special':'grand',mode:{type:dig?'dig':'exp',title:dig?'Результат раскопок':'Добыча экспедиции',island:SHP_MUSEUM_NAMES1447[r.id],status:dig?(a?(r.repeat?'Повторный артефакт добавлен в коллекцию. Лишний экземпляр можно продать в Музее артефактов.':'Новый артефакт добавлен в музей.'):'Артефактов не найдено.'):'Добыча начислена.'}};
   }
+  /* v2032: авто-экспедиции и авто-раскопки на базе 5 уровня. Сами работы и их время не меняются (их проверяет облако), но автосбор срабатывает только через +50% времени работы после возвращения, а каждый запуск стоит белли. За один проход делается одно действие, как при ручной работе. */
+  var SHP_EXAU2032 = { dly: .5, fee: .3, min: 500 };
+  function shpExpAutoFee2032(id, r, dig, b) { if (FREE()) return 0; return Math.max(SHP_EXAU2032.min, Math.round(shpBaseRate(id, 5, b) * r.h * (dig ? 2 : 1) * SHP_EXAU2032.fee / 100) * 100); }
+  function shpExpAutoCfg2032(b) { var a = b && b.exa2032; return a && typeof a === 'object' ? a : null; }
+  function shpExpAutoBtn2032(b, id, kind, r) {
+    var a = shpExpAutoCfg2032(b), on = !!a && a[kind] === r.k, fee = shpExpAutoFee2032(id, r, kind === 'd', b);
+    return '<button type="button" class="wk-tx-btn wk-exa2032' + (on ? ' pri' : '') + '" data-tx="shipexpauto2032" data-i="' + id + '" data-k="' + kind + '" data-exp-key1402="' + r.k + '" title="Повторять автоматически. Цикл на 50% дольше, за запуск ' + fmtB(fee) + '">' + (on ? '⟳ Авто включено · выключить' : '⟳ Авто · ' + fmtB(fee) + ' за запуск') + '</button>';
+  }
+  function shpExpAutoStat2032(sh, id, now) {
+    var b = shpBases(sh)[id], a = shpExpAutoCfg2032(b); if (!a || (!a.e && !a.d)) return '';
+    var rows = ['e', 'd'].map(function (k) {
+      var key = a[k]; if (!key) return ''; var dig = k === 'd', r = shpExpRoute1402(id, key); if (!r) return '';
+      var j = shpExpJob1402(sh, id, dig), st;
+      if (j) { var dl = Math.round((j.t1 - j.t0) * SHP_EXAU2032.dly); st = now < j.t1 ? 'в пути, осталось ' + shpDur(j.t1 - now) : now < j.t1 + dl ? 'вернулись, автосбор через ' + shpDur(j.t1 + dl - now) : 'идёт автосбор'; }
+      else st = a['w' + k] || 'ждёт запуска';
+      return '<li><b>' + (dig ? 'Авто-раскопки' : 'Авто-исследование') + '</b> · ' + esc(r.n) + '<small>' + esc(st) + ' · запуск ' + fmtB(shpExpAutoFee2032(id, r, dig, b)) + '</small></li>';
+    }).join('');
+    return rows ? '<article class="wk-prod-card1396 wk-exa-stat2032"><div class="wk-base-line1396"><b>⟳ Автоматизация</b></div><ul style="margin:6px 0 0;padding-left:18px">' + rows + '</ul><small>Автосбор — через 50% времени работы после возвращения. Если не хватает белли или нет специалиста, работа ждёт.</small></article>' : '';
+  }
+  function shpExpAutoOk2032(st) { return !(SHP_ADM || !st || st.__fake || !CLOUD.ready || CLOUD.lock || window.__wkStale || !myLogin() || CLOUD.login !== myLogin() || !shpClockOK1413()); }
+  function shpExpAuto2032(st, sh, now) {
+    if (!shpExpAutoOk2032(st) || navigator.onLine === false || CLOUD.busy || CLOUD.flight1199 || saveRev1199(st) !== CLOUD.rev || saveId1199(st) !== (CLOUD.base1199 || '') || !Number.isSafeInteger(now) || now <= 0) return null;
+    for (var bi = 0; bi < SHP_BASEORD.length; bi++) {
+      var id = SHP_BASEORD[bi], b = shpBases(sh)[id], a = shpExpAutoCfg2032(b);
+      if (!a || (!a.e && !a.d) || shpBaseLv(sh, id) < 5 || !shpResearchAllowed1566(sh, id) || shpExpConflict1564(b)) continue;
+      for (var ki = 0; ki < 2; ki++) {
+        var kind = ki ? 'd' : 'e', key = a[kind]; if (!key) continue;
+        var dig = kind === 'd', wk = 'w' + kind, r = shpExpRoute1402(id, key), title = dig ? 'Авто-раскопки' : 'Авто-исследование';
+        if (!r) { a[kind] = ''; return { msg: '' }; }
+        var raw = shpExpRaw1564(b, dig), j = shpExpJob1402(sh, id, dig);
+        if (raw && !j) continue;
+        if (j) {
+          if (now < j.t1 + Math.round((j.t1 - j.t0) * SHP_EXAU2032.dly)) continue;
+          var pend = !dig && shpExpEventPending1410(j), res = pend ? shpExpChange1402(sh, id, 'choice', j.k, j.t0, now, st, [], 'safe') : shpExpChange1402(sh, id, dig ? 'digcollect' : 'collect', j.k, j.t0, now, st, []);
+          if (res.error) { if (a[wk] !== res.error) { a[wk] = res.error; return { msg: '' }; } continue; }
+          a[wk] = ''; return { msg: title + ': ' + res.message, collected: !pend };
+        }
+        var fee = shpExpAutoFee2032(id, r, dig, b), b0 = +st.belli || 0;
+        if (b0 < fee) { var w1 = 'Не хватает белли на запуск: ' + fmtB(fee); if (a[wk] !== w1) { a[wk] = w1; return { msg: '' }; } continue; }
+        var go = shpExpChange1402(sh, id, dig ? 'digstart' : 'start', key, 0, now, st, []);
+        if (go.error) { if (a[wk] !== go.error) { a[wk] = go.error; return { msg: '' }; } continue; }
+        if (fee) { st.belli = b0 - fee; st.spent = (+st.spent || 0) + fee; try { track(st, 'spend', fee, 'base'); } catch (e) {} }
+        a[wk] = ''; return { msg: title + ' запущено: ' + r.n + (fee ? ' · −' + fmtB(fee) : '') };
+      }
+    }
+    return null;
+  }
+  function shpExpAutoClick2032(b, st, sh, v, repaint) {
+    if (!shpExpAutoOk2032(st) || v.lv < 5) return;
+    var id = b.getAttribute('data-i'), kind = b.getAttribute('data-k') === 'd' ? 'd' : 'e', key = b.getAttribute('data-exp-key1402');
+    if (id !== SHP_VB || SHP_BTAB !== 'baseExplore' || !shpResearchAllowed1566(sh, id)) return;
+    var bs = shpBases(sh)[id], r = shpExpRoute1402(id, key); if (!bs || !r || shpBaseLv(sh, id) < 5) return;
+    if (kind === 'd' && shpExpCount1409(bs, key) < SHP_EXP_GOAL1409) return;
+    var x = shpExpAutoCfg2032(bs) || (bs.exa2032 = {}), title = kind === 'd' ? 'Авто-раскопки' : 'Авто-исследование';
+    if (x[kind] === key) { x[kind] = ''; x['w' + kind] = ''; save(st); repaint(); txToast(title + ' выключено'); return; }
+    x[kind] = key; x['w' + kind] = ''; save(st); repaint();
+    txToast(title + ': ' + r.n + '. Запуск ' + fmtB(shpExpAutoFee2032(id, r, kind === 'd', bs)) + ', цикл на 50% дольше');
+  }
+  if (!marineLite1512) setInterval(function () {
+    if (document.hidden) return;
+    try {
+      var st = load(); if (!st || st.__fake || !st.ship || typeof st.ship !== 'object') return;
+      var any = SHP_BASEORD.some(function (k) { var a = shpExpAutoCfg2032(shpBases(st.ship)[k]); return a && (a.e || a.d); }); if (!any) return;
+      var res = shpExpAuto2032(st, st.ship, Date.now());
+      if (res) { save(st); if (res.collected) { try { shpAchCheck(st); } catch (e) {} } try { shpRepaint(); } catch (e) {} if (res.msg) txToast(res.msg); }
+    } catch (e) { console.warn('exp auto v2032', e); }
+  }, 20000);
   function shpExpClick1402(a,b,st,sh,v,repaint){
     if(SHP_ADM||st.__fake||!CLOUD.ready||CLOUD.lock||window.__wkStale||CLOUD.login!==myLogin()||!myLogin()||v.lv<5)return;
     var id=b.getAttribute('data-i');if(id!==SHP_VB||SHP_BTAB!=='baseExplore'||!shpResearchAllowed1566(sh,id))return;
