@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:19.12.2026 · 2030-->
+<!--wk-ver:19.12.2026 · 2031-->
+<!-- v2031: на Панораме страница не блокируется, если низ контента закрыт нижней панелью, и получает запас прокрутки под ней -->
 <!-- v2030: итог пачки переработок показывает все выпавшие карточки (раньше только 30), сначала самые редкие -->
 <!-- v2029: переработка: можно ввести, сколько раз перерабатывать (кнопка «Макс»), результат показывается одним итогом -->
 <!-- v2028: в Колоде на Панораме убрана вкладка «Люди» (раздел «Друзья» остаётся в нижней панели) -->
@@ -16572,6 +16573,18 @@ function createAccentQueue1202(run, env) {
       return;
     }
     var viewportBottom = window.innerHeight || root.clientHeight;
+    /* v2031: нижняя панель Панорамы закрывает низ страницы. Если контент заходит под неё, страницу не блокируем и добавляем запас прокрутки. */
+    var dockTop = viewportBottom, dks = document.querySelectorAll('.pano-dock-wrap');
+    for (var di = 0; di < dks.length; di++) { var dr = dks[di].getBoundingClientRect(); if (dr.height > 0 && dr.width > 0 && dr.top > viewportBottom * .5 && dr.top < viewportBottom) { dockTop = Math.min(dockTop, dr.top - 4); } }
+    var gp = document.getElementById('wkDockGap2031'), covered = dockTop < viewportBottom;
+    if (gp && !covered) gp.style.height = '0px';
+    if (covered) {
+      var below = hasContentBelow(dockTop + 1);
+      if (!gp && below) { gp = document.createElement('div'); gp.id = 'wkDockGap2031'; gp.setAttribute('aria-hidden', 'true'); gp.style.cssText = 'width:1px;flex:none;pointer-events:none'; document.body.appendChild(gp); }
+      if (gp) gp.style.height = below ? Math.ceil(viewportBottom - dockTop + 12) + 'px' : '0px';
+      root.classList.toggle('wiki-content-fits-viewport', !below);
+      return;
+    }
     // Fast path: nothing overflows at all, so there is nothing to measure.
     var fits = root.scrollHeight <= viewportBottom + 1 || !hasContentBelow(viewportBottom + 1);
     root.classList.toggle('wiki-content-fits-viewport', fits);
