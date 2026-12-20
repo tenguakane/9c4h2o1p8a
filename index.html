@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:20.12.2026 · 2044-->
+<!--wk-ver:20.12.2026 · 2045-->
+<!-- v2045: рыбалка: сообщение «Садок полон» под кнопкой заброса учитывает расширенный садок, а не старые 40 мест -->
 <!-- v2044: рыбалка: новая рыба для снастей, у которых её было мало: подлёдная блесна (3 острова), воздушный змей (6 островов), нахлыст (ещё 6 островов) -->
 <!-- v2043: рыбалка: гарпун больше не даёт гарантированный трофей, а повышает шанс трофея на гарпунной рыбе; необычная и часть редких рыб привязаны к снастям по названию (угри и сомы к донной, окуни и щуки к блесне, ледяные к подлёдной, лёгкие к нахлысту, небесные к змею); снасть охотнее ловит свою рыбу -->
 <!-- v2042: опасность встреч растёт с дальностью маршрута и учитывает тип корабля (урон прочности, потери, шанс удачи) -->
@@ -45717,7 +45718,7 @@ function shpEncHTML(st, sh) {
     var mcur = fs62Meth(F), meths = fs62Meths(F, sp, mcur, idle, belli, 'sel'), methsBuy = fs62Meths(F, sp, mcur, idle, belli, 'buy');
     var baits = '<div class="wk-fs62-baits">' + FS62_BAIT.map(function (q) { return '<button type="button" class="wk-fs62-bait' + (q.id === bait.id ? ' on' : '') + '" data-tx="shipfish62" data-f="bait" data-v="' + q.id + '"' + (idle ? '' : ' disabled') + ' title="' + esc(q.d) + '"><i aria-hidden="true">' + ({ s: '🪱', g: '🦐', r: '✨' }[q.id] || '🪱') + '</i><b>' + esc(q.n.replace(' наживка', '').replace(' приманка', '')) + '</b><span>' + fmtB(fs62Cost(q, sp, mb)) + '</span></button>'; }).join('') + fs97SbBtn(F, sp, bait, idle) + '</div>';
     var stage = '', ph = FS62G.ph;
-    if (idle) stage = fs62Res(FS62G.res) + fs62MgRow(true) + '<button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="cast"' + (belli < cost || F.bag.length >= fs62Cap(F) ? ' disabled' : '') + '>Забросить · ' + esc(fs62Md(mcur).n) + ' · ' + (bait.sp ? '1 приманка' : fmtB(cost)) + '</button>' + (F.bag.length >= FS62_BAG ? '<p class="wk-fs62-note">Садок полон: продай улов.</p>' : belli < cost ? '<p class="wk-fs62-note">Не хватает белли на наживку.</p>' : '');
+    if (idle) stage = fs62Res(FS62G.res) + fs62MgRow(true) + '<button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="cast"' + (belli < cost || F.bag.length >= fs62Cap(F) ? ' disabled' : '') + '>Забросить · ' + esc(fs62Md(mcur).n) + ' · ' + (bait.sp ? '1 приманка' : fmtB(cost)) + '</button>' + (F.bag.length >= fs62Cap(F) ? '<p class="wk-fs62-note">Садок полон: продай улов.</p>' : belli < cost ? '<p class="wk-fs62-note">Не хватает белли на наживку.</p>' : '');
     else if (ph === 'wait') stage = '<div class="wk-fs62-float"><i></i></div><p class="wk-fs62-say">Ждём поклёвку…</p><button type="button" class="wk-tx-btn wk-fs62-main" data-tx="shipfish62" data-f="strike">Подсечь</button>';
     else if (ph === 'bite') stage = '<div class="wk-fs62-float bite"><i></i></div><p class="wk-fs62-say bite">Клюёт!</p><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="strike">Подсечь!</button>';
     else if (ph === 'reel') stage = fs62GameHTML('reel'); else if (ph === 'reel_old') stage = '<div class="wk-fs62-bar"><i class="z" style="left:' + (FS62G.zone * 100) + '%;width:' + FS62G.zw + '%"></i><i class="pz" style="left:' + (FS62G.zone * 100 + FS62G.zw / 2 - fs62Ph(FS62G.zw / 100) * 100) + '%;width:' + (fs62Ph(FS62G.zw / 100) * 200) + '%"></i><i class="m" id="wkFsMk62" style="left:' + (fs62Pos(Date.now()) * 100) + '%"></i></div><button type="button" class="wk-tx-btn pri wk-fs62-main" data-tx="shipfish62" data-f="hook">Тянуть!</button>';
