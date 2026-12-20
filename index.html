@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:20.12.2026 · 2055-->
+<!--wk-ver:20.12.2026 · 2056-->
+<!-- v2056: рыбалка: во вкладках одновременно до 7 островов, имя только у выбранного, у остальных число; название в подсказке; кнопка Все острова показывается, если островов больше семи -->
 <!-- v2055: рыбалка: острова в кнопках и в альбоме идут по порядку 1, 2, 3, 4 (раньше текущий и следующий стояли первыми, а прошлые шли в обратном порядке) -->
 <!-- v2054: рыбалка: у каждого острова свой часовой пояс: время суток, клёв по времени, небо и солнце считаются по местному времени острова; на кнопках островов видно местное время -->
 <!-- v2053: рыбалка: облака, тучи и туман из фрактального шума с объёмом (светлый верх, тень снизу), перистые облака в ясную погоду, клубы тумана над горизонтом и водой; волны прозрачнее -->
@@ -3563,6 +3564,7 @@ ol.wk-fsi79-l li small{text-align:right;opacity:.8}
 .wk-fsea[data-wx=rain]{--sky1:#4f5d72;--sky2:#9ca8b7}.wk-fsea[data-wx=rain][data-tod=dawn],.wk-fsea[data-wx=rain][data-tod=dusk]{--sky1:#4a4a66;--sky2:#b59a98}.wk-fsea[data-wx=rain][data-tod=night]{--sky1:#0a1020;--sky2:#28324a}
 @media (max-width:820px),(hover:none) and (pointer:coarse),(prefers-reduced-motion:reduce){.wk-fsea[data-wx] .cb,.wk-fsea[data-wx=fog] .wk53f{animation:none!important;will-change:auto}}
 </style>
+<style id="wk-fs2056">.wk-fs62-tab.nm{padding-left:11px;padding-right:11px}@media (max-width:640px){.wk-fs62-tab.nm{padding-left:8px;padding-right:8px}.wk-fs62-tab.nm .wk-tz54{display:none}}</style>
 <link id="wk-notice1187" rel="stylesheet" href="./assets/css/v1914/wk-notice1187-4c73e3d4.css" data-wk-static-css="1914" data-wk-css-ids="wk-notice1187 wk-audit1188 wk-push1189 wk-push1192">
 <style id="wk-v1210-currency-css">
 html body .wk-berry-inline{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap;vertical-align:baseline}
@@ -44801,6 +44803,16 @@ function shpEncHTML(st, sh) {
     rod = Math.max(1, Math.min(FS62_SPOT.length, +rod || 1));
     return FS62_SPOT.slice(0, Math.min(FS62_SPOT.length, rod + 1));
   }
+  /* v2056: во вкладках одновременно до 7 островов, имя только у выбранного */
+  var FS2056_N = 7;
+  function fs2056Win(F, sp) {
+    var a = fs62Seen(F.rod), n = FS2056_N;
+    if (FS62_SPALL || a.length <= n) return a;
+    var i = 0; a.some(function (q, k) { if (q.id === sp.id) { i = k; return true; } return false; });
+    var s = Math.max(0, a.length - n);
+    if (i < s) s = i;
+    return a.slice(s, s + n);
+  }
   function fs62MyRod() { var st = load(), f = st.ship && st.ship.fish62; return Math.max(1, +(f && f.rod) || 1); }
   function fs62Pick(spot, bait, rnd) {
     var S = FS62_SPOT.filter(function (q) { return q.id === spot; })[0] || FS62_SPOT[0], b = fs62BaitOf(bait), mth = FS62G.meth || 'rod', ck = fs62Cond(S.id); ck.b = b.id;
@@ -45946,7 +45958,7 @@ function shpEncHTML(st, sh) {
     var bait = fs62SafeBait(F, sp), mb = fs62ManB(st), cost = fs62Cost(bait, sp, mb), belli = +st.belli || 0, idle = FS62G.ph === 'idle' || FS62G.ph === 'res', rod = FS62_ROD[F.rod - 1];
     var bagSum = 0; F.bag.forEach(function (x) { bagSum += +x.v || 0; }); bagSum = Math.round(bagSum * fs98Pm(F));
     var head = '<section class="wk-fs62-head"><div><h3>Рыбалка</h3><p>Десять островов и Новый Свет идут по порядку: чем дальше, тем ценнее и злее рыба. Снасть должна успевать за островом. Слабее на один уровень ловить тяжело, слабее на два и больше почти невозможно. Длина и вес каждой рыбы случайные, иногда попадаются трофейные экземпляры. Время суток и погода меняются быстро, а часть рыбы ловится только в своё время, в свою погоду или своей снастью: сетью, вершей, гарпуном и другими. На островах случаются нападения рыболюдей, облавы дозора и морские короли. Наживка и снасть стоят дороже улова, зато есть азарт, рекорды и альбом. Иногда вместе с уловом попадается бутылка с запиской о персонажах, как в плаваниях. Пробел тоже нажимает главную кнопку.</p></div><div class="wk-fs62-bal"><small>Белли</small><b>' + fmtB(belli) + '</b></div></section>';
-    var spots = '<div class="wk-fs62-tabs' + (FS62_SPALL ? '' : ' one') + '" role="tablist">' + fs62Seen(F.rod).filter(function (q) { return FS62_SPALL || q.k === F.rod || q.k === F.rod + 1 || q.id === sp.id; }).map(function (q) { var d = F.rod - q.k, lk = q.k >= FS62_NW && d < 0, cl = d >= 0 ? 'ok' : d === -1 ? 'warn' : 'bad'; return '<button type="button" class="wk-fs62-tab ' + cl + (q.id === sp.id ? ' on' : '') + '" data-tx="shipfish62" data-f="spot" data-v="' + q.id + '"' + (idle && !lk ? '' : ' disabled') + ' title="' + esc(q.d + ' Нужна снасть уровня ' + q.k + '.') + '">' + (q.k >= FS62_NW ? '🌊 Новый Свет · ' : q.k + ' · ') + esc(q.n) + ' <small class="wk-tz54" title="Местное время на острове">' + fs62Phase(fs2054T(q.id)).e + ' ' + fs62Clock(fs2054T(q.id)) + '</small><i>' + (lk ? '🔒' : d >= 0 ? '✓' : d === -1 ? '!' : '✕') + '</i></button>'; }).join('') + (F.rod > 1 ? '<button type="button" class="wk-tx-btn wk-fs62-spall" data-tx="shipfish62" data-f="spotsall" aria-expanded="' + (FS62_SPALL ? 'true' : 'false') + '">' + (FS62_SPALL ? '<i aria-hidden="true">✕</i> <span>Скрыть прошлые</span>' : '<i aria-hidden="true">🗺️</i> <span>Прошлые острова</span> ' + (F.rod - 1)) + '</button>' : '') + '</div>';
+    var spots = '<div class="wk-fs62-tabs' + (FS62_SPALL ? '' : ' one') + '" role="tablist">' + fs2056Win(F, sp).map(function (q) { var d = F.rod - q.k, lk = q.k >= FS62_NW && d < 0, cl = d >= 0 ? 'ok' : d === -1 ? 'warn' : 'bad'; return '<button type="button" class="wk-fs62-tab ' + cl + (q.id === sp.id ? ' on' : ' nm') + '" data-tx="shipfish62" data-f="spot" data-v="' + q.id + '"' + (idle && !lk ? '' : ' disabled') + ' title="' + esc(q.k + ' · ' + q.n + '. ' + q.d + ' Нужна снасть уровня ' + q.k + '.') + '">' + (q.id === sp.id ? (q.k >= FS62_NW ? '🌊 Новый Свет · ' : q.k + ' · ') + esc(q.n) : (q.k >= FS62_NW ? '🌊 ' : '') + q.k) + ' <small class="wk-tz54" title="Местное время на острове">' + fs62Phase(fs2054T(q.id)).e + ' ' + fs62Clock(fs2054T(q.id)) + '</small><i>' + (lk ? '🔒' : d >= 0 ? '✓' : d === -1 ? '!' : '✕') + '</i></button>'; }).join('') + (fs62Seen(F.rod).length > FS2056_N ? '<button type="button" class="wk-tx-btn wk-fs62-spall" data-tx="shipfish62" data-f="spotsall" aria-expanded="' + (FS62_SPALL ? 'true' : 'false') + '">' + (FS62_SPALL ? '<i aria-hidden="true">✕</i> <span>Скрыть прошлые</span>' : '<i aria-hidden="true">🗺️</i> <span>Все острова</span> ' + (fs62Seen(F.rod).length - FS2056_N)) + '</button>' : '') + '</div>';
     var d0 = F.rod - sp.k, zc = Math.round(fs62Zone('c', F.rod, sp, mb)), zr = Math.round(fs62Zone('r', F.rod, sp, mb)), zl = Math.round(fs62Zone('l', F.rod, sp, mb));
     var msg = d0 > 0 ? 'Снасть сильнее: зона +' + (3 * Math.min(d0, 4)) + '%' : d0 === 0 ? 'Снасть подходит' : d0 === -1 ? 'Снасть слабее на 1: зона вдвое уже' : 'Снасть слабее на ' + (-d0) + ': почти не поймать';
     var licC = 30 * fs62U(sp), licOk = fs62LicOk(F, sp), fbn = fs62Forb(F), fbv = 0; fbn.forEach(function (x) { fbv += +x.v || 0; });
