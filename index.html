@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:20.12.2026 · 2042-->
+<!--wk-ver:20.12.2026 · 2044-->
+<!-- v2044: рыбалка: новая рыба для снастей, у которых её было мало: подлёдная блесна (3 острова), воздушный змей (6 островов), нахлыст (ещё 6 островов) -->
+<!-- v2043: рыбалка: гарпун больше не даёт гарантированный трофей, а повышает шанс трофея на гарпунной рыбе; необычная и часть редких рыб привязаны к снастям по названию (угри и сомы к донной, окуни и щуки к блесне, ледяные к подлёдной, лёгкие к нахлысту, небесные к змею); снасть охотнее ловит свою рыбу -->
 <!-- v2042: опасность встреч растёт с дальностью маршрута и учитывает тип корабля (урон прочности, потери, шанс удачи) -->
 <!-- v2041: у каждого корабля своя встреча: новые от других кораблей ждут в очереди, отплыть нельзя только на корабле с незакрытой встречей -->
 <!-- v2040: нельзя отплыть (вручную, на босса, автоплаванием), пока есть незакрытая встреча в рейсе -->
@@ -44045,7 +44047,7 @@ function shpEncHTML(st, sh) {
     { id: 'fly', n: 'Нахлыст', p: 22000, d: 'Лёгкая снасть для осторожной рыбы: зона уже, зато поклёвка длится дольше. Серия уловов: +10% к цене за каждый, до +50%.', cm: 1, zm: .9, dm: 1, bm: 1.4 },
     { id: 'lure', n: 'Блесна', p: 35000, d: 'Хищники: щуки, марлины, тунцы, форель. Рыба быстрее. Идеальная подсечка: +25% к цене.', cm: 1.15, zm: .95, dm: .9, bm: .9 },
     { id: 'ice', n: 'Подлёдная блесна', p: 55000, d: 'Для холодных вод: зона шире, рыба тянет вяло. Иногда из лунки сразу две рыбы.', cm: 1.1, zm: 1.1, dm: 1.15, bm: 1.2 },
-    { id: 'harp', n: 'Гарпун', p: 70000, d: 'Акулы, скаты, киты. Зона уже, рыба очень быстрая. Идеальный удар всегда даёт трофей.', cm: 1.3, zm: .85, dm: .85, bm: .9 },
+    { id: 'harp', n: 'Гарпун', p: 70000, d: 'Акулы, скаты, киты. Зона уже, рыба очень быстрая. У гарпунной рыбы выше шанс трофея.', cm: 1.3, zm: .85, dm: .85, bm: .9 },
     { id: 'kite', n: 'Воздушный змей', p: 110000, d: 'Поднимает наживку в облака. Рыба очень быстрая, заброс дорогой. В дождь и шторм редкая рыба клюёт чаще.', cm: 1.4, zm: .9, dm: .9, bm: 1 },
     { id: 'lamp', n: 'Глубинная лампа', p: 140000, d: 'Светящиеся и призрачные редкости. Заброс дорогой. Ночью редкая рыба клюёт чаще.', cm: 1.5, zm: .9, dm: 1, bm: 1 }
   ];
@@ -44072,6 +44074,46 @@ function shpEncHTML(st, sh) {
   Object.keys(FS99_NEW).forEach(function (k) { FS99_NEW[k].forEach(function (f) {
     delete FS62_Q[f[0]]; delete FS62_C[f[0]]; if (f[4]) FS62_Q[f[0]] = f[4]; if (f[5] || f[6]) { FS62_C[f[0]] = {}; if (f[5]) FS62_C[f[0]].t = f[5]; if (f[6]) FS62_C[f[0]].w = f[6]; } if (f[7]) FS99_B[f[0]] = f[7];
   }); });
+  /* v2044: новая рыба для снастей, у которых своей рыбы было мало: [id, название, редкость, значок, снасть, время суток, погода, наживка] */
+  var FS62_ADD2044 = {
+    drum: [['x4401', 'Хрустальный омуль', 'u', '🧊', 'ice', 0, 0, 0], ['x4402', 'Таймень айсбергов', 'r', '🏔️', 'ice', ['night'], 0, 0], ['x4403', 'Снежная белуга', 'e', '❄️', 'ice', 0, ['storm'], 0]],
+    ph: [['x4404', 'Дымящийся хариус', 'u', '🌫️', 'ice', 0, 0, 0], ['x4405', 'Инеевый налим двух лиц', 'r', '🥶', 'ice', ['dusk'], 0, 0], ['x4406', 'Огнеледяной осётр', 'e', '🔥', 'ice', 0, ['fog'], 0]],
+    eb: [['x4407', 'Рунный голец', 'u', '❄️', 'ice', 0, 0, 0], ['x4408', 'Налим скальда', 'r', '🧊', 'ice', ['night'], 0, 0], ['x4409', 'Лосось белой бури', 'e', '🌨️', 'ice', 0, ['storm'], 0], ['x4410', 'Ледяной змей Хель', 'l', '🐍', 'ice', ['night'], 0, 'g'],
+      ['x4411', 'Фьордовый хариус', 'u', '🐟', 'fly', ['dawn'], 0, 0], ['x4412', 'Серебряная форель фьордов', 'e', '🪽', 'fly', ['dawn'], ['clear'], 0]],
+    wn: [['x4413', 'Бумажный змей-карп', 'u', '🪁', 'kite', 0, 0, 0], ['x4414', 'Рыба-журавль', 'r', '🦢', 'kite', ['dawn'], 0, 0], ['x4415', 'Тэнгу-скат ветров', 'e', '👺', 'kite', 0, ['storm'], 0]],
+    alab: [['x4416', 'Пыльная рыба-коршун', 'u', '🦅', 'kite', ['day'], 0, 0], ['x4417', 'Самум-змей', 'e', '🌪️', 'kite', 0, ['storm'], 0]],
+    eh: [['x4418', 'Аэростатная рыба', 'u', '🎈', 'kite', 0, 0, 0], ['x4419', 'Молниевый воздушный змей', 'e', '⚡', 'kite', 0, ['storm'], 0]],
+    wc: [['x4420', 'Зефирный воздушный карась', 'u', '🍬', 'kite', 0, 0, 0], ['x4421', 'Облачная пастила-рыба', 'r', '☁️', 'kite', ['day'], ['clear'], 0]],
+    sky: [['x4422', 'Ветровой шарик-рыба', 'u', '🎐', 'kite', 0, 0, 0], ['x4423', 'Громовой змей-скат', 'e', '🌩️', 'kite', 0, ['storm'], 0], ['x4424', 'Орёл небесных островов', 'l', '🦅', 'kite', ['day'], 0, 'g']],
+    gl: [['x4425', 'Папоротниковый хариус', 'u', '🌿', 'fly', ['dawn'], 0, 0], ['x4426', 'Мшистая форель-призрак', 'r', '🌫️', 'fly', ['dusk'], 0, 0]],
+    fmi: [['x4427', 'Лесной хариус-светляк', 'u', '✨', 'fly', ['dusk'], 0, 0], ['x4428', 'Рыба-бабочка листвы', 'r', '🦋', 'fly', ['day'], 0, 0]],
+    tb: [['x4429', 'Рыба-мотылёк', 'u', '🦋', 'fly', ['night'], 0, 0], ['x4430', 'Вуалевый скалярий', 'r', '🕸️', 'fly', ['night'], ['fog'], 0]],
+    trade: [['x4431', 'Радужный хариус', 'u', '🌈', 'fly', ['dawn'], 0, 0], ['x4432', 'Кружевной скалярий', 'r', '🪡', 'fly', ['day'], 0, 0]],
+    nw: [['x4433', 'Картёжная рыба-бабочка', 'u', '🃏', 'fly', 0, 0, 0], ['x4434', 'Блёсточный парусник', 'r', '✨', 'fly', ['dusk'], 0, 0]]
+  };
+  FS62_SPOT.forEach(function (q) { (FS62_ADD2044[q.id] || []).forEach(function (f) {
+    if (q.f.some(function (x) { return x[0] === f[0]; })) return;
+    var at = q.f.findIndex(function (x) { return x[2] === 'j' || x[2] === 'k'; }); if (at < 0) at = q.f.length;
+    q.f.splice(at, 0, [f[0], f[1], f[2], f[3]]); FS62_Q[f[0]] = f[4];
+    if (f[5] || f[6]) { FS62_C[f[0]] = {}; if (f[5]) FS62_C[f[0]].t = f[5]; if (f[6]) FS62_C[f[0]].w = f[6]; }
+    if (f[7]) FS99_B[f[0]] = f[7];
+  }); });
+  /* v2043: необычную рыбу тоже привязываем к снастям по названию; нахлыст, подлёдная блесна и змей получают свою рыбу и среди редких */
+  var FS62_MR2043 = [['ice', /ледян|ледник|полярн|морозн|арктич|снежинк|замороженн|сосульк|вечной зимы|белый палтус/],
+    ['kite', /летуч|ласточк|пернат|облачн|небесн|парящ|воздуш|грозов|радужн|перист|цапл|дрон|антенн/],
+    ['fly', /кои|парусник|скалярий|бабочк|мотыл|оригами|веер|золотая рыбка|клоун|марионетк|фей/]];
+  FS62_SPOT.forEach(function (q) {
+    var left = q.f.filter(function (x) { return x[2] === 'u' && !FS62_Q[x[0]]; }).length;
+    q.f.forEach(function (x) {
+      var t = x[2], nm = x[1].toLowerCase(), i, m = null;
+      if ((t !== 'u' && t !== 'r' && t !== 'e' && t !== 'l') || FS62_Q[x[0]]) return;
+      for (i = 0; i < FS62_MR2043.length; i++) if (FS62_MR2043[i][1].test(nm)) { m = FS62_MR2043[i][0]; break; }
+      if (!m && t === 'u') for (i = 0; i < FS62_MR.length; i++) if (FS62_MR[i][0] !== 'net' && FS62_MR[i][1].test(nm)) { m = FS62_MR[i][0]; break; }
+      if (!m) return;
+      if (t === 'u') { if (left <= 1) return; left--; }
+      FS62_Q[x[0]] = m;
+    });
+  });
   function fs62Now() { return Date.now() + (FS62G.tf || 0); }
   function fs62Phase(t) { var o = (((t % FS62_CY) + FS62_CY) % FS62_CY) / 60000; for (var i = 0; i < FS62_PH.length; i++) if (o >= FS62_PH[i].a && o < FS62_PH[i].b) return FS62_PH[i]; return FS62_PH[0]; }
   function fs62Hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; }
@@ -44547,6 +44589,7 @@ function shpEncHTML(st, sh) {
     for (; ti >= 0; ti--) {
       var c = S.f.filter(function (f) { return f[2] === FS62_TO[ti] && (!FS62_Q[f[0]] || FS62_Q[f[0]] === mth) && fs62Ok(f[0], ck) && (!FS62_SIDE[f[0]] || FS62_SIDE[f[0]] === (FS62G.side || 'fire')); });
       if (c.length) {
+        if (mth !== 'rod') { var own43 = c.filter(function (f) { return FS62_Q[f[0]] === mth; }); if (own43.length && own43.length < c.length && rnd() < .7) c = own43; }
         var got = c[Math.min(c.length - 1, Math.floor(rnd() * c.length))], st9 = load(), fz = fs62Frenzy(st9.ship && st9.ship.fish62 && st9.ship.fish62.rod);
         if (fz && fz.spot === S.id && got[0] !== fz.id) {
           var fx = S.f.filter(function (f) { return f[0] === fz.id; })[0], at = FS62_TO.indexOf(fz.tier), same = S.f.filter(function (f) { return f[2] === fz.tier && (!FS62_Q[f[0]] || FS62_Q[f[0]] === mth) && fs62Ok(f[0], ck) && (!FS62_SIDE[f[0]] || FS62_SIDE[f[0]] === (FS62G.side || 'fire')); }).length;
@@ -44727,7 +44770,7 @@ function shpEncHTML(st, sh) {
     var R = FS62G.szr || { u: Math.random(), t: Math.random(), b: Math.random() }; FS62G.szr = null;
     /* v1969: «Без игры» даёт крупные размеры, трофеи и золотые заметно реже */
     var lazy = FS62G.mg === 'easy', lk = lazy ? .25 : 1; if (lazy) R = { u: R.u * R.u * .85, t: R.t, b: R.b * .5 };
-    var mth = FS62G.meth || 'rod', gold = fish[2] !== 'j' && fish[2] !== 'k' && Math.random() < (perfect ? .03 : .012) * lk; var t = FS62_T[fish[2]], tro = !gold && (R.t < (.06 + .1 * fs62ManB(st) + (perfect ? .08 : 0)) * lk || (!lazy && perfect && mth === 'harp')), sf = gold ? 2.1 : (perfect ? .95 + R.u * .45 : .75 + R.u * .5) * (tro ? 1.2 + R.b * .3 : 1), hs = fs62Spot(FS62G.spot);
+    var mth = FS62G.meth || 'rod', gold = fish[2] !== 'j' && fish[2] !== 'k' && Math.random() < (perfect ? .03 : .012) * lk; var t = FS62_T[fish[2]], tro = !gold && (R.t < (.06 + .1 * fs62ManB(st) + (perfect ? .08 : 0) + (mth === 'harp' && FS62_Q[fish[0]] === 'harp' ? (perfect ? .22 : .12) : 0)) * lk), sf = gold ? 2.1 : (perfect ? .95 + R.u * .45 : .75 + R.u * .5) * (tro ? 1.2 + R.b * .3 : 1), hs = fs62Spot(FS62G.spot);
     var val = Math.round(t.v * FS62_VK * hs.m * sf * (perfect ? 1.1 : 1)), size = Math.round(t.s * (1 + .12 * (hs.k - 1)) * sf);
     var ws = 0; if (fs62Fish(fish[0]).spot === 'wn' && fish[2] !== 'j' && fish[2] !== 'k') { ws = Math.min(10, +F.ws || 0); val = Math.round(val * (1 + .05 * ws)); F.ws = (+F.ws || 0) + 1; }
     var giant = fs62Fish(fish[0]).spot === 'eb' && fish[2] !== 'j' && fish[2] !== 'k'; if (giant) size = Math.round(size * 3);
@@ -45404,7 +45447,7 @@ function shpEncHTML(st, sh) {
       if (!(tw[i0] > 0)) continue;
       for (var ti = i0; ti >= 0; ti--) {
         var c = S.f.filter(function (f) { return f[2] === FS62_TO[ti] && (!FS62_Q[f[0]] || FS62_Q[f[0]] === mth) && fs62Ok(f[0], cd) && (!FS62_SIDE[f[0]] || FS62_SIDE[f[0]] === FS62_SIDE[fid]); });
-        if (c.length) { if (FS62_TO[ti] === q.t && c.some(function (f) { return f[0] === fid; })) p += tw[i0] / sum / c.length; break; }
+        if (c.length) { if (FS62_TO[ti] === q.t && c.some(function (f) { return f[0] === fid; })) { var o43 = mth !== 'rod' ? c.filter(function (f) { return FS62_Q[f[0]] === mth; }).length : 0; p += tw[i0] / sum * (o43 && o43 < c.length ? .7 / o43 + .3 / c.length : 1 / c.length); } break; }
       }
     }
     return p;
