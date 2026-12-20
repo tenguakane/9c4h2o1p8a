@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:20.12.2026 · 2056-->
+<!--wk-ver:20.12.2026 · 2057-->
+<!-- v2057: Панорама: на плитке «Исследования» появился индикатор уведомлений (вернувшиеся разведчики, законченные раскопки, события разведки и события баз) -->
 <!-- v2056: рыбалка: во вкладках одновременно до 7 островов, имя только у выбранного, у остальных число; название в подсказке; кнопка Все острова показывается, если островов больше семи -->
 <!-- v2055: рыбалка: острова в кнопках и в альбоме идут по порядку 1, 2, 3, 4 (раньше текущий и следующий стояли первыми, а прошлые шли в обратном порядке) -->
 <!-- v2054: рыбалка: у каждого острова свой часовой пояс: время суток, клёв по времени, небо и солнце считаются по местному времени острова; на кнопках островов видно местное время -->
@@ -54980,7 +54981,7 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
  const busy=()=>d.body.classList.contains('wiki-editor-open')||d.body.classList.contains('wk-pack-open')||!!d.querySelector('dialog[open],#wikiEditorOverlay.open,#wkArOv')||visible(d.querySelector('#wkDkPack .wk-dk-stage:not(.idle):not(.fin)'));
  const toast=t=>{if(w.__wkToast)w.__wkToast(t);else console.warn(t);};
  const img=k=>hub.iconPath(k)?`<img src="${hub.iconPath(k)}" alt="" draggable="false" decoding="async" loading="lazy">`:'';
- const entry=([k,t,f])=>`<button type="button" class="pano-entry" data-pano="${k}">${img(k)||'<img hidden alt="">'}<i aria-hidden="true" class="pano-fallback">${f}</i><span class="pano-entry-caption1317"><span>${t}</span>${k==='pack'?'<small data-pano-timer>--:--</small><i class="pano-pack-ready1326" hidden aria-hidden="true"></i>':''}</span>${k==='friends'?'<i class="pano-trade1324" hidden aria-hidden="true"></i>':''}${['voyages','polls','achievements','harborTasks','baseProduction'].includes(k)?`<i class="pano-count1328" data-pano-count="${k}" hidden aria-hidden="true"></i>`:''}${k==='polls'?'<i class="pano-completed1328" data-pano-count="quizCompleted" hidden aria-hidden="true"></i>':''}</button>`;
+ const entry=([k,t,f])=>`<button type="button" class="pano-entry" data-pano="${k}">${img(k)||'<img hidden alt="">'}<i aria-hidden="true" class="pano-fallback">${f}</i><span class="pano-entry-caption1317"><span>${t}</span>${k==='pack'?'<small data-pano-timer>--:--</small><i class="pano-pack-ready1326" hidden aria-hidden="true"></i>':''}</span>${k==='friends'?'<i class="pano-trade1324" hidden aria-hidden="true"></i>':''}${['voyages','polls','achievements','harborTasks','baseProduction','baseExplore'].includes(k)?`<i class="pano-count1328" data-pano-count="${k}" hidden aria-hidden="true"></i>`:''}${k==='polls'?'<i class="pano-completed1328" data-pano-count="quizCompleted" hidden aria-hidden="true"></i>':''}</button>`;
  // v1473: read-only desktop HUD. Positions/collapse are local UI preferences, never game saves.
  function mountStatusPanels1473(root,signal){
    const doc=root.ownerDocument,win=doc.defaultView,layer=doc.createElement('div');layer.className='pano-widgets1473';layer.hidden=true;root.append(layer);
@@ -55383,6 +55384,8 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
      }
      bases=hub.readBases1384(s);
      badge1328('baseProduction',hub.productionFull1792(bases),'Заполненные склады производства');
+      /* v2057: у «Исследований» в Панораме тоже есть индикатор: вернувшиеся разведчики, законченные раскопки, события разведки и события баз */
+      badge1328('baseExplore',bases?.rows?.reduce((n,r)=>n+(r.eventPending1411?1:0)+[r.exploration1414,r.excavation1564].filter(j=>j&&!j.invalid&&(j.event||(j.end>0&&j.end<=Date.now()))).length,0),'Исследования и события баз');
      const a=badge1328('achievements',r?.achievements,'Незабранные награды за достижения'),e=badge1328('polls',r?.examPacks,'Наградные наборы за экзамены'),c=badge1328('quizCompleted',r?.quizCompleted,'Выполненные задания опросов',true),v=badge1328('voyages',h?.returned,'Корабли с завершёнными рейсами'),t=badge1328('harborTasks',h?.tasks,'Незабранные награды Гавани');
      label1328('achievements','Достижения',[a?'наград к получению: '+a:'']);label1328('polls','Опросы',[e?'наградных наборов: '+e:'',c?'выполнено заданий: '+c+'/6':'']);label1328('voyages','Плавания',[v?'завершённых рейсов: '+v:'']);const notices=hub.sceneNotices1421(h,bases);badge1328('sceneHarbor1421',notices.harbor,notices.harborDetails.join(' · '));badge1328('sceneBases1421',notices.bases,notices.baseDetails.join(' · '));label1328('harbor','Гавань',notices.harborDetails);label1328('bases','Базы',notices.baseDetails);label1328('harborTasks','Задания',[t?'наград к получению: '+t:'']);
      const resume=q('[data-pano="resumeReward"]');hideIf1339(resume,!p);if(resume.disabled!==!!data?.pendingPack)resume.disabled=!!data?.pendingPack;set(resume,p?'Продолжить: '+p.title+' · '+p.n:'');attr(resume,'title',p?(resume.disabled?'Сначала заверши обычный набор':resume.textContent):'');
