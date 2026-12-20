@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:20.12.2026 · 2053-->
+<!--wk-ver:20.12.2026 · 2055-->
+<!-- v2055: рыбалка: острова в кнопках и в альбоме идут по порядку 1, 2, 3, 4 (раньше текущий и следующий стояли первыми, а прошлые шли в обратном порядке) -->
+<!-- v2054: рыбалка: у каждого острова свой часовой пояс: время суток, клёв по времени, небо и солнце считаются по местному времени острова; на кнопках островов видно местное время -->
 <!-- v2053: рыбалка: облака, тучи и туман из фрактального шума с объёмом (светлый верх, тень снизу), перистые облака в ясную погоду, клубы тумана над горизонтом и водой; волны прозрачнее -->
 <!-- v2052: рыбалка: новая вода: перспектива (мелкая рябь у горизонта, крупные волны ближе), неровные гряды волн в двух слоях вместо ровных полукругов, дымка и светлая кромка горизонта, мерцающая дорожка бликов от солнца и луны; на телефоне статично -->
 <!-- v2051: рыбалка: новая погода: дождь из трёх слоёв случайных капель с косым ветром, объёмные тучи, нарисованная ветвистая молния с подсветкой туч и воды, круги и всплески капель на воде, пена в шторм; на телефоне то же самое статичной картинкой -->
@@ -44305,10 +44307,13 @@ function shpEncHTML(st, sh) {
     });
   });
   function fs62Now() { return Date.now() + (FS62G.tf || 0); }
+  /* v2054: у каждого острова свой часовой пояс: каждый следующий остров по курсу на 2 игровых часа впереди */
+  function fs2054Off(spId) { var i = -1; FS62_SPOT.some(function (q, n) { if (q.id === spId) { i = n; return true; } return false; }); return i < 0 ? 0 : ((i * 3) % 36) * 60000; }
+  function fs2054T(spId, t) { return (t == null ? fs62Now() : t) + fs2054Off(spId); }
   function fs62Phase(t) { var o = (((t % FS62_CY) + FS62_CY) % FS62_CY) / 60000; for (var i = 0; i < FS62_PH.length; i++) if (o >= FS62_PH[i].a && o < FS62_PH[i].b) return FS62_PH[i]; return FS62_PH[0]; }
   function fs62Hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; }
   function fs62WxAt(spot, slot) { var r = fs62Hash(spot + ':' + slot) % 100, a = 0; for (var i = 0; i < FS62_WX.length; i++) { a += FS62_WX[i].p; if (r < a) return FS62_WX[i]; } return FS62_WX[0]; }
-  function fs62Cond(spot) { var t = fs62Now(); return { ph: fs62Phase(t).id, wx: fs62WxAt(spot, Math.floor(t / FS62_WS)).id }; }
+  function fs62Cond(spot) { var t = fs62Now(); return { ph: fs62Phase(fs2054T(spot, t)).id, wx: fs62WxAt(spot, Math.floor(t / FS62_WS)).id }; }
   function fs62Ok(id, c) { if (FS99_B[id] && c.b !== undefined && !fs99BaitOk(FS99_B[id], c.b)) return false; var r = FS62_C[id]; if (!r) return true; if (r.t && r.t.indexOf(c.ph) < 0) return false; if (r.w && !r.w.some(function (w) { return w === c.wx || (w === 'rain' && c.wx === 'storm'); })) return false; return true; }
   function fs62PhN(id) { return FS62_PH.filter(function (p) { return p.id === id; })[0]; }
   function fs62WxN(id) { return FS62_WX.filter(function (p) { return p.id === id; })[0]; }
@@ -44316,7 +44321,7 @@ function shpEncHTML(st, sh) {
   function fs62Clock(t) { var o = (((t % FS62_CY) + FS62_CY) % FS62_CY) / 60000, g = (5 + o / 36 * 24) % 24, h = Math.floor(g), m = Math.floor((g - h) * 60 / 10) * 10; return ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2); }
   function fs62Min(ms) { var m = Math.max(1, Math.ceil(ms / 60000)); return m + ' мин'; }
   function fs62ClockIn(spId) {
-    var t = fs62Now(), ph = fs62Phase(t), wx = fs62WxAt(spId, Math.floor(t / FS62_WS)), o = (((t % FS62_CY) + FS62_CY) % FS62_CY), toPh = ph.b * 60000 - o, toWx = (Math.floor(t / FS62_WS) + 1) * FS62_WS - t, c = fs62Cond(spId), sp = fs62Spot(spId), n = 0, m = 0;
+    var t0 = fs62Now(), t = fs2054T(spId, t0), ph = fs62Phase(t), wx = fs62WxAt(spId, Math.floor(t0 / FS62_WS)), o = (((t % FS62_CY) + FS62_CY) % FS62_CY), toPh = ph.b * 60000 - o, toWx = (Math.floor(t0 / FS62_WS) + 1) * FS62_WS - t0, c = fs62Cond(spId), sp = fs62Spot(spId), n = 0, m = 0;
     sp.f.forEach(function (x) { if (FS62_C[x[0]]) { m++; if (fs62Ok(x[0], c)) n++; } });
     return '<b>' + ph.e + ' ' + ph.n + ' · ' + fs62Clock(t) + '</b><b>' + wx.e + ' ' + wx.n + '</b><small title="До смены времени суток, до смены погоды и сколько рыб с условиями клюёт сейчас">⏳ ' + fs62Min(toPh) + ' · ☁️ ' + fs62Min(toWx) + ' · 🐟 ' + n + '/' + m + '</small>';
   }
@@ -44347,7 +44352,7 @@ function shpEncHTML(st, sh) {
   function fs2049Style(t) { if (fs2049Phone()) return ''; return fs2049Vars(t).map(function (v) { return v[0] + ':' + v[1]; }).join(';'); }
   function fs2049Apply(sea, t) { if (!sea) return; if (fs2049Phone()) { if (sea.hasAttribute('data-sc')) { sea.removeAttribute('data-sc'); sea.removeAttribute('style'); } return; } sea.setAttribute('data-sc', '1'); fs2049Vars(t).forEach(function (v) { sea.style.setProperty(v[0], v[1]); }); }
   var FS62_CLK = 0;
-  function fs62ClkStart() { if (FS62_CLK) return; FS62_CLK = setInterval(function () { var e = document.getElementById('wkFsClk75'); if (e) { e.innerHTML = fs62ClockIn(e.getAttribute('data-sp')); var sea = e.closest('.wk-fsea'); if (sea) { sea.setAttribute('data-tod', fs62Phase(fs62Now()).id); sea.setAttribute('data-wx', fs62Cond(e.getAttribute('data-sp')).wx); fs2049Apply(sea, fs62Now()); } } var now = Date.now(), fin = false; document.querySelectorAll('.wk-fs62-fcd').forEach(function (n) { var t = +n.getAttribute('data-fe') - now; if (t <= 0) fin = true; else n.textContent = fs62FryMs(t); }); document.querySelectorAll('.wk-fs62-fb').forEach(function (n) { var a = +n.getAttribute('data-fa'), z = +n.getAttribute('data-fe'); n.style.width = Math.min(100, Math.round((now - a) / (z - a) * 100)) + '%'; }); if (fin && (FS62G.ph === 'idle' || FS62G.ph === 'res')) fs62Paint(); }, 4000); }
+  function fs62ClkStart() { if (FS62_CLK) return; FS62_CLK = setInterval(function () { var e = document.getElementById('wkFsClk75'); if (e) { e.innerHTML = fs62ClockIn(e.getAttribute('data-sp')); var sea = e.closest('.wk-fsea'); if (sea) { sea.setAttribute('data-tod', fs62Phase(fs2054T(e.getAttribute('data-sp'))).id); sea.setAttribute('data-wx', fs62Cond(e.getAttribute('data-sp')).wx); fs2049Apply(sea, fs2054T(e.getAttribute('data-sp'))); } } var now = Date.now(), fin = false; document.querySelectorAll('.wk-fs62-fcd').forEach(function (n) { var t = +n.getAttribute('data-fe') - now; if (t <= 0) fin = true; else n.textContent = fs62FryMs(t); }); document.querySelectorAll('.wk-fs62-fb').forEach(function (n) { var a = +n.getAttribute('data-fa'), z = +n.getAttribute('data-fe'); n.style.width = Math.min(100, Math.round((now - a) / (z - a) * 100)) + '%'; }); if (fin && (FS62G.ph === 'idle' || FS62G.ph === 'res')) fs62Paint(); }, 4000); }
   function fs62Guide(F, sp) {
     var t = fs62Now(), c = fs62Cond(sp.id), slot = Math.floor(t / FS62_WS);
     var phs = FS62_PH.map(function (p) { var g0 = (5 + p.a / 36 * 24) % 24, g1 = (5 + p.b / 36 * 24) % 24, f = function (g) { var h = Math.floor(g), m = Math.round((g - h) * 60); return ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2); }; return '<li><b>' + p.e + ' ' + p.n + '</b><span>' + f(g0) + '–' + f(g1) + ' игрового времени · ' + (p.b - p.a) + ' мин настоящих</span></li>'; }).join('');
@@ -44356,7 +44361,7 @@ function shpEncHTML(st, sh) {
     var isl = fs62Seen(F.rod).map(function (q) {
       var rows = q.f.filter(function (x) { return FS62_Q[x[0]] || FS62_C[x[0]]; }), fk = 'fs62gd:' + q.id, op = !!SHP_FOLDO[fk], cq = fs62Cond(q.id);
       return '<details class="wk-shp-fold wk-fs62-gd" data-fk="' + fk + '"' + (op ? ' open' : '') + '><summary><b>' + q.k + '. ' + esc(q.n) + '</b><small>условная рыба: ' + rows.length + '</small></summary><div class="wk-fs62-gl">' + rows.map(function (x) { var tt = FS62_T[x[2]], got = F.alb[x[0]], now = fs62Ok(x[0], cq); return '<div class="' + (now ? 'now' : '') + '" data-tx="shipfish62" data-f="finfo" data-i="' + x[0] + '" role="button" tabindex="0" style="--tc:' + tt.c + '"><i>' + (got ? x[3] : '?') + '</i><b>' + (got ? esc(x[1]) : 'Не открыта · ' + tt.n) + '</b><span>' + esc(fs62ReqTxt(x[0])) + '</span>' + (now ? '<em>сейчас подходит</em>' : '') + '</div>'; }).join('') + '</div></details>'; }).join('');
-    return '<details class="wk-shp-fold wk-fs62-guidefold" data-fk="fs62guide"' + (SHP_FOLDO.fs62guide ? ' open' : '') + '><summary>Справка</summary><section class="wk-fs62-card wide wk-fs62-guide"><h4>Справочник рыбака</h4><p class="wk-fs62-note">Сутки идут 36 минут вместо 24 часов. Время и погода одинаковы у всех игроков. Часть рыбы клюёт только в своё время, в свою погоду или своей снастью. Неоткрытые рыбы скрыты, но условия видны. Остальная рыба ловится в любое время любой снастью.</p><div class="wk-fs62-gcols"><div><h5>Время суток</h5><ul>' + phs + '</ul></div><div><h5>Погода</h5><ul>' + wxs + '</ul></div></div><h5>Прогноз для острова «' + esc(sp.n) + '»</h5><ul class="wk-fs62-fc">' + fc + '</ul><h5>Условная рыба по островам</h5>' + isl + '</section></details>';
+    return '<details class="wk-shp-fold wk-fs62-guidefold" data-fk="fs62guide"' + (SHP_FOLDO.fs62guide ? ' open' : '') + '><summary>Справка</summary><section class="wk-fs62-card wide wk-fs62-guide"><h4>Справочник рыбака</h4><p class="wk-fs62-note">Сутки идут 36 минут вместо 24 часов. Время и погода одинаковы у всех игроков, но у каждого острова свой часовой пояс: где-то уже ночь, а где-то рассвет. Часть рыбы клюёт только в своё время, в свою погоду или своей снастью. Неоткрытые рыбы скрыты, но условия видны. Остальная рыба ловится в любое время любой снастью.</p><div class="wk-fs62-gcols"><div><h5>Время суток</h5><ul>' + phs + '</ul></div><div><h5>Погода</h5><ul>' + wxs + '</ul></div></div><h5>Прогноз для острова «' + esc(sp.n) + '»</h5><ul class="wk-fs62-fc">' + fc + '</ul><h5>Условная рыба по островам</h5>' + isl + '</section></details>';
   }
   function fs62Md(id) { return FS62_MD.filter(function (m) { return m.id === id; })[0] || FS62_MD[0]; }
   function fs62Meth(F) { var m = FS62G.meth; if (!m) m = fs62Md(F.meth).id; if (m !== 'rod' && (!F.gear[m] || FS62_SET[m])) m = 'rod'; FS62G.meth = fs62Md(m).id; return FS62G.meth; }
@@ -44794,7 +44799,7 @@ function shpEncHTML(st, sh) {
   }
   function fs62Seen(rod) {
     rod = Math.max(1, Math.min(FS62_SPOT.length, +rod || 1));
-    return [FS62_SPOT[rod - 1], FS62_SPOT[rod]].concat(FS62_SPOT.slice(0, rod - 1).reverse()).filter(Boolean);
+    return FS62_SPOT.slice(0, Math.min(FS62_SPOT.length, rod + 1));
   }
   function fs62MyRod() { var st = load(), f = st.ship && st.ship.fish62; return Math.max(1, +(f && f.rod) || 1); }
   function fs62Pick(spot, bait, rnd) {
@@ -45692,7 +45697,7 @@ function shpEncHTML(st, sh) {
   function fs97Window(fid, spot) {
     if (!FS62_C[fid]) return { any: 1 };
     var now = fs62Now(), STEP = 60000, t0 = Math.ceil(now / STEP) * STEP;
-    function cnd(t) { return { ph: fs62Phase(t).id, wx: fs62WxAt(spot, Math.floor(t / FS62_WS)).id }; }
+    function cnd(t) { return { ph: fs62Phase(fs2054T(spot, t)).id, wx: fs62WxAt(spot, Math.floor(t / FS62_WS)).id }; }
     function ok(t) { return fs62Ok(fid, cnd(t)); }
     function span(t) { var e = t; while (e - t < 6 * 3600000 && ok(e)) e += STEP; return e; }
     if (ok(now)) return { now: 1, left: span(t0) - now, cond: cnd(now) };
@@ -45941,7 +45946,7 @@ function shpEncHTML(st, sh) {
     var bait = fs62SafeBait(F, sp), mb = fs62ManB(st), cost = fs62Cost(bait, sp, mb), belli = +st.belli || 0, idle = FS62G.ph === 'idle' || FS62G.ph === 'res', rod = FS62_ROD[F.rod - 1];
     var bagSum = 0; F.bag.forEach(function (x) { bagSum += +x.v || 0; }); bagSum = Math.round(bagSum * fs98Pm(F));
     var head = '<section class="wk-fs62-head"><div><h3>Рыбалка</h3><p>Десять островов и Новый Свет идут по порядку: чем дальше, тем ценнее и злее рыба. Снасть должна успевать за островом. Слабее на один уровень ловить тяжело, слабее на два и больше почти невозможно. Длина и вес каждой рыбы случайные, иногда попадаются трофейные экземпляры. Время суток и погода меняются быстро, а часть рыбы ловится только в своё время, в свою погоду или своей снастью: сетью, вершей, гарпуном и другими. На островах случаются нападения рыболюдей, облавы дозора и морские короли. Наживка и снасть стоят дороже улова, зато есть азарт, рекорды и альбом. Иногда вместе с уловом попадается бутылка с запиской о персонажах, как в плаваниях. Пробел тоже нажимает главную кнопку.</p></div><div class="wk-fs62-bal"><small>Белли</small><b>' + fmtB(belli) + '</b></div></section>';
-    var spots = '<div class="wk-fs62-tabs' + (FS62_SPALL ? '' : ' one') + '" role="tablist">' + fs62Seen(F.rod).filter(function (q) { return FS62_SPALL || q.k === F.rod || q.k === F.rod + 1 || q.id === sp.id; }).map(function (q) { var d = F.rod - q.k, lk = q.k >= FS62_NW && d < 0, cl = d >= 0 ? 'ok' : d === -1 ? 'warn' : 'bad'; return '<button type="button" class="wk-fs62-tab ' + cl + (q.id === sp.id ? ' on' : '') + '" data-tx="shipfish62" data-f="spot" data-v="' + q.id + '"' + (idle && !lk ? '' : ' disabled') + ' title="' + esc(q.d + ' Нужна снасть уровня ' + q.k + '.') + '">' + (q.k >= FS62_NW ? '🌊 Новый Свет · ' : q.k + ' · ') + esc(q.n) + '<i>' + (lk ? '🔒' : d >= 0 ? '✓' : d === -1 ? '!' : '✕') + '</i></button>'; }).join('') + (F.rod > 1 ? '<button type="button" class="wk-tx-btn wk-fs62-spall" data-tx="shipfish62" data-f="spotsall" aria-expanded="' + (FS62_SPALL ? 'true' : 'false') + '">' + (FS62_SPALL ? '<i aria-hidden="true">✕</i> <span>Скрыть прошлые</span>' : '<i aria-hidden="true">🗺️</i> <span>Прошлые острова</span> ' + (F.rod - 1)) + '</button>' : '') + '</div>';
+    var spots = '<div class="wk-fs62-tabs' + (FS62_SPALL ? '' : ' one') + '" role="tablist">' + fs62Seen(F.rod).filter(function (q) { return FS62_SPALL || q.k === F.rod || q.k === F.rod + 1 || q.id === sp.id; }).map(function (q) { var d = F.rod - q.k, lk = q.k >= FS62_NW && d < 0, cl = d >= 0 ? 'ok' : d === -1 ? 'warn' : 'bad'; return '<button type="button" class="wk-fs62-tab ' + cl + (q.id === sp.id ? ' on' : '') + '" data-tx="shipfish62" data-f="spot" data-v="' + q.id + '"' + (idle && !lk ? '' : ' disabled') + ' title="' + esc(q.d + ' Нужна снасть уровня ' + q.k + '.') + '">' + (q.k >= FS62_NW ? '🌊 Новый Свет · ' : q.k + ' · ') + esc(q.n) + ' <small class="wk-tz54" title="Местное время на острове">' + fs62Phase(fs2054T(q.id)).e + ' ' + fs62Clock(fs2054T(q.id)) + '</small><i>' + (lk ? '🔒' : d >= 0 ? '✓' : d === -1 ? '!' : '✕') + '</i></button>'; }).join('') + (F.rod > 1 ? '<button type="button" class="wk-tx-btn wk-fs62-spall" data-tx="shipfish62" data-f="spotsall" aria-expanded="' + (FS62_SPALL ? 'true' : 'false') + '">' + (FS62_SPALL ? '<i aria-hidden="true">✕</i> <span>Скрыть прошлые</span>' : '<i aria-hidden="true">🗺️</i> <span>Прошлые острова</span> ' + (F.rod - 1)) + '</button>' : '') + '</div>';
     var d0 = F.rod - sp.k, zc = Math.round(fs62Zone('c', F.rod, sp, mb)), zr = Math.round(fs62Zone('r', F.rod, sp, mb)), zl = Math.round(fs62Zone('l', F.rod, sp, mb));
     var msg = d0 > 0 ? 'Снасть сильнее: зона +' + (3 * Math.min(d0, 4)) + '%' : d0 === 0 ? 'Снасть подходит' : d0 === -1 ? 'Снасть слабее на 1: зона вдвое уже' : 'Снасть слабее на ' + (-d0) + ': почти не поймать';
     var licC = 30 * fs62U(sp), licOk = fs62LicOk(F, sp), fbn = fs62Forb(F), fbv = 0; fbn.forEach(function (x) { fbv += +x.v || 0; });
@@ -46243,7 +46248,7 @@ function shpEncHTML(st, sh) {
     var F = P.F, sp = P.sp, belli = +st.belli || 0, idle = P.idle, now = Date.now(), cond = fs62Cond(sp.id);
     var events = fs62SideHTML(sp, idle) + fs62ColHTML(F, sp, idle, belli) + fs62TeaHTML(F, sp, idle) + fs62WsHTML(F, sp) + fs62CloneHTML(F, sp, idle) + fs62GiantHTML(F, sp) + fs62TraitHTML(F, sp, idle);
     var FX = fs2051Fx();
-    var scene = '<div class="wk-fsea" data-tod="' + fs62Phase(fs62Now()).id + '" data-wx="' + cond.wx + '"' + (fs2049Phone() ? '' : ' data-sc="1" style="' + fs2049Style(fs62Now()) + '"') + '><div class="sky"><u class="orb"></u><u class="wx"></u>' + FX.sky + P.clk + '</div><u class="wave a"></u><u class="wave b"></u><div class="wk-fs62-stage" data-ph="' + P.ph + '">' + FX.sea + P.stage + '</div>' + FX.top + '</div>';
+    var scene = '<div class="wk-fsea" data-tod="' + fs62Phase(fs2054T(sp.id)).id + '" data-wx="' + cond.wx + '"' + (fs2049Phone() ? '' : ' data-sc="1" style="' + fs2049Style(fs2054T(sp.id)) + '"') + '><div class="sky"><u class="orb"></u><u class="wx"></u>' + FX.sky + P.clk + '</div><u class="wave a"></u><u class="wave b"></u><div class="wk-fs62-stage" data-ph="' + P.ph + '">' + FX.sea + P.stage + '</div>' + FX.top + '</div>';
     var cap = fs62Cap(F), sum = 0; F.bag.forEach(function (x) { sum += +x.v || 0; }); sum = Math.round(sum * fs98Pm(F));
     var bag = '<div class="wk-fz9-bag" style="--p:' + Math.min(100, Math.round(F.bag.length / Math.max(1, cap) * 100)) + '%"><div><span>🧺 Садок <b>' + F.bag.length + ' / ' + cap + '</b></span><small>' + (F.bag.length ? F.bag.slice(-6).reverse().map(function (x) { var q = fs62Fish(x.i); return q ? q.e : ''; }).join(' ') : 'пусто') + '</small></div><button type="button" class="wk-tx-btn' + (F.bag.length >= cap ? ' pri' : '') + '" ' + (F.bag.length ? 'data-tx="shipfish62" data-f="sell"' : 'data-f80="tab" data-v="market"') + (idle ? '' : ' disabled') + '>' + (F.bag.length ? 'Продать · ' + fmtB(sum) : 'Рынок') + '</button></div>';
     var ready = 0, set = 0; Object.keys(F.nets || {}).forEach(function (k) { set++; if (F.nets[k].e <= now) ready++; });
