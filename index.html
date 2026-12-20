@@ -17,7 +17,12 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:19.12.2026 · 2037-->
+<!--wk-ver:20.12.2026 · 2042-->
+<!-- v2042: опасность встреч растёт с дальностью маршрута и учитывает тип корабля (урон прочности, потери, шанс удачи) -->
+<!-- v2041: у каждого корабля своя встреча: новые от других кораблей ждут в очереди, отплыть нельзя только на корабле с незакрытой встречей -->
+<!-- v2040: нельзя отплыть (вручную, на босса, автоплаванием), пока есть незакрытая встреча в рейсе -->
+<!-- v2039: встречи в рейсах скрыты, пока корабль в плавании, в очереди или в ремонте; появляются после возвращения -->
+<!-- v2038: закрытые спойлером и не полученные карточки скрыты из альбома и счётчика даже для редактора -->
 <!-- v2037: точечное удаление карточки «Магеллан: Гидра» из колоды владельца -->
 <!-- v2036: чистка спойлерных карточек повторена и теперь берёт и карточки со значком «скрыто спойлером» (sp), у которых нет запрета паков -->
 <!-- v2035: разовое удаление спойлерных карточек из колоды; переработка берёт только карточки, разрешённые для паков -->
@@ -27134,6 +27139,16 @@ window.__wkFxSelfTest = function () {
     var gfP = typeof Proxy === 'function' ? function (o) { return new Proxy(o, { get: function (t, k) { if (typeof k === 'string') used[k] = !!t[k]; return t[k]; } }); } : null;
     if (!gfP) used = null;
     GFWRAP = gfP; try { out = allCards0(); out.forEach(function(k){k.dropBlocked1790=!packEligible1790(k);}); } finally { GFWRAP = null; }
+    /* v2038: карточки, закрытые правилами спойлеров по реальному прогрессу, не показываются в альбоме и не считаются в «собрано», даже редактору (если у игрока их ещё нет). Защита от сбоя: работает, только если закрыто не больше 20% карточек. */
+    try {
+      if (typeof window.__wikiIsSpoilerActive === 'function' && typeof window.__wikiRawRecord === 'function' && !fillAllOn()) {
+        var bl2038 = 0; out.forEach(function (k) { if (k.dropBlocked1790 === true) bl2038++; });
+        if (bl2038 && bl2038 <= out.length * .2) {
+          var ow2038 = {}; try { var s2038 = load(); ow2038 = (s2038 && s2038.owned) || {}; } catch (e) {}
+          out = out.filter(function (k) { return k.dropBlocked1790 !== true || ow2038[k.key] > 0; });
+        }
+      }
+    } catch (e) { console.warn('spoiler filter v2038', e); }
     var gReal = gfSet();
     if (!used) { ACM = null; GF = gReal; return out.slice(); }
     GF = gReal;
@@ -41429,10 +41444,12 @@ function shpPiratePanel1448(sh,t,vy,now){
     cloud:{l:'Оценить товары с боцманом',role:'bos',o:[{p:.8,t:'Обмен принёс ценные припасы',b:.24,m:1},{p:.2,t:'Команда получила старую запись',note:1}]},
     lostlog:{l:'Расшифровать маршрут журнала',role:'nav',min:.12,o:[{p:.65,t:'Расшифрован путь к старым запасам',b:.18,m:1,note:1},{p:.35,t:'Журнал сохранил только часть маршрута',note:1}]}
   };
+  /* v2042: опасность встречи растёт с дальностью маршрута (risk 0….75), охота на босса считается опасной (.7) */
+  function shpEncRisk2042(vy){var r=SHP_ROUTES.filter(function(q){return q.id===vy.r;})[0];return r?Math.max(0,Math.min(.9,+r.risk||0)):/^bh:/.test(String(vy.r))?.7:.3;}
   function shpEncSnapshot1180(e,vy,sh,t){
     if(vy.events1180!==1)return e;
     var cb=vy.cb||{},crew={};Object.keys(SHP_ENCRN1180).forEach(function(k){crew[k]=Math.max(0,Math.min(.4,+cb[k]||0));});
-    e.ctx1180={crew:crew,hp:Math.max(0,Math.min(100,+shpHp(sh,t)||0)),voy:String(vy.id)};return e;
+    e.ctx1180={crew:crew,hp:Math.max(0,Math.min(100,+shpHp(sh,t)||0)),voy:String(vy.id),rk:shpEncRisk2042(vy)};return e;
   }
   function shpEncChoices1180(q,e){
     if(!e.ctx1180)return q.c;
@@ -41447,16 +41464,18 @@ function shpPiratePanel1448(sh,t,vy,now){
     if(c.role&&bonus<(c.min||.06))why='Нужен '+SHP_ENCRN1180[c.role].toLowerCase()+(c.min>=.12?' редкой карты или выше':' в составе рейса');
     if(!why&&c.minHp&&hp<c.minHp)why='Прочность при возвращении должна быть не ниже '+c.minHp+'%';
     if(!why&&Object.keys(cost).some(function(k){return (+inv[k]||0)<cost[k];}))why='Не хватает материалов на складе';
-    var damage=c.o.some(function(o){return !!o.h;});
+    var rk=Math.max(0,Math.min(.9,+ctx.rk||0)),tier=Math.max(0,Math.min(6,+e.t||0));
+    var co=!rk?c.o:c.o.map(function(o){var n=Object.assign({},o);if(n.h<0)n.h=-Math.min(60,Math.max(1,Math.round(-n.h*(1+rk*1.6)*(1-tier*.03))));if(n.b<0&&c.o.length>1)n.b=Math.round(n.b*(1+rk*.5)*100)/100;return n;});
+    var damage=co.some(function(o){return !!o.h;});
     if(!why&&damage&&((sh.voy&&sh.voy[e.t])||(sh.pq&&sh.pq[e.t])||(sh.rep&&sh.rep[e.t])))why='Дождись возвращения или окончания ремонта корабля';
     // Only probabilistic actions with genuinely distinct outcomes. No change to guaranteed outcomes.
-    if(c.o.length===2&&c.o[0].p>0&&c.o[0].p<1){
-      var base=c.o[0].p, d=bonus*.4;
-      if(c.o.some(function(o){return o.h<0;}))d-=Math.max(0,70-hp)*.002;
+    if(co.length===2&&co[0].p>0&&co[0].p<1){
+      var base=co[0].p, d=bonus*.4-rk*.12;
+      if(co.some(function(o){return o.h<0;}))d-=Math.max(0,70-hp)*.002;
       var p=Math.max(.05,Math.min(.95,Math.round((base+d)*100)/100));delta=Math.round((p-base)*100);
-      return {o:[Object.assign({},c.o[0],{p:p}),Object.assign({},c.o[1],{p:1-p})],why:why,delta:delta,role:role,bonus:bonus};
+      return {o:[Object.assign({},co[0],{p:p}),Object.assign({},co[1],{p:1-p})],why:why,delta:delta,role:role,bonus:bonus};
     }
-    return {o:c.o,why:why,delta:0,role:role,bonus:bonus};
+    return {o:co,why:why,delta:0,role:role,bonus:bonus};
   }
   function shpEncMoney1180(e,o){return Math.round((+o.b||0)*e.b/10)*10;}
   function shpEncDetails1180(e,c,p){
@@ -41465,7 +41484,24 @@ function shpPiratePanel1448(sh,t,vy,now){
     return (cost?'Расход: '+cost+'. ':'')+out+(p.delta?' · Шанс первого исхода '+(p.delta>0?'+':'−')+Math.abs(p.delta)+' п.п.':'');
   }
   var SHP_ENCR = null;
+  function shpEncList2041(sh) { var l = []; if (sh && sh.enc && SHP_ENCS[sh.enc.k]) l.push(sh.enc); if (sh && Array.isArray(sh.encq)) sh.encq.forEach(function (x) { if (x && SHP_ENCS[x.k]) l.push(x); }); return l; }
+  function shpEncNext2041(sh) { var q = Array.isArray(sh.encq) ? sh.encq : []; while (q.length) { var x = q.shift(); if (x && SHP_ENCS[x.k]) return x; } if (!q.length) delete sh.encq; return null; }
+  /* v2041: у каждого корабля своя встреча; остальные ждут в очереди (sh.encq) и показываются по одной */
+  function shpEncFocus2041(sh) {
+    if (!sh) return; if (sh.enc && !SHP_ENCS[sh.enc.k]) sh.enc = null; if (!sh.enc) sh.enc = shpEncNext2041(sh);
+    if (!sh.enc || !Array.isArray(sh.encq) || !shpEncAway2039(sh, sh.enc)) return;
+    for (var i = 0; i < sh.encq.length; i++) { var x = sh.encq[i]; if (x && SHP_ENCS[x.k] && !shpEncAway2039(sh, x)) { sh.encq.splice(i, 1); sh.encq.push(sh.enc); sh.enc = x; return; } }
+  }
   function shpEncRoll(st, sh, vy, res, t) {
+    if (sh.enc && !SHP_ENCS[sh.enc.k]) sh.enc = shpEncNext2041(sh);
+    if (sh.enc && sh.enc.t !== t && (!Array.isArray(sh.encq) || sh.encq.length < 6) && !shpEncList2041(sh).some(function (x) { return x.t === t; })) {
+      var cur = sh.enc; sh.enc = null; var en2 = shpEncRoll0(st, sh, vy, res, t); sh.enc = cur;
+      if (en2) { sh.encq = Array.isArray(sh.encq) ? sh.encq : []; sh.encq.push(en2); }
+      return en2 || null;
+    }
+    return shpEncRoll0(st, sh, vy, res, t);
+  }
+  function shpEncRoll0(st, sh, vy, res, t) {
     if (sh.enc && !SHP_ENCS[sh.enc.k]) sh.enc = null;
     if (sh.enc) return null; var rnd = shpRng('encr|' + vy.id), hb = SHP_GLIDS.indexOf(vy.r) >= 0 && !shpLow(sh) ? shpBty(sh) : null, hr = shpRng('hnt|' + vy.id);
     if (hb && hb.lvl >= 2 && hr() < .08 * hb.lvl * (1 - (vy.cb && vy.cb.glory || 0))) { SHP_ENCR = null; sh.enc = { k: SHP_ENCN + Math.floor(hr() * SHP_HUNT.length), b: Math.round(shpVoyRate1178(t,vy) * res.r.h * res.r.mul), t: t, at: Date.now(), r: vy.r }; return shpEncSnapshot1180(sh.enc,vy,sh,t); }
@@ -41473,13 +41509,17 @@ function shpPiratePanel1448(sh,t,vy,now){
     SHP_ENCR = null; sh.enc = { k: vy.events1179 ? shpEncPick1179(res.r,rnd) : Math.floor(rnd() * SHP_ENCN), b: Math.round(shpVoyRate1178(t,vy) * res.r.h * res.r.mul), t: t, at: Date.now(), r: vy.r }; return shpEncSnapshot1180(sh.enc,vy,sh,t);
   }
   
+function shpEncOpen2040(sh, t) { return shpEncList2041(sh).some(function (x) { return x.t === t; }); }
+function shpEncAway2039(sh, e) { return !!(e && ((sh.voy && sh.voy[e.t]) || (sh.pq && sh.pq[e.t]) || (sh.rep && sh.rep[e.t]))); }
 function shpEncHTML(st, sh) {
+  shpEncFocus2041(sh);
   var e = sh.enc, last=sh.encLast1180&&sh.encLast1180.txt, res = (!e&&last||SHP_ENCR) ? '<div class="wk-nw-res w"><b>' + esc(!e&&last||SHP_ENCR) + '</b></div>' : '';
   if (!e || !SHP_ENCS[e.k]) return res;
+  if (shpEncAway2039(sh, e)) return res; /* v2039: встреча показывается, только когда корабль вернулся и не в ремонте */
   var q = SHP_ENCS[e.k], ctx=e.ctx1180;
   if(ctx){
     var roles=Object.keys(SHP_ENCRN1180).filter(function(k){return ctx.crew&&ctx.crew[k]>0;}).map(function(k){return SHP_ENCRN1180[k];});
-    var badges='<div class="wk-choicebadges1742">'+(q.hunt||q.rare?'<span class="wk-choicebadge1742 is-key1816">'+(q.hunt?'Охотник за головой':'Редкая встреча')+'</span>':'')+'<span class="wk-choicebadge1742">'+esc(shpTT(e.t).n)+'</span><span class="wk-choicebadge1742">Прочность '+ctx.hp+'%</span><span class="wk-choicebadge1742" title="'+esc(roles.join(', ')||'Без специалистов')+'">'+(roles.length?'Специалистов: '+roles.length:'Без специалистов')+'</span></div>';
+    var badges='<div class="wk-choicebadges1742">'+(q.hunt||q.rare?'<span class="wk-choicebadge1742 is-key1816">'+(q.hunt?'Охотник за головой':'Редкая встреча')+'</span>':'')+'<span class="wk-choicebadge1742">'+esc(shpTT(e.t).n)+'</span><span class="wk-choicebadge1742">Прочность '+ctx.hp+'%</span>'+(ctx.rk>0?'<span class="wk-choicebadge1742" title="Чем дальше маршрут, тем опаснее встречи: больше урон и ниже шанс удачи">Опасность '+Math.round(ctx.rk*100)+'%</span>':'')+'<span class="wk-choicebadge1742" title="'+esc(roles.join(', ')||'Без специалистов')+'">'+(roles.length?'Специалистов: '+roles.length:'Без специалистов')+'</span></div>';
     var choices=shpEncChoices1180(q,e).map(function(c,i){
       var p=shpEncPlan1180(q,e,c,i,sh,st), meta=shpChoiceMeta1742(c,p);
       return '<button type="button" class="wk-tx-btn wk-choicebtn1742" data-tx="shipenc" data-c="'+i+'" data-enc1180="'+esc(ctx.voy)+'"'+(p.why?' disabled aria-disabled="true"':'')+'><span class="wk-choicehead1742"><strong>'+esc(c.l)+'</strong>'+(meta?'<em>'+esc(meta)+'</em>':'')+'</span><span class="wk-choicebar1817" aria-hidden="true">'+p.o.map(function(o){return '<i class="'+shpOutcomeTone1742(e,o)+'" style="flex:'+Math.max(1,Math.round((o.p||1)*100))+' 1 0"></i>';}).join('')+'</span><span class="wk-choiceouts1742">'+p.o.map(function(o){return shpOutcomePill1742(e,o);}).join('')+'</span>'+(p.why?'<span class="wk-choicewarn1742">'+esc(p.why)+'</span>':'')+'</button>';
@@ -41490,7 +41530,9 @@ function shpEncHTML(st, sh) {
 }
 
   function shpEncClick(a, b, st, sh, v, sv, ba, pane, repaint) {
+    shpEncFocus2041(sh);
     var e = sh.enc, q = e && SHP_ENCS[e.k], ci=+b.getAttribute('data-c'), c = q && shpEncChoices1180(q,e)[ci], b0 = st.belli || 0; if (!c) return true;
+    if (shpEncAway2039(sh, e)) return true;
     if(e.ctx1180&&b.getAttribute('data-enc1180')!==e.ctx1180.voy)return true;
     var plan=shpEncPlan1180(q,e,c,ci,sh,st);if(plan.why){txToast(plan.why);return true;}
     var outcomes=plan.o;
@@ -41508,7 +41550,7 @@ function shpEncHTML(st, sh) {
     if (o.note) { var nt = shpNoteDrop(st, sh, shpNoteReg(e.r), 'e|' + e.at, true); if (nt) txt += ' ' + nt.txt; }
     if (q.hunt) { shpCnt(sh, 'hnt', 1); if (o.hw) { shpCnt(sh, 'hntw', 1); shpGazAdd(sh, 'Ты одолел охотника за головами: ' + q.t.replace(/^(Охотник|Охотница|Бывший дозорный|Стрелок|Капитан) /, '')); } }
     if (o.adj) { sh.badj = (+sh.badj || 0) + o.adj; txt += ' Очки розыска ' + (o.adj > 0 ? '+' : '−') + Math.abs(o.adj) + '.'; shpBtyCheck(sh); }
-    sh.enc = null; shpCnt(sh, 'enc', 1); SHP_ENCR = q.t + ': ' + txt; if(e.ctx1180){sh.encLast1180={at:Date.now(),txt:SHP_ENCR};(sh.vlog||[]).forEach(function(log){if(log.voy1180===e.ctx1180.voy)log.ev=(log.ev||[]).concat([{g:d>=0&&!(o.h<0),t:SHP_ENCR}]);});} sv(st); repaint(); ba(pane, b0); txToast(txt); shpAchCheck(st); return true;
+    sh.enc = shpEncNext2041(sh); shpCnt(sh, 'enc', 1); SHP_ENCR = q.t + ': ' + txt; if(e.ctx1180){sh.encLast1180={at:Date.now(),txt:SHP_ENCR};(sh.vlog||[]).forEach(function(log){if(log.voy1180===e.ctx1180.voy)log.ev=(log.ev||[]).concat([{g:d>=0&&!(o.h<0),t:SHP_ENCR}]);});} sv(st); repaint(); ba(pane, b0); txToast(txt); shpAchCheck(st); return true;
   }
   /* ======== Награда за голову ======== */
   var SHP_HLV = [
@@ -42212,7 +42254,7 @@ function shpEncHTML(st, sh) {
           var cf = shpAuCfg2021(sh, t), dn = (sh.aun && +sh.aun[t]) || 0, why = cf.n && dn >= cf.n ? 'n' : cf.hp && shpHp(sh, t) < cf.hp ? 'hp' : '';
           if (why) { sh.aus = sh.aus && typeof sh.aus === 'object' ? sh.aus : {}; sh.aus[t] = why; delete sh.au[t]; ch = true; break; }
         }
-        if (!au || shpHp(sh, t) < SHP_HPMIN || shpStash(sh).n >= SHP_AUCAP) break;
+        if (!au || shpHp(sh, t) < SHP_HPMIN || shpStash(sh).n >= SHP_AUCAP || shpEncOpen2040(sh, t)) break;
         var r = SHP_ROUTES.filter(function (q) { return q.id === au && !q.gl && t >= q.min; })[0];
         if (!r) { delete sh.au[t]; ch = true; break; }
         var dur = Math.round(shpVoyH(r, shpCrewB(st, 'nav', t)) * shpPerksOf1750(sh,t).time * 3600000);
@@ -42957,6 +42999,7 @@ function shpEncHTML(st, sh) {
     var vs = shpVoys(sh); sh.voy = vs;
     if (b.nw && !shpNwOpen(sh)) { txToast('Этот босс появится вместе с Новым Светом'); return; }
     if (shpBhBusy(sh, t)) { txToast('Корабль занят'); return; }
+    if (shpEncOpen2040(sh, t)) { txToast('Сначала закрой встречу этого корабля'); return; }
     if (shpHp(sh, t) < SHP_BHHP) { txToast('Для охоты на босса корпус должен быть крепче: почини корабль'); return; }
     if (shpBhUsed(sh, id)) { txToast('Сегодня на этого босса уже ходили. Завтра можно снова'); return; }
     var insF = SHP_BHINS ? shpBhInsFee(b) : 0; if (insF && (st.belli || 0) < insF) { txToast('Не хватает белли на страховку'); return; }
@@ -43506,6 +43549,7 @@ function shpEncHTML(st, sh) {
     if (a === 'shipvbhins') { SHP_BHINS = !SHP_BHINS; shpRepaint(); return true; }
     if (a === 'shipvgo') {
       if (!Number.isInteger(t)||t<0||t >= shpFleetN(sh, v) || vs[t] || shpPqS(sh)[t]) return true;
+      if (shpEncOpen2040(sh, t)) { txToast('Сначала закрой встречу этого корабля'); return true; }
       if ((sh.rep && sh.rep[t]) || shpHp(sh, t) < SHP_HPMIN) { txToast('Сначала почини корабль'); return true; }
       var gl=!!b.getAttribute('data-gl'),rk=gl?t+'g':t,av=SHP_ROUTES.filter(function(q){return t>=q.min&&!!q.gl===gl&&(!gl||t>=4)&&shpDrOk(q);});if(!av.length)return true;
       var chosen1476=shpCompactVoy1351()?shpUnifiedRoute1476(t):null;if(chosen1476&&!!chosen1476.gl!==gl)return true;
