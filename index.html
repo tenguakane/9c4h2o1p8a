@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2067-->
+<!--wk-ver:22.12.2026 · 2068-->
+<!-- v2068: «Правки из файла» принимает и правки полей статей (wk-article-fixes-1): поле меняется, только если старое значение совпало; перед записью виден список «было — станет». -->
 <!-- v2067: «Номера биографий из файла» умеет переносить описание в другую арку (move) и удалять ошибочное (del), большие файлы пишет порциями с подтверждением облака; всё видно в предпросмотре. --><!-- v2066: редактор: «Инструменты» → «Номера биографий из файла»: главы и серии для готовых описаний, с предпросмотром. --><!-- v2065: кнопка карты в одной строке с заголовком редактора. --><!-- v2064: редактор: «Карта заполненности» — персонажи × арки: где есть биография, фото, где не указана глава или серия; фильтры со счётчиками, клик по клетке открывает недостающее поле. Арки с оставшейся пометкой «черновик» больше не пропадают из списков фото и биографии. --><!-- v2063: редактор: разделы слева иконками (имя у выбранного), фильтр и сортировка в одну строку, «Сбросить приближения» в «Инструментах»; в «Биографии по аркам» арка, глава и серия одной строкой; убрана техническая подсказка; редкость сохраняется кнопкой вместе со статьёй. --><!-- v2062: редактор: поиск делит результаты на «В имени» и «В других полях» и пишет, где совпало; ё=е; «Пред./След.» и Alt+стрелки идут по всему списку, а не по странице. --><!-- v2061: редактор: при несохранённых правках любой переход (раздел, статья, «Скрытые», «Новая», проверка данных, настройки) спрашивает одним окном; в «Наградах» список подписан именем персонажа; пустое обязательное поле раскрывается и получает курсор; плитки текстур одного размера; после сохранения не предлагается старый черновик. --><!-- v2060: Вегапанк правит статьи в редакторе (без удаления и смены ID); игра, копии базы и перенос ему закрыты; пароль убран из файла. Нужны новые правила Firestore. --><!-- v2059: журнал ошибок. №29 счётчик «сейчас» на Панк Хазарде считает рыбу только текущего берега; №22 фильтр островов в рецептах показывает только острова с видимыми рецептами и сбрасывается, если выбранного острова нет; №23 шкала появления игнорирует выбросы больше 3000; №24 кнопка «Учётка» в панели Панорамы (войти/сменить учётку/выйти). -->
 <!-- v2058: рыбалка: под каждой снастью второй показатель «сейчас: N»: сколько новых рыб можно поймать прямо сейчас с текущей погодой, временем суток и наживкой; обновляется каждые 4 секунды и при смене наживки -->
 <!-- v2057: Панорама: на плитке «Исследования» появился индикатор уведомлений (вернувшиеся разведчики, законченные раскопки, события разведки и события баз) -->
@@ -3655,6 +3656,9 @@ body.wiki-editor-open #wikiEditorOverlay .wk-ad-ed .wk-ad-row textarea{min-heigh
 #wkBioNum2066 td:last-child{white-space:nowrap;color:#e9b9a0}
 #wkBioNum2066 tr.off td:not(:last-child){opacity:.55}
 #wkBioNum2066 s{color:#9fb0c8}
+#wkBioNum2066.fix2068 :is(td,th):is(:nth-child(3),:nth-child(4)){text-align:left}
+#wkBioNum2066.fix2068 td:nth-child(3){color:#9fb0c8}
+#wkBioNum2066.fix2068 td{max-width:360px;overflow-wrap:anywhere}
 #wkBioNum2066 footer{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px}
 </style>
 <style id="wk-fs2056">.wk-fs62-tab.nm{padding-left:11px;padding-right:11px}@media (max-width:640px){.wk-fs62-tab.nm{padding-left:8px;padding-right:8px}.wk-fs62-tab.nm .wk-tz54{display:none}}.wk-fs62-nw{color:#8ff0b0;font-weight:700}.wk-fs62-nw.z{color:inherit;opacity:.55;font-weight:400}.wk-fs62-mc.on .wk-fs62-nw{color:#0d3a1f}</style>
@@ -13033,6 +13037,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         return [c.fruit_article_id,c.fruit2_article_id].includes(f.id);
     };
     window.__wkRevealField1555=function(rec,k,v){const raw=rec&&(rec.__wikiRaw||rec);return raw?wkRevealValue1555(raw,k,v):v;};
+    window.__wkValidateReveal1555=wkValidateReveal1555;
     function wkValidateReveal1555(text){
         if(!String(text||'').trim())return true;
         try{const p=JSON.parse(text);if(!p||typeof p!=='object'||Array.isArray(p))return false;
@@ -13695,7 +13700,8 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             try{
                 if(f.size>5e6)throw Error('Файл слишком большой.');
                 let d;try{d=JSON.parse(await f.text());}catch(e){throw Error('Это не файл JSON.');}
-                if(!d||d.format!=='wk-bio-numbers-1'||!Array.isArray(d.items)||!d.items.length||d.items.length>5000)throw Error('В файле нет номеров биографий.');
+                if(d?.format==='wk-article-fixes-1'&&Array.isArray(d.items)&&d.items.length&&d.items.length<=5000){showArticleFixes2068(d);return;}
+                if(!d||d.format!=='wk-bio-numbers-1'||!Array.isArray(d.items)||!d.items.length||d.items.length>5000)throw Error('В файле нет правок для статей.');
                 showBioNumbers2066(d);
             }catch(e){alert('Файл не подошёл. '+(e.message||''));}
         });
@@ -13742,14 +13748,14 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
     }
     /* v2067: одна отправка в облако вмещает не больше 350 документов вместе с журналом, поэтому пишем порциями
        по 100 персонажей и ждём подтверждения каждой. При сбое останавливаемся: повторная загрузка файла допишет остальное. */
-    async function writeBioNumbers2067(ops,total,dlg,close){
+    async function writeBioNumbers2067(ops,total,dlg,close,fix=false){
         const cloud=!!window.WIKI_CLOUD_ENABLED&&typeof window.__wkArticleWriteStatus1242==='function',state=()=>window.__wkArticleWriteStatus1242?.()?.state||'';
         const busy=['pending','sending','verifying','unverified','error'];
         if(cloud&&busy.includes(state())){close();alert('Предыдущие правки ещё не подтверждены облаком. Дождись этого и загрузи файл снова.');return;}
         const size=100,note=dlg.querySelector('header p');let done=0,stop='';
         note.setAttribute('role','status');dlg.dataset.busy='1';dlg.querySelectorAll('[data-bn]').forEach(b=>{b.disabled=true;});
         for(let i=0;i<ops.length&&!stop;i+=size){
-            note.textContent=`Записываю: персонажей ${done} из ${ops.length}. Не закрывай страницу.`;
+            note.textContent=`Записываю: ${fix?'статей':'персонажей'} ${done} из ${ops.length}. Не закрывай страницу.`;
             await new Promise(r=>setTimeout(r,60));
             const part=ops.slice(i,i+size);
             if(!window.__wikiBulkSave(part)){stop='проверь права';break;}
@@ -13762,12 +13768,62 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             done+=part.length;
         }
         if(!stop)close();
-        if(editingId&&activeType==='character'&&ops.some(o=>o.id===String(editingId)))renderEditorForm();
+        if(editingId&&ops.some(o=>o.type===activeType&&o.id===String(editingId)))renderEditorForm();
         if(stop){
-            note.textContent=`Записаны не все: персонажей ${done} из ${ops.length} (${stop}). Обнови страницу и загрузи этот же файл ещё раз: записанное он пропустит.`;
+            note.textContent=`Записаны не все: ${fix?'статей':'персонажей'} ${done} из ${ops.length} (${stop}). Обнови страницу и загрузи этот же файл ещё раз: записанное он пропустит.`;
             delete dlg.dataset.busy;const x=dlg.querySelector('[data-bn=x]');x.disabled=false;x.textContent='Закрыть';x.focus();dlg.querySelector('[data-bn=go]').hidden=true;
         }
-        else window.__wkToast?.(`Готово: ${total} ${total%10===1&&total%100!==11?'описание':total%10>1&&total%10<5&&(total%100<12||total%100>14)?'описания':'описаний'}, всё в облаке.`);
+        else window.__wkToast?.(fix?`Готово: правок ${total}, всё в облаке.`:`Готово: ${total} ${total%10===1&&total%100!==11?'описание':total%10>1&&total%10<5&&(total%100<12||total%100>14)?'описания':'описаний'}, всё в облаке.`);
+    }
+    /* v2068: правки отдельных полей статей из файла. Поле меняется только при совпадении старого значения,
+       связь добавляется в конец списка; id и неизвестные поля не трогаем. */
+    function planArticleFixes2068(items){
+        const work=new Map(),index=new Map(),same=(k,a,b)=>/^(appearance|episode|chapter)$/.test(k)?Number(a||0)===Number(b||0):String(a??'')===String(b??'');
+        const list=v=>Array.isArray(v)?v.map(String):String(v||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+        return items.map(it=>{
+            const type=String(it?.type||''),id=String(it?.id||''),k=String(it?.field||''),r={it,ok:false,why:'',name:id,label:k,from:'',to:''};
+            if(!schemas[type]||type==='card'){r.why='ошибка в файле';return r;}
+            if(!index.has(type))index.set(type,new Map(allRecords(type).map(x=>[String(rawValue(x,'id')),x])));
+            const x=index.get(type).get(id);if(!x){r.why='нет статьи';return r;}
+            r.name=String(getTitle(type,x));r.label=k==='__wikiDraft'?'Черновик':fieldLabels[k]||k;
+            const add=typeof it.add==='string'&&it.add&&k==='connect',scalar=v=>['string','boolean'].includes(typeof v)&&String(v).length<=20000;
+            if(k==='id'||!(k in schemas[type]||k==='__wikiDraft')||!(add||(scalar(it.new)&&scalar(it.old??''))&&k!=='connect')){r.why='ошибка в файле';return r;}
+            const w=type+'|'+id;if(!work.has(w))work.set(w,{type,id,changes:{}});const op=work.get(w),cur=k in op.changes?op.changes[k]:rawValue(x,k);
+            if(add){
+                const ids=list(cur),target=['character','fruit','useful','story','reward'].flatMap(t=>allRecords(t)).find(z=>String(rawValue(z,'id'))===it.add);
+                if(!target){r.why='нет связанной статьи';return r;}
+                r.label='Связь';r.to='+ '+String(rawValue(target,'name')||it.add);
+                if(ids.includes(it.add)){r.why='уже исправлено';return r;}
+                op.changes[k]=[...ids,it.add];
+            }else{
+                const show=v=>v===true?'да':v===false||v===undefined||v===null||v===''?'—':k==='reveal_rules'?'правило':String(v);
+                r.from=show(cur);r.to=show(it.new);
+                if(k==='reveal_rules'){r.from=cur?'прежнее правило':'—';r.to='новое правило';}
+                if(same(k,cur,it.new)){r.why='уже исправлено';return r;}
+                if(!same(k,cur,it.old)&&!(it.old===''&&cur===false)&&!(it.old===false&&!cur)){r.why='значение изменилось';return r;}
+                if(k==='reveal_rules'&&window.__wkValidateReveal1555&&!window.__wkValidateReveal1555(it.new)){r.why='ошибка в файле';return r;}
+                op.changes[k]=it.new;
+            }
+            r.ok=true;r.op=op;return r;
+        });
+    }
+    function showArticleFixes2068(d){
+        document.getElementById('wkBioNum2066')?.remove();
+        const e=escapeHTMLLocal,plan=planArticleFixes2068(d.items),good=plan.filter(r=>r.ok),bad=plan.filter(r=>!r.ok),why={};
+        bad.forEach(r=>{why[r.why]=(why[r.why]||0)+1;});
+        const row=r=>`<tr class="${r.ok?'':'off'}"><td>${e(r.name)}</td><td>${e(r.label)}</td><td>${e(r.from)}</td><td>${e(r.to)}</td><td>${r.ok?'':e(r.why)}</td></tr>`;
+        const dlg=document.createElement('dialog');dlg.id='wkBioNum2066';dlg.className='fix2068';dlg.setAttribute('aria-label','Правки статей');
+        dlg.innerHTML=`<header><h2>Правки статей${d.title?': '+e(String(d.title).slice(0,80)):''}</h2><p>${good.length?`Правок: <b>${good.length}</b>, статей: <b>${new Set(good.map(r=>r.op)).size}</b>.`:'Записывать нечего.'}${bad.length?` Пропущу: ${Object.entries(why).map(([k,n])=>`${e(k)} — ${n}`).join(', ')}.`:''}</p></header><div class="bn-wrap" tabindex="0"><table><thead><tr><th>Статья</th><th>Поле</th><th>Было</th><th>Станет</th><th></th></tr></thead><tbody>${good.concat(bad).map(row).join('')}</tbody></table></div><footer><button type="button" class="wiki-editor-btn" data-bn="x">Отмена</button><button type="button" class="wiki-editor-btn primary" data-bn="go" ${good.length?'':'disabled'}>Записать ${good.length}</button></footer>`;
+        const close=()=>{if(dlg.open)dlg.close();dlg.remove();};
+        dlg.addEventListener('keydown',ev=>ev.stopPropagation());dlg.addEventListener('cancel',ev=>{ev.preventDefault();if(!dlg.dataset.busy)close();});
+        dlg.addEventListener('click',ev=>{
+            const b=ev.target.closest('[data-bn]');if(!b)return;if(b.dataset.bn==='x'){close();return;}
+            b.disabled=true;
+            const now=planArticleFixes2068(d.items),key=p=>JSON.stringify(p.map(r=>[r.ok,r.ok&&r.op.changes]));
+            if(key(now)!==key(plan)){close();showArticleFixes2068(d);alert('Статьи успели измениться. Проверь список ещё раз.');return;}
+            writeBioNumbers2067([...new Set(now.filter(r=>r.ok).map(r=>r.op))],good.length,dlg,close,true);
+        });
+        document.body.append(dlg);dlg.showModal();
     }
     function showBioNumbers2066(d){
         document.getElementById('wkBioNum2066')?.remove();
@@ -14022,7 +14078,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         },true);
         // Запуск редактора доступен только сочетанием Ctrl+Shift+F10.
         const overlay=document.createElement('div');overlay.id='wikiEditorOverlay';overlay.className='wiki-editor-overlay';
-        overlay.innerHTML=`<div class="wiki-editor-panel" role="dialog" aria-modal="true" aria-label="Редактор"><div class="wiki-editor-head"><h2>✎ Редактор</h2><div class="wiki-editor-actions"><button class="wiki-editor-btn" id="wikiEditorDiagnostics" aria-pressed="false">⚑ Проверка данных</button><button class="wiki-editor-btn" id="wikiEditorSettings">Связи и цвета</button><button class="wiki-editor-btn" id="wikiEditorExport">Экспорт JSON</button><button class="wiki-editor-btn" id="wikiEditorExportHTML">Скачать HTML с данными</button><button class="wiki-editor-btn" id="wkBioNumBtn2066">Номера биографий из файла</button><button class="wiki-editor-btn" id="wikiEditorImportBtn">Импорт JSON</button><input id="wikiEditorImportFile" type="file" accept="application/json,.json" hidden><button class="wiki-editor-btn" id="wikiEditorClose">Закрыть ✕</button></div></div><div class="wiki-editor-body"><aside class="wiki-editor-sidebar"><div class="wiki-editor-tabs" id="wikiEditorTabs"></div><input id="wikiEditorSearch" class="wiki-editor-search" placeholder="Найти статью…"><div class="wiki-editor-list-tools" id="wikiEditorListTools"><select id="wikiEditorFilter" aria-label="Фильтр списка статей"><option value="all">Все статьи</option><option value="spoiler">Со спойлерами</option><option value="draft">Черновики</option><option value="issues">С ошибками</option><option value="no-image">Без изображения</option><option value="no-description">Без описания</option><option value="no-links">Без связанных статей</option></select><select id="wikiEditorSort" aria-label="Сортировка списка статей"><option value="recent">Сначала новые</option><option value="name">Название: А—Я</option><option value="id">ID: А—Я</option><option value="issues">Больше ошибок</option><option value="chapter_asc">По главам: от ранних</option><option value="chapter_desc">По главам: от поздних</option><option value="episode_asc">По эпизодам: от ранних</option><option value="episode_desc">По эпизодам: от поздних</option></select></div><div class="wiki-editor-list-meta" id="wikiEditorListMeta" aria-live="polite"></div><button type="button" class="wiki-editor-btn" id="wikiEditorResetPreview1562" style="width:100%;margin-bottom:8px">Сбросить приближения (100%)</button><button class="wiki-editor-btn primary" id="wikiEditorNew" style="width:100%;margin-bottom:12px">＋ Новая статья</button><div id="wikiEditorList" class="wiki-editor-list"></div><div class="wiki-editor-warning">Спойлерные статьи скрыты в обычной вики, но остаются здесь доступными для редактирования.</div></aside><main class="wiki-editor-main" id="wikiEditorForm"><div class="wiki-editor-empty">Выбери статью или создай новую.</div></main></div></div>`;
+        overlay.innerHTML=`<div class="wiki-editor-panel" role="dialog" aria-modal="true" aria-label="Редактор"><div class="wiki-editor-head"><h2>✎ Редактор</h2><div class="wiki-editor-actions"><button class="wiki-editor-btn" id="wikiEditorDiagnostics" aria-pressed="false">⚑ Проверка данных</button><button class="wiki-editor-btn" id="wikiEditorSettings">Связи и цвета</button><button class="wiki-editor-btn" id="wikiEditorExport">Экспорт JSON</button><button class="wiki-editor-btn" id="wikiEditorExportHTML">Скачать HTML с данными</button><button class="wiki-editor-btn" id="wkBioNumBtn2066">Правки из файла</button><button class="wiki-editor-btn" id="wikiEditorImportBtn">Импорт JSON</button><input id="wikiEditorImportFile" type="file" accept="application/json,.json" hidden><button class="wiki-editor-btn" id="wikiEditorClose">Закрыть ✕</button></div></div><div class="wiki-editor-body"><aside class="wiki-editor-sidebar"><div class="wiki-editor-tabs" id="wikiEditorTabs"></div><input id="wikiEditorSearch" class="wiki-editor-search" placeholder="Найти статью…"><div class="wiki-editor-list-tools" id="wikiEditorListTools"><select id="wikiEditorFilter" aria-label="Фильтр списка статей"><option value="all">Все статьи</option><option value="spoiler">Со спойлерами</option><option value="draft">Черновики</option><option value="issues">С ошибками</option><option value="no-image">Без изображения</option><option value="no-description">Без описания</option><option value="no-links">Без связанных статей</option></select><select id="wikiEditorSort" aria-label="Сортировка списка статей"><option value="recent">Сначала новые</option><option value="name">Название: А—Я</option><option value="id">ID: А—Я</option><option value="issues">Больше ошибок</option><option value="chapter_asc">По главам: от ранних</option><option value="chapter_desc">По главам: от поздних</option><option value="episode_asc">По эпизодам: от ранних</option><option value="episode_desc">По эпизодам: от поздних</option></select></div><div class="wiki-editor-list-meta" id="wikiEditorListMeta" aria-live="polite"></div><button type="button" class="wiki-editor-btn" id="wikiEditorResetPreview1562" style="width:100%;margin-bottom:8px">Сбросить приближения (100%)</button><button class="wiki-editor-btn primary" id="wikiEditorNew" style="width:100%;margin-bottom:12px">＋ Новая статья</button><div id="wikiEditorList" class="wiki-editor-list"></div><div class="wiki-editor-warning">Спойлерные статьи скрыты в обычной вики, но остаются здесь доступными для редактирования.</div></aside><main class="wiki-editor-main" id="wikiEditorForm"><div class="wiki-editor-empty">Выбери статью или создай новую.</div></main></div></div>`;
         /* Не закрывать редактор при клике по затемнённому фону: предотвращает случайную потерю несохранённых изменений. Закрытие доступно только кнопкой «Закрыть». */
         overlay.addEventListener('click',e=>{if(e.target===overlay){e.preventDefault();e.stopPropagation();}});document.body.appendChild(overlay);
         document.getElementById('wikiEditorClose').addEventListener('click',()=>closeManager());
