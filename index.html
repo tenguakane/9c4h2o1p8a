@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2066--><!-- v2066: редактор: «Инструменты» → «Номера биографий из файла»: главы и серии для готовых описаний, с предпросмотром. --><!-- v2065: кнопка карты в одной строке с заголовком редактора. --><!-- v2064: редактор: «Карта заполненности» — персонажи × арки: где есть биография, фото, где не указана глава или серия; фильтры со счётчиками, клик по клетке открывает недостающее поле. Арки с оставшейся пометкой «черновик» больше не пропадают из списков фото и биографии. --><!-- v2063: редактор: разделы слева иконками (имя у выбранного), фильтр и сортировка в одну строку, «Сбросить приближения» в «Инструментах»; в «Биографии по аркам» арка, глава и серия одной строкой; убрана техническая подсказка; редкость сохраняется кнопкой вместе со статьёй. --><!-- v2062: редактор: поиск делит результаты на «В имени» и «В других полях» и пишет, где совпало; ё=е; «Пред./След.» и Alt+стрелки идут по всему списку, а не по странице. --><!-- v2061: редактор: при несохранённых правках любой переход (раздел, статья, «Скрытые», «Новая», проверка данных, настройки) спрашивает одним окном; в «Наградах» список подписан именем персонажа; пустое обязательное поле раскрывается и получает курсор; плитки текстур одного размера; после сохранения не предлагается старый черновик. --><!-- v2060: Вегапанк правит статьи в редакторе (без удаления и смены ID); игра, копии базы и перенос ему закрыты; пароль убран из файла. Нужны новые правила Firestore. --><!-- v2059: журнал ошибок. №29 счётчик «сейчас» на Панк Хазарде считает рыбу только текущего берега; №22 фильтр островов в рецептах показывает только острова с видимыми рецептами и сбрасывается, если выбранного острова нет; №23 шкала появления игнорирует выбросы больше 3000; №24 кнопка «Учётка» в панели Панорамы (войти/сменить учётку/выйти). -->
+<!--wk-ver:22.12.2026 · 2067-->
+<!-- v2067: «Номера биографий из файла» умеет переносить описание в другую арку (move) и удалять ошибочное (del), большие файлы пишет порциями с подтверждением облака; всё видно в предпросмотре. --><!-- v2066: редактор: «Инструменты» → «Номера биографий из файла»: главы и серии для готовых описаний, с предпросмотром. --><!-- v2065: кнопка карты в одной строке с заголовком редактора. --><!-- v2064: редактор: «Карта заполненности» — персонажи × арки: где есть биография, фото, где не указана глава или серия; фильтры со счётчиками, клик по клетке открывает недостающее поле. Арки с оставшейся пометкой «черновик» больше не пропадают из списков фото и биографии. --><!-- v2063: редактор: разделы слева иконками (имя у выбранного), фильтр и сортировка в одну строку, «Сбросить приближения» в «Инструментах»; в «Биографии по аркам» арка, глава и серия одной строкой; убрана техническая подсказка; редкость сохраняется кнопкой вместе со статьёй. --><!-- v2062: редактор: поиск делит результаты на «В имени» и «В других полях» и пишет, где совпало; ё=е; «Пред./След.» и Alt+стрелки идут по всему списку, а не по странице. --><!-- v2061: редактор: при несохранённых правках любой переход (раздел, статья, «Скрытые», «Новая», проверка данных, настройки) спрашивает одним окном; в «Наградах» список подписан именем персонажа; пустое обязательное поле раскрывается и получает курсор; плитки текстур одного размера; после сохранения не предлагается старый черновик. --><!-- v2060: Вегапанк правит статьи в редакторе (без удаления и смены ID); игра, копии базы и перенос ему закрыты; пароль убран из файла. Нужны новые правила Firestore. --><!-- v2059: журнал ошибок. №29 счётчик «сейчас» на Панк Хазарде считает рыбу только текущего берега; №22 фильтр островов в рецептах показывает только острова с видимыми рецептами и сбрасывается, если выбранного острова нет; №23 шкала появления игнорирует выбросы больше 3000; №24 кнопка «Учётка» в панели Панорамы (войти/сменить учётку/выйти). -->
 <!-- v2058: рыбалка: под каждой снастью второй показатель «сейчас: N»: сколько новых рыб можно поймать прямо сейчас с текущей погодой, временем суток и наживкой; обновляется каждые 4 секунды и при смене наживки -->
 <!-- v2057: Панорама: на плитке «Исследования» появился индикатор уведомлений (вернувшиеся разведчики, законченные раскопки, события разведки и события баз) -->
 <!-- v2056: рыбалка: во вкладках одновременно до 7 островов, имя только у выбранного, у остальных число; название в подсказке; кнопка Все острова показывается, если островов больше семи -->
@@ -13706,38 +13707,85 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         return items.map(it=>{
             const r={it,ok:false,why:'',name:'',arc:''},id=String(it?.id||''),key=String(it?.key||''),x=chars.get(id),arc=WK_ARC_LIST.find(a=>a.key===key);
             r.name=x?String(getTitle('character',x)):id;r.arc=arc?arc.name:key;r.ch=num(it?.ch);r.ep=num(it?.ep);
+            // v2067: удаление и перенос. Абзац уходит вместе с одним разделителем, остальные не меняются.
+            const bare=p=>clean(clean(p).replace(/^\[\[[^\]]*\]\]\s*/,'')),boxAt=k=>{const w=id+'|'+k;if(!work.has(w))work.set(w,{id,key:k,parts:String(rawValue(x,k)||'').split(/(\n[ \t]*\n+)/)});return work.get(w);};
+            const cut=(box,i)=>{if(box.parts.length===1)box.parts[0]='';else box.parts.splice(i?i-1:0,2);};
+            const delText=()=>{
+                const box=boxAt(key),i=box.parts.findIndex((p,n)=>n%2===0&&clean(it.text)&&bare(p)===clean(it.text));
+                if(i<0){r.why='уже удалено или изменено';return;}
+                cut(box,i);r.ok=true;r.box=box;r.kind='del';
+            };
+            const moveText=()=>{
+                const to=WK_ARC_LIST.find(a=>a.id===window.__wkArcAt(r.ch,r.ep));
+                if(!to||to.key===key){r.why='некуда перенести';return;}
+                const box=boxAt(key),dst=boxAt(to.key),body=clean(it.newText||it.text).replace(/\n[ \t]*\n+/g,'\n'),i=box.parts.findIndex((p,n)=>n%2===0&&clean(p)===clean(it.text));
+                if(dst.parts.some((p,n)=>n%2===0&&bare(p)===body)){r.why='уже перенесено';return;}
+                if(i<0){r.why='текст изменился';return;}
+                cut(box,i);const line='[['+[r.ch?'ch='+r.ch:'',r.ep?'ep='+r.ep:''].filter(Boolean).join(' ')+']] '+body;
+                // В новой арке ставим по порядку: перед первым абзацем с большей главой.
+                const at=r.ch?dst.parts.findIndex((p,n)=>n%2===0&&+(/^\s*\[\[[^\]]*ch=(\d+)/.exec(p)?.[1]||0)>r.ch):-1;
+                if(!clean(dst.parts.join('')))dst.parts=[line];else if(at<0)dst.parts.push('\n\n',line);else dst.parts.splice(at,0,line,'\n\n');
+                r.ok=true;r.box=box;r.box2=dst;r.kind='move';r.arc=arc.name+' → '+to.name;
+            };
             if(!x)r.why='нет персонажа';else if(!arc)r.why='нет арки';
+            else if(it.del===true)delText();
             else if(r.ch<0||r.ep<0||(!r.ch&&!r.ep)||!clean(it.text)||clean(it.newText).length>4000||/\[\[|\]\]/.test(String(it.newText||'')))r.why='ошибка в файле';
+            else if(it.move===true)moveText();
             else if(window.__wkArcAt(r.ch,r.ep)!==arc.id)r.why='номер из другой арки';
             else{
-                const w=id+'|'+key;if(!work.has(w))work.set(w,{id,key,parts:String(rawValue(x,key)||'').split(/(\n[ \t]*\n+)/)});
-                const box=work.get(w),i=box.parts.findIndex((p,n)=>n%2===0&&clean(p)===clean(it.text));
+                const box=boxAt(key),i=box.parts.findIndex((p,n)=>n%2===0&&clean(p)===clean(it.text));
                 if(i>=0){r.ok=true;r.box=box;r.i=i;r.next='[['+(r.ch?'ch='+r.ch:'')+(r.ch&&r.ep?' ':'')+(r.ep?'ep='+r.ep:'')+']] '+clean(it.newText||it.text).replace(/\n[ \t]*\n+/g,'\n');box.parts[i]=r.next;}
                 else r.why=box.parts.some(p=>/^\s*\[\[/.test(p)&&[clean(it.text),clean(it.newText)].includes(clean(p.replace(/^\s*\[\[[^\]]*\]\]\s*/,''))))?'номер уже есть':'текст изменился';
             }
             return r;
         });
     }
+    /* v2067: одна отправка в облако вмещает не больше 350 документов вместе с журналом, поэтому пишем порциями
+       по 100 персонажей и ждём подтверждения каждой. При сбое останавливаемся: повторная загрузка файла допишет остальное. */
+    async function writeBioNumbers2067(ops,total,dlg,close){
+        const cloud=!!window.WIKI_CLOUD_ENABLED&&typeof window.__wkArticleWriteStatus1242==='function',state=()=>window.__wkArticleWriteStatus1242?.()?.state||'';
+        const busy=['pending','sending','verifying','unverified','error'];
+        if(cloud&&busy.includes(state())){close();alert('Предыдущие правки ещё не подтверждены облаком. Дождись этого и загрузи файл снова.');return;}
+        const size=100,note=dlg.querySelector('header p');let done=0,stop='';
+        note.setAttribute('role','status');dlg.dataset.busy='1';dlg.querySelectorAll('[data-bn]').forEach(b=>{b.disabled=true;});
+        for(let i=0;i<ops.length&&!stop;i+=size){
+            note.textContent=`Записываю: персонажей ${done} из ${ops.length}. Не закрывай страницу.`;
+            await new Promise(r=>setTimeout(r,60));
+            const part=ops.slice(i,i+size);
+            if(!window.__wikiBulkSave(part)){stop='проверь права';break;}
+            if(cloud){
+                const until=Date.now()+120000;let st='';
+                do{await new Promise(r=>setTimeout(r,400));st=state();}while(['pending','sending','verifying',''].includes(st)&&Date.now()<until);
+                if(st==='superseded'){done+=part.length;if(done<ops.length)stop='в облаке уже более новая версия, обнови страницу';break;}
+                if(!['committed','unchanged'].includes(st)){stop='облако не подтвердило запись';break;}
+            }
+            done+=part.length;
+        }
+        if(!stop)close();
+        if(editingId&&activeType==='character'&&ops.some(o=>o.id===String(editingId)))renderEditorForm();
+        if(stop){
+            note.textContent=`Записаны не все: персонажей ${done} из ${ops.length} (${stop}). Обнови страницу и загрузи этот же файл ещё раз: записанное он пропустит.`;
+            delete dlg.dataset.busy;const x=dlg.querySelector('[data-bn=x]');x.disabled=false;x.textContent='Закрыть';x.focus();dlg.querySelector('[data-bn=go]').hidden=true;
+        }
+        else window.__wkToast?.(`Готово: ${total} ${total%10===1&&total%100!==11?'описание':total%10>1&&total%10<5&&(total%100<12||total%100>14)?'описания':'описаний'}, всё в облаке.`);
+    }
     function showBioNumbers2066(d){
         document.getElementById('wkBioNum2066')?.remove();
-        const e=escapeHTMLLocal,plan=planBioNumbers2066(d.items),good=plan.filter(r=>r.ok),bad=plan.filter(r=>!r.ok);
+        const e=escapeHTMLLocal,plan=planBioNumbers2066(d.items),good=plan.filter(r=>r.ok),bad=plan.filter(r=>!r.ok),cnt=k=>good.filter(r=>r.kind===k).length;
         const why={};bad.forEach(r=>{why[r.why]=(why[r.why]||0)+1;});
-        const row=r=>`<tr class="${r.ok?'':'off'}"><td>${e(r.name)}</td><td>${e(r.arc)}</td><td>${r.ch>0?r.ch:'—'}</td><td>${r.ep>0?r.ep:'—'}</td><td>${r.ok&&r.it.newText?`<s>${e(r.it.text)}</s><br>${e(r.it.newText)}`:e(r.it?.text)}</td><td>${r.ok?'':e(r.why)}</td></tr>`;
+        const row=r=>`<tr class="${r.ok?'':'off'}"><td>${e(r.name)}</td><td>${e(r.arc)}</td><td>${r.ch>0?r.ch:'—'}</td><td>${r.ep>0?r.ep:'—'}</td><td>${r.ok&&r.kind==='del'?`<s>${e(r.it.text)}</s>`:r.ok&&r.it.newText?`<s>${e(r.it.text)}</s><br>${e(r.it.newText)}`:e(r.it?.text)}</td><td>${r.ok?({del:'удалю',move:'перенесу'})[r.kind]||'':e(r.why)}</td></tr>`;
         const dlg=document.createElement('dialog');dlg.id='wkBioNum2066';dlg.setAttribute('aria-label','Номера биографий');
-        dlg.innerHTML=`<header><h2>Номера биографий${d.title?': '+e(String(d.title).slice(0,80)):''}</h2><p>${good.length?`Запишется: <b>${good.length}</b>, персонажей: <b>${new Set(good.map(r=>r.box.id)).size}</b>.`:'Записывать нечего.'}${bad.length?` Пропущу: ${Object.entries(why).map(([k,n])=>`${e(k)} — ${n}`).join(', ')}.`:''}</p></header><div class="bn-wrap" tabindex="0"><table><thead><tr><th>Персонаж</th><th>Арка</th><th>Глава</th><th>Серия</th><th>Описание</th><th></th></tr></thead><tbody>${bad.concat(good).map(row).join('')}</tbody></table></div><footer><button type="button" class="wiki-editor-btn" data-bn="x">Отмена</button><button type="button" class="wiki-editor-btn primary" data-bn="go" ${good.length?'':'disabled'}>Записать ${good.length}</button></footer>`;
+        dlg.innerHTML=`<header><h2>Номера биографий${d.title?': '+e(String(d.title).slice(0,80)):''}</h2><p>${good.length?`Запишется: <b>${good.length}</b>, персонажей: <b>${new Set(good.map(r=>r.box.id)).size}</b>.${cnt('move')?` Из них перенесу в другую арку: <b>${cnt('move')}</b>.`:''}${cnt('del')?` Удалю: <b>${cnt('del')}</b>.`:''}`:'Записывать нечего.'}${bad.length?` Пропущу: ${Object.entries(why).map(([k,n])=>`${e(k)} — ${n}`).join(', ')}.`:''}</p></header><div class="bn-wrap" tabindex="0"><table><thead><tr><th>Персонаж</th><th>Арка</th><th>Глава</th><th>Серия</th><th>Описание</th><th></th></tr></thead><tbody>${good.filter(r=>r.kind).concat(bad,good.filter(r=>!r.kind)).map(row).join('')}</tbody></table></div><footer><button type="button" class="wiki-editor-btn" data-bn="x">Отмена</button><button type="button" class="wiki-editor-btn primary" data-bn="go" ${good.length?'':'disabled'}>Записать ${good.length}</button></footer>`;
         const close=()=>{if(dlg.open)dlg.close();dlg.remove();};
-        dlg.addEventListener('keydown',ev=>ev.stopPropagation());dlg.addEventListener('cancel',ev=>{ev.preventDefault();close();});
+        dlg.addEventListener('keydown',ev=>ev.stopPropagation());dlg.addEventListener('cancel',ev=>{ev.preventDefault();if(!dlg.dataset.busy)close();});
         dlg.addEventListener('click',ev=>{
             const b=ev.target.closest('[data-bn]');if(!b)return;if(b.dataset.bn==='x'){close();return;}
             b.disabled=true;
             // Пока окно открыто, статьи могли измениться: считаем заново и пишем только при том же итоге.
-            const now=planBioNumbers2066(d.items),same=now.length===plan.length&&now.every((r,i)=>r.ok===plan[i].ok&&(!r.ok||r.box.parts.join('')===plan[i].box.parts.join('')));
+            const now=planBioNumbers2066(d.items),same=now.length===plan.length&&now.every((r,i)=>r.ok===plan[i].ok&&(!r.ok||r.box.parts.join('')===plan[i].box.parts.join('')&&r.box2?.parts.join('')===plan[i].box2?.parts.join('')));
             if(!same){close();showBioNumbers2066(d);alert('Статьи успели измениться. Проверь список ещё раз.');return;}
-            const ops=new Map();now.filter(r=>r.ok).forEach(r=>{const o=ops.get(r.box.id)||{type:'character',id:r.box.id,changes:{}};o.changes[r.box.key]=r.box.parts.join('');ops.set(r.box.id,o);});
-            const n=window.__wikiBulkSave([...ops.values()]);close();
-            if(!n){alert('Не записано. Проверь права и попробуй ещё раз.');return;}
-            if(editingId&&activeType==='character'&&ops.has(String(editingId)))renderEditorForm();
-            window.__wkToast?.('Номера записаны: '+good.length+'. Отправляю в облако…');
+            const ops=new Map();now.filter(r=>r.ok).forEach(r=>{const o=ops.get(r.box.id)||{type:'character',id:r.box.id,changes:{}};for(const b of[r.box,r.box2])if(b)o.changes[b.key]=b.parts.join('');ops.set(r.box.id,o);});
+            writeBioNumbers2067([...ops.values()],good.length,dlg,close);
         });
         document.body.append(dlg);dlg.showModal();
     }
