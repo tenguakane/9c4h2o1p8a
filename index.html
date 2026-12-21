@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2068-->
+<!--wk-ver:22.12.2026 · 2069-->
+<!-- v2069: «Правки из файла» умеет создавать награды (create); если у персонажа уже есть такая сумма, строка пропускается. В списке редактора у скрытых наград снова видна сумма, а не 0. -->
 <!-- v2068: «Правки из файла» принимает и правки полей статей (wk-article-fixes-1): поле меняется, только если старое значение совпало; перед записью виден список «было — станет». -->
 <!-- v2067: «Номера биографий из файла» умеет переносить описание в другую арку (move) и удалять ошибочное (del), большие файлы пишет порциями с подтверждением облака; всё видно в предпросмотре. --><!-- v2066: редактор: «Инструменты» → «Номера биографий из файла»: главы и серии для готовых описаний, с предпросмотром. --><!-- v2065: кнопка карты в одной строке с заголовком редактора. --><!-- v2064: редактор: «Карта заполненности» — персонажи × арки: где есть биография, фото, где не указана глава или серия; фильтры со счётчиками, клик по клетке открывает недостающее поле. Арки с оставшейся пометкой «черновик» больше не пропадают из списков фото и биографии. --><!-- v2063: редактор: разделы слева иконками (имя у выбранного), фильтр и сортировка в одну строку, «Сбросить приближения» в «Инструментах»; в «Биографии по аркам» арка, глава и серия одной строкой; убрана техническая подсказка; редкость сохраняется кнопкой вместе со статьёй. --><!-- v2062: редактор: поиск делит результаты на «В имени» и «В других полях» и пишет, где совпало; ё=е; «Пред./След.» и Alt+стрелки идут по всему списку, а не по странице. --><!-- v2061: редактор: при несохранённых правках любой переход (раздел, статья, «Скрытые», «Новая», проверка данных, настройки) спрашивает одним окном; в «Наградах» список подписан именем персонажа; пустое обязательное поле раскрывается и получает курсор; плитки текстур одного размера; после сохранения не предлагается старый черновик. --><!-- v2060: Вегапанк правит статьи в редакторе (без удаления и смены ID); игра, копии базы и перенос ему закрыты; пароль убран из файла. Нужны новые правила Firestore. --><!-- v2059: журнал ошибок. №29 счётчик «сейчас» на Панк Хазарде считает рыбу только текущего берега; №22 фильтр островов в рецептах показывает только острова с видимыми рецептами и сбрасывается, если выбранного острова нет; №23 шкала появления игнорирует выбросы больше 3000; №24 кнопка «Учётка» в панели Панорамы (войти/сменить учётку/выйти). -->
 <!-- v2058: рыбалка: под каждой снастью второй показатель «сейчас: N»: сколько новых рыб можно поймать прямо сейчас с текущей погодой, временем суток и наживкой; обновляется каждые 4 секунды и при смене наживки -->
@@ -13784,8 +13785,18 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             const type=String(it?.type||''),id=String(it?.id||''),k=String(it?.field||''),r={it,ok:false,why:'',name:id,label:k,from:'',to:''};
             if(!schemas[type]||type==='card'){r.why='ошибка в файле';return r;}
             if(!index.has(type))index.set(type,new Map(allRecords(type).map(x=>[String(rawValue(x,'id')),x])));
-            const x=index.get(type).get(id);if(!x){r.why='нет статьи';return r;}
-            r.name=String(getTitle(type,x));r.label=k==='__wikiDraft'?'Черновик':fieldLabels[k]||k;
+            const x=index.get(type).get(id);
+            if(it.create!==undefined){
+                const c=it.create,own=type==='reward'&&c&&typeof c==='object'&&!Array.isArray(c)?allRecords('character').find(z=>String(rawValue(z,'id'))===String(c.character_id||'')):null,sum=Number(c?.reward);
+                r.label='Новая награда';r.from='—';
+                if(!own||!/^reward_[a-z0-9_]{1,60}$/.test(id)||!Number.isSafeInteger(sum)||sum<=0||Object.keys(c).some(q=>q==='id'||!(q in schemas.reward||['excel_order','__wikiSpoiler','__wikiDraft'].includes(q)))){r.why='ошибка в файле';return r;}
+                r.name=String(getTitle('character',own));r.to=sum.toLocaleString('ru-RU')+(c.appearance_chapter?' · глава '+c.appearance_chapter:'')+(c.appearance_episode?', серия '+c.appearance_episode:'');
+                if(x||allRecords('reward').some(z=>String(rawValue(z,'character_id'))===String(c.character_id)&&Number(rawValue(z,'reward'))===sum)){r.why='уже есть';return r;}
+                const w='new|'+id;if(work.has(w)){r.why='ошибка в файле';return r;}
+                r.op={type,id,create:JSON.parse(JSON.stringify(c)),changes:{}};work.set(w,r.op);r.ok=true;return r;
+            }
+            if(!x){r.why='нет статьи';return r;}
+            r.name=type==='reward'?String(rawValue(allRecords('character').find(z=>String(rawValue(z,'id'))===String(rawValue(x,'character_id')))||{},'name')||id)+' · '+Number(rawValue(x,'reward')||0).toLocaleString('ru-RU'):String(getTitle(type,x));r.label=k==='__wikiDraft'?'Черновик':fieldLabels[k]||k;
             const add=typeof it.add==='string'&&it.add&&k==='connect',scalar=v=>['string','boolean'].includes(typeof v)&&String(v).length<=20000;
             if(k==='id'||!(k in schemas[type]||k==='__wikiDraft')||!(add||(scalar(it.new)&&scalar(it.old??''))&&k!=='connect')){r.why='ошибка в файле';return r;}
             const w=type+'|'+id;if(!work.has(w))work.set(w,{type,id,changes:{}});const op=work.get(w),cur=k in op.changes?op.changes[k]:rawValue(x,k);
@@ -13819,7 +13830,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         dlg.addEventListener('click',ev=>{
             const b=ev.target.closest('[data-bn]');if(!b)return;if(b.dataset.bn==='x'){close();return;}
             b.disabled=true;
-            const now=planArticleFixes2068(d.items),key=p=>JSON.stringify(p.map(r=>[r.ok,r.ok&&r.op.changes]));
+            const now=planArticleFixes2068(d.items),key=p=>JSON.stringify(p.map(r=>[r.ok,r.ok&&r.op.changes,r.ok&&r.op.create]));
             if(key(now)!==key(plan)){close();showArticleFixes2068(d);alert('Статьи успели измениться. Проверь список ещё раз.');return;}
             writeBioNumbers2067([...new Set(now.filter(r=>r.ok).map(r=>r.op))],good.length,dlg,close,true);
         });
@@ -21845,7 +21856,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
     else if (type === 'story') { thumb = validUrl(r.image); icon = '📖'; if (r.saga) meta.push(r.saga); var t = rangeText(r.chapters, 'гл.') || rangeText(r.episodes, 'эп.'); if (t) meta.push(t); }
     else if (type === 'fruit') { thumb = validUrl(r.image); icon = '🍎'; if (r.type) meta.push(r.type); var o = byId('character', r.owner); if (o) meta.push(o.name); }
     else if (type === 'useful') { thumb = validUrl(r.image); icon = '💡'; if (r.type) meta.push(r.type); }
-    else if (type === 'reward') { var c = byId('character', r.character_id); thumb = validUrl(r.reward_image) || (c && validUrl(c.person_link)); icon = '💰'; meta.push((Number(r.reward) || 0).toLocaleString('ru-RU') + ' ฿'); if (r.arc) meta.push(r.arc); }
+    else if (type === 'reward') { var c = byId('character', r.character_id); thumb = validUrl(r.reward_image) || (c && validUrl(c.person_link)); icon = '💰'; meta.push((Number((r.__wikiRaw || r).reward) || 0).toLocaleString('ru-RU') + ' ฿'); if (r.arc) meta.push(r.arc); }
     return { thumb: thumb, icon: icon, meta: meta.join(' · ') };
   }
   function activeType() { var t = document.querySelector('#wikiEditorTabs .wiki-editor-tab.active[data-type]'); return t ? t.getAttribute('data-type') : ''; }
