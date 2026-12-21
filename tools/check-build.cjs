@@ -71,8 +71,8 @@ assert.ok(embedded1785,'Embedded cloud source');
 const source1785=JSON.parse(embedded1785[1]);
 let hash1785=2166136261;
 for(let i=0;i<source1785.length;i++)hash1785=Math.imul(hash1785^source1785.charCodeAt(i),16777619)>>>0;
-assert.equal(source1785.length,314634); // v1841: viewer role (v1837: deckCollections)
-assert.equal(hash1785,0x9f2427a5);
+assert.equal(source1785.length,315711); // v2060: viewer edits articles; v1841: viewer role (v1837: deckCollections)
+assert.equal(hash1785,0x1c14242c);
 new vm.Script(source1785,{filename:'cloud-source.js'});
 assert.ok(cloud1785.body.includes('cloud-module-source-mismatch'));
 assert.ok(cloud1785.body.includes('cloud-module-guard-mismatch'));
