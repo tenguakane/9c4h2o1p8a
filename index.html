@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2078-->
+<!--wk-ver:22.12.2026 · 2080-->
+<!-- v2080: выбранное основное фото не влияет на награды: там всегда актуальное (подпись исправлена, миниатюры наград в редакторе — тоже актуальное фото). -->
+<!-- v2079: «Фото по аркам» — отдельная вкладка статьи: крупные карточки, у каждой кнопка «Сделать основным», нажатие на фото открывает просмотр. -->
 <!-- v2078: главный экран: кнопки верхней строки по ширине своего содержимого, на узком окне вместо сжатия остаются значки; «Аккаунт» вместо «Учётка». -->
 <!-- v2077: ссылки на имена в текстах: в каждом абзаце, с падежами, короткими именами и привычными названиями (Хаки, великаны, Мугивары); спойлеры по-прежнему не выделяются. -->
 <!-- v2076: «Арки с участием» и другие ленты карточек в статье показаны сеткой без прокрутки; пустые разделы не получают вкладку. -->
@@ -21898,7 +21900,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
     else if (type === 'story') { thumb = validUrl(r.image); icon = '📖'; if (r.saga) meta.push(r.saga); var t = rangeText(r.chapters, 'гл.') || rangeText(r.episodes, 'эп.'); if (t) meta.push(t); }
     else if (type === 'fruit') { thumb = validUrl(r.image); icon = '🍎'; if (r.type) meta.push(r.type); var o = byId('character', r.owner); if (o) meta.push(o.name); }
     else if (type === 'useful') { thumb = validUrl(r.image); icon = '💡'; if (r.type) meta.push(r.type); }
-    else if (type === 'reward') { var c = byId('character', r.character_id); thumb = validUrl(r.reward_image) || (c && validUrl(c.person_link)); icon = '💰'; meta.push((Number((r.__wikiRaw || r).reward) || 0).toLocaleString('ru-RU') + ' ฿'); if (r.arc) meta.push(r.arc); }
+    else if (type === 'reward') { var c = byId('character', r.character_id); var lp = null; try { lp = c && window.__wikiLatestArcPhoto && window.__wikiLatestArcPhoto(c, true); } catch (e) {} thumb = validUrl(r.reward_image) || (lp && validUrl(lp.u)) || (c && validUrl(c.person_link)); icon = '💰'; meta.push((Number((r.__wikiRaw || r).reward) || 0).toLocaleString('ru-RU') + ' ฿'); if (r.arc) meta.push(r.arc); }
     return { thumb: thumb, icon: icon, meta: meta.join(' · ') };
   }
   function activeType() { var t = document.querySelector('#wikiEditorTabs .wiki-editor-tab.active[data-type]'); return t ? t.getAttribute('data-type') : ''; }
@@ -52537,6 +52539,23 @@ setInterval(function(){tick();var o=document.getElementById('wikiEditorOverlay')
 
 
 
+<style id="wk-photos2079-css">
+.wk-photos-note2079{margin:0 0 14px;max-width:78ch;color:var(--c-text-soft,#cbd5e1);font-size:var(--fs-sm);line-height:1.5}
+.wk-photos-note2079 b{color:var(--c-text,#e5e7eb)}
+.wk-photos-grid2079{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.wk-photo2079{display:flex;flex-direction:column;min-width:0;margin:0;padding:8px;border:1px solid var(--line-soft,rgba(148,163,184,.2));border-radius:var(--r-md);background:rgba(15,23,42,.4)}
+.wk-photo2079.on{border-color:var(--accent,#d8b45a);background:color-mix(in srgb,var(--accent,#d8b45a) 9%,transparent)}
+html body .wk-photo2079>.wk-photo-open2079{display:block;width:100%;height:auto;min-height:0;aspect-ratio:1;margin:0;padding:0;border:0;border-radius:var(--r-sm);overflow:hidden;background:#0a0f18;cursor:zoom-in;box-shadow:none}
+.wk-photo2079 img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.wk-photo2079 figcaption{flex:1;margin:8px 2px;font-size:var(--fs-sm);line-height:1.35;overflow-wrap:anywhere}
+.wk-photo2079 figcaption b{font-weight:600;color:var(--c-text,#e5e7eb)}
+.wk-photo2079 figcaption small{display:block;color:var(--c-muted,#94a3b8);font-size:var(--fs-xs)}
+html body .wk-photo2079>.wk-photo-pick2079{width:100%;min-height:36px;margin:0;padding:6px 8px;border:1px solid color-mix(in srgb,var(--accent,#d8b45a) 45%,transparent);border-radius:var(--r-sm);background:transparent;color:var(--accent,#d8b45a);font:600 var(--fs-sm) system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer;box-shadow:none}
+html body .wk-photo2079>.wk-photo-pick2079:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#d8b45a) 16%,transparent)}
+html body .wk-photo2079>.wk-photo-pick2079:disabled{background:var(--accent,#d8b45a);color:#14100a;opacity:1;cursor:default}
+html body .wk-photo2079>button:focus-visible{outline:2px solid var(--accent,#d8b45a);outline-offset:2px}
+@media(max-width:900px){.wk-photos-grid2079{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}html body .wk-photo2079>.wk-photo-pick2079{min-height:44px}}
+</style>
 <style id="wk-pano-top2078-css">
 /* Top row of the main screen: every button is as wide as its content. */
 @media(min-width:1101px){
@@ -52586,7 +52605,7 @@ html body :is(#characterArticle,#storyArticle,#fruitArticle,#usefulArticle) .wk-
   'use strict';
   var NAMES={characterArticleContent:'character',storyArticleContent:'story',fruitArticleContent:'fruit',usefulArticleContent:'useful'},state={};
   var SEC='.article-section,.description-section,.wk-appear,.wk-gal,.wk-rel-section',LOOSE='.article-info-block,.wk-appear';
-  var ORDER={'Кратко':0,'Описание':0,'История по аркам':1,'Экипаж':2,'Корабли':2,'Участники':2,'Участники и связи':2,'История на обложках':6,'Арки с участием':3,'Карта связей':4,'Дополнительные фото':9};
+  var ORDER={'Кратко':0,'Описание':0,'История по аркам':1,'Экипаж':2,'Корабли':2,'Участники':2,'Участники и связи':2,'История на обложках':6,'Арки с участием':3,'Фото по аркам':3.5,'Карта связей':4,'Дополнительные фото':9};
   function artKey(root){var st=null;try{st=window.eval('appArticleState');}catch(e){}return st&&st.type===NAMES[root.id]?String(st.id):(root.querySelector(':scope>h1')||root).textContent.trim().slice(0,80);}
   function bar(root){return root.querySelector(':scope>.wk-tabbar2074');}
   function name(sec){var h=sec.querySelector('h2');return h?h.textContent.replace(/[✎⟲]/g,'').replace(/＋\s*Добавить/,'').replace(/\s+/g,' ').replace(/\s*\d+\s*$/,'').trim():'';}
@@ -53773,14 +53792,20 @@ function build(wrap){
  items.sort(function(a,b){return b.s-a.s});
  var img=wrap.querySelector('img');if(!img)return;
  var orig={src:img.getAttribute('src'),st:img.getAttribute('style')};
- var strip=document.createElement('div');strip.className='wk-ph-strip';
- strip.innerHTML='<div class="wk-ph-h">Фото по аркам <small>твоё обличие: выбери фото, нажми на выбранное для просмотра</small></div><div class="wk-ph-row">'+items.map(function(it,i){return '<button type="button" class="wk-ph-it'+(it.on?' on':'')+'" data-i="'+i+'" title="'+esc(it.t)+'"><img src="'+esc(it.u)+'" alt="" loading="lazy" decoding="async"><span>'+esc(it.t)+'</span></button>'}).join('')+'</div>';
- var host=wrap.closest('.article-hero-media');if(host)host.appendChild(strip);else wrap.insertAdjacentElement('afterend',strip);
- strip.addEventListener('click',function(e){var b=e.target.closest('.wk-ph-it');if(!b)return;var it=items[+b.getAttribute('data-i')];
-  if(b.classList.contains('on')){var vu=it.u;try{if(typeof openImageViewer==='function'){openImageViewer(vu);return}}catch(e2){}}
+ var root=wrap.closest('#characterArticleContent');if(!root)return;
+ root.querySelectorAll('.wk-photos2079').forEach(function(x){x.remove()});
+ // v2079: a section of its own (the article turns it into a tab): one clear button chooses the main photo.
+ var sec=document.createElement('div');sec.className='article-section wk-photos2079';
+ sec.innerHTML='<h2>Фото по аркам</h2><div class="wk-photos-note2079"><b>Выбери основное фото.</b> Ты будешь видеть его в статье и каталоге. В наградах всегда актуальное фото, у других участников ничего не изменится.</div><div class="wk-photos-grid2079">'+items.map(function(it,i){
+  return '<figure class="wk-photo2079" data-i="'+i+'"><button type="button" class="wk-photo-open2079" title="Открыть фото" aria-label="Открыть фото: '+esc(it.t)+'"><img src="'+esc(it.u)+'" alt="" loading="lazy" decoding="async"></button><figcaption><b>'+esc(it.main?'Самое новое':it.t)+'</b>'+(it.main?'<small>меняется само по прогрессу</small>':'')+'</figcaption><button type="button" class="wk-photo-pick2079"></button></figure>'}).join('')+'</div>';
+ function mark(n){[].forEach.call(sec.querySelectorAll('.wk-photo2079'),function(f,i){var on=i===n,b=f.querySelector('.wk-photo-pick2079');f.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.disabled=on;b.textContent=on?'★ Основное':'☆ Сделать основным'})}
+ var cur=items.findIndex(function(it){return it.on});mark(cur<0?items.findIndex(function(it){return it.main}):cur);
+ var hero=root.querySelector(':scope>.article-hero-layout');if(hero)hero.insertAdjacentElement('afterend',sec);else root.appendChild(sec);
+ sec.addEventListener('click',function(e){var f=e.target.closest('.wk-photo2079');if(!f)return;var n=+f.getAttribute('data-i'),it=items[n];
+  if(e.target.closest('.wk-photo-open2079')){try{openImageViewer(it.u)}catch(e2){}return}
+  if(!e.target.closest('.wk-photo-pick2079'))return;
   try{window.__wikiPhotoPick(id,it.main?'':it.u)}catch(e3){}
-  var hs=strip.querySelector('.wk-ph-h small');if(hs)hs.textContent=it.main?'сброшено: снова актуальное':'сохранено как твоё основное фото';
-  [].forEach.call(strip.querySelectorAll('.wk-ph-it'),function(x){x.classList.toggle('on',x===b)});
+  mark(n);if(window.__wkToast)window.__wkToast(it.main?'Основное фото снова выбирается само':'Основное фото: '+it.t);
   wrap.classList.remove('image-load-error');img.classList.remove('wiki-img-failed','wk-failed');
   img.setAttribute('src',it.u);img.setAttribute('style','object-fit:contain;object-position:50% 50%;transform:none')});
 }
