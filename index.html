@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2070-->
+<!--wk-ver:22.12.2026 · 2071-->
+<!-- v2071: несохранённая колода больше не запирает в разделе: «Главная» работает всегда, причина задержки показывается текстом; признак «нет локальной копии» снимается после подтверждения облаком. -->
 <!-- v2070: «Правки из файла» умеет создавать арки, а также убирать связь и персонажа арки (remove). -->
 <!-- v2069: «Правки из файла» умеет создавать награды (create); если у персонажа уже есть такая сумма, строка пропускается. В списке редактора у скрытых наград снова видна сумма, а не 0. -->
 <!-- v2068: «Правки из файла» принимает и правки полей статей (wk-article-fixes-1): поле меняется, только если старое значение совпало; перед записью виден список «было — станет». -->
@@ -27382,7 +27383,7 @@ window.__wkFxSelfTest = function () {
       if(!saveId1199(d)||saveId1199(d)===(CLOUD.base1199||'')){d.sv1199=saveToken1199();d.rev=Math.max(Date.now(),CLOUD.rev+1,saveRev1199(d));CLOUD.json=JSON.stringify(d);}
       f=CLOUD.flight1199={d:d,base:CLOUD.rev,token:CLOUD.base1199||'',force:!!CLOUD.force};
     }
-    pendSave();CLOUD.busy=true;CLOUD.dirty=false;cloudPing();
+    pendSave();CLOUD.busy=true;CLOUD.at2071=Date.now();CLOUD.dirty=false;cloudPing();
     function same(){return myLogin()===ml&&CLOUD.login===ml&&(CLOUD.epoch1083||0)===epoch;}
     function retry(e){if(!same())return;CLOUD.busy=false;CLOUD.fails++;window.__wkDeckErr=String(e&&(e.code||e.message)||e);cloudPing();pendSave();
       if(window.__wkDeckErr.indexOf('invalid-island-state1413')>=0){CLOUD.lock=true;clearTimeout(CLOUD.t);saveArchive1199(ml,deckParse(),CLOUD.rev,'invalid-island-state1413');cloudPing();try{txToast('Некорректные данные базы: запись остановлена. Локальный снимок сохранён в «Облако».');}catch(x){}return;}
@@ -27407,6 +27408,7 @@ window.__wkFxSelfTest = function () {
       var written=r.deck||f.d,latest=deckParse();CLOUD.flight1199=null;CLOUD.force=false;CLOUD.lock=false;CLOUD.rev=saveRev1199(written);CLOUD.base1199=saveId1199(written);CLOUD.bc=cosmOf(written);CLOUD.sb1083=shpAppearance1083(written);CLOUD.fails=0;window.__wkDeckErr='';
       if(r.size){window.__wkDocSize=r.size;try{cloudSizeWarn();}catch(e){}}
       if(saveId1199(latest)===saveId1199(f.d)&&saveRev1199(latest)===saveRev1199(f.d)){CLOUD.json=JSON.stringify(written);pendDrop();}else pendSave();
+      if(CLOUD.localWarn1083&&!deckPending1214())CLOUD.localWarn1083=false; // v2071: confirmed in the cloud, no local copy needed
       if(CLOUD.dropLegacy){CLOUD.dropLegacy=false;/* legacy is not automatically deleted or imported */}
       try{nSched();qtSchedule1227();}catch(e){}if(CLOUD.dirty||deckRev1110()!==CLOUD.rev||saveId1199(deckParse())!==CLOUD.base1199)cloudFlush();
     },retry);
@@ -51738,6 +51740,18 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   };
   window.__wkMobilePackCheck1239=function(){return deckCheckActive1214();};
   // v1267: a manual page reload must not interrupt a pending deck transaction.
+  // v2071: why the deck is still unsaved. Leaving a section is safe; closing or reloading the tab is not.
+  window.__wkDeckHold2071=function(){
+    if(!CLOUD.ready||CLOUD.login!==myLogin()||guestOnly1809())return '';
+    if(window.__wkStale)return 'Открыта старая версия сайта, колода не сохраняется. Обнови страницу.';
+    if(CLOUD.lock)return 'Сохранение колоды остановлено. Открой «Облако» в колоде.';
+    if(!deckPending1214())return '';
+    if(navigator.onLine===false)return 'Нет интернета: колода сохранится, когда связь вернётся. Не закрывай вкладку.';
+    if(CLOUD.fails)return 'Колода пока не сохранена в облаке, пробую ещё раз. Не закрывай вкладку. '+String(window.__wkDeckErr||'').slice(0,80);
+    if(CLOUD.busy&&Date.now()-(CLOUD.at2071||0)>8000)return 'Облако долго не отвечает, колода ещё сохраняется. Не закрывай вкладку.';
+    if(CLOUD.localWarn1083)return 'Память браузера заполнена, а колода ещё сохраняется. Не закрывай вкладку.';
+    return '';
+  };
   window.__wkMobileReloadBlocked1267=function(){return !!(CLOUD.busy||CLOUD.flight1199||CLOUD.localWarn1083||deckCheckActive1214()||(CLOUD.ready&&CLOUD.login===myLogin()&&deckPending1214()));};
   /* v1237: account-bound harbor view. Read only detached cloud data; no load/save,
      no settlement, task generation, claims, or reward rolls. */
@@ -55611,7 +55625,7 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
    const packPane=()=>d.getElementById('wkCabinPaneDeck');
    function packClear(){packOwner='';packObserver?.disconnect();packObserver=null;if(packFrame!==null)w.cancelAnimationFrame(packFrame);packFrame=null;packHistory?.remove();packHistory=null;packSig='';packLimit=hub.packHistory1333.initial;packAuto1333=false;packStage=null;packActive=false;historyDirty=true;packNav.hidden=true;d.body.classList.remove('wk-pano-pack1307');}
    function packBlocked(){return !!(w.__wkMobilePackCheck1239?.()||d.getElementById('wkDkRules')||d.querySelector('dialog[open],#wkArOv,#wkDkCloud,.wk-dk-modal[aria-modal="true"]')||packPane()?.querySelector('#wkDkPack>.wk-dk-stage:not(.idle)'));}
-   function packReturn(){if(packBlocked()||busy()||w.__wkMobileReloadBlocked1267?.()){toast('Заверши проверку или открытие набора.');return;}goHome();}
+   function packReturn(){if(packBlocked()||busy()){toast('Заверши проверку или открытие набора.');return;}goHome();}
    function historyRow(p){const a=make('article','pp-history-row'),h=make('div','pp-history-meta'),dt=hub.packHistory1333.date(p.t);h.append(make('b','',dt),make('small','',hub.packHistory1333.source(p)));a.append(h);const list=make('ul');for(const c of p.cards||[]){const li=make('li'),label=make('div','',c.name||'Карточка недоступна');if(['common','rare','epic','legendary'].includes(c.rarity))li.dataset.r=c.rarity;const sub=[c.arc,c.rarityName,c.variant].filter(Boolean).join(' · ');if(sub)label.append(make('small','',sub));li.append(label);if(typeof c.fresh==='boolean'&&c.rarity)li.append(make('em',c.fresh?'fresh':'',c.fresh?'НОВАЯ':'Повтор'));list.append(li);}a.append(list);return a;}
    function paintPackHistory(host,s){let view=null;try{const x=w.__wkMobileFreeHistory1260?.();if(x?.login===s.login&&s.role!=='guest')view=x;}catch(e){}const sig=JSON.stringify([packOwner,packLimit,view]);if(packHistory?.parentNode===host&&packSig===sig)return;
      const expanded=packHistory?.querySelector('details')?.open||false;packHistory?.remove();packHistory=make('section','pp-history');packHistory.id='wkPanoHistory1307';packHistory.setAttribute('aria-label','История бесплатных наборов');packHistory.append(make('h2','','История открытий'),make('p','',hub.packHistory1333.intro));packSig=sig;
@@ -55760,7 +55774,7 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
        if(w.__wkMobileDeckNav1259.state().tab!=='me'||w.__wkMobileDeckNav1259.state().group==='people'){if(!w.__wkMobileDeckNav1259.open('me'))return false;}
        const sc=p.querySelector('.wk-sc.mine:not(.wl)'),edit=sc?.querySelector('button[data-tx="showedit"]');if(!visible(edit)||edit.disabled)return false;edit.click();return true;});
    }
-   for(const nav of [socialNav,profileNav])on(nav,'click',e=>{const b=e.target.closest('button[data-pfnav]');if(!b||!visible(nav)||socialBlocked())return;const k=b.dataset.pfnav;
+   for(const nav of [socialNav,profileNav])on(nav,'click',e=>{const b=e.target.closest('button[data-pfnav]');if(!b||!visible(nav)||b.dataset.pfnav!=='back'&&socialBlocked())return;const k=b.dataset.pfnav;
      if(k==='back')goHome();else if(k==='journal')route('journal',b);else if(k==='settings')w.__wikiOpenSettings?.();else if(k==='showcase')showcaseEntry();else if(k==='progress'||k==='achievements')route(k);else if(k==='profile')return;else if(['rules','cloud'].includes(k)){const native=d.querySelector('#wkCabinPaneDeck > .wk-pane-head [data-act="'+k+'"]');if(native&&!native.disabled)native.click();else toast('Раздел ещё загружается.');}else if(['feed','trade','people','ships','bases','tops'].includes(k))openSocial1324(k);
    });
    
@@ -55771,7 +55785,7 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
      nav.innerHTML=`<button type="button" data-pj="back">← Главная</button><div class="pj-brand">${img(icon)}<span><small>ПАНОРАМА · ПУТЬ ПО ГРАНД-ЛАЙНУ</small><strong>${label}</strong></span></div>${key==='storyline'?'<div class="pj-links" role="group" aria-label="Разделы путешествия"><button type="button" data-pj="participants">Прогресс участников</button></div>':''}<button type="button" data-pj="journal">Журнал <i class="pano-journal1332" hidden aria-hidden="true"></i></button><button type="button" data-pj="settings">Настройки</button>`;
      if(articleHost)articleHost.prepend(nav);
      const iconEl=nav.querySelector('img');if(iconEl){const fail=()=>{iconEl.hidden=true;};on(iconEl,'error',fail);if(iconEl.complete&&!iconEl.naturalWidth)fail();}
-     on(nav,'click',e=>{const btn=e.target.closest('button[data-pj]');if(!btn||!visible(nav)||socialBlocked())return;const k=btn.dataset.pj;if(k==='back'){goHome();return;}if(k==='journal'){route('journal',btn);return;}if(k==='settings'){w.__wikiOpenSettings?.();return;}if(btn.getAttribute('aria-current')==='page')return;
+     on(nav,'click',e=>{const btn=e.target.closest('button[data-pj]');if(!btn||!visible(nav)||btn.dataset.pj!=='back'&&socialBlocked())return;const k=btn.dataset.pj;if(k==='back'){goHome();return;}if(k==='journal'){route('journal',btn);return;}if(k==='settings'){w.__wikiOpenSettings?.();return;}if(btn.getAttribute('aria-current')==='page')return;
        if(k==='participants'){route('profile');return;}
        if(['profile','progress','achievements'].includes(k))route(k);
      });return nav;
@@ -55964,7 +55978,7 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
    function watchLogin(){loginObserver?.disconnect();const el=d.getElementById('wkLogin');if(el){loginObserver=new MutationObserver(queueSync);loginObserver.observe(el,{attributes:true,attributeFilter:['hidden','class','style']});}}
    function chooseScene(k){if(!Object.hasOwn(sceneLabels,k))return;if(k==='harbor'){clearHarborArt1329();harborSig='';scene='harbor';paintScene();if(route('voyages')===true)return true;/* data not ready: retain dock, never render the obsolete overview */}
      if(!w.__wkLinks1415?.pending())w.__wkLinks1415?.open(k,k);if(scene!==k){clearHarborArt1329();harborSig='';q('.pano-harbor-data').replaceChildren();}scene=k;paintScene();loadSceneImages1341();if(!root.hidden)syncSceneRoute1327();root.scrollTop=0;q('.pano-harbor-scene').scrollTop=0;renderSide(session());}
-   function goHome(){if(busy()||w.__wkMobileReloadBlocked1267?.()){toast('Заверши текущую операцию перед возвращением на главный экран.');return;}if(!quizExit())return;clearFleet1324(true);packClear();cancelRoute();wantHome=true;const target=harborBack1464();if(chooseScene(target)===true)return;syncSceneRoute1327(urlScene1327()?'replace':'pano-push');sync();if(!root.hidden)q(`.pano-scenes [data-pano="${scene}"]`).focus({preventScroll:true});}
+   function goHome(){if(busy()){toast('Закрой открытое окно или редактор, потом возвращайся на главный экран.');return;}if(w.__wkMobilePackCheck1239?.()){toast('Дождись проверки набора, это несколько секунд.');return;}if(!quizExit())return;const hold2071=w.__wkDeckHold2071?.();if(hold2071)toast(hold2071);clearFleet1324(true);packClear();cancelRoute();wantHome=true;const target=harborBack1464();if(chooseScene(target)===true)return;syncSceneRoute1327(urlScene1327()?'replace':'pano-push');sync();if(!root.hidden)q(`.pano-scenes [data-pano="${scene}"]`).focus({preventScroll:true});}
    function retry(fn,limit=25,onTimeout){const at=routeEpoch,account=owner(session());let n=0;const step=()=>{routeJob=null;if(signal.aborted||at!==routeEpoch||owner(session())!==account||wantHome)return;try{if(fn())return;}catch(e){console.warn('Panorama route',e);}if(++n<limit)routeJob=w.setTimeout(step,100);else if(onTimeout)onTimeout();else toast('Раздел ещё не готов. Попробуй открыть его повторно.');};step();}
    function leave(){wantHome=false;w.__wkPanoScene1327=null;clearFleet1324(true);packClear();cancelRoute();returnScene=scene;updateBack();endBoot1327();hide();back.hidden=false;dockLocation1388(!!session()&&!visible(d.getElementById('wkLogin')));queueSync();syncArticles();}
    function cab(k){if(typeof w.switchTab!=='function')return false;w.switchTab('favorites');retry(()=>{if(k==='overview'&&typeof w.__wkCabOpen==='function'){w.__wkCabOpen(k);queueSync();return true;}const b=k==='overview'?d.querySelector('#favoritesSection .wk-ov-tab'):d.querySelector(`#favoritesSection .cabin-subnav [data-cabin-tab="${k}"],#favoritesSection .cabin-subnav [data-wk-cabin-tab="${k}"]`);if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return false;b.click();queueSync();return true;});return true;}
@@ -56057,7 +56071,7 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
        else if({profile:'overview',polls:'quiz',achievements:'arcs',progress:'storyline',progressScale:'storyline',progressPeople:'overview'}[k]&&cab(restore1415?.cabinTab||({profile:'overview',polls:'quiz',achievements:'arcs',progress:'storyline',progressScale:'storyline',progressPeople:'overview'}[k]))){if(k==='polls'&&restore1415)w.__wkLinks1415?.restoreQuiz(restore1415.panel);return;}
      }catch(e){console.warn('Panorama route',e);}toast('Раздел ещё загружается.');goHome();}
    on(root,'click',e=>{const b=e.target.closest('[data-pano]');if(b&&root.contains(b)&&!root.hidden)route(b.dataset.pano,b);});on(back,'click',goHome);
-   on(persistent1388,'click',e=>{const b=e.target.closest('button[data-pano]');if(!b||b.disabled||!visible(persistent1388)||controlsBlocked1313())return;const k=b.dataset.pano;if(k==='returnScene'){goHome();return;}if(k!=='keys'&&!quizExit())return;route(k,b);});
+   on(persistent1388,'click',e=>{const b=e.target.closest('button[data-pano]');if(!b||b.disabled||!visible(persistent1388)||b.dataset.pano!=='returnScene'&&controlsBlocked1313())return;const k=b.dataset.pano;if(k==='returnScene'){goHome();return;}if(k!=='keys'&&!quizExit())return;route(k,b);});
    on(w,'resize',()=>{background?.resize();if(!root.hidden&&scene==='home')homeShip1423.sync(session(),!editorOpen);},{passive:true});on(w,'wk-deck-changed',()=>{historyDirty=true;queueSync();});on(w,'wk-settings',queueSync);on(w,'wk-home-ship1425',()=>{homeShip1423.sync(session(),!root.hidden&&scene==='home'&&!editorOpen);});on(w,'wk-journal-status1312',syncJournal1312);on(w,'wiki:cloud-logout',()=>{rewardIndicators1328(null,null);syncJournal1312();syncTrade1324();queueSync();});on(w,'wiki:cloud-ready',()=>{watchLogin();if(!who&&session()&&(urlScene1327()||!hasLegacyRoute1327()))wantHome=true;queueSync();});on(d,'wk-avatars-changed',queueSync);on(w,'storage',queueSync);on(d,'visibilitychange',()=>{root.toggleAttribute('data-pano-suspended1347',d.hidden);if(d.hidden){homeShip1423.clear();stopHarborArt1329();stopClock();if(frame!==null)w.cancelAnimationFrame(frame);frame=null;if(packFrame!==null)w.cancelAnimationFrame(packFrame);packFrame=null;}else queueSync();});// Called before the shared history restore, so its URL/title writes see the right owner.
    let waitingRoute1415='';
    function restoreRoute1415(){const l=w.__wkLinks1415,r=l?.pending();if(!r||!session())return false;
