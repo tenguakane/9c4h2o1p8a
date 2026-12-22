@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2073-->
+<!--wk-ver:22.12.2026 · 2075-->
+<!-- v2075: биография: одно поле с текстом и список арок над ним; сразу открыта арка по прогрессу читателя (аниме или манга — что дальше). Вкладка и арка сбрасываются, когда статью закрыли. -->
+<!-- v2074: статья разделена на вкладки: полоска сверху показывает один раздел, фото и сведения остаются слева; на телефоне фото только в первой вкладке. -->
 <!-- v2073: «дз» → «з» в именах (Зо, Изо, Райзо, Козуки, Кузан, Саказуки): арка в списках, названия глав и серий, факты, тексты до раскрытия. Замена слов из файла захватывает и тексты до раскрытия. -->
 <!-- v2072: имена через «ши/чи/джи»: названия глав и серий, факты в плаваниях, подписи. «Правки из файла» умеет замену слов по всем статьям (replace). -->
 <!-- v2071: несохранённая колода больше не запирает в разделе: «Главная» работает всегда, причина задержки показывается текстом; признак «нет локальной копии» снимается после подтверждения облаком. -->
@@ -20605,15 +20607,15 @@ setInterval(function(){if(overlayOpen())exportInfo();},60000);
       // 2а) Биография по аркам вместо единого описания.
       if (type === 'character') {
         var arcsL = []; try { arcsL = window.__wikiCharacterArcs ? window.__wikiCharacterArcs(rec) : []; } catch (e) {}
-        var oldDesc = content.querySelector('.description-section:not(.wk-timeskip):not(.wk-arcs)');
-        var arcHTML = arcsL.length ? '<div class="description-section wk-arcs" data-wk-plus="arcs"><h2>История по аркам</h2>' + arcsL.map(function (x) { var sc = ''; try { var ar = (typeof storyArcs !== 'undefined' ? storyArcs : []).find(function (z) { return z && z.id === x.id; }); sc = ar && ar.saga && typeof getSagaAccent === 'function' ? getSagaAccent(ar.saga) : ''; } catch (e) {} return '<div class="wk-arc-item"' + (sc ? ' style="--wk-saga:' + esc(sc) + '"' : '') + '><h3>' + esc(x.name) + '</h3><div class="article-text">' + esc(x.text) + '</div></div>'; }).join('') + '</div>' : '';
+        var oldDesc = content.querySelector('.description-section:not(.wk-timeskip):not(.wk-arcs):not(.wk-brief)');
+        var arcHTML = arcsL.length ? '<div class="description-section wk-arcs" data-wk-plus="arcs"><h2>История по аркам</h2>' + arcsL.map(function (x) { var sc = ''; try { var ar = (typeof storyArcs !== 'undefined' ? storyArcs : []).find(function (z) { return z && z.id === x.id; }); sc = ar && ar.saga && typeof getSagaAccent === 'function' ? getSagaAccent(ar.saga) : ''; } catch (e) {} return '<div class="wk-arc-item" data-arc="' + esc(x.id) + '"' + (sc ? ' style="--wk-saga:' + esc(sc) + '"' : '') + '><h3>' + esc(x.name) + '</h3><div class="article-text">' + esc(x.text) + '</div></div>'; }).join('') + '</div>' : '';
         if (!content.querySelector('.wk-arcs')) { if (oldDesc) { if (arcHTML) oldDesc.insertAdjacentHTML('beforebegin', arcHTML); oldDesc.remove(); } else if (arcHTML) details.insertAdjacentHTML('beforeend', arcHTML); }
       }
       // 2б) «Таймскип» над описанием, прежнее описание — «Ранее».
       if (type === 'character') {
         var ts = ''; try { ts = window.__wikiCharacterTimeskip ? window.__wikiCharacterTimeskip(rec) : ''; } catch (e) {}
         if (ts) {
-          var desc = content.querySelector('.description-section:not(.wk-timeskip)');
+          var desc = content.querySelector('.description-section:not(.wk-timeskip):not(.wk-brief)');
           var tsHTML = '<div class="description-section wk-timeskip" data-wk-plus="ts"><h2>Таймскип <span class="wk-ts-tag">спустя 2 года</span></h2><div class="article-text">' + esc(ts) + '</div></div>';
           if (desc) { var h = desc.querySelector('h2'); if (h) h.textContent = 'Ранее'; desc.classList.add('wk-earlier'); desc.insertAdjacentHTML('beforebegin', tsHTML); }
           else details.insertAdjacentHTML('beforeend', tsHTML);
@@ -52532,6 +52534,190 @@ setInterval(function(){tick();var o=document.getElementById('wikiEditorOverlay')
 
 
 
+<style id="wk-art-tabs2074-css">
+/* Hidden panels keep their real size off-screen: the section list and the map measure them. */
+@media screen{html body [data-wk-tabs2074] [data-wk-tab-off]{position:absolute!important;top:-99999px!important;left:0!important;width:100%!important;visibility:hidden!important;pointer-events:none!important}
+html body [data-wk-tabs2074] [data-wk-tab-off] *{visibility:hidden!important}}
+[data-wk-tabs2074],[data-wk-tabs2074] .article-hero-details{position:relative}
+html body :is(#characterArticle,#storyArticle,#fruitArticle,#usefulArticle) [data-wk-tabs2074] .article-hero-details>:is(.article-section,.description-section,.wk-gal,.wk-appear,.wk-rel-section):not(.article-info-block){grid-column:1/-1!important;margin:0!important;min-width:0}
+html body :is(#characterArticle,#storyArticle,#fruitArticle,#usefulArticle) [data-wk-tabs2074] .article-hero-details>:is(.article-section,.description-section):not(.article-info-block){border:1px solid color-mix(in srgb,var(--ar-line) 70%,transparent)!important;border-radius:var(--r-lg)!important;background:color-mix(in srgb,var(--ar-surface) 60%,transparent)!important;padding:14px 16px 16px!important}
+/* The tab already names its section; headings with their own buttons stay. */
+html:not(.wk-qemode) body #characterArticle#characterArticle#characterArticle#characterArticle#characterArticle [data-wk-tabs2074] [data-wk-tab-same="true"]>h2:not(:has(button:not(.wk-qe-pen))),
+html:not(.wk-qemode) body #storyArticle#storyArticle#storyArticle#storyArticle#storyArticle [data-wk-tabs2074] [data-wk-tab-same="true"]>h2:not(:has(button:not(.wk-qe-pen))),
+html:not(.wk-qemode) body #fruitArticle#fruitArticle#fruitArticle#fruitArticle#fruitArticle [data-wk-tabs2074] [data-wk-tab-same="true"]>h2:not(:has(button:not(.wk-qe-pen))),
+html:not(.wk-qemode) body #usefulArticle#usefulArticle#usefulArticle#usefulArticle#usefulArticle [data-wk-tabs2074] [data-wk-tab-same="true"]>h2:not(:has(button:not(.wk-qe-pen))){display:none!important}
+[data-wk-tabs2074]>.wk-toc{display:none!important}
+.wk-tabbar2074{position:sticky;top:70px;z-index:30;display:flex;gap:4px;max-width:100%;box-sizing:border-box;margin:6px 0 14px;padding:5px;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line-soft,rgba(148,163,184,.18));border-radius:var(--r-lg);background:color-mix(in srgb,var(--c-bg,#0b1220) 94%,transparent)}
+.wk-tabbar2074::-webkit-scrollbar{display:none}
+html body .wk-tabbar2074 button{flex:none;min-height:36px;margin:0;padding:6px 13px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--c-text-soft,#cbd5e1);font:600 var(--fs-sm) system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:none}
+html body .wk-tabbar2074 button:hover{background:rgba(255,255,255,.07);color:#fff}
+html body .wk-tabbar2074 button[aria-selected="true"]{background:color-mix(in srgb,var(--accent,#d8b45a) 20%,transparent);color:var(--accent,#d8b45a)}
+html body .wk-tabbar2074 button:focus-visible{outline:2px solid var(--accent,#d8b45a);outline-offset:-2px}
+@media screen and (max-width:900px){.wk-tabbar2074{top:calc(var(--wk-tabs-top2074,52px) + 4px)}html body .wk-tabbar2074 button{min-height:44px}html body [data-wk-tabs2074="more"] .article-hero-media{display:none!important}}
+html[data-wk-interface-mode="desktop-game"] .wk-tabbar2074{top:10px}
+@media print{.wk-tabbar2074{display:none}}
+</style>
+<script id="wk-art-tabs2074-js">(function(){
+  'use strict';
+  var NAMES={characterArticleContent:'character',storyArticleContent:'story',fruitArticleContent:'fruit',usefulArticleContent:'useful'},state={};
+  var SEC='.article-section,.description-section,.wk-appear,.wk-gal,.wk-rel-section',LOOSE='.article-info-block,.wk-appear';
+  var ORDER={'Кратко':0,'Описание':0,'История по аркам':1,'Экипаж':2,'Корабли':2,'Участники':2,'Участники и связи':2,'История на обложках':6,'Арки с участием':3,'Карта связей':4,'Дополнительные фото':9};
+  function artKey(root){var st=null;try{st=window.eval('appArticleState');}catch(e){}return st&&st.type===NAMES[root.id]?String(st.id):(root.querySelector(':scope>h1')||root).textContent.trim().slice(0,80);}
+  function bar(root){return root.querySelector(':scope>.wk-tabbar2074');}
+  function name(sec){var h=sec.querySelector('h2');return h?h.textContent.replace(/[✎⟲]/g,'').replace(/＋\s*Добавить/,'').replace(/\s+/g,' ').replace(/\s*\d+\s*$/,'').trim():'';}
+  function group(root,sec){var t=name(sec);return t==='Ключевые события'&&root.__wkDesc2074?'Описание':t;}
+  function flag(el,off){if(off){if(!el.hasAttribute('data-wk-tab-off'))el.setAttribute('data-wk-tab-off','');}else if(el.hasAttribute('data-wk-tab-off'))el.removeAttribute('data-wk-tab-off');}
+  function set(el,k,v){if(el.getAttribute(k)!==v)el.setAttribute(k,v);}
+  function clear(root){
+    var b=bar(root);if(b)b.remove();if(!root.hasAttribute('data-wk-tabs2074'))return;root.removeAttribute('data-wk-tabs2074');
+    root.querySelectorAll('[data-wk-tab-off]').forEach(function(x){flag(x,false);});root.querySelectorAll('[role="tabpanel"]').forEach(function(x){x.removeAttribute('role');x.removeAttribute('aria-label');x.removeAttribute('data-wk-tab-same');});
+  }
+  function sync(root){
+    var hero=root.querySelector(':scope>.article-hero-layout'),det=hero&&hero.querySelector('.article-hero-details');
+    if(!root.getClientRects().length){delete state[root.id];return;}
+    // An article without a photo has no two-column header: its sections stay where they are.
+    var after=[].slice.call(root.children).filter(function(x){return x.matches(SEC)&&(!det||hero.compareDocumentPosition(x)&4);});
+    var all=det?[].slice.call(det.children).concat(after):after,tabs=[],by={},cur='';
+    root.__wkDesc2074=all.some(function(x){return x.matches('.description-section')&&name(x)==='Описание';});
+    all.forEach(function(x){
+      if(!x.matches(SEC)||x.matches(LOOSE)||getComputedStyle(x).display==='none')return;
+      var t=group(root,x);if(!t||t.length>40)return;if(!by[t]){by[t]=1;tabs.push(t);}
+    });
+    // Late sections (arcs, map) are inserted at any place, so the order of tabs is fixed here.
+    var rank=function(t){var r=ORDER[t];return r===undefined?5:r;};
+    tabs=tabs.map(function(t,i){return [rank(t),i,t];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}).map(function(x){return x[2];});
+    if(tabs.length<2){clear(root);return;}
+    // Every section goes to the right column, so the photo stays beside any tab.
+    if(det)after.forEach(function(x){det.appendChild(x);});
+    var key=artKey(root),st=state[root.id];if(!st||st.key!==key)st=state[root.id]={key:key,tab:''};
+    var on=tabs.indexOf(st.tab)<0?tabs[0]:st.tab;
+    all.forEach(function(x){
+      var t=x.matches(SEC)&&!x.matches(LOOSE)?group(root,x):'',own=by[t]?t:'';if(own)cur=own;
+      // Facts and the first-appearance scale belong to the first tab; other loose blocks follow their section.
+      flag(x,(own||(x.matches(LOOSE)||!cur?tabs[0]:cur))!==on);
+      if(own){set(x,'role','tabpanel');set(x,'aria-label',name(x));set(x,'data-wk-tab-same',String(name(x)===own));}
+    });
+    set(root,'data-wk-tabs2074',on===tabs[0]?'first':'more');
+    var b=bar(root);
+    if(!b){b=document.createElement('div');b.className='wk-tabbar2074';b.setAttribute('role','tablist');b.setAttribute('aria-label','Разделы статьи');}
+    var next=det?hero:after[0];if(b.nextElementSibling!==next)root.insertBefore(b,next);
+    var sig=tabs.join('|');
+    if(b.__sig!==sig){b.__sig=sig;b.textContent='';tabs.forEach(function(t){var x=document.createElement('button');x.type='button';x.setAttribute('role','tab');x.textContent=t;b.appendChild(x);});}
+    // Phone: the game header is sticky, so the tabs stop right under it.
+    var top=document.getElementById('wkGameTop1248'),h=top&&top.offsetHeight?top.offsetHeight+'px':'';
+    if(h&&b.style.getPropertyValue('--wk-tabs-top2074')!==h)b.style.setProperty('--wk-tabs-top2074',h);
+    [].forEach.call(b.children,function(x){var yes=x.textContent===on;set(x,'aria-selected',String(yes));set(x,'tabindex',yes?'0':'-1');});
+  }
+  function choose(root,b,focus){
+    var t=b.textContent;if(!state[root.id])sync(root);state[root.id].tab=t;sync(root);
+    var n=bar(root);b=n&&[].filter.call(n.children,function(x){return x.textContent===t;})[0];if(!b)return;
+    if(focus)b.focus({preventScroll:true});
+    n.scrollLeft=Math.max(0,b.offsetLeft-(n.clientWidth-b.offsetWidth)/2);
+    // Only when the start of the article is already scrolled past: show the new tab from its top.
+    var first=root.querySelector(':scope>.article-hero-layout')||[].filter.call(root.children,function(x){return x.matches(SEC)&&!x.hasAttribute('data-wk-tab-off')&&x.getClientRects().length;})[0];
+    var gap=first?first.getBoundingClientRect().top-n.getBoundingClientRect().bottom:0;
+    if(gap<0)window.scrollBy(0,gap-10);
+    if(root.querySelector('.wk-rel-section:not([data-wk-tab-off])'))window.dispatchEvent(new Event('resize'));
+  }
+  function hit(e){var b=e.target.closest&&e.target.closest('.wk-tabbar2074>button'),r=b&&b.closest('[data-wk-tabs2074]');return r?[r,b]:null;}
+  document.addEventListener('click',function(e){var h=hit(e);if(h)choose(h[0],h[1]);});
+  document.addEventListener('keydown',function(e){
+    var h=hit(e);if(!h)return;var l=[].slice.call(h[1].parentNode.children),i=l.indexOf(h[1]),j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:l.length-1}[e.key];
+    if(j===undefined)return;e.preventDefault();e.stopPropagation();choose(h[0],l[(j+l.length)%l.length],true);
+  },true);
+  Object.keys(NAMES).forEach(function(id){
+    var root=document.getElementById(id);if(!root)return;var t=0,art=root.parentElement;
+    var run=function(){t=0;try{sync(root);}catch(e){console.warn('Article tabs',e);}mo.takeRecords();};
+    var soon=function(){if(!t)t=requestAnimationFrame(run);},mo=new MutationObserver(soon);
+    mo.observe(root,{childList:true,subtree:true});
+    if(art)new MutationObserver(soon).observe(art,{attributes:true,attributeFilter:['style','class','hidden']});
+    run();
+  });
+})();
+</script>
+<style id="wk-bio2075-css">
+#characterArticle .wk-arcs:has(>.wk-bio2075){min-height:112px}
+.wk-bio2075>.wk-arc-item:not(.on){display:none!important}
+html body .wk-bio2075>.wk-arc-item{margin:12px 0 0;min-height:28px}
+html body .wk-bio2075>.wk-arc-item>h3{display:none!important}
+.wk-bio-pick2075{display:flex;gap:6px;max-width:560px}
+html body .wk-bio-pick2075 select{flex:1 1 auto;min-width:0;width:auto;height:40px;margin:0;padding:0 34px 0 12px;border:1px solid color-mix(in srgb,var(--accent,#d8b45a) 38%,transparent);border-radius:var(--r-sm);background-color:color-mix(in srgb,var(--c-bg,#0b1220) 70%,transparent);color:var(--c-text,#e5e7eb);font:600 var(--fs-md) system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;text-overflow:ellipsis;cursor:pointer}
+html body .wk-bio-pick2075 button{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:1px solid var(--line-soft,rgba(148,163,184,.22));border-radius:var(--r-sm);background:transparent;color:var(--c-text-soft,#cbd5e1);font:600 20px/1 system-ui,Arial,sans-serif;cursor:pointer;box-shadow:none}
+html body .wk-bio-pick2075 button:hover:not(:disabled){background:rgba(255,255,255,.07);color:#fff}
+html body .wk-bio-pick2075 button:disabled{opacity:.35;cursor:default}
+html body .wk-bio-pick2075 :is(select,button):focus-visible{outline:2px solid var(--accent,#d8b45a);outline-offset:1px}
+@media screen and (max-width:900px){.wk-bio-pick2075{max-width:none}html body .wk-bio-pick2075 :is(select,button){height:44px}html body .wk-bio-pick2075 button{width:44px}}
+@media print{.wk-bio-pick2075{display:none}.wk-bio2075>.wk-arc-item:not(.on){display:block!important}html body .wk-bio2075>.wk-arc-item>h3{display:block!important}}
+</style>
+<script id="wk-bio2075-js">(function(){
+  'use strict';
+  var root=document.getElementById('characterArticleContent');if(!root)return;
+  var picked=null; // {key, arc}: a choice made by hand, kept only while this article stays open
+  function nums(v){return (String(v||'').match(/\d+\s*(?:[-–]\s*\d+)?/g)||[]).map(function(x){var p=x.split(/[-–]/).map(Number);return [p[0],p[1]||p[0]];});}
+  function catalog(){
+    var saga={},list=(window.__wkArcList||[]).map(function(a){return {id:a.id,name:a.name,kind:a.kind,ch:nums(a.chs),ep:nums(a.eps)};});
+    try{storyArcs.forEach(function(a){if(a&&a.id)saga[a.id]=String(a.saga||'').trim();});}catch(e){}
+    list.forEach(function(a){a.saga=saga[a.id]||'';});
+    // Episode -> the chapter it reaches, so that anime and manga progress can be compared.
+    var main=list.filter(function(a){return a.kind==='main'&&a.ch.length&&a.ep.length;});
+    var chapterOf=function(ep){
+      var best=0;main.forEach(function(a){
+        var all=0,seen=0;a.ep.forEach(function(r){all+=r[1]-r[0]+1;seen+=Math.max(0,Math.min(ep,r[1])-r[0]+1);});
+        if(seen){var from=a.ch[0][0],to=a.ch[a.ch.length-1][1];best=Math.max(best,from+(to-from)*seen/all);}
+      });return best;
+    };
+    list.forEach(function(a,i){a.pos=a.ch.length?a.ch[0][0]:a.ep.length?chapterOf(a.ep[0][0])+a.ep[0][0]/1e4:1e6+i;});
+    return {list:list,chapterOf:chapterOf};
+  }
+  function current(rows,cat){
+    var p={};try{p=window.__wikiSpoilerProgressNow()||{};}catch(e){}
+    var ch=Number(p.chapter)||0,ep=Number(p.episode)||0,anime=ep>0&&cat.chapterOf(ep)>=ch,best=null;
+    var at=function(a){var r=anime?a.ep:a.ch;return r.length?r[0][0]:0;};
+    rows.forEach(function(r){var a=r.arc;if(a.kind!=='main'&&!(anime&&a.kind==='filler'))return;var n=at(a);if(n&&n<=(anime?ep:ch)&&(!best||n>=at(best.arc)))best=r;});
+    if(best)return best;
+    var last=function(k){return rows.filter(function(r){return k.indexOf(r.arc.kind)>=0;}).pop();};
+    return last(['main'])||last(['filler'])||rows[rows.length-1];
+  }
+  function key(){var id=root.getAttribute('data-wk-plus-for')||'',p={};try{p=window.__wikiSpoilerProgressNow()||{};}catch(e){}return id+'|'+p.chapter+'|'+p.episode;}
+  function show(box,id){
+    var s=box.querySelector('select'),n=0;
+    [].forEach.call(s.options,function(o,i){if(o.value===id)n=i;});s.selectedIndex=n;id=s.value;
+    box.querySelectorAll(':scope>.wk-arc-item').forEach(function(x){
+      var on=x.getAttribute('data-arc')===id;x.classList.toggle('on',on);
+      // Text fields of «Править в статье» are sized while hidden, so fit them when shown.
+      if(on)x.querySelectorAll('textarea').forEach(function(t){t.dispatchEvent(new Event('input',{bubbles:true}));});
+    });
+    var b=box.querySelectorAll('.wk-bio-pick2075 button');b[0].disabled=n===0;b[1].disabled=n===s.options.length-1;
+  }
+  function build(sec){
+    var items=[].slice.call(sec.querySelectorAll('.wk-arc-item')).filter(function(x){return !x.closest('.wk-bio2075');});if(!items.length)return;
+    var old=sec.querySelector(':scope>.wk-bio2075');if(old)old.remove();
+    var cat=catalog(),by={},rows=items.map(function(el,i){
+      var id=el.getAttribute('data-arc'),h=el.querySelector('h3'),nm=h?h.textContent.trim():'',a=cat.list.filter(function(x){return id?x.id===id:x.name===nm;})[0]||{id:id||'x'+i,name:nm,kind:'main',saga:'',ch:[],ep:[],pos:2e6+i};
+      el.setAttribute('data-arc',a.id);return {el:el,arc:a};
+    }).sort(function(a,b){return a.arc.pos-b.arc.pos;});
+    var box=document.createElement('div');box.className='wk-bio2075';
+    var bar=document.createElement('div');bar.className='wk-bio-pick2075';
+    bar.innerHTML='<button type="button" aria-label="Предыдущая арка" title="Предыдущая арка">‹</button><select aria-label="Арка"></select><button type="button" aria-label="Следующая арка" title="Следующая арка">›</button>';
+    var sel=bar.querySelector('select'),order=[];
+    rows.forEach(function(r){var g=r.arc.kind==='film'?'Фильмы':r.arc.kind==='cover'?'Обложки':r.arc.saga||'Другое';if(!by[g]){by[g]=[];order.push(g);}by[g].push(r);});
+    order.sort(function(a,b){var w=function(g){return g==='Фильмы'?2:g==='Обложки'?1:0;};return w(a)-w(b);});
+    order.forEach(function(g){var o=document.createElement('optgroup');o.label=g;by[g].forEach(function(r){var x=document.createElement('option');x.value=r.arc.id;x.textContent=r.arc.name;o.appendChild(x);});sel.appendChild(o);});
+    box.appendChild(bar);order.forEach(function(g){by[g].forEach(function(r){box.appendChild(r.el);});});
+    sec.querySelectorAll(':scope>details.wk-sgd').forEach(function(d){d.remove();});sec.appendChild(box);
+    if(rows.length<2)bar.querySelectorAll('button').forEach(function(b){b.hidden=true;});
+    var k=key();if(picked&&picked.key!==k)picked=null;
+    show(box,picked?picked.arc:current(rows,cat).arc.id);
+    var hand=function(id){picked={key:key(),arc:id};show(box,id);};
+    sel.addEventListener('change',function(){hand(sel.value);});
+    bar.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=sel.selectedIndex+(b===bar.firstElementChild?-1:1);if(sel.options[i])hand(sel.options[i].value);});
+  }
+  var t=0,run=function(){t=0;if(!root.getClientRects().length){picked=null;return;}try{root.querySelectorAll('.wk-arcs').forEach(build);}catch(e){console.warn('Biography',e);}mo.takeRecords();},soon=function(){if(!t)t=requestAnimationFrame(run);},mo=new MutationObserver(soon);
+  mo.observe(root,{childList:true,subtree:true});
+  if(root.parentElement)new MutationObserver(soon).observe(root.parentElement,{attributes:true,attributeFilter:['style','class','hidden']});
+  run();
+})();
+</script>
 <script id="wk-v463-js">(function(){
   var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
   function dec(v){try{return decodeURIComponent(v)}catch(e){return v}}
