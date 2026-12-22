@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2096-->
+<!--wk-ver:22.12.2026 · 2098-->
+<!-- v2098: рыбалка: золотой экземпляр выпадает примерно втрое реже: 1% при идеальной подсечке, 0,4% при обычной, 0,1–0,25% «Без игры», 0,3% на рыбу в снастях на время. -->
+<!-- v2097: быстродействие телефона, вторая часть: непрерывные эффекты (корабль, карточки, заголовки) идут 20 кадров в секунду и стоят за пределами экрана; первое открытие «Опросов» подготовлено заранее; рисунки за пределами экрана не крутятся и на компьютере. -->
 <!-- v2096: рыбалка: шкала останавливается сразу по нажатию на засчитанном месте, «Бегунок» срабатывает в момент нажатия. Быстродействие всех разделов: правила :has заменены метками, фоновые проверки отдыхают в покое, перекраска карточек пишет только изменения, кэш карточек колоды не сбрасывается зря. -->
 <!-- v2095: рыбалка: шкалу мини-игр ведёт сам браузер, поэтому занятая страница её не останавливает; фоновые проверки, наблюдатели и отложенные записи ждут конца раунда (не дольше 25 с); нажатие судится по моменту самого нажатия. -->
 <!-- v2094: рыбалка: шкала мини-игр идёт плавно: двигается отдельным слоем, море при смене фазы не строится заново и замирает на время мини-игры. -->
@@ -892,6 +894,63 @@ window.__wkLazy=function(id,fn){
   } catch (e) {}
 })();
 </script>
+<script id="wk-anim2097">
+(function () {
+  'use strict';
+  /* v2097, только телефон: бесконечные анимации, которые нельзя отдать видеочипу (внутри рисунков SVG, сдвиг фона, тени, маски),
+     идут 20 кадров в секунду вместо 60, а за пределами экрана стоят. Анимации сдвига и прозрачности обычных блоков не трогаются. */
+  if (!window.IntersectionObserver || !Element.prototype.getAnimations) return;
+  var PHONE = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 600;
+  var FREE = { transform: 1, translate: 1, rotate: 1, scale: 1, opacity: 1, filter: 1, backdropFilter: 1, offset: 1, computedOffset: 1, easing: 1, composite: 1 };
+  var R = new Map(), H = new Map(), KIND = Object.create(null), on = 0, timer = 0, last = 0, W = window.__wkAnim97 = { recs: R, ticks: 0 };
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var h = H.get(e.target); if (h) h.on = e.isIntersecting; }); count(); }, { rootMargin: '40px' });
+  function host(el) { var h = el; if (el.ownerSVGElement) { h = el.ownerSVGElement; while (h.ownerSVGElement) h = h.ownerSVGElement; } return h; }
+  function heavy(a, el) {
+    var svg = !!el.ownerSVGElement, k = a.animationName + (svg ? '|s' : ''); if (KIND[k] !== undefined) return KIND[k];
+    if (svg) return KIND[k] = true; var f = a.effect.getKeyframes(); if (!f.length) return false;
+    return KIND[k] = f.some(function (x) { return Object.keys(x).some(function (p) { return !FREE[p]; }); });
+  }
+  function take(a) {
+    if (R.has(a) || !a.effect || a.playState !== 'running') return; var el = a.effect.target; if (!el || a.effect.getComputedTiming().iterations !== Infinity || !heavy(a, el)) return;
+    var h = host(el), c = a.currentTime; if (typeof c !== 'number') return;
+    try { a.pause(); } catch (e) { return; }
+    var q = H.get(h); if (!q) { H.set(h, q = { on: false, n: 0 }); io.observe(h); } q.n++;
+    R.set(a, { el: el, h: h, q: q, c: c, stop: false }); if (q.on) count();
+  }
+  function drop(a, r) { R.delete(a); if (!--r.q.n) { H.delete(r.h); io.unobserve(r.h); } }
+  function count() { on = 0; R.forEach(function (r) { if (r.q.on) on++; }); if (PHONE) S.forEach(function (v) { if (v.on) on++; }); if (on && !timer) { last = performance.now(); timer = setTimeout(tick, 50); } }
+  function check() { /* раз в секунду: убрать исчезнувшие, учесть паузу, заданную стилями */
+    R.forEach(function (r, a) { if (a.currentTime === null || !r.el.isConnected) { drop(a, r); return; } if (r.q.on) { try { r.stop = getComputedStyle(r.el, a.effect.pseudoElement || null).animationPlayState.indexOf('paused') >= 0 && !/running/.test(getComputedStyle(r.el, a.effect.pseudoElement || null).animationPlayState); } catch (e) {} } }); }
+  function tick() {
+    timer = 0; var n = performance.now(), d = Math.min(200, n - last); last = n; W.ticks++;
+    if (W.ticks % 20 === 0) { check(); count(); if (!on) return; }
+    if (!document.hidden && !(window.__wkCalmOn95 && window.__wkCalmOn95())) (R.forEach(function (r, a) { if (!r.q.on || r.stop) return; if (a.currentTime === null) { drop(a, r); return; } r.c += d; try { a.currentTime = r.c; } catch (e) { drop(a, r); } }), PHONE && S.forEach(function (v, g) { if (v.on) try { g.setCurrentTime(g.getCurrentTime() + d / 1000); } catch (e) {} }));
+    if (on && !timer) timer = setTimeout(tick, 50);
+  }
+  tick.__g95 = 1;
+  /* Анимации внутри SVG (SMIL), телефон и компьютер: рисунок за пределами экрана стоит. Скрытые заготовки фильтров «масло» и «жар»
+     раньше крутились всегда и на всех вкладках, теперь только пока на экране есть карточка с этим эффектом. */
+  var S = new Map(), MINE = new WeakSet(), USE = { wkOilF: '[data-fx="oilslick"].wk-fx-on', wkOilF2: '[data-fx="oilslick"].wk-fx-on', wkHeat: '.character-item[data-wk-var="gold"]' };
+  function seen(q) { var l = document.querySelectorAll(q), H = innerHeight + 60; for (var i = 0; i < l.length; i++) { var r = l[i].getBoundingClientRect(); if (r.width && r.bottom > -60 && r.top < H) return true; } return false; }
+  var LIVE = ['animate', 'animateTransform', 'animateMotion'].map(function (t) { return document.getElementsByTagName(t); });
+  var sio = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = S.get(e.target); var b = e.boundingClientRect; if (v && !v.use) { v.on = e.isIntersecting || (!(b.width && b.height) && e.target.getClientRects().length > 0); put(e.target, v); } }); if (PHONE) count(); }, { rootMargin: '40px' });
+  function put(g, v) { var stop = PHONE && !v.use ? true : !v.on; if (stop === v.p) return; try { if (stop) { g.pauseAnimations(); MINE.add(g); } else if (v.p) g.unpauseAnimations(); v.p = stop; } catch (e) {} }
+  function smil() {
+    LIVE.forEach(function (L) { for (var i = 0; i < L.length; i++) { var g = L[i].ownerSVGElement; while (g && g.ownerSVGElement) g = g.ownerSVGElement; if (!g || S.has(g)) continue;
+      var f = L[i].closest('filter'), u = f && USE[f.id], v = { on: false, p: false, use: u || '' }; if ((f && !u) || (g.animationsPaused() && !MINE.has(g))) { S.set(g, { on: false, own: true }); continue; } v.p = g.animationsPaused(); S.set(g, v); if (u) put(g, v); else sio.observe(g); } });
+    S.forEach(function (v, g) { if (!g.isConnected) { S.delete(g); if (!v.use && !v.own) sio.unobserve(g); return; } if (v.use && !v.own) { v.on = seen(v.use); put(g, v); } });
+  }
+  setInterval(smil, 300); window.addEventListener('load', smil);
+  if (!PHONE) return;
+  document.addEventListener('animationstart', function (e) {
+    var el = e.target; if (!el || el.nodeType !== 1) return; var p = e.pseudoElement || '';
+    var l = p ? el.getAnimations({ subtree: true }) : el.getAnimations(); for (var i = 0; i < l.length; i++) if (l[i].animationName === e.animationName && l[i].effect && l[i].effect.target === el && (l[i].effect.pseudoElement || '') === p) take(l[i]);
+  }, true);
+  setInterval(function () { if (R.size && !on) check(); }, 5000);
+  function all() { try { document.getAnimations().forEach(take); } catch (e) {} }
+  if (document.readyState === 'complete') all(); else window.addEventListener('load', all);
+})();
+</script>
 <script id="wk-has2096">
 (function () {
   'use strict';
@@ -970,7 +1029,7 @@ window.__wkLazy=function(id,fn){
   function all() { document.documentElement && visit([].slice.call(document.getElementsByTagName('*'))); rev(); }
   new MO(flush).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class","id","hidden","disabled","src","data-tx","data-field","data-ph","data-state","data-shp","data-social1261","data-qe","data-t","data-sc-lift1326","data-editor-field","data-k","data-busy","data-ex-pack1149","data-amb","data-wk-flip","data-alfilter1230","data-act"] });
   document.addEventListener('fullscreenchange', all); document.addEventListener('webkitfullscreenchange', all);
-  ([[["body"],"#favoritesSection.active .wk-pane:not([hidden]) > .wk-dk-gate"],[[".wk-pane"],"> .wk-dk-gate"],[[".wk-shp-pick-l"],"> .wk-shp-pick-i:not([data-busy])"],[[".wk-sc"],".wk-sh3-it"],[[".status-stats"],".status-stat-button.active"],[[".character-grid-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".fruit-grid-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".useful-catalog-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".story-card-thumb"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".story-saga-cover"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".reward-grid-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".article-inline-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".character-item"],"> .wk-cbg"],[[".wk-sh-pk"],".wk-sh-wrp"],[[".wk-fsea"],".wk-fs62-stage[data-ph=wait]"],[[".wk-fsea"],".wk-fs62-stage[data-ph=bite]"],[[".wk-fish80"],".wk-f80-test"],[[".wiki-editor-head"],"> #wkFillMapBtn2064"],[["#wkArOv"],".wk-seq-result1389"],[[".wk-ar-body"],"> .wk-seq-result1389"],[[".wk-vq-time1351"],".wk-vq-unload1863"],[[".top86"],"> .all"],[[".wk-fsv66-card"],".wk-fc88"],[[".wk-fsv66-card"],".wk-fc88.t-l"],[[".wk-fsv66-card"],".wk-fc88.t-k"],[[".act"],"> .wk-fs62-float"],[[".wiki-editor-section"],"[data-editor-field]"],[[".wk-mn-row"],"> :not([hidden])"],[[".wiki-editor-field"],".wk-fst-row"],[[".wk-more"],"[data-editor-field]"],[[".wk-arcs"],"> .wk-bio2075"]]).forEach(function (x) { pair(x[0], x[1]); });
+  ([[["body"],"#favoritesSection.active .wk-pane:not([hidden]) > .wk-dk-gate"],[[".wk-pane"],"> .wk-dk-gate"],[[".wk-shp-pick-l"],"> .wk-shp-pick-i:not([data-busy])"],[[".wk-sc"],".wk-sh3-it"],[[".status-stats"],".status-stat-button.active"],[[".character-grid-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".fruit-grid-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".useful-catalog-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".story-card-thumb"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".story-saga-cover"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".reward-grid-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".article-inline-image-wrap"],"> img.wk-fade:not(.wk-loaded):not(.wk-failed)"],[[".character-item"],"> .wk-cbg"],[[".wk-sh-pk"],".wk-sh-wrp"],[[".wk-fsea"],".wk-fs62-stage[data-ph=wait]"],[[".wk-fsea"],".wk-fs62-stage[data-ph=bite]"],[[".wk-fish80"],".wk-f80-test"],[[".wiki-editor-head"],"> #wkFillMapBtn2064"],[["#wkArOv"],".wk-seq-result1389"],[[".wk-ar-body"],"> .wk-seq-result1389"],[[".wk-vq-time1351"],".wk-vq-unload1863"],[[".top86"],"> .all"],[[".wk-fsv66-card"],".wk-fc88"],[[".wk-fsv66-card"],".wk-fc88.t-l"],[[".wk-fsv66-card"],".wk-fc88.t-k"],[[".act"],"> .wk-fs62-float"],[[".wiki-editor-section"],"[data-editor-field]"],[[".wk-mn-row"],"> :not([hidden])"],[[".wiki-editor-field"],".wk-fst-row"],[[".wk-more"],"[data-editor-field]"],[[".wk-arcs"],"> .wk-bio2075"],[[".character-item"],".favorite-list-toggle.active"],[[".article-bottom-grid"],".article-related:empty"],[[".article-nav"],"> :only-child"],[[".wiki-editor-control-shell"],".wiki-image-preview-toggle"],[[".wiki-editor-control-shell"],"select[data-field]"],[[".wiki-editor-control-shell"],"textarea"],[[".wiki-editor-control-shell"],".wiki-linked-search"],[[".character-grid-card"],"> .wk-cf"],[[".character-item"],"> i.wk-cf"],[[".wk-bk-row"],"input[type=\"range\"]"],[[".wk-db-main"],"> .wk-db-wal"],[[".story-saga-folder"],"> .wk-saga-tag"],[[".wk-shp-secs"],"> button:nth-child(5)"],[[".wk-shp"],"> .wk-shp-side"],[[".wk-shp-dpv"],".wk-shp-dzswitch1151"],[[".wk-bh-c"],".wk-bh-threat1182"],[[".wk-al-s"],".wk-findcard1215"],[[".wk-pk-bk"],"> img.wk-fullback-art[src*=\"/full/drumsnow/\"]"],[[".wk-dk-back"],"> img.wk-fullback-art[src*=\"/full/drumsnow/\"]"],[[".fruits-stats"],".fruit-stat-button.active:not(:first-child)"],[[".useful-stats"],".useful-stat-button.active:not(:first-child)"],[[".cabin-global-search-results"],".global-search-hint"],[[".cabin-card-media"],"> img.wiki-img-loading"],[[".story-saga-group"],"> .story-saga-arcs:not([hidden])"],[[".article-info-block"],"+ .article-info-block"],[[".article-info-value"],".fruit-type-badge"],[[".article-bottom-grid"],".related-card"],[[".wiki-editor-field"],"textarea"],[[".wiki-editor-field"],".wiki-character-crop-editor"],[[".wiki-editor-field"],".wiki-linked-picker"],[[".section"],"> .section-filters-panel:not([hidden])"],[[".character-view-mode-row"],".character-view-mode-button"],[["#wikiSiteFooter"],".op-install"],[[".m-pop"],"> .sh-plaster"],[[".wiki-editor-field"],"[data-field=\"ts_fruit_article_id\"]"],[[".wk-ex-recover1158"],"button[hidden]"],[[".wk-ex-r"],".wk-ex-recover1158 button:not([hidden])"],[[".wk-qe-field"],"textarea"],[[".wk-qe-field"],"[data-qe=\"status\"]"],[[".wk-qe-field"],"[data-qe$=\"link\"]"],[[".catalog-item-shell"],"> .wk-flip-btn ,  > .wk-flip2"],[[".wiki-editor-field"],"[data-field=\"card_style\"]"],[[".wiki-editor-field"],"[data-field=\"title_fx\"]"],[[".story-saga-folder"],"> .wk-saga-bar"],[[".article-info-block"],"+ .wk-weapons"],[["#wikiEditorForm"],"> .wk-ed-tabs"],[["#wikiEditorForm"],"> .wk-view-bar"],[["#wikiEditorForm"],"> .wk-view-bar[hidden]"],[[".catalog-item-shell"],"> [data-amb]"],[[".m-up"],"> .sh-bubble"],[[".wk-dk-cvs"],".wk-dk-cv:not([hidden])"],[[".catalog-item-shell"],".wk-flip-btn , .catalog-flip-btn , [data-wk-flip]"],[[],"> .wk-sc-toggle"],[[".catalog-item-shell"],"> .wk-flip2"],[[".catalog-item-shell"],"> .wk-flip-btn"],[[".cabin-subtab"],"svg , .wk-ic"],[[".cabin-new-shell"],".wk-ov-tab.active"],[[".wk-dbar"],".wk-db-b.on[data-t=\"shop\"]"],[["html"],"#wikiEditorOverlay.open"],[[".wk-me-bar"],"+ h3.wk-dk-h"],[[".wk-sh-pks"],".wk-sh-art.wk-sh-ico"],[[".wk-sh-pks"],".p-cos"],[[".wk-sh-pks"],".p-pk"],[["body"],".section-filters-panel:not([hidden]):not([style*=\"display: none\"])"],[[".wk-bkx-big"],"img.wk-fullback-art[src*=\"/full/skull/\"]"],[[".wk-bkx-mini"],"img.wk-fullback-art[src*=\"/full/skull/\"]"],[[".wk-bkx-big"],"img.wk-fullback-art[src*=\"/full/fruit/\"]"],[[".wk-bkx-mini"],"img.wk-fullback-art[src*=\"/full/fruit/\"]"],[[".wk-bkx-big"],"img.wk-fullback-art[src*=\"/full/denden/\"]"],[[".wk-bkx-mini"],"img.wk-fullback-art[src*=\"/full/denden/\"]"],[[".wk-bkx-big"],"img.wk-fullback-art[src*=\"/full/merry/\"]"],[[".wk-bkx-mini"],"img.wk-fullback-art[src*=\"/full/merry/\"]"],[[".wk-bkx-big"],"img.wk-fullback-art[src*=\"/full/logpose/\"]"],[[".wk-bkx-mini"],"img.wk-fullback-art[src*=\"/full/logpose/\"]"],[[".wk-bkx-big"],"img.wk-fullback-art[src*=\"/full/bolt/\"]"],[[".wk-bkx-mini"],"img.wk-fullback-art[src*=\"/full/bolt/\"]"],[[".wk-pk-bk"],"> .wk-fullback-art"],[[".wk-dk-back"],"> .wk-fullback-art"],[[".wk-pk-bk"],"> img.wk-fullback-rarity"],[[".wk-dk-back"],"> img.wk-fullback-rarity"],[[".wk-bkx-big"],"img.wk-fullback-rarity"],[[".wk-bkx-mini"],"img.wk-fullback-rarity"],[[".wk-pk-bk",".wk-dk-back"],"> img.wk-fullback-rarity"],[[".wk-bkx-big",".wk-bkx-mini"],"img.wk-fullback-rarity"],[[".wk-dk-back"],"> img.wk-fullback-art"],[[".wk-shp-its"],"> .wk-shp-tune"],[[".wk-shp-its"],"> :nth-child(5)"],[[".wk-sc-row"],"> :nth-child(4)"],[[".wk-sc-row"],"> :nth-child(5)"],[[".wk-sc-row"],"> :nth-child(6)"],[[".wk-sc-row"],"> :nth-child(7)"],[[".wk-shp-pt"],".wk-shp-qb"],[[".wk-dbar"],".wk-mdeck1238"],[["#wkCabinPaneDeck"],"#wkDkColl"],[["#wkCabinPaneDeck"],"#wkDkFriend"],[[".wk-pane-head"],"> .wk-dk-hbtn"],[["#wkDkPack"],"> .wk-dk-stage.idle"],[[".wk-shp-sp"],"> .wk-ql"],[[".wk-shp-sp"],"> .wk-shp-vys"],[[".wk-shp-sp"],"> .wk-shp-vmap[open]"],[[".pf-bel"],"img.wk-currency1183"],[[".wk-pane-head"],".wk-dk-hbtn > :not([data-act=\"rules\"]):not([data-act=\"cloud\"])"],[[".wk-pane-head"],".wk-dk-admin[open]"],[["#wkTxBody"],"> .wk-sht-p.on:is([data-shp=\"sell\"], [data-shp=\"save\"])"],[[".pano-widget1473"],"#pano-widget-body1473-bases"],[[".pano-widget1473"],"#pano-widget-body1473-exp"],[[".pano-widget1473"],".pano-widget-list1473 > .pano-widget-link1474"],[[".pano-widget1473"],"#pano-widget-body1473-ships"],[[".wk-sc-row"],"> [data-sc-lift1326]:not([data-sc-lift1326=\"0\"])"],[[".wk-shp"],"> .wk-shp-split1352"],[[".wk-shp"],"> .wk-shp-secs > [data-tx=\"shipsec\"]"],[[".character-grid-card"],"> i.wk-cf"],[[".catalog-item-shell"],".character-item > i.wk-cf"],[[".wk-shp-sp"],".wk-shp-scn:fullscreen"],[[".wk-museum-content1447"],".wk-museum-detail1447"],[[".wk-pack-result1487"],".is-variant"],[[".wk-yard-head"],"[data-act=\"rules\"]"],[[".wk-pirate1448"],"> .wk-pirate-feed1448 > .wk-pirate-empty1742:not([hidden]):only-child"],[[".wk-vq-hpSlot1477"],"> .wk-vq-hp1436.ok"],[[".wk-base-mat1394"],"> small.no"],[[".wk-vq-routeGroup1357"],".wk-shp-rtb:not(:disabled)"],[[".wk-vq-entry1438"],".wk-vq-time1351:is([data-state=\"returned\"], [data-state=\"huntReady\"], [data-state=\"expeditionReady\"])"],[[".wk-vq-entry1438"],".wk-vq-time1351[data-state=\"idle\"]"],[[".wk-cr-view1836"],".wk-cr-stream1806"]]).forEach(function (x) { pair(x[0], x[1]); });
   /* таблицы стилей из файлов: известные места (номера правил), при несовпадении полный обход */
   var PATH = {"wk-static-style1115-1.css":[[40],[575],[775],[776],[834]],"catalog-timeline.css":[[56]],"wk-static-style1115-3.css":[[146],[174],[175],[177],[178],[184]],"wk-v463-css-d2dc218c.css":[[15,0],[15,1],[36],[44]],"wk-bkx-css-947aa862.css":[[59],[61,0],[74]],"wkShp813.css":[[95],[96,0],[96,1],[100,0],[100,1],[100,2],[100,3]],"wk-weather1092-bc17aaf9.css":[[149,2],[259,0],[259,1],[275]],"wk-paintgroup1497-css-d1c92334.css":[[125],[126]],"wk-static-style1115-5.css":[[126]],"wk-static-style1115-6.css":[[40]],"wk-static-style1116-10.css":[[46],[50,1]],"tabs-redesign-v1.css":[[242]],"editor-redesign-v1.css":[[84]],"articles-redesign-v1.css":[[24],[28],[65],[66],[67],[110],[114],[151],[152],[153],[196],[200],[237],[238],[239],[282],[286],[323],[324],[325]],"wiki-editor-fill-style.css":[[61,1]],"v1113-ios-app-css.css":[[0,3,24],[0,3,27],[0,3,61],[0,3,87]],"op-pwa-css-9d4994ce.css":[[2]],"wiki-card-style-v1.css":[[120],[129],[130],[141]],"wk-filters-pop1572-5142d8d0.css":[[47]],"wiki-quiz.css":[[114],[116]],"wk-redesign-4a805bb0.css":[[0,4,5],[0,4,10]],"v1116-wk-v3.css":[[0,90,1]],"wk-v12-4a0b6892.css":[[19,1],[19,2],[19,3,1]],"v1116-wk-v13.css":[[0,15],[0,19],[0,22],[0,23],[0,24,1],[47]],"wk-v16-bfe0c58f.css":[[18,10],[18,14]],"v1115-wk-v22.css":[[118],[202],[203],[226],[242]],"wk-rel-css-cc527da7.css":[[78,10],[78,16]],"v1117-card-effects-b.css":[[48],[49]],"wk-ar-css-82c41888.css":[[23],[103,24]],"v1117-responsive-cabin.css":[[0,9],[0,12],[0,13],[0,14],[0,15],[0,16],[0,20],[1,17],[1,35]],"wk-v419-theme.css":[[27]],"shop-mobile.css":[[135,55],[135,56],[135,57],[135,58],[135,59],[135,60],[135,61],[135,62]],"wk-nav-merge-2d3ccc5d.css":[[64],[65]],"wk-v524-css-70a96170.css":[[11],[32,0],[104,0],[104,1],[104,2],[104,3],[104,4],[104,5],[151]],"wk-showcase-album-pairing-2026.css":[[18],[19]],"wk-album-clean-navigation-v580-d9769120.css":[[10],[11]],"wk-al-active-filter-contrast-v1-b932b510.css":[[6],[7],[8]],"wk-ornament-scale-showcase-final-2026-536c6c51.css":[[23],[24],[25,0],[44,0]],"wk-fullbacks-v998-9fc39c98.css":[[0],[1],[2],[3],[4],[5],[6],[7],[9],[12],[13],[15],[16],[17],[18],[26],[27],[28],[32],[33],[34],[35],[36],[37],[38],[39],[40],[41],[42],[43],[44],[45],[46],[47],[48],[49],[50],[51],[54]],"wk-v1035-duo-snap-57ecf29d.css":[[9],[76,0],[113],[114],[115],[116],[117]],"wk-notice1187-4c73e3d4.css":[[53]],"wk-voypack1216-css-2cce32bc.css":[[13,1],[70]],"wk-mobile-deck1238-css-a5e2039a.css":[[1,0],[1,1],[1,18]],"v1807-wk-panorama.css":[[41,0,32],[41,0,33],[43,0,13],[49,0,12],[49,0,13],[49,0,14],[49,0,15],[49,0,16],[49,0,17],[49,0,18],[49,0,19],[49,0,20],[49,0,22,0],[51,0,0],[51,0,1],[51,0,2],[51,0,3],[51,0,4],[51,0,5],[51,0,6],[51,0,7],[53,1,0],[53,1,1],[53,1,2],[53,1,3],[55,0,40],[62,23],[63,0,1],[75,0,5],[75,0,6],[75,0,17]],"wk-pano-widgets.css":[[0]],"wk-showcase-height1326-3de273ec.css":[[1],[41],[42],[45],[46,0],[46,1],[46,2],[148],[149],[150],[151],[152],[153],[154],[166],[179,1],[269],[326]],"wk-cover-reader1806-css-041d724a.css":[[70],[81],[82],[83],[84],[123],[199],[352],[495],[496],[595],[598]]};
   function set(r) { var s = r.selectorText; if (!s || s.indexOf(':has(') < 0) return 0; var n = conv(s); if (n) { W.todo.push([r, n]); } return 1; }
@@ -1027,7 +1086,7 @@ window.__wkLazy=function(id,fn){
   var siT = window.setTimeout.bind(window);
   function hold95(k, id, f) { Q95.push({ k: k, id: id, f: f }); if (!QT95) QT95 = siN.call(window, function () { if (!calm()) drain95(false); }, 32); }
   function drop95(k, id) { for (var i = 0; i < Q95.length; i++) if (Q95[i].k === k && Q95[i].id === id) { Q95.splice(i, 1); return; } }
-  window.__wkCalm95 = function (f) { CALM = f; };
+  window.__wkCalm95 = function (f) { CALM = f; }; window.__wkCalmOn95 = calm;
   try {
     var ct95 = window.clearTimeout, cr95 = window.cancelAnimationFrame;
     window.clearTimeout = function (id) { if (Q95.length && id) drop95('t', id); return ct95.call(window, id); };
@@ -22408,6 +22467,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
   // 2) Разметка: «Категория» и «Появление» карточками, как «Статус»/«Появление» у персонажа.
   function enhance() {
     var content = document.getElementById('usefulArticleContent'); if (!content) return;
+    if (content.firstElementChild && !cloneFruitStyles.done) { cloneFruitStyles.done = 1; cloneFruitStyles(); }
     var rec = current(); var details = content.querySelector('.article-hero-details');
     if (!rec || !details || details.__wkUsefulDone === rec.id) return;
     details.__wkUsefulDone = rec.id;
@@ -22437,7 +22497,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
   }
   var host = document.getElementById('usefulArticleContent');
   if (host) new MutationObserver(function () { requestAnimationFrame(enhance); }).observe(host, { childList: true, subtree: true });
-  if (document.readyState === 'complete') cloneFruitStyles(); else window.addEventListener('load', cloneFruitStyles);
+  /* v2097: собирается при первом открытии статьи «Полезного», а не при входе на сайт */
   setTimeout(cloneFruitStyles, 1500);
 })();
 </script>
@@ -26139,15 +26199,29 @@ function islandChangesValid1413(oldDeck,nextDeck){
 (function () {
   var D = window.__wikiQuizDebug; if (!D || !D.types) return; var C = {}, key = '';
   function now() { try { return JSON.stringify([window.__wikiSpoilerProgressNow ? window.__wikiSpoilerProgressNow() : 0, window.__wikiSpoilerAuditMode ? window.__wikiSpoilerAuditMode() : 0, localStorage.getItem('onePieceWikiFilmProgressV1')]); } catch (e) { return ''; } }
-  D.types.forEach(function (d) {
+  /* v2097: результат хранится по каждому виду вопросов, в том числе «нет вопросов»; считается заранее в свободное время, чтобы первое открытие не ждало */
+  function put(i, q) { if (q) C[i] = { at: Date.now(), pic: q.img || q.pics || (q.opts || []).some(function (o) { return o && o.img; }) ? 'x' : '' }; else { var c = C[i]; if (!c || !c.no) c = C[i] = { at: Date.now(), no: 0 }; c.no++; c.at = Date.now(); } }
+  function fresh() { var k = now(); if (k !== key) { key = k; Object.keys(C).forEach(function (x) { delete C[x]; }); } return k; }
+  D.types.forEach(function (d, i) {
     var old = d.fn; d.fn = function (P, t) {
       if (t || !/\bcounts\b/.test(new Error().stack || '')) return old.apply(this, arguments);
-      if (d === D.types[0]) { var k = now(); if (k !== key) { key = k; C = {}; } }
+      if (!i) fresh();
       var ni = false; try { ni = localStorage.getItem('wkQuizNoImgV1') === '1'; } catch (e) {}
-      var c = C[d.id]; if (c && Date.now() - c.at < 120000 && !(ni && c.pic)) return { img: c.pic, opts: [] };   /* для счёта важно только «вопрос есть» */
-      var q = old.apply(this, arguments); if (q) C[d.id] = { at: Date.now(), pic: q.img || q.pics || (q.opts || []).some(function (o) { return o && o.img; }) ? 'x' : '' }; return q;
-    };
+      var c = C[i]; if (c && Date.now() - c.at < 600000) { if ((c.no >= 3 && Date.now() - c.at < 3000) || (ni && c.pic && c.ni >= 3)) return null; if (!c.no && (!(ni && c.pic) || c.ni < 0)) return { img: ni ? '' : c.pic, opts: [] }; }   /* для счёта важно только «вопрос есть» */
+      var q = old.apply(this, arguments); if (!ni || !c) put(i, q); else if (c.pic) c.ni = q && !(q.img || q.pics || (q.opts || []).some(function (o) { return o && o.img; })) ? -1 : (c.ni || 0) + 1; return q;
+    }; d.old97 = old;
   });
+  D.warm97 = C; var ric = window.requestIdleCallback || function (f) { return setTimeout(f, 60); }; if (!D.pool) return;
+  /* запоминается только «вопросы есть»: пока данные не загружены, пустой ответ ничего не значит */
+  var busy = false;
+  function warm() {
+    if (busy || document.hidden) return; busy = true; var P = null, i = 0, k = '', got = 0;
+    (function step() { ric(function () {
+      try { if (!P) { P = D.pool(); k = fresh(); } else if (key === k) { var n = i++, d = D.types[n]; if (d && !(C[n] && !C[n].no)) for (var a = 0, m = 0; a < 3; a++) { var q = null; try { q = d.old97(P, null); } catch (e) {} if (!q) continue; if (!m++) got++; put(n, q); C[n].ni = C[n].pic ? 3 : -1; if (!C[n].pic) { C[n].pic = m > 1 ? 'x' : ''; break; } } } } catch (e) {}
+      if (i < D.types.length && key === k) setTimeout(step, 80); else { busy = false; if (got) done = k; }
+    }); })();
+  }
+  var done = '', tries = 0; setTimeout(warm, 5000); setInterval(function () { if (now() !== done && tries++ < 6) warm(); }, 9000);
 })();
 </script>
 
@@ -45386,6 +45460,8 @@ function shpEncHTML(st, sh) {
     bottom: { n: 'Перемёт (донная)', e: '⚓', min: 480, k: 5, w: { u: 30, r: 45, e: 22, l: 3 }, d: 'редкая рыба' }
   };
   function fs62SetCost(id, sp) { return Math.max(1, Math.round(FS62_SET[id].k * .5 * FS62_BAIT[0].c * sp.m * fs62Md(id).cm)); }
+  /* v2098: шанс золотого экземпляра: p идеальная подсечка, n обычная, set рыба из снасти на время. «Без игры» дополнительно умножает на .25 */
+  var FS62_GOLD = { p: .01, n: .004, set: .003 };
   function fs62SizeGold() { return { u: 1, t: 0, b: 1, gold: 1 }; }
   function fs62SetRoll(id, sp, rnd, alb, bt) {
     var m = FS62_SET[id], out = [];
@@ -45393,7 +45469,7 @@ function shpEncHTML(st, sh) {
       var keys = Object.keys(m.w), sum = 0; keys.forEach(function (k) { sum += m.w[k]; }); var x = rnd() * sum, ti = 0; for (; ti < keys.length - 1; ti++) { x -= m.w[keys[ti]]; if (x <= 0) break; }
       var at = FS62_TO.indexOf(keys[ti]), pool = [];
       for (; at >= 0 && !pool.length; at--) sp.f.forEach(function (f) { var i = f[0]; if (f[2] === FS62_TO[at] && (!FS99_B[i] || (FS62_Q[i] === id && bt && fs99BaitOk(FS99_B[i], bt))) && (!FS62_Q[i] || FS62_Q[i] === id)) { var w = FS62_Q[i] === id ? 3 : 1; while (w--) pool.push(f); } });
-      if (!pool.length) continue; var f = pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))], gold = f[2] !== 'j' && rnd() < .01;
+      if (!pool.length) continue; var f = pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))], gold = f[2] !== 'j' && rnd() < FS62_GOLD.set;
       out.push({ i: f[0], u: gold ? 1 : Math.round(rnd() * 100) / 100, g: gold ? 1 : 0 });
     }
     /* в каждом улове до двух ещё не пойманных рыб этой снасти, чтобы альбом пополнялся */
@@ -45722,7 +45798,7 @@ function shpEncHTML(st, sh) {
     var R = FS62G.szr || { u: Math.random(), t: Math.random(), b: Math.random() }; FS62G.szr = null;
     /* v1969: «Без игры» даёт крупные размеры, трофеи и золотые заметно реже */
     var lazy = FS62G.mg === 'easy', lk = lazy ? .25 : 1; if (lazy) R = { u: R.u * R.u * .85, t: R.t, b: R.b * .5 };
-    var mth = FS62G.meth || 'rod', gold = fish[2] !== 'j' && fish[2] !== 'k' && Math.random() < (perfect ? .03 : .012) * lk; var t = FS62_T[fish[2]], tro = !gold && (R.t < (.06 + .1 * fs62ManB(st) + (perfect ? .08 : 0) + (mth === 'harp' && FS62_Q[fish[0]] === 'harp' ? (perfect ? .22 : .12) : 0)) * lk), sf = gold ? 2.1 : (perfect ? .95 + R.u * .45 : .75 + R.u * .5) * (tro ? 1.2 + R.b * .3 : 1), hs = fs62Spot(FS62G.spot);
+    var mth = FS62G.meth || 'rod', gold = fish[2] !== 'j' && fish[2] !== 'k' && Math.random() < (perfect ? FS62_GOLD.p : FS62_GOLD.n) * lk; var t = FS62_T[fish[2]], tro = !gold && (R.t < (.06 + .1 * fs62ManB(st) + (perfect ? .08 : 0) + (mth === 'harp' && FS62_Q[fish[0]] === 'harp' ? (perfect ? .22 : .12) : 0)) * lk), sf = gold ? 2.1 : (perfect ? .95 + R.u * .45 : .75 + R.u * .5) * (tro ? 1.2 + R.b * .3 : 1), hs = fs62Spot(FS62G.spot);
     var val = Math.round(t.v * FS62_VK * hs.m * sf * (perfect ? 1.1 : 1)), size = Math.round(t.s * (1 + .12 * (hs.k - 1)) * sf);
     var ws = 0; if (fs62Fish(fish[0]).spot === 'wn' && fish[2] !== 'j' && fish[2] !== 'k') { ws = Math.min(10, +F.ws || 0); val = Math.round(val * (1 + .05 * ws)); F.ws = (+F.ws || 0) + 1; }
     var giant = fs62Fish(fish[0]).spot === 'eb' && fish[2] !== 'j' && fish[2] !== 'k'; if (giant) size = Math.round(size * 3);
