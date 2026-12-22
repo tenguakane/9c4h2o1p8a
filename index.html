@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2069-->
+<!--wk-ver:22.12.2026 · 2070-->
+<!-- v2070: «Правки из файла» умеет создавать арки, а также убирать связь и персонажа арки (remove). -->
 <!-- v2069: «Правки из файла» умеет создавать награды (create); если у персонажа уже есть такая сумма, строка пропускается. В списке редактора у скрытых наград снова видна сумма, а не 0. -->
 <!-- v2068: «Правки из файла» принимает и правки полей статей (wk-article-fixes-1): поле меняется, только если старое значение совпало; перед записью виден список «было — станет». -->
 <!-- v2067: «Номера биографий из файла» умеет переносить описание в другую арку (move) и удалять ошибочное (del), большие файлы пишет порциями с подтверждением облака; всё видно в предпросмотре. --><!-- v2066: редактор: «Инструменты» → «Номера биографий из файла»: главы и серии для готовых описаний, с предпросмотром. --><!-- v2065: кнопка карты в одной строке с заголовком редактора. --><!-- v2064: редактор: «Карта заполненности» — персонажи × арки: где есть биография, фото, где не указана глава или серия; фильтры со счётчиками, клик по клетке открывает недостающее поле. Арки с оставшейся пометкой «черновик» больше не пропадают из списков фото и биографии. --><!-- v2063: редактор: разделы слева иконками (имя у выбранного), фильтр и сортировка в одну строку, «Сбросить приближения» в «Инструментах»; в «Биографии по аркам» арка, глава и серия одной строкой; убрана техническая подсказка; редкость сохраняется кнопкой вместе со статьёй. --><!-- v2062: редактор: поиск делит результаты на «В имени» и «В других полях» и пишет, где совпало; ё=е; «Пред./След.» и Alt+стрелки идут по всему списку, а не по странице. --><!-- v2061: редактор: при несохранённых правках любой переход (раздел, статья, «Скрытые», «Новая», проверка данных, настройки) спрашивает одним окном; в «Наградах» список подписан именем персонажа; пустое обязательное поле раскрывается и получает курсор; плитки текстур одного размера; после сохранения не предлагается старый черновик. --><!-- v2060: Вегапанк правит статьи в редакторе (без удаления и смены ID); игра, копии базы и перенос ему закрыты; пароль убран из файла. Нужны новые правила Firestore. --><!-- v2059: журнал ошибок. №29 счётчик «сейчас» на Панк Хазарде считает рыбу только текущего берега; №22 фильтр островов в рецептах показывает только острова с видимыми рецептами и сбрасывается, если выбранного острова нет; №23 шкала появления игнорирует выбросы больше 3000; №24 кнопка «Учётка» в панели Панорамы (войти/сменить учётку/выйти). -->
@@ -13786,6 +13787,14 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             if(!schemas[type]||type==='card'){r.why='ошибка в файле';return r;}
             if(!index.has(type))index.set(type,new Map(allRecords(type).map(x=>[String(rawValue(x,'id')),x])));
             const x=index.get(type).get(id);
+            if(it.create!==undefined&&type==='story'){
+                const c=it.create,nm=String(c?.name||'').trim();r.name=nm||id;r.label='Новая арка';r.from='—';
+                if(!c||typeof c!=='object'||Array.isArray(c)||!nm||!/^arc_[a-z0-9_]{1,60}$/.test(id)||Object.keys(c).some(q=>q==='id'||!(q in schemas.story||['excel_order','__wikiSpoiler','__wikiDraft'].includes(q)))){r.why='ошибка в файле';return r;}
+                r.to=[c.chapters?'главы '+c.chapters:'',c.episodes?'серии '+c.episodes:''].filter(Boolean).join(', ')||'создать';
+                if(x||allRecords('story').some(z=>String(rawValue(z,'name')||'').trim()===nm)){r.why='уже есть';return r;}
+                const w='new|'+id;if(work.has(w)){r.why='ошибка в файле';return r;}
+                r.op={type,id,create:JSON.parse(JSON.stringify(c)),changes:{}};work.set(w,r.op);r.ok=true;return r;
+            }
             if(it.create!==undefined){
                 const c=it.create,own=type==='reward'&&c&&typeof c==='object'&&!Array.isArray(c)?allRecords('character').find(z=>String(rawValue(z,'id'))===String(c.character_id||'')):null,sum=Number(c?.reward);
                 r.label='Новая награда';r.from='—';
@@ -13796,14 +13805,18 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
                 r.op={type,id,create:JSON.parse(JSON.stringify(c)),changes:{}};work.set(w,r.op);r.ok=true;return r;
             }
             if(!x){r.why='нет статьи';return r;}
-            r.name=type==='reward'?String(rawValue(allRecords('character').find(z=>String(rawValue(z,'id'))===String(rawValue(x,'character_id')))||{},'name')||id)+' · '+Number(rawValue(x,'reward')||0).toLocaleString('ru-RU'):String(getTitle(type,x));r.label=k==='__wikiDraft'?'Черновик':fieldLabels[k]||k;
-            const add=typeof it.add==='string'&&it.add&&k==='connect',scalar=v=>['string','boolean'].includes(typeof v)&&String(v).length<=20000;
-            if(k==='id'||!(k in schemas[type]||k==='__wikiDraft')||!(add||(scalar(it.new)&&scalar(it.old??''))&&k!=='connect')){r.why='ошибка в файле';return r;}
+            r.name=type==='reward'?String(rawValue(allRecords('character').find(z=>String(rawValue(z,'id'))===String(rawValue(x,'character_id')))||{},'name')||id)+' · '+Number(rawValue(x,'reward')||0).toLocaleString('ru-RU'):String(getTitle(type,x));r.label=k==='__wikiDraft'?'Черновик':k==='key'?'Ключевые события':fieldLabels[k]||k;
+            const listy=k==='connect'||type==='story'&&k==='characters',add=typeof it.add==='string'&&it.add&&listy,remove=!add&&typeof it.remove==='string'&&it.remove&&listy,scalar=v=>['string','boolean'].includes(typeof v)&&String(v).length<=20000;
+            if(k==='id'||!(k in schemas[type]||k==='__wikiDraft')||!(add||remove||(scalar(it.new)&&scalar(it.old??''))&&!listy)){r.why='ошибка в файле';return r;}
             const w=type+'|'+id;if(!work.has(w))work.set(w,{type,id,changes:{}});const op=work.get(w),cur=k in op.changes?op.changes[k]:rawValue(x,k);
-            if(add){
+            if(remove){
+                const ids=list(cur);r.label=k==='characters'?'Персонаж арки':'Связь';r.from=it.remove;r.to='убрать';
+                if(!ids.includes(it.remove)){r.why='уже исправлено';return r;}
+                op.changes[k]=ids.filter(z=>z!==it.remove);
+            }else if(add){
                 const ids=list(cur),target=['character','fruit','useful','story','reward'].flatMap(t=>allRecords(t)).find(z=>String(rawValue(z,'id'))===it.add);
                 if(!target){r.why='нет связанной статьи';return r;}
-                r.label='Связь';r.to='+ '+String(rawValue(target,'name')||it.add);
+                r.label=k==='characters'?'Персонаж арки':'Связь';r.to='+ '+String(rawValue(target,'name')||it.add);
                 if(ids.includes(it.add)){r.why='уже исправлено';return r;}
                 op.changes[k]=[...ids,it.add];
             }else{
