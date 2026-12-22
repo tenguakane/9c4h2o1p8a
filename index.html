@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2093-->
+<!--wk-ver:22.12.2026 · 2094-->
+<!-- v2094: рыбалка: шкала мини-игр идёт плавно: двигается отдельным слоем, море при смене фазы не строится заново и замирает на время мини-игры. -->
 <!-- v2093: рыбалка: рисунки рыб, островов, камбуза и гавани собраны в готовые картинки; вкладки открываются быстрее, особенно на телефоне. -->
 <!-- v2092: друзья: пьедестал в гавани, рекорды с рисунками рыб, острова с полосками всех участников, дуэль, общие итоги. -->
 <!-- v2091: готовка: камбуз с дровяной плитой на три конфорки, сковороды, кастрюли, огонь и пар; поленница по запасу дров; рецепты на тарелках с нужной рыбой; кладовая и приманки на полках. -->
@@ -45421,9 +45422,16 @@ function shpEncHTML(st, sh) {
     var x = (Math.max(lo, FS62G.zone) - lo + v * (now - FS62G.t0) / 1000) % (2 * span);
     return lo + (x < span ? x : 2 * span - x);
   }
+  /* v2094: зона и бегунок двигаются свойством translate на своём слое: страница под ними не пересчитывается */
+  function fs2094Move(el, pc) {
+    if (!('translate' in el.style)) { el.style.left = pc + '%'; return; }
+    var b = el.parentNode, w = b.__w94; if (!w || b.__v94 !== window.innerWidth) { w = b.__w94 = b.clientWidth; b.__v94 = window.innerWidth; }
+    if (!el.__m94) { el.__m94 = 1; el.style.left = '0'; el.style.willChange = 'translate'; }
+    el.style.translate = (pc * w / 100).toFixed(2) + 'px 0';
+  }
   function fs62ZoneDraw() {
     var z = document.getElementById('wkFsZ62'), pz = document.getElementById('wkFsPz62'); if (!z || !pz) return;
-    var a = fs62ZonePos(Date.now()) * 100; z.style.left = a + '%'; pz.style.left = (a + FS62G.zw / 2 - fs62Ph(FS62G.zw / 100) * 100) + '%';
+    var a = fs62ZonePos(Date.now()) * 100; fs2094Move(z, a); fs2094Move(pz, a + FS62G.zw / 2 - fs62Ph(FS62G.zw / 100) * 100);
   }
   function fs62ClN(zw, tier) {
     var add = { j: 0, c: 1, u: 2, r: 3, e: 4, l: 5, k: 5 }[tier] || 0, n = Math.max(7, Math.min(22, Math.round((3 + 300 / (zw + 10)) * 1.25) + add)), j = FS62_JERK[tier] || 0, t = 4200 + j * FS62_JMS, at = [], slot = j ? (t - 1100) / j : 0;
@@ -45444,7 +45452,7 @@ function shpEncHTML(st, sh) {
     if (mg === 'click') { var c = fs62ClN(FS62G.zw, kind === 'kreel' ? 'k' : (FS62G.fish && FS62G.fish[2])), wkm = 1 + .3 * (FS62G.wk || 0); c.n = Math.ceil(c.n * wkm); c.p = Math.ceil(c.p * wkm); FS62G.cl = { n: c.n, p: c.p, t: c.t, j: c.j, c: 0, st: 0 }; return; }
     if (mg === 'bar' || mg === 'hold') { var zl = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; fs62ZoneDraw(); requestAnimationFrame(zl); }; requestAnimationFrame(zl); }
     if (mg === 'bar') {
-      var loop = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; var mk = document.getElementById('wkFsMk62'); if (mk) mk.style.left = (fs62Pos(Date.now()) * 100) + '%'; FS62G.raf = requestAnimationFrame(loop); };
+      var loop = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; var mk = document.getElementById('wkFsMk62'); if (mk) fs2094Move(mk, fs62Pos(Date.now()) * 100); FS62G.raf = requestAnimationFrame(loop); };
       FS62G.raf = requestAnimationFrame(loop);
     }
   }
@@ -45463,7 +45471,7 @@ function shpEncHTML(st, sh) {
   function fs62HoldStart() {
     var ph = FS62G.ph; if (FS62G.mg !== 'hold' || (ph !== 'reel' && ph !== 'kreel') || FS62G.hd) return;
     var id = FS62G.id; FS62G.hd = Date.now(); clearTimeout(FS62G.tm); FS62G.tm = 0;
-    var loop = function () { if (FS62G.id !== id || !FS62G.hd) return; var p = fs62HoldPos(Date.now()), mk = document.getElementById('wkFsMk62'); if (mk) mk.style.left = (p * 100) + '%'; if (p >= 1) { FS62G.hp = 1; FS62G.hd = 0; fs62Fin(ph); return; } FS62G.raf = requestAnimationFrame(loop); };
+    var loop = function () { if (FS62G.id !== id || !FS62G.hd) return; var p = fs62HoldPos(Date.now()), mk = document.getElementById('wkFsMk62'); if (mk) fs2094Move(mk, p * 100); if (p >= 1) { FS62G.hp = 1; FS62G.hd = 0; fs62Fin(ph); return; } FS62G.raf = requestAnimationFrame(loop); };
     FS62G.raf = requestAnimationFrame(loop);
   }
   function fs62HoldEnd() {
@@ -46810,7 +46818,7 @@ function shpEncHTML(st, sh) {
   function fs2086HTML(P, scene, bag, side, events) {
     var go = '', act = P.stage.replace(/<div class="wk-fs62-mg"[\s\S]*?<\/div>/, '').replace(/<button type="button" class="wk-tx-btn[^"]*wk-fs62-main[\s\S]*?<\/button>/, function (b) { go = b; return ''; });
     if (P.idle) go = go.replace(/>Забросить · ([^·<]*) · /, '>Забросить<small>$1 · ').replace('</button>', '</small></button>');
-    return '<div class="wk-fz9 big86"><div class="wk-b86">' + scene + '<div class="top86">' + P.spots + P.clk + '</div><div class="act">' + act + '</div><div class="wk-fz9-side">' + bag + (events ? '<div class="wk-fz9-ev">' + events + '</div>' : '') + side + '</div>' +
+    return '<div class="wk-fz9 big86"><div class="wk-b86' + (/^k?reel$/.test(P.ph) ? ' still' : '') + '">' + scene + '<div class="top86">' + P.spots + P.clk + '</div><div class="act">' + act + '</div><div class="wk-fz9-side">' + bag + (events ? '<div class="wk-fz9-ev">' + events + '</div>' : '') + side + '</div>' +
       '<div class="dock86' + (P.idle ? '' : ' busy') + '"><section class="g gear"><h4>Снасть</h4>' + P.meths + '</section><section class="g bait"><h4>Наживка</h4>' + P.baits + '</section><section class="g game"><h4>Мини-игра</h4>' + fs62MgRow(P.idle) + '</section><div class="go">' + go + '</div></div></div>' + P.guide + '</div>';
   }
   function fs58Fish(st, P) {
@@ -46923,6 +46931,20 @@ function shpEncHTML(st, sh) {
     if (t === 'friends') return fs58Friends(st);
     return fs58Fish(st, P);
   }
+  /* v2094: при смене фазы ловли море, ряд островов и правая колонка не строятся заново, если в них ничего не изменилось */
+  var FS94 = {};
+  function fs2094Keep(body) { var o = {}; ['.wk-fsea', '.is89s', '.wk-b86>.wk-fz9-side', '.wk-fs62-guidefold'].forEach(function (q) { var e = body.querySelector(q); if (e) o[q] = e; }); return o; }
+  function fs2094Back(body, old) {
+    var sea = body.querySelector('.wk-fsea'), was = old['.wk-fsea'];
+    ['.is89s', '.wk-b86>.wk-fz9-side', '.wk-fs62-guidefold'].forEach(function (q) { var e = body.querySelector(q), h = e ? e.outerHTML : ''; if (e && old[q] && FS94[q] === h) e.replaceWith(old[q]); FS94[q] = h; });
+    if (!sea || !was || !!sea.closest('.big86') !== !!FS94.big) { FS94.big = !!(sea && sea.closest('.big86')); return; }
+    var st = sea.querySelector('.wk-fs62-stage'), so = was.querySelector('.wk-fs62-stage'), c = sea.querySelector('.wk-fs62-clk'), co = was.querySelector('.wk-fs62-clk'); if (!st || !so || !c !== !co) return;
+    ['data-tod', 'data-wx', 'data-sc', 'style'].forEach(function (a) { var v = sea.getAttribute(a); if (v !== null && was.getAttribute(a) !== v) was.setAttribute(a, v); });
+    if (c) co.replaceWith(c);
+    Array.prototype.slice.call(so.childNodes).forEach(function (n) { if (n.nodeName !== 'U') n.remove(); });
+    Array.prototype.slice.call(st.childNodes).forEach(function (n) { if (n.nodeName !== 'U') so.appendChild(n); });
+    so.setAttribute('data-ph', st.getAttribute('data-ph')); sea.replaceWith(was);
+  }
   function fs80Render() {
     var el = FS80.el; if (!el) return;
     var st = load(), sh = st.ship && typeof st.ship === 'object' ? st.ship : {}, F = fs62Get(sh), idle = FS62G.ph === 'idle' || FS62G.ph === 'res';
@@ -46933,7 +46955,7 @@ function shpEncHTML(st, sh) {
     var tb = el.querySelector('.wk-f80-test'); if (isDima()) { if (!tb) { tb = document.createElement('button'); tb.type = 'button'; tb.className = 'wk-f80-test'; tb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 14h9"/></svg>'; tb.setAttribute('data-f80', 'ttest'); var be = el.querySelector('.wk-f80-bel'); be.parentNode.insertBefore(tb, be); } tb.setAttribute('aria-pressed', String(FS62_TSHOW)); tb.title = FS62_TSHOW ? 'Скрыть тестовую ловлю' : 'Показать тестовую ловлю'; tb.setAttribute('aria-label', tb.title); } else if (tb) tb.remove();
     el.querySelector('.wk-f80-tabs').innerHTML = FS80_TABS.map(function (q) { return '<button type="button" class="' + (q[0] === FS80.tab ? 'on' : '') + '" data-f80="tab" data-v="' + q[0] + '"' + (idle || q[0] === FS80.tab ? '' : ' disabled') + '><i aria-hidden="true">' + q[2] + '</i><span>' + q[1] + '</span></button>'; }).join('');
     var note = st.ship && typeof st.ship === 'object' ? '' : '<p class="wk-fs62-note">Рыбалка сохраняется вместе с кораблём: сначала открой раздел «Флот» и заведи корабль.</p>';
-    FS2093 = { m: FS2093.m, alb: F.alb }; var h93 = fs80Body(st, sh), b93 = h93.indexOf('<div class="wk-fz9 big86">') === 0; body.innerHTML = '<div class="wk-fs62' + (b93 ? ' b86w' : '') + '">' + note + h93 + '</div>'; if (document.documentElement.classList.contains('wk-dock86') !== b93) document.documentElement.classList.toggle('wk-dock86', b93); if (FS80.tab === 'album' && window.__wkFishSheetWatch2093) window.__wkFishSheetWatch2093(body);
+    FS2093 = { m: FS2093.m, alb: F.alb }; var h93 = fs80Body(st, sh), b93 = h93.indexOf('<div class="wk-fz9 big86">') === 0; var k94 = fs2094Keep(body); body.innerHTML = '<div class="wk-fs62' + (b93 ? ' b86w' : '') + '">' + note + h93 + '</div>'; fs2094Back(body, k94); if (document.documentElement.classList.contains('wk-dock86') !== b93) document.documentElement.classList.toggle('wk-dock86', b93); if (FS80.tab === 'album' && window.__wkFishSheetWatch2093) window.__wkFishSheetWatch2093(body);
     body.scrollTop = y; sd.forEach(function (q) { var e = q && body.querySelector(q[0]); if (e) { e.scrollTop = q[1]; e.scrollLeft = q[2]; } }); var i89 = body.querySelector('.is89s'), o89 = i89 && i89.querySelector('.on'); if (o89 && i89.scrollWidth > i89.clientWidth && (!sd[2] || FS80.s89 !== FS62G.spot)) { var ra = o89.getBoundingClientRect(), rb = i89.getBoundingClientRect(); i89.scrollLeft += ra.left - rb.left - (rb.width - ra.width) / 2; } FS80.s89 = FS62G.spot; if (F && !F.rod) F.rod = 1;
     if (!FS98_BUSY) { FS98_BUSY = 1; var nn = 0; try { nn = fs98Scan(0); } catch (e) {} FS98_BUSY = 0; if (nn) { fs80Render(); return; } }
   }
@@ -53209,6 +53231,11 @@ html body .kg91 .in select:focus-visible{outline:2px solid #ffe7b0!important;out
   window.__wkFishIsl2088.ids = Object.keys(L);
 })();
 </script>
+<style id="wk-fish-smooth2094-css">
+/* v2094: на время мини-игры море замирает: вся мощность достаётся шкале */
+#wkFish80 .wk-b86>.act>:is(.wk-fs62-bar,.wk-fs62-cbar){isolation:isolate;contain:paint}
+#wkFish80 .wk-b86.still>.wk-fsea *,#wkFish80 .wk-b86.still>.wk-fsea *::before,#wkFish80 .wk-b86.still>.wk-fsea *::after{animation-play-state:paused!important;transition:none!important}
+</style>
 <style id="wk-pic2093-css">
 wk-pic{display:block;box-sizing:border-box;background:center/cover no-repeat}
 .wk-fa{display:inline-block;flex:none;width:2em;min-width:0;height:1.334em;vertical-align:-.36em;background-size:contain}
