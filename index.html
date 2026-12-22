@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:22.12.2026 · 2094-->
+<!--wk-ver:22.12.2026 · 2095-->
+<!-- v2095: рыбалка: шкалу мини-игр ведёт сам браузер, поэтому занятая страница её не останавливает; фоновые проверки, наблюдатели и отложенные записи ждут конца раунда (не дольше 25 с); нажатие судится по моменту самого нажатия. -->
 <!-- v2094: рыбалка: шкала мини-игр идёт плавно: двигается отдельным слоем, море при смене фазы не строится заново и замирает на время мини-игры. -->
 <!-- v2093: рыбалка: рисунки рыб, островов, камбуза и гавани собраны в готовые картинки; вкладки открываются быстрее, особенно на телефоне. -->
 <!-- v2092: друзья: пьедестал в гавани, рекорды с рисунками рыб, острова с полосками всех участников, дуэль, общие итоги. -->
@@ -915,17 +916,37 @@ window.__wkLazy=function(id,fn){
   }
   window.__wkCostLab1922 = costLab;
   function fnLab(f) { var n = f && f.name; if (n && n !== 'anonymous') return 'ƒ ' + n; try { return 'ƒ ' + Function.prototype.toString.call(f).replace(/\s+/g, ' ').slice(0, 48); } catch (e) { return 'ƒ ?'; } }
+  /* v2095: «тишина»: пока идёт мини-игра рыбалки, фоновые таймеры, отложенные вызовы и кадровые колбэки ждут её конца
+     (не дольше 25 с). Свои функции игра помечает f.__g95. Отложенное выполняется после игры по порядку, порциями. */
+  var CALM = null, Q95 = [], QT95 = 0, siN = si;
+  function calm() { try { return !!(CALM && !document.hidden && CALM()); } catch (e) { return false; } }
+  function drain95(all) {
+    var t0 = performance.now(); while (Q95.length && (all || performance.now() - t0 < 10)) { var q = Q95.shift(); try { q.f(); } catch (e) { (function (x) { siT(function () { throw x; }); })(e); } }
+    if (!Q95.length && QT95) { clearInterval(QT95); QT95 = 0; }
+  }
+  var siT = window.setTimeout.bind(window);
+  function hold95(k, id, f) { Q95.push({ k: k, id: id, f: f }); if (!QT95) QT95 = siN.call(window, function () { if (!calm()) drain95(false); }, 32); }
+  function drop95(k, id) { for (var i = 0; i < Q95.length; i++) if (Q95[i].k === k && Q95[i].id === id) { Q95.splice(i, 1); return; } }
+  window.__wkCalm95 = function (f) { CALM = f; };
+  try {
+    var ct95 = window.clearTimeout, cr95 = window.cancelAnimationFrame;
+    window.clearTimeout = function (id) { if (Q95.length && id) drop95('t', id); return ct95.call(window, id); };
+    if (cr95) window.cancelAnimationFrame = function (id) { if (Q95.length && id) drop95('r', id); return cr95.call(window, id); };
+    window.addEventListener('pagehide', function () { drain95(true); }); document.addEventListener('visibilitychange', function () { if (document.hidden) drain95(true); });
+  } catch (e) {}
   (function () {
     try {
       var st = window.setTimeout, raf = window.requestAnimationFrame;
       window.setTimeout = function (f, t) {
         if (typeof f !== 'function') return st.apply(window, arguments);
         var a = [].slice.call(arguments, 2);
-        return st.call(window, function () { var t0 = performance.now(); try { return f.apply(this, a); } finally { var d = performance.now() - t0; if (d >= 8) costAdd(fnLab(f), d); } }, t);
+        var run = function () { var t0 = performance.now(); try { return f.apply(window, a); } finally { var d = performance.now() - t0; if (d >= 8) costAdd(fnLab(f), d); } };
+        var id = st.call(window, function () { if (!f.__g95 && calm()) { hold95('t', id, run); return; } return run(); }, t); return id;
       };
       if (raf) window.requestAnimationFrame = function (f) {
         if (typeof f !== 'function') return raf.call(window, f);
-        return raf.call(window, function (ts) { var t0 = performance.now(); try { return f(ts); } finally { var d = performance.now() - t0; if (d >= 8) costAdd('кадр ' + fnLab(f), d); } });
+        var run = function (ts) { var t0 = performance.now(); try { return f(ts); } finally { var d = performance.now() - t0; if (d >= 8) costAdd('кадр ' + fnLab(f), d); } };
+        var id = raf.call(window, function (ts) { if (!f.__g95 && calm()) { hold95('r', id, function () { run(performance.now()); }); return; } return run(ts); }); return id;
       };
     } catch (e) {}
   })();
@@ -963,7 +984,7 @@ window.__wkLazy=function(id,fn){
     var a = [].slice.call(arguments, 2), gate = (t || 0) >= 200, seen = 0, last = 0, lab = 'таймер ' + (t | 0) + 'мс ' + costLab(3);
     if (gate) { try { if (/Date\.now|performance\.now|new Date/.test(Function.prototype.toString.call(f))) gate = false; } catch (e) {} }
     return si.call(window, function () {
-      if (document.hidden) return;
+      if (document.hidden || calm()) return;
       if (gate) { var now = Date.now(); if (seen === ACT && now - last < QUIET_MAX && now - BOOT > GRACE) return; seen = ACT; last = now; }
       var t0 = performance.now(); try { return f.apply(this, a); } finally { costAdd(lab, performance.now() - t0); }
     }, t);
@@ -45429,9 +45450,37 @@ function shpEncHTML(st, sh) {
     if (!el.__m94) { el.__m94 = 1; el.style.left = '0'; el.style.willChange = 'translate'; }
     el.style.translate = (pc * w / 100).toFixed(2) + 'px 0';
   }
+  /* v2095: движение задаётся один раз, дальше его ведёт сам браузер: занятая страница шкалу не останавливает.
+     from/to: % ширины шкалы, ms: время пути, shift: сколько пути прошло к моменту t0, loop: туда-обратно */
+  function fs2095Go(el, key, from, to, ms, t0, shift, loop) {
+    if (!el.animate || !('translate' in el.style)) return false;
+    var b = el.parentNode; key = [FS62G.id, key, window.innerWidth].join('|'); if (el.__k95 === key) return true;
+    var w = b.clientWidth; if (!w || !(ms > 0)) return false;
+    try {
+      if (el.__a95) el.__a95.cancel(); el.style.left = '0';
+      var a = el.animate([{ translate: (from * w / 100).toFixed(2) + 'px 0' }, { translate: (to * w / 100).toFixed(2) + 'px 0' }], { duration: ms, iterations: loop ? Infinity : 1, direction: loop ? 'alternate' : 'normal', easing: 'linear', fill: 'both' });
+      a.startTime = performance.now() - (Date.now() - t0) - shift; el.__a95 = a; el.__k95 = key; return true;
+    } catch (e) { el.__a95 = null; el.__k95 = ''; return false; }
+  }
+  /* момент нажатия, а не момент, когда до него дошла очередь */
+  function fs95Now() { var e = window.event, d = 0; try { if (e && e.isTrusted && e.timeStamp > 0) d = performance.now() - e.timeStamp; } catch (x) {} return Date.now() - (d > 0 && d < 1500 ? d : 0); }
+  var FS95 = { off: 0, at: 0, on: false, b: null };
+  function fs95Calm() {
+    var p = FS62G.ph; if ((p !== 'reel' && p !== 'kreel') || FS62G.mg === 'easy' || FS95.off === FS62G.id || Date.now() - FS62G.t0 > 25000) return false;
+    var n = performance.now(); if (n - FS95.at < 150) return FS95.on;
+    var b = FS95.b; if (!b || !b.isConnected) b = FS95.b = document.querySelector('.wk-fs62-bar,.wk-fs62-cbar');
+    FS95.at = performance.now(); return FS95.on = !!(b && b.getClientRects().length);
+  }
+  try {
+    if (window.__wkCalm95) window.__wkCalm95(fs95Calm);
+    /* игрок нажал что-то кроме кнопки мини-игры: страница сразу работает как обычно */
+    document.addEventListener('pointerdown', function (e) { if (!(e.target && e.target.closest && e.target.closest('.wk-fs62-main'))) FS95.off = FS62G.id; }, true);
+  } catch (e) {}
   function fs62ZoneDraw() {
     var z = document.getElementById('wkFsZ62'), pz = document.getElementById('wkFsPz62'); if (!z || !pz) return;
-    var a = fs62ZonePos(Date.now()) * 100; fs2094Move(z, a); fs2094Move(pz, a + FS62G.zw / 2 - fs62Ph(FS62G.zw / 100) * 100);
+    var w = FS62G.zw / 100, lo = FS62G.mg === 'hold' ? Math.min(.2, 1 - w) : 0, span = 1 - w - lo, v = (FS62_MOVE[fs62Tier()] || 0) * (1 + .35 * (FS62G.wk || 0)), dp = FS62G.zw / 2 - fs62Ph(w) * 100;
+    if (v && span > .01) { var ms = span / v * 1000, sh = (Math.max(lo, FS62G.zone) - lo) / v * 1000; if (fs2095Go(z, 'z', lo * 100, (lo + span) * 100, ms, FS62G.t0, sh, true) && fs2095Go(pz, 'p', lo * 100 + dp, (lo + span) * 100 + dp, ms, FS62G.t0, sh, true)) return; }
+    var a = fs62ZonePos(Date.now()) * 100; fs2094Move(z, a); fs2094Move(pz, a + dp);
   }
   function fs62ClN(zw, tier) {
     var add = { j: 0, c: 1, u: 2, r: 3, e: 4, l: 5, k: 5 }[tier] || 0, n = Math.max(7, Math.min(22, Math.round((3 + 300 / (zw + 10)) * 1.25) + add)), j = FS62_JERK[tier] || 0, t = 4200 + j * FS62_JMS, at = [], slot = j ? (t - 1100) / j : 0;
@@ -45450,19 +45499,19 @@ function shpEncHTML(st, sh) {
     var id = FS62G.id, mg = FS62G.mg = fs62Mg(); FS62G.hd = 0; FS62G.hp = 0; FS62G.cl = null; FS62G.rp = repaint;
     FS62G.wk = Math.max(0, fs62Spot(FS62G.spot).k - fs62MyRod());
     if (mg === 'click') { var c = fs62ClN(FS62G.zw, kind === 'kreel' ? 'k' : (FS62G.fish && FS62G.fish[2])), wkm = 1 + .3 * (FS62G.wk || 0); c.n = Math.ceil(c.n * wkm); c.p = Math.ceil(c.p * wkm); FS62G.cl = { n: c.n, p: c.p, t: c.t, j: c.j, c: 0, st: 0 }; return; }
-    if (mg === 'bar' || mg === 'hold') { var zl = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; fs62ZoneDraw(); requestAnimationFrame(zl); }; requestAnimationFrame(zl); }
+    if (mg === 'bar' || mg === 'hold') { var zl = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; fs62ZoneDraw(); requestAnimationFrame(zl); }; zl.__g95 = 1; requestAnimationFrame(zl); }
     if (mg === 'bar') {
-      var loop = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; var mk = document.getElementById('wkFsMk62'); if (mk) fs2094Move(mk, fs62Pos(Date.now()) * 100); FS62G.raf = requestAnimationFrame(loop); };
-      FS62G.raf = requestAnimationFrame(loop);
+      var loop = function () { if (FS62G.id !== id || FS62G.ph !== kind) return; var mk = document.getElementById('wkFsMk62'); if (mk && !fs2095Go(mk, 'm', 0, 100, FS62G.dur / 2, FS62G.t0, 0, true)) fs2094Move(mk, fs62Pos(Date.now()) * 100); FS62G.raf = requestAnimationFrame(loop); };
+      loop.__g95 = 1; FS62G.raf = requestAnimationFrame(loop);
     }
   }
   function fs62Fin(kind) { var rp = FS62G.rp || fs62Paint; if (kind === 'kreel') fs62KHit(rp); else fs62Hook(rp); }
   function fs62Tap() {
     var k = FS62G.cl, ph = FS62G.ph; if (FS62G.mg !== 'click' || !k || (ph !== 'reel' && ph !== 'kreel')) return;
     var now = Date.now(); if (!k.st) {
-      k.st = now; var id = FS62G.id; clearTimeout(FS62G.tm); FS62G.tm = setTimeout(function () { if (FS62G.id !== id) return; fs62Fin(ph); }, k.t);
+      k.st = now; var id = FS62G.id; clearTimeout(FS62G.tm); var end95 = function () { if (FS62G.id !== id) return; fs62Fin(ph); }; end95.__g95 = 1; FS62G.tm = setTimeout(end95, k.t);
       var loop = function () { if (FS62G.id !== id || !k.st) return; var tb = document.getElementById('wkFsCt62'); if (tb) tb.style.width = Math.max(0, 100 - (Date.now() - k.st) / k.t * 100) + '%'; var bt = document.querySelector('.wk-fs62-tap'); if (bt) { var jr = !!fs62Jerk(k, Date.now()); if (bt.classList.contains('jerk') !== jr) { bt.classList.toggle('jerk', jr); bt.textContent = jr ? 'СТОЙ! Рыба рвётся' : 'ЖМИ!'; } } FS62G.raf = requestAnimationFrame(loop); };
-      FS62G.raf = requestAnimationFrame(loop);
+      loop.__g95 = 1; FS62G.raf = requestAnimationFrame(loop);
     }
     if (now - k.st > k.t) return; var jk = fs62Jerk(k, now); if (jk === 1) return; if (jk === 2) { k.c = Math.max(0, k.c - 1); fs62ClShow(k); return; } k.c++;
     fs62ClShow(k);
@@ -45470,20 +45519,20 @@ function shpEncHTML(st, sh) {
   }
   function fs62HoldStart() {
     var ph = FS62G.ph; if (FS62G.mg !== 'hold' || (ph !== 'reel' && ph !== 'kreel') || FS62G.hd) return;
-    var id = FS62G.id; FS62G.hd = Date.now(); clearTimeout(FS62G.tm); FS62G.tm = 0;
-    var loop = function () { if (FS62G.id !== id || !FS62G.hd) return; var p = fs62HoldPos(Date.now()), mk = document.getElementById('wkFsMk62'); if (mk) fs2094Move(mk, p * 100); if (p >= 1) { FS62G.hp = 1; FS62G.hd = 0; fs62Fin(ph); return; } FS62G.raf = requestAnimationFrame(loop); };
-    FS62G.raf = requestAnimationFrame(loop);
+    var id = FS62G.id; FS62G.hd = fs95Now(); clearTimeout(FS62G.tm); FS62G.tm = 0;
+    var loop = function () { if (FS62G.id !== id || !FS62G.hd) return; var p = fs62HoldPos(Date.now()), mk = document.getElementById('wkFsMk62'); if (mk && !fs2095Go(mk, 'h' + FS62G.hd, 0, 100, Math.max(600, FS62G.dur * 1.2), FS62G.hd, 0, false)) fs2094Move(mk, p * 100); if (p >= 1) { FS62G.hp = 1; FS62G.hd = 0; fs62Fin(ph); return; } FS62G.raf = requestAnimationFrame(loop); };
+    loop.__g95 = 1; FS62G.raf = requestAnimationFrame(loop);
   }
   function fs62HoldEnd() {
     var ph = FS62G.ph; if (FS62G.mg !== 'hold' || !FS62G.hd || (ph !== 'reel' && ph !== 'kreel')) return;
-    FS62G.hp = fs62HoldPos(Date.now()); FS62G.hd = 0; fs62Fin(ph);
+    FS62G.hp = fs62HoldPos(fs95Now()); FS62G.hd = 0; fs62Fin(ph);
   }
   /* итог раунда: {hit, perfect} для выбранной игры */
   function fs62Judge() {
-    var mg = FS62G.mg || 'bar', z0 = mg === 'bar' || mg === 'hold' ? fs62ZonePos(Date.now()) : FS62G.zone, z1 = z0 + FS62G.zw / 100;
+    var mg = FS62G.mg || 'bar', now = fs95Now(), z0 = mg === 'bar' || mg === 'hold' ? fs62ZonePos(now) : FS62G.zone, z1 = z0 + FS62G.zw / 100;
     if (mg === 'click') { var k = FS62G.cl || { c: 0, n: 1, p: 2 }; return { hit: k.c >= k.n, perfect: k.c >= k.p }; }
     if (mg === 'easy') { var q = fs62EzP(FS62G.zw), h = Math.random() < q.h; return { hit: h, perfect: h && Math.random() < q.p }; }
-    var pos = mg === 'hold' ? FS62G.hp : fs62Pos(Date.now()), hit = pos >= z0 && pos <= z1;
+    var pos = mg === 'hold' ? FS62G.hp : fs62Pos(now), hit = pos >= z0 && pos <= z1;
     return { hit: hit, perfect: hit && Math.abs(pos - (z0 + z1) / 2) <= fs62Ph(z1 - z0) };
   }
   function fs62GameHTML(kind) {
