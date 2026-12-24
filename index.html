@@ -17,7 +17,11 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:24.12.2026 · 2137-->
+<!--wk-ver:24.12.2026 · 2141-->
+<!-- v2141: закалка особых карт: ступень видна на рубашке, а не на лице карты. -->
+<!-- v2140: телефон: «Моя витрина» сворачивается в одну строку нажатием на заголовок. -->
+<!-- v2139: телефон: витрина в «Колоде» показывает карты крупно и целиком, профиль снова читается на бумаге альбома. -->
+<!-- v2138: телефон: вместо экранов «Базы», «Главная» и «Гавань» один главный экран; кнопки на нём (до 16) и их места игрок выбирает сам. -->
 <!-- v2137: плавания: «Весь флот в гавань» — текущий рейс становится последним у всех кораблей на автоплавании, стоящие в порту освобождаются сразу; можно отменить. -->
 <!-- v2136: автоплавание: «Вернуться после этого рейса» — корабль доплывает текущий рейс и остаётся в гавани, об этом есть запись в уведомлениях; досрочный отзыв снимает автоплавание. -->
 <!-- v2135: автоплавание: любой корабль, но только обычными маршрутами до Гранд Лайна; маршрут можно выбрать во время ремонта; автотрюм растёт с флотом (6 рейсов на корабль, не меньше 24). -->
@@ -1534,14 +1538,15 @@ window.__wkLazy=function(id,fn){
 (function(w){'use strict';
  const scenes=['home','harbor','bases'], marine=['voyages','fleet','harborTasks','crew','duel','baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','harborLegacy','harborShip','harborVisitors','shipyard','currentVoyages'], decks=['deck','pack','friends'], articles=['articles','story','fruits','rewards','useful'], cabin={profile:'overview',polls:'quiz',achievements:'arcs',progress:'storyline',progressScale:'storyline',progressPeople:'overview'};
  const views=[...scenes,...marine,...decks,...articles,...Object.keys(cabin)], fields=['panel','island','ship','detail','social'];
- const valid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(x);
+ const valid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(x),phone2138=()=>w.matchMedia('(max-width:760px)').matches; // v2138: на телефоне один главный экран, ссылки на «Базы» ведут в раздел
+ const one2138=r=>r&&phone2138()?{...r,scene:'home',view:r.view==='bases'?'baseManage':r.view==='harbor'?'voyages':r.view}:r?{...r}:null;
  function parse(search){const p=new URLSearchParams(search),raw=(w.matchMedia('(max-width:760px)').matches&&p.get('wkLaunch')==='push'&&p.get('tab')==='favorites'&&p.get('cab')==='deck'?'pack':p.get('view'))|| (scenes.includes(p.get('pano'))&&!p.has('article')&&!p.has('tab')?p.get('pano'):null),view=raw==='harbor'?'voyages':raw,context=raw==='harbor'?'harbor':p.get('scene');if(!views.includes(view))return null;const r={view,scene:scenes.includes(context)?context:scenes.includes(view)?view:view.startsWith('base')?'bases':marine.includes(view)?'harbor':'home'};for(const k of fields){const v=p.get(k);if(valid(v))r[k]=v;}if(raw==='harbor'){for(const k of fields)delete r[k];r.panel='voy';}if(articles.includes(view)){const t=p.get('tab');if(['characters','story','fruits','rewards','useful'].includes(t))r.articleTab=t;}if(Object.hasOwn(cabin,view)&&['overview','quiz','arcs','storyline','favorites','history','progress'].includes(p.get('cab')))r.cabinTab=p.get('cab');return r;}
  let current=parse(location.search),pending=current&&!new URLSearchParams(location.search).has('article')?{...current}:null,replay=null;
- const api={parse,marine:v=>marine.includes(v),deck:v=>decks.includes(v),scene:v=>scenes.includes(v),current:()=>current?{...current}:null,pending:()=>pending?{...pending}:null,replaying:()=>replay?{...replay}:null,
-   begin(){if(!pending)return null;replay=pending;pending=null;return {...replay};},finish(){replay=null;},
+ const api={parse,marine:v=>marine.includes(v),deck:v=>decks.includes(v),scene:v=>scenes.includes(v),current:()=>one2138(current),pending:()=>one2138(pending),replaying:()=>replay?{...replay}:null,
+   begin(){if(!pending)return null;replay=one2138(pending);pending=null;return {...replay};},finish(){replay=null;},
    merge(p){if(!current)return p;if(scenes.includes(current.view)){if(!pending&&!replay&&p.has('article')&&p.has('id')){current={view:'articles',scene:current.scene};}else for(const k of ['tab','cab','article','id'])p.delete(k);}else if(pending||replay){p.delete('pano');if(articles.includes(current.view)){p.set('tab',current.articleTab||({articles:'characters',story:'story',fruits:'fruits',rewards:'rewards',useful:'useful'}[current.view]));}else{p.set('tab','favorites');p.set('cab',marine.includes(current.view)?'shipyard':decks.includes(current.view)?'deck':current.cabinTab||cabin[current.view]||'overview');}}p.set('view',current.view);p.set('scene',current.scene);for(const k of fields){if(current[k]!=null)p.set(k,current[k]);else p.delete(k);}return p;},
    write(push=false){if(!current)return;const u=new URL(location.href);api.merge(u.searchParams);const r=current;const st={...history.state,opWiki:true,params:Object.fromEntries(u.searchParams.entries())};delete st.__wikiBaseEntry;if(u.href!==location.href){history[push?'pushState':'replaceState'](st,'',u.href);}},
-   open(view,scene,extra={}){if(!views.includes(view))return false;const r={view,scene:scenes.includes(scene)?scene:'home',...extra};if(replay&&replay.view===view){for(const k of [...fields,'articleTab','cabinTab'])if(replay[k]!=null)r[k]=replay[k];}else pending=null;
+   open(view,scene,extra={}){if(!views.includes(view))return false;const r={view,scene:!phone2138()&&scenes.includes(scene)?scene:'home',...extra};if(replay&&replay.view===view){for(const k of [...fields,'articleTab','cabinTab'])if(replay[k]!=null)r[k]=replay[k];}else pending=null;
      const before=current;current=r;const u=new URL(location.href),p=u.searchParams;for(const k of ['pano','tab','cab','article','id','wkLaunch',...fields])p.delete(k);if(scenes.includes(view)){if(w.WKInterfaceMode1299?.getState()?.active==='desktop-game')p.set('pano',view);}else if(articles.includes(view)){p.set('tab',replay?.articleTab||({articles:'characters',story:'story',fruits:'fruits',rewards:'rewards',useful:'useful'}[view]));}else{p.set('tab','favorites');p.set('cab',marine.includes(view)?'shipyard':decks.includes(view)?'deck':r.cabinTab||cabin[view]||'overview');}api.merge(p);u.hash='';const st={...history.state,opWiki:true,params:Object.fromEntries(p.entries())};delete st.__wikiBaseEntry;if(u.href!==location.href)history[replay||!before?'replaceState':'pushState'](st,'',u.href);return true;},
    detail(view,detail){if(!current||pending||replay||current.view!==view)return;let changed=false;for(const k of fields){const v=detail[k];if(valid(v)){if(current[k]!==v){current[k]=v;changed=true;}}else if(Object.hasOwn(current,k)){delete current[k];changed=true;}}if(changed)api.write(false);},
    // v1514: old push workers use deck for pack notifications. Queue the mobile pack route until the cloud is ready.
@@ -4664,6 +4669,70 @@ html body .dk116 .pk132 .mr{all:unset;box-sizing:border-box;display:block!import
 <style id="wk-au2135">@layer wk-gate1990{html body .wk-au-dk2135{display:block!important}html body .wk-au-dk2135>span{display:block;font-size:14.5px!important;line-height:1.4!important}html body .wk-au-dk2135>span>b{display:block;color:#ffe08a;font-size:15px!important;font-weight:600}html body .wk-au-dk2135 .rs{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}html body .wk-au-dk2135 .rs button{min-height:44px;margin:0!important;flex:1 1 150px}html body .wk-vq-act1823 .wk-ins>button{align-self:start!important;height:auto!important}html body .wk-au-no2135{margin:4px 0 0!important;color:#c9d6ea!important;font-size:14px!important;line-height:1.4!important}}</style>
 <style id="wk-au2136">@layer wk-gate1990{html body .wk-au-c.on i[data-shp-end]{font-style:normal;white-space:nowrap}}</style>
 <style id="wk-auf2137">@layer wk-gate1990{html body .wk-auf2137{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#17304fcc}html body .wk-auf2137.back{background:#4a3410cc}html body .wk-auf2137 p{flex:1 1 200px;min-width:0;margin:0!important}html body .wk-auf2137 b{display:block;color:#fff;font-size:15.5px;font-weight:600;line-height:1.35}html body .wk-auf2137 span{display:block;color:#d5e1f2;font-size:14.5px;line-height:1.4}html body .wk-auf2137.back span{color:#ffe7b0}html body .wk-auf2137 i{font-style:normal;white-space:nowrap}html body .wk-auf2137 button{min-height:44px;margin:0!important}}@media(max-width:480px){html body .wk-auf2137 button{width:100%}}</style>
+<style id="wk-home138">/* v2138: телефон: один главный экран, кнопки по выбору */
+@media(max-width:760px){@layer wk-gate1990{
+html body #wkHub1236 .hub-scene-nav1264{display:none!important}
+html body #wkHub1236 .hub-scene{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body #wkHub1236 .hub-scene>div[aria-hidden="true"]{display:none!important}
+html body #wkHub1236 .hub-entry.off138{display:none!important}
+html body #wkHub1236 .hub-entry.lg138>.hub-label{font-size:clamp(10px,3.05vw,14px)!important}
+@media(max-width:379px){html body #wkHub1236 .hub-entry.lg138>.hub-label{font-size:10.5px!important;letter-spacing:-.2px!important;padding-inline:0!important}}
+html body #wkHub1236 .tune138{all:unset;grid-area:5/1/6/5;justify-self:center;align-self:center;box-sizing:border-box;min-height:44px!important;margin-top:8px!important;padding:0 18px!important;display:grid;place-items:center;border-radius:22px!important;background:#142433e0!important;border:1px solid #c9a45a80!important;color:#f3dfb8!important;font:500 14.5px/1.2 system-ui,sans-serif!important;cursor:pointer}
+html body #wkHub1236 .do118-home{margin-top:10px!important}
+}
+#wkDo2118[data-m=home]{height:88dvh}
+#wkDo2118 .top138{position:sticky;top:-4px;z-index:2;margin:0 -14px;padding:4px 14px 12px;background:#0e1c2c;border-bottom:1px solid #ffffff1f}
+#wkDo2118 .top138 p{min-height:42px;margin:0 0 8px;color:#d3dce6;font-size:15px;line-height:1.4}
+#wkDo2118 .g138{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+html body #wkDo2118 .g138 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:68px;padding:2px 0;border-radius:11px;background:#1b344d;border:2px solid transparent;color:#fff;font:500 11.5px/1.15 system-ui,sans-serif;text-align:center;overflow:hidden}
+html body #wkDo2118 .g138 button.no{background:none;border:2px dashed #ffffff33;color:#8fa1b5}
+html body #wkDo2118 .g138 button.cur{border:2px solid #f0c869;background:#33425a}
+#wkDo2118 .g138 img{display:block;width:30px;height:30px;object-fit:contain}#wkDo2118 .g138 span{max-width:100%}#wkDo2118 .g138 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#wkDo2118 .a138{display:flex;gap:8px;margin-top:10px}#wkDo2118 .a138 .a118:last-child{flex:1}
+html body #wkDo2118 .mt138{margin-top:20px}
+#wkDo2118 .tl.on{background:#24405a;box-shadow:inset 0 0 0 2px #f0c86999}
+@media(max-width:379px){html body #wkDo2118 .g138 button{font-size:10px}}
+@media(max-height:700px){#wkDo2118 .top138{position:static}}
+}</style>
+<style id="wk-show139">/* v2139: витрина на телефоне: карты крупно, заголовок и «Изменить» сверху; профиль снова на бумаге выбранного альбома */
+@layer wk-gate1990{@media(max-width:760px){
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty){padding:0 5px 5px!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty) .wk-sc-h{position:static!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:3px 3px 3px 10px!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty) .wk-sc-h .wk-dk-h{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;margin:0!important;font-size:16px!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty) .wk-sc-h .wk-tx-btn{width:auto!important;min-width:0!important;padding:0 14px!important;font-size:14.5px!important;margin:0!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty) .wk-sc-h .wk-tx-btn::before{display:none!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-g{padding:9px 0 0!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row.wk-sc-row{flex-wrap:wrap!important;justify-content:center!important;gap:10px 8px!important;padding:12px 10px 8px!important;overflow:visible!important;scroll-snap-type:none!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row.wk-sc-row>*{flex:0 0 calc((100% - 16px)/3)!important;width:calc((100% - 16px)/3)!important;min-width:0!important;max-width:none!important;height:auto!important;aspect-ratio:58/84!important;translate:none!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row.wk-sc-row[data-n="7"]>*{flex-basis:calc((100% - 24px)/4)!important;width:calc((100% - 24px)/4)!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row .character-grid-content{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;padding:0 7px 7px!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row .character-grid-content>*{display:none!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row .character-grid-content>.character-name{display:block!important;width:100%!important;margin:0!important;font-size:12.5px!important;line-height:1.15!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;text-align:left!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row[data-n="7"] .character-grid-content>.character-name{font-size:11px!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row>.wk-sc-e~.wk-sc-e{display:none!important}
+html body #favoritesSection#favoritesSection#favoritesSection #wkProf[data-alb] .pf-daily.pf-daily>*:not(button){color:var(--al-ink)!important}
+html body #favoritesSection#favoritesSection#favoritesSection #wkProf[data-alb] .pf-ach li>span{color:var(--al-ink)!important}
+html body #favoritesSection#favoritesSection#favoritesSection #wkProf[data-alb] .pf-sc.pf-sc{background:radial-gradient(110% 70% at 100% 0%,color-mix(in srgb,var(--al-metal) 14%,transparent),transparent 60%),var(--al-paper)!important;border-color:var(--al-border)!important}
+}@media(max-width:379px){:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row .character-grid-content{padding:0 4px 5px!important}:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row[data-n="7"]{padding-inline:4px!important;gap:8px 5px!important}:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn) .wk-sc-row.wk-sc-row[data-n="7"]>*{flex-basis:calc((100% - 15px)/4)!important;width:calc((100% - 15px)/4)!important}}
+.wk-dk-fstat .q139{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:3px;background:var(--q)}}</style>
+<style id="wk-show140">.tg140{display:none!important}
+@layer wk-gate1990{@media(max-width:760px){
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty) .wk-sc-h{position:relative!important;top:auto!important;right:auto!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc .wk-sc-h .tg140.tg140{all:unset;display:block!important;position:absolute!important;inset:0!important;z-index:1;box-sizing:border-box!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc .wk-sc-h .wk-tx-btn{position:relative!important;z-index:2}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty) .wk-sc-h .wk-dk-h::after{content:""!important;display:inline-block!important;position:static!important;width:8px!important;height:8px!important;margin:0 0 -1px 12px!important;border:solid #f3e3bb!important;border-width:2px 0 0 2px!important;background:none!important;transform:rotate(45deg)!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc:not(.dk115-wn):not(.wk-sc-empty).off140 .wk-sc-h .wk-dk-h::after{margin-bottom:4px!important;transform:rotate(225deg)!important}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc .wk-sc-h .tg140:focus-visible{outline:2px solid #f0c869!important;outline-offset:-3px;border-radius:12px}
+:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc.off140{padding-bottom:0!important}:is(#_h1#_h1#_h1#_h1#_h1#_h1,.dk115-top) .wk-sc.off140>*:not(.wk-sc-h){display:none!important}
+}}</style>
+<style id="wk-temper141">@layer wk-gate1990{
+html body .hk141{display:block!important;width:max-content!important;height:auto!important;margin:4px auto 0!important;padding:3px 5px!important;line-height:0!important;border:0!important;border-radius:8px!important;background:#140b06d9!important;box-shadow:0 0 0 1px #ffce54aa!important;font-size:0!important}
+html body .wk-pk-bk>.hk141{position:absolute!important;z-index:9;left:50%;bottom:9%;margin:0!important;transform:translateX(-50%)}
+html body .wk-dk-sbwrap .wk-pk-bk>.hk141{bottom:25%}html body .wk-al-fb .wk-dk-back>.hk141{position:absolute!important;z-index:9;left:50%;top:5.5%;margin:0!important;padding:2px 5px!important;transform:translateX(-50%)}html body .wk-al-fb .hk141 .hs132{--s:12px}
+html body #wkCabinPaneDeck .wk-al-fb .wk-al-bi>b,html body #wkCabinPaneDeck .wk-al-fb .wk-al-bi>span,html body #wkCabinPaneDeck .wk-al-fb .wk-al-bi>em{flex:none!important;line-height:1.15!important}html body #wkCabinPaneDeck .wk-al-fb .wk-al-bi>b+span{display:none!important}html body #wkCabinPaneDeck .wk-al-fb .wk-al-bi>span{font-size:12px!important}html body #wkCabinPaneDeck .wk-al-fb .wk-al-zone>em{font-size:10.5px!important;letter-spacing:-.45px!important;padding-inline:0!important;max-width:none!important;overflow-wrap:normal!important;word-break:normal!important}
+@media(max-width:760px){html body #wkCabinPaneDeck .wk-al-s.flipped>.wk-al-flip.wk-al-flip{top:-4px!important;right:-3px!important;bottom:auto!important}}
+html body .wk-dk-zoom .hk141{padding:7px 11px!important;border-radius:13px!important}html body .wk-dk-zoom .hk141 .hs132{--s:26px}
+}</style>
 <style id="wk-gate-pano1990">@layer wk-gate1990{@media (min-width:761px){html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) > header{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-pane:where([data-h96~="2"])[data-h96] > .wk-pane-head{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;box-sizing:border-box;width:min(460px,92vw);margin:28vh auto 0!important;padding:28px 24px!important;border:1px solid rgba(227,189,117,.35);border-radius:18px;background:rgba(19,29,48,.94);text-align:center}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate > p{flex:0 0 100%;margin:0 0 6px;color:#f7ecd6;font-size:16px}}}</style>
 <style id="wk-pick-busy1991-css">@layer wk-gate1990{
   .wk-shp-pick-h .wk-pick-busy1991{flex:0 0 auto;white-space:nowrap}
@@ -30530,10 +30599,10 @@ window.__wkFxSelfTest = function () {
     if(!/^(common|rare|epic|legendary|special)$/.test(rarity))rarity='common';if(!/^(holo|gold|neg)$/.test(variant))variant='';
     var rear=document.createElement('div');rear.className='wk-zoom-face1490 wk-zoom-rear1490';
     // Use the same active back/texture/ornament as the rest of the collection.
-    rear.innerHTML='<div class="wk-pk r-'+rarity+(variant?' is-var v-'+variant:'')+' wk-dk-sbin"><div class="wk-pk-bk">'+backInner(rarity,variant)+'</div></div>';
+    rear.innerHTML='<div class="wk-pk r-'+rarity+(variant?' is-var v-'+variant:'')+' wk-dk-sbin"><div class="wk-pk-bk">'+backInner(rarity,variant)+hdBk141(variant?hdOf141(el):0)+'</div></div>';
     box.append(front,rear);
     var hint=document.createElement('div');hint.className='wk-dk-zoomhint';
-    hint.textContent=window.matchMedia('(pointer:coarse)').matches?'Свайп влево или вправо — переворот. Нажми рядом, чтобы закрыть.':'Клик по карте — переворот. Клик рядом — закрыть.';
+    hint.textContent=(variant?hdHint141(hdOf141(el)):'')+(window.matchMedia('(pointer:coarse)').matches?'Свайп влево или вправо — переворот. Нажми рядом, чтобы закрыть.':'Клик по карте — переворот. Клик рядом — закрыть.');
     ov.append(box,hint);
     var showingBack=!!options.back,drag=null,moved=false,ignoreClick=false,closed=false;
     function show1490(animate){front.hidden=showingBack;rear.hidden=!showingBack;box.setAttribute('aria-label',showingBack?'Рубашка. Перевернуть на лицевую сторону':'Лицевая сторона. Перевернуть на рубашку');var f=showingBack?rear:front;f.classList.remove('wk-zoom-flip1490');if(animate){void f.offsetWidth;f.classList.add('wk-zoom-flip1490');}}
@@ -30946,8 +31015,8 @@ window.__wkFxSelfTest = function () {
         // v1341: Panorama uses native lazy loading for distant album backs.
         // First twelve slots and currently flipped near slots retain their original behavior.
         var artZones = ctx1280.art, lazy1280=lazyMode1342&&slot1280>=12;
-        return '<div class="wk-al-s has' + (fl ? ' flipped' : '') + '">' + no + '<div class="wk-al-fi"><div class="wk-al-ff"><div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '">' + cardHTML(k) + (k.v ? hdBadge132(st.ship, k.key) : '') + (n > 1 ? '<em class="wk-dk-x">×' + n + '</em>' : '') + (function () { var h = Math.min((st.hold || {})[k.key] || 0, n - 1); return h > 0 ? '<i class="wk-dk-lock" title="Повторок в брони: ' + h + '" aria-label="Повторок в брони: ' + h + '">' + LOCKI + (h > 1 ? h : '') + '</i>' : ''; })() + '</div></div>' +
-          '<div class="wk-al-fb r-' + k.r + (k.v ? ' v-' + k.v : '') + '" data-bkr="' + k.r + '" data-bkv="' + (k.v || '') + '" data-bkc="' + esc(k.kind === 'char' ? k.c.id : k.kind + ':' + k.c.id) + '" title="Открыть рубашку крупно"><div class="wk-dk-back">' + backInner(k.r, ctx1280.rar ? (k.v || '') : '', true, ctx1280.back, lazy1280) + (artZones ? '<img class="wk-al-zone-blur" src="' + fullBackArt(ctx1280.back, k.r, k.v || '') + '" alt="" aria-hidden="true" draggable="false"' + (lazy1280?' loading="lazy" decoding="async"':'') + '>' : '') + '<div class="wk-al-bi">' + (artZones ? '<div class="wk-al-zone wk-al-zone-top">' : '') + '<b>' + esc(cName(k)) + '</b><span>' + esc(srcOf(k)) + '</span>' + (artZones ? '</div><div class="wk-al-zone wk-al-zone-bottom">' : '') + (arcN ? '<span>' + esc(arcN) + '</span>' : '') + '<em>' + esc(rn) + (n > 1 ? ' · ×' + n : '') + pipBlk(k.r) + '</em>' + alIcons(k, ctx1280) + (artZones ? '</div>' : '') + '</div></div></div></div>' +
+        return '<div class="wk-al-s has' + (fl ? ' flipped' : '') + '"' + (k.v ? hdAt141(st.ship, k.key) : '') + '>' + no + '<div class="wk-al-fi"><div class="wk-al-ff"><div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '">' + cardHTML(k) + (n > 1 ? '<em class="wk-dk-x">×' + n + '</em>' : '') + (function () { var h = Math.min((st.hold || {})[k.key] || 0, n - 1); return h > 0 ? '<i class="wk-dk-lock" title="Повторок в брони: ' + h + '" aria-label="Повторок в брони: ' + h + '">' + LOCKI + (h > 1 ? h : '') + '</i>' : ''; })() + '</div></div>' +
+          '<div class="wk-al-fb r-' + k.r + (k.v ? ' v-' + k.v : '') + '" data-bkr="' + k.r + '" data-bkv="' + (k.v || '') + '" data-bkc="' + esc(k.kind === 'char' ? k.c.id : k.kind + ':' + k.c.id) + '" title="Открыть рубашку крупно"><div class="wk-dk-back">' + backInner(k.r, ctx1280.rar ? (k.v || '') : '', true, ctx1280.back, lazy1280) + (artZones ? '<img class="wk-al-zone-blur" src="' + fullBackArt(ctx1280.back, k.r, k.v || '') + '" alt="" aria-hidden="true" draggable="false"' + (lazy1280?' loading="lazy" decoding="async"':'') + '>' : '') + (k.v ? hdBk141(hdLv132(st.ship, k.key)) : '') + '<div class="wk-al-bi">' + (artZones ? '<div class="wk-al-zone wk-al-zone-top">' : '') + '<b>' + esc(cName(k)) + '</b><span>' + esc(srcOf(k)) + '</span>' + (artZones ? '</div><div class="wk-al-zone wk-al-zone-bottom">' : '') + (arcN ? '<span>' + esc(arcN) + '</span>' : '') + '<em>' + esc(rn) + (n > 1 ? ' · ×' + n : '') + pipBlk(k.r) + '</em>' + alIcons(k, ctx1280) + (artZones ? '</div>' : '') + '</div></div></div></div>' +
           '<button type="button" class="wk-al-flip" data-alflip="' + esc(k.key) + '" aria-pressed="' + fl + '" title="Перевернуть карточку" aria-label="Перевернуть карточку">⟲</button></div>';
       }
       if (n115) return dk115Miss(k, i, P, isC, st, ctx1280, srcOf(k));
@@ -31128,7 +31197,7 @@ window.__wkFxSelfTest = function () {
     var cards2 = l.slice(DK.pg * PS, DK.pg * PS + PS).map(function (k) {
       var n = st.owned[k.key] || 0;
       if (!n) return (!DK.inF&&!st.__fake&&myLogin()?'<div class="wk-find-grid1215">'+silSlot(k)+findButton1215(k)+'</div>':silSlot(k));
-      return '<div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '">' + cardHTML(k) + (k.v ? hdBadge132(st.ship, k.key) : '') + (n > 1 ? '<em class="wk-dk-x">×' + n + '</em>' : '') + (Math.min((st.hold || {})[k.key] || 0, n - 1) > 0 ? '<i class="wk-dk-lock" title="Повторок в брони: ' + Math.min(st.hold[k.key], n - 1) + '">' + LOCKI + (Math.min(st.hold[k.key], n - 1) > 1 ? Math.min(st.hold[k.key], n - 1) : '') + '</i>' : '') + '<button type="button" class="wk-dk-fb" data-act="slotflip" title="Повернуть: посмотреть рубашку" aria-label="Повернуть карточку и посмотреть рубашку" aria-pressed="false">⟲</button></div>';
+      return '<div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '"' + (k.v ? hdAt141(st.ship, k.key) : '') + '>' + cardHTML(k) + (n > 1 ? '<em class="wk-dk-x">×' + n + '</em>' : '') + (Math.min((st.hold || {})[k.key] || 0, n - 1) > 0 ? '<i class="wk-dk-lock" title="Повторок в брони: ' + Math.min(st.hold[k.key], n - 1) + '">' + LOCKI + (Math.min(st.hold[k.key], n - 1) > 1 ? Math.min(st.hold[k.key], n - 1) : '') + '</i>' : '') + '<button type="button" class="wk-dk-fb" data-act="slotflip" title="Повернуть: посмотреть рубашку" aria-label="Повернуть карточку и посмотреть рубашку" aria-pressed="false">⟲</button></div>';
     }).join('');
     return viewHTML() + sgG + chips + '<div class="character-list character-display-grid wk-dk-grid">' + (cards2 || '<div class="wk-tl-none">Здесь пока пусто.</div>') + '</div>' + pagerHTML(pages, DK.pg, l.length, PS);
   }
@@ -31329,7 +31398,7 @@ window.__wkFxSelfTest = function () {
       }
     });
     shown.sort(function (a, b) { return RORD.indexOf(a.k.r) - RORD.indexOf(b.k.r) || (a.k.v ? 0 : 1) - (b.k.v ? 0 : 1) || (a.k.arc.start || 9e9) - (b.k.arc.start || 9e9); });
-    var stat = '<div class="wk-dk-fstat">' + avHTML(DK.fr, 'lg') + '<b>' + nmHTML(DK.fr) + '</b>' + ttlTag(DK.fr) + '<span>наборов: ' + (d.deck.packs || 0) + '</span><span>🟡 ' + rc.legendary + '</span><span>🟣 ' + rc.epic + '</span><span>🔵 ' + rc.rare + '</span><span>⚪ ' + rc.common + '</span><span>особых: ' + vc + '</span>' + (hidden ? '<span>🔒 скрыто: ' + hidden + '</span>' : '') + (txApi() ? '<button type="button" class="wk-tx-btn pri" data-tx="compose">Предложить обмен</button><button type="button" class="wk-tx-btn" data-tx="gift">Подарить</button>' : '') + '</div>';
+    var stat = '<div class="wk-dk-fstat">' + avHTML(DK.fr, 'lg') + '<b>' + nmHTML(DK.fr) + '</b>' + ttlTag(DK.fr) + '<span>наборов: ' + (d.deck.packs || 0) + '</span><span><i class="q139" style="--q:#f0b631" aria-hidden="true"></i>легендарных: ' + rc.legendary + '</span><span><i class="q139" style="--q:#bb83ee" aria-hidden="true"></i>эпических: ' + rc.epic + '</span><span><i class="q139" style="--q:#5ba4ee" aria-hidden="true"></i>редких: ' + rc.rare + '</span><span><i class="q139" style="--q:#9aa5b3" aria-hidden="true"></i>обычных: ' + rc.common + '</span><span>особых: ' + vc + '</span>' + (hidden ? '<span>🔒 скрыто: ' + hidden + '</span>' : '') + (txApi() ? '<button type="button" class="wk-tx-btn pri" data-tx="compose">Предложить обмен</button><button type="button" class="wk-tx-btn" data-tx="gift">Подарить</button>' : '') + '</div>';
     var fo = {}; shown.forEach(function (x) { fo[x.k.key] = x.n; });
     FX.st = { owned: fo, ship: { hd132: d.deck.ship && d.deck.ship.hd132 }, got: d.deck.got || {}, frame: d.deck.frame || '', alb: d.deck.alb || '', hold: {}, pages: d.deck.pages || [], __friend: true, back: d.deck.back || '' };
     var frSkin = frSkinAttrs(d.deck);
@@ -31867,6 +31936,8 @@ window.__wkFxSelfTest = function () {
     foregroundClock1289(upd, 1500); setTimeout(upd, 700); window.addEventListener('wk-deck-changed', function () { setTimeout(upd, 50); });
   })();
   function wantHidden() { try { return localStorage.getItem('wkDeckWantHideV1') === '1'; } catch (e) { return false; } }
+  /* v2140: на телефоне свою витрину можно свернуть в одну строку, браузер это помнит */
+  function show140Off(v) { try { if (v === undefined) return localStorage.getItem('wkDeckShowHideV1') === '1'; localStorage.setItem('wkDeckShowHideV1', v ? '1' : '0'); } catch (e) {} return !!v; }
   function stHidden() { try { return localStorage.getItem('wkDeckStatsHideV1') === '1'; } catch (e) { return false; } }
   function statsBox(c, st) { return stHidden() ? '' : statsHTML(c, st); }
   /* v1175: cumulative login rewards, one claim per local calendar day. */
@@ -32466,8 +32537,8 @@ window.__wkFxSelfTest = function () {
     var aic = b.closest('.wk-al-ic'); if (aic) { var as = aic.closest('.wk-al-s'), kk = cardByKey(allCards(), key), st2 = load(); if (kk) { aic.insertAdjacentHTML('afterend', alIcons(kk, { st: st2 })); aic.remove(); } var fs = as && as.querySelector('.wk-al-ff .wk-dk-slot'); if (fs) lockMark(fs, st2, key); var nb = as && as.querySelector('.wk-al-ic [data-bk="' + a + '"]') || as && as.querySelector('.wk-al-ic [data-bk]'); if (nb) nb.focus(); }
     txToast(a === 'hold' ? 'Повторка забронирована: её не продать, не переработать и не обменять' : 'Бронь снята');
   }
-  function backWrapHTML(r, v, cid, arc, key) {
-    return '<div class="wk-dk-sbwrap" data-bkr="' + r + '" data-bkv="' + v + '" data-bkc="' + esc(cid) + '" role="group" tabindex="0" aria-label="Рубашка карточки' + (arc ? ', арка ' + esc(arc) : '') + '. Нажми, чтобы рассмотреть крупнее"><div class="wk-pk r-' + r + (v ? ' is-var v-' + v : '') + ' wk-dk-sbin"><div class="wk-pk-bk">' + backInner(r, v) + '</div></div>' + (arc ? '<div class="wk-dk-bkarc r-' + r + '">' + esc(arc) + '</div>' : '') + (key || cid ? '<div class="wk-dk-bkacts" data-cid="' + esc(cid) + '">' + bkActsHTML(key, cid) + '</div>' : '') + '</div>';
+  function backWrapHTML(r, v, cid, arc, key, hd) {
+    return '<div class="wk-dk-sbwrap" data-bkr="' + r + '" data-bkv="' + v + '" data-bkc="' + esc(cid) + '" role="group" tabindex="0" aria-label="Рубашка карточки' + (arc ? ', арка ' + esc(arc) : '') + '. Нажми, чтобы рассмотреть крупнее"><div class="wk-pk r-' + r + (v ? ' is-var v-' + v : '') + ' wk-dk-sbin"><div class="wk-pk-bk">' + backInner(r, v) + hdBk141(hd) + '</div></div>' + (arc ? '<div class="wk-dk-bkarc r-' + r + '">' + esc(arc) + '</div>' : '') + (key || cid ? '<div class="wk-dk-bkacts" data-cid="' + esc(cid) + '">' + bkActsHTML(key, cid) + '</div>' : '') + '</div>';
   }
   function cardCid(sl) { try { var cd = sl.querySelector('.character-item'), id = String(JSON.parse(decodeURIComponent(cd.getAttribute('data-wk-pin'))).id).split('#')[0]; if (id.indexOf('custom:') === 0) { var ck = cardByKey(allCards(), id); return ck && ck.art ? ck.art : ''; } return id.split('@')[0]; } catch (e) { return ''; } }
   function slotFlip(sl, btn) {
@@ -32477,7 +32548,7 @@ window.__wkFxSelfTest = function () {
     var T = (still || (window.__wkMobileNoMotion && window.__wkMobileNoMotion())) ? 0 : 260;
     function done() { sl.__fl = 0; if (btn) btn.setAttribute('aria-pressed', String(sl.classList.contains('flipped'))); }
     if (!back) {
-      if (!sl.querySelector(':scope > .wk-dk-sbwrap')) { var k = slotKind(sl); sl.insertAdjacentHTML('beforeend', backWrapHTML(k.r, k.v, cardCid(sl), cardArc(sl), sl.closest('#wkDkColl') ? slotKey(sl) : '')); }
+      if (!sl.querySelector(':scope > .wk-dk-sbwrap')) { var k = slotKind(sl); sl.insertAdjacentHTML('beforeend', backWrapHTML(k.r, k.v, cardCid(sl), cardArc(sl), sl.closest('#wkDkColl') ? slotKey(sl) : '', hdOf141(sl))); }
       else { var ba0 = sl.querySelector(':scope > .wk-dk-sbwrap .wk-dk-bkacts'); if (ba0) ba0.innerHTML = bkActsHTML(slotKey(sl), ba0.getAttribute('data-cid') || ''); }
       sl.classList.add('fl-out');
       setTimeout(function () { sl.classList.remove('fl-out'); sl.classList.add('flipped'); setTimeout(done, T); }, T);
@@ -32531,12 +32602,12 @@ window.__wkFxSelfTest = function () {
     document.addEventListener('click', open, true);
     document.addEventListener('keydown', open, true);
   })();
-  function backZoom(r, v, cid, w0, emb) {
+  function backZoom(r, v, cid, w0, emb, hd) {
     var old = document.getElementById('wkDkZoom'); if (old) old.remove();
     var ov = document.createElement('div'); ov.id = 'wkDkZoom'; ov.className = 'wk-dk-zoom' + (emb ? ' wk-nogl' : '');
     try { if (DK.inF && FX.st && FX.st.__friend) { var fd = DK.frData && DK.frData[DK.fr], fdk = fd && fd.deck; if (fdk) { ov.setAttribute('data-wk-orn-preview', frOrnAttr(fdk.orn)); ov.setAttribute('data-bgt', frBgtAttr(fdk.bgt)); } } } catch (e) {}
-    var box = document.createElement('div'); box.className = 'wk-dk-zoombox'; box.innerHTML = '<div class="wk-dk-zsc"><div class="wk-pk r-' + r + (v ? ' is-var v-' + v : '') + ' wk-dk-sbin"><div class="wk-pk-bk">' + backInner(r, v, false, emb) + '</div></div></div>';
-    var hint = document.createElement('div'); hint.className = 'wk-dk-zoomhint'; hint.textContent = 'Рубашка: ' + (RN4[r] || '') + (v && VAR[v] ? ' · ' + VAR[v].n : '') + '. Тяни, чтобы наклонять. Нажми рядом, чтобы закрыть';
+    var box = document.createElement('div'); box.className = 'wk-dk-zoombox'; box.innerHTML = '<div class="wk-dk-zsc"><div class="wk-pk r-' + r + (v ? ' is-var v-' + v : '') + ' wk-dk-sbin"><div class="wk-pk-bk">' + backInner(r, v, false, emb) + hdBk141(hd) + '</div></div></div>';
+    var hint = document.createElement('div'); hint.className = 'wk-dk-zoomhint'; hint.textContent = hdHint141(hd) + 'Рубашка: ' + (RN4[r] || '') + (v && VAR[v] ? ' · ' + VAR[v].n : '') + '. Тяни, чтобы наклонять. Нажми рядом, чтобы закрыть';
     ov.appendChild(box); ov.appendChild(hint);
     function close() { ov.remove(); document.removeEventListener('keydown', onk); }
     function onk(e) { if (e.key === 'Escape') close(); }
@@ -33243,7 +33314,7 @@ window.__wkFxSelfTest = function () {
     }
     if (a === 'savewant') { var s4 = load(); if (!s4.__fake) { s4.want = P.give.filter(function (q, i, arr) { return arr.indexOf(q) === i && !s4.owned[q]; }).slice(0, 3); save(s4); } var pn2 = P.pane; compClose(); if (pn2 && pn2.isConnected) renderDeck(pn2); return; }
     if (a === 'savepage') { var s5 = load(), ix5 = pgIdx(s5); if (ix5 >= 0 && !s5.__fake) { s5.pages[ix5].k = P.give.filter(function (q, i, arr) { return arr.indexOf(q) === i && s5.owned[q] > 0; }).slice(0, PG_CARDS); save(s5); } var pn3 = P.pane; compClose(); if (pn3 && pn3.isConnected) { var cc3 = pn3.querySelector('#wkDkColl'); if (cc3) cc3.innerHTML = collHTML(allCards(), load()); } return; }
-    if (a === 'saveshow') { var s3=load(),msg1326=ov.querySelector('#wkTxMsg');if(s3.__fake||!examCan1149()||CLOUD.login!==myLogin()||P.owner1326!==myLogin()||P.epoch1326!==(CLOUD.epoch1083||0)||P.base1326!==JSON.stringify([s3.show||[],showLiftRead1326(s3.show||[],s3.showLift1326)])){msg1326.textContent='Витрина или сеанс изменились. Открой редактор заново.';return;}var cn=Object.create(null),keys1326=[],vals1326=[];P.give.forEach(function(q,i){cn[q]=(cn[q]||0)+1;if(cn[q]<=(s3.owned[q]||0)&&keys1326.length<showCap(s3)){keys1326.push(q);vals1326.push(P.lifts1326[i]);}});s3.show=keys1326;s3.showLift1326=showLiftMap1326(keys1326,vals1326);save(s3);var saved1326=load();if(JSON.stringify(saved1326.show||[])!==JSON.stringify(keys1326)||JSON.stringify(showLiftRead1326(keys1326,saved1326.showLift1326))!==JSON.stringify(showLiftRead1326(keys1326,s3.showLift1326))){msg1326.textContent='Не удалось сохранить. Проверь синхронизацию.';return;}var pn=P.pane;compClose();if(pn&&pn.isConnected)renderDeck(pn);return;}
+    if (a === 'saveshow') { var s3=load(),msg1326=ov.querySelector('#wkTxMsg');if(s3.__fake||!examCan1149()||CLOUD.login!==myLogin()||P.owner1326!==myLogin()||P.epoch1326!==(CLOUD.epoch1083||0)||P.base1326!==JSON.stringify([s3.show||[],showLiftRead1326(s3.show||[],s3.showLift1326)])){msg1326.textContent='Витрина или сеанс изменились. Открой редактор заново.';return;}var cn=Object.create(null),keys1326=[],vals1326=[];P.give.forEach(function(q,i){cn[q]=(cn[q]||0)+1;if(cn[q]<=(s3.owned[q]||0)&&keys1326.length<showCap(s3)){keys1326.push(q);vals1326.push(P.lifts1326[i]);}});if(show140Off()&&JSON.stringify(s3.show||[])!==JSON.stringify(keys1326))show140Off(false);s3.show=keys1326;s3.showLift1326=showLiftMap1326(keys1326,vals1326);save(s3);var saved1326=load();if(JSON.stringify(saved1326.show||[])!==JSON.stringify(keys1326)||JSON.stringify(showLiftRead1326(keys1326,saved1326.showLift1326))!==JSON.stringify(showLiftRead1326(keys1326,s3.showLift1326))){msg1326.textContent='Не удалось сохранить. Проверь синхронизацию.';return;}var pn=P.pane;compClose();if(pn&&pn.isConnected)renderDeck(pn);return;}
     if (a === 'send') {
       var api = txApi(), msg = ov.querySelector('#wkTxMsg'); if (!api) { msg.textContent = 'Нет связи с облаком'; return; }
       b.disabled = true; msg.textContent = 'Отправляю…';
@@ -34832,7 +34903,11 @@ document.addEventListener('change',function(e) {
   /* звёзды рисует CSS: символ в тексте сайт заменил бы своим значком */
   function hdStar132(n, all) { return n || all ? '<i class="hs132" style="--n:' + n + (all ? ';--e:' + (3 - n) : '') + '" role="img" aria-label="закалка ' + n + ' из 3"></i>' : ''; }
   function hdS132(sh, key) { var n = hdLv132(sh, key); return n ? ' ' + hdStar132(n) : ''; }
-  function hdBadge132(sh, key) { var n = hdLv132(sh, key); return n ? '<em class="hb132" title="Закалка ' + n + ' из 3: бонус при найме +' + Math.round(hdB132(sh, key, 'var') * 100) + '%">' + hdStar132(n) + '</em>' : ''; }
+  /* v2141: ступень закалки видна на рубашке, а не на лице. Слот карты помнит ступень в data-hd141, её берёт и крупный просмотр */
+  function hdAt141(sh, key) { var n = hdLv132(sh, key); return n ? ' data-hd141="' + n + '"' : ''; }
+  function hdBk141(n) { n = Math.min(3, Math.max(0, Math.floor(+n) || 0)); return n ? '<span class="hk141" title="Закалка ' + n + ' из 3: бонус при найме +' + hdPct132(n) + '%">' + hdStar132(n, true) + '</span>' : ''; }
+  function hdOf141(el) { var q = el && el.closest && el.closest('[data-hd141]'); return q ? +q.getAttribute('data-hd141') || 0 : 0; }
+  function hdHint141(n) { return n ? 'Закалка ' + n + ' из 3, бонус при найме +' + hdPct132(n) + '%. ' : ''; }
   function hdPct132(n) { return Math.round((SHP_CT['var'].b + HD132[n]) * 100); }
   function hdList132(C, st, res) {
     var o = [], sh = st.ship, r = res || reservedMap(st);
@@ -34890,7 +34965,7 @@ document.addEventListener('change',function(e) {
     if (!x) return h + '<div class="wk-smlt dk116-mc em132"><p><b>Повторок особых карт пока нет.</b> Когда придёт вторая такая же особая карта, её можно будет вложить в первую: бонус при найме вырастет с +40% до +43%.</p></div></div>';
     var left = 3 - x.lv, max = Math.min(left, x.n), ok = max > 0 && !TX.craftBusy1197, w = hdWork132(st, C, x), card = '<div class="wk-dk-slot has r-' + x.k.r + ' v-' + x.k.v + '" style="--n:', LIM = Math.max(18, TX.hl132 || 0);
     var tr = ''; for (i = 0; i <= 3; i++) tr += '<li class="' + (i < x.lv ? 'was' : i === x.lv ? 'now' : '') + '"' + (i === x.lv ? ' aria-current="step"' : '') + '><b>+' + hdPct132(i) + '%</b><span>' + (i ? hdStar132(i) : 'сначала') + '</span></li>';
-    h += '<div class="wk-smlt dk116-mc"><div class="ln"><div class="fan n2">' + (left ? x.n ? card + '-.8">' + cardHTML(x.k) + '</div>' : '<div class="nil" style="--n:-.8"></div>' : '') + card + (left ? '.8' : '0') + '">' + cardHTML(x.k) + hdBadge132(sh, x.k.key) + '</div></div>' + dk116Machine(A, B, Math.round(x.lv / 3 * 100)) + '<div class="out"><span>' + hdStar132(left ? x.lv + 1 : 3) + '</span></div></div>' +
+    h += '<div class="wk-smlt dk116-mc"><div class="ln"><div class="fan n2"' + hdAt141(sh, x.k.key) + '>' + (left ? x.n ? card + '-.8">' + cardHTML(x.k) + '</div>' : '<div class="nil" style="--n:-.8"></div>' : '') + card + (left ? '.8' : '0') + '">' + cardHTML(x.k) + '</div></div>' + dk116Machine(A, B, Math.round(x.lv / 3 * 100)) + '<div class="out"><span>' + hdStar132(left ? x.lv + 1 : 3) + '</span></div></div>' +
       '<div class="pc"><b>+' + hdPct132(left ? x.lv + 1 : 3) + '%</b><span>' + (left ? 'бонус при найме после закалки, сейчас +' + hdPct132(x.lv) + '%' : 'бонус при найме, карта закалена полностью') + '</span><strong>' + esc(vName131(x.k)) + '</strong><ol class="tr132" aria-label="Ступени закалки">' + tr + '</ol></div>' +
       '<div class="act"><button type="button" class="dk116-go" data-hd132="' + esc(x.k.key) + '" data-n="1"' + (ok ? '' : ' disabled') + '>' + (TX.craftBusy1197 ? 'Закалка…' : !left ? 'Закалена полностью' : x.n ? (x.lv ? 'Закалить ещё раз' : 'Закалить') : x.all ? 'Повторки в брони' : 'Нужна ещё одна такая же карта') + '</button>' + (max > 1 ? '<button type="button" class="dk116-go two" data-hd132="' + esc(x.k.key) + '" data-n="' + max + '"' + (ok ? '' : ' disabled') + '>Сразу до +' + hdPct132(x.lv + max) + '%<small>уйдёт ' + max + ' ' + plural(max, 'повторка', 'повторки', 'повторок') + '</small></button>' : '') + '</div>' +
       '<div class="io"><section><h4>' + (left ? 'Уйдёт' : 'Повторки') + '</h4><p style="--c:' + A + '">' + (left ? x.n ? '1 повторка этой же карты, свободных ' + x.n : x.all ? 'Повторок ' + x.all + ', все в брони. Сними бронь в коллекции.' : 'Повторок этой карты нет.' : x.n ? 'Лишних ' + x.n + '. Их можно перековать, продать или обменять.' : 'Больше не нужны.') + '</p></section><section><h4>Где пригодится</h4><p style="--c:' + B + '">' + w[0] + '</p>' + (w[1] ? '<p class="nt">' + w[1] + '</p>' : '') + '</section></div></div>';
@@ -54915,10 +54990,11 @@ if (a === 'bgtexdel') {
       if (key && !k && !mine) return '<div class="wk-sc-s wk-sh3-it wk-sc-lock"' + (!wl?showLiftAttr1326(lifts1326[i]):'') + ' title="Откроется, когда ты дойдёшь до этой арки"><div class="wk-dk-slot"><span aria-hidden="true">🔒</span><small>Скрыто по сюжету</small></div><i class="wk-sh3-stand" aria-hidden="true"></i></div>';
       var spare1346 = !!(k && wl && !mine && spareOf(key));
       if (k && wl && !spare1346) return '<div class="wk-sc-s wk-sh3-it r-' + k.r + '">' + wlSil(k) + '<i class="wk-sh3-stand" aria-hidden="true"></i></div>';
-      if (k) return '<div class="wk-sc-s wk-sh3-it r-' + k.r + '"' + (drag1295 ? ' data-sc1295="' + esc(key) + '"' : '') + (!wl?showLiftAttr1326(lifts1326[i]):'') + '><div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '">' + cardHTML(k) + '</div>' + (drag1295 ? '<button type="button" class="wk-sc-grip1295" aria-pressed="false" title="Перетащи или выбери две карты" aria-label="Переместить карточку: ' + esc(cName(k)) + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg></button>' : '') + (spare1346 ? '<em class="wk-wl-have">есть у тебя</em>' : '') + '<i class="wk-sh3-stand" aria-hidden="true"></i></div>';
+      if (k) return '<div class="wk-sc-s wk-sh3-it r-' + k.r + '"' + (drag1295 ? ' data-sc1295="' + esc(key) + '"' : '') + (!wl?showLiftAttr1326(lifts1326[i]):'') + '><div class="wk-dk-slot has r-' + k.r + (k.v ? ' v-' + k.v : '') + '"' + (mine && !wl && k.v ? hdAt141(load().ship, k.key) : '') + '>' + cardHTML(k) + '</div>' + (drag1295 ? '<button type="button" class="wk-sc-grip1295" aria-pressed="false" title="Перетащи или выбери две карты" aria-label="Переместить карточку: ' + esc(cName(k)) + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg></button>' : '') + (spare1346 ? '<em class="wk-wl-have">есть у тебя</em>' : '') + '<i class="wk-sh3-stand" aria-hidden="true"></i></div>';
       return mine ? '<button type="button" class="wk-sc-s wk-sc-e"' + (drag1295 ? ' data-sc-empty1295="1"' : '') + ' data-tx="' + (wl ? 'wantedit' : 'showedit') + '" aria-label="Добавить карточку в витрину"><b>+</b><span>Добавить</span></button>' : '';
     }).join('');
-    return '<section class="wk-sc' + (mine ? ' mine' : '') + (wl ? ' wl' : '') + cosCls + '"><div class="wk-sc-h"><h3 class="wk-dk-h">' + (wl ? 'Ищу' : mine ? 'Моя витрина' : 'Витрина') + '</h3>' + (mine ? (wl ? '<button type="button" class="wk-tx-btn" data-wanttog>Скрыть</button>' : '') + '<button type="button" class="wk-tx-btn" data-tx="' + (wl ? 'wantedit' : 'showedit') + '">' + (keys.length ? 'Изменить' : 'Выбрать карточки') + '</button>' : '') + '</div>' +
+    var off140 = mine && !wl && show140Off();
+    return '<section class="wk-sc' + (mine ? ' mine' : '') + (wl ? ' wl' : '') + (off140 ? ' off140' : '') + cosCls + '"><div class="wk-sc-h"><h3 class="wk-dk-h">' + (wl ? 'Ищу' : mine ? 'Моя витрина' : 'Витрина') + '</h3>' + (mine && !wl ? '<button type="button" class="tg140" data-showtog aria-label="Карты на витрине" aria-expanded="' + !off140 + '"></button>' : '') + (mine ? (wl ? '<button type="button" class="wk-tx-btn" data-wanttog>Скрыть</button>' : '') + '<button type="button" class="wk-tx-btn" data-tx="' + (wl ? 'wantedit' : 'showedit') + '">' + (keys.length ? 'Изменить' : 'Выбрать карточки') + '</button>' : '') + '</div>' +
       '<p class="wk-sc-note wk-sc-legend1843"><span><i class="c"></i>обычная</span><span><i class="r"></i>редкая</span><span><i class="e"></i>эпическая</span><span><i class="l"></i>легендарная</span>' + (drag1295 ? '<em class="wk-sc-hint1295"><span class="h">Порядок меняется перетаскиванием: на другую карту или на пустое место. Можно и выбрать два значка ⠿</span><span class="t">Зажми карту и перетащи на другую карту или на пустое место</span></em>' : '') + '</p>' +
       (mine && !keys.length ? '<p class="wk-sh-hint">' + (wl ? 'Отметь до 3 карточек, которые ты сейчас ищешь. Участники увидят их, когда откроют твою колоду.' : 'Выбери до ' + cap + ' любимых карточек. Участники увидят их первыми, когда откроют твою колоду.') + '</p>' : '') +
       '<div class="wk-pane wk-sc-g wk-sh3"><div class="wk-sh3-wall"></div><div class="wk-dk-grid wk-sc-row" data-n="' + cap + '"' + (drag1295 ? ' data-sc-owner1295="' + esc(myLogin()) + '" data-sc-epoch1295="' + (CLOUD.epoch1083||0) + '"' : '') + '>' + slots + '</div><div class="wk-sh3-plank" aria-hidden="true"></div></div></section>';
@@ -55477,7 +55553,7 @@ if (a === 'bgtexdel') {
     } catch (e) {}
     if (!pane.__dk) {
       pane.__dk = 1;
-      pane.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('wk-dk-sbwrap')) { e.preventDefault(); backZoom(e.target.getAttribute('data-bkr'), e.target.getAttribute('data-bkv'), e.target.getAttribute('data-bkc')); } });
+      pane.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('wk-dk-sbwrap')) { e.preventDefault(); backZoom(e.target.getAttribute('data-bkr'), e.target.getAttribute('data-bkv'), e.target.getAttribute('data-bkc'), 0, undefined, hdOf141(e.target)); } });
       tearBind(pane); alDragBind(pane); showcaseDragBind1295(pane);
       window.addEventListener('wk-settings', function () { var c = pane.querySelector('#wkDkColl'); if (c && pane.isConnected && !FX.on) c.innerHTML = collHTML(allCards(), load()); });
       pane.addEventListener('click', function (e) { frSwapIn(e, pane); }, true); pane.addEventListener('change', function (e) { frSwapIn(e, pane); }, true);
@@ -55496,6 +55572,8 @@ if (a === 'bgtexdel') {
         var alf = e.target.closest && e.target.closest('[data-alflip]'); if (alf) { e.preventDefault(); alFlip(alf.closest('.wk-al-s'), alf.getAttribute('data-alflip')); return; }
         var alfa = e.target.closest && e.target.closest('[data-alflipall]'); if (alfa) { e.preventDefault(); alFlipAll(pane); return; }
         var stg = e.target.closest && e.target.closest('[data-sttog]'); if (stg) { var hid = !stHidden(); try { localStorage.setItem('wkDeckStatsHideV1', hid ? '1' : '0'); } catch (er) {} stg.textContent = hid ? 'Показать статистику' : 'Скрыть статистику'; var sbx = pane.querySelector('#wkDkStats'); if (sbx) sbx.innerHTML = statsBox(allCards(), load()); return; }
+        var sh140 = e.target.closest && e.target.closest('[data-showtog]');
+        if (sh140) { var sc140 = sh140.closest('.wk-sc'), v140 = !sc140.classList.contains('off140'); show140Off(v140); sc140.classList.toggle('off140', v140); sh140.setAttribute('aria-expanded', String(!v140)); return; }
         var wtg = e.target.closest && e.target.closest('[data-wanttog]'); if (wtg) { try { localStorage.setItem('wkDeckWantHideV1', wantHidden() ? '0' : '1'); } catch (er) {} renderDeck(pane); return; }
         var alh = e.target.closest && e.target.closest('[data-alhm]'); if (alh) { alModeSet1215('have'); alPaint(pane, 0, '[data-alhm]'); return; }
         var alm1215=e.target.closest&&e.target.closest('[data-almiss1215]');if(alm1215){alModeSet1215('miss');alPaint(pane,0,'[data-almiss1215]');return;}
@@ -55516,8 +55594,8 @@ if (a === 'bgtexdel') {
         var aut = e.target.closest && e.target.closest('[data-auto]'); if (aut) { autoClick(pane, aut.getAttribute('data-auto')); return; }
         var oa = e.target.closest && e.target.closest('[data-dk-open]'); if (oa) { openArt(oa.getAttribute('data-dk-open')); return; }
         var bka = e.target.closest && e.target.closest('[data-bk]'); if (bka) { e.preventDefault(); bkAct(pane, bka); return; }
-        var afb = e.target.closest && e.target.closest('.wk-al-fb'); if (afb && !e.target.closest('button,[data-bk],[data-dk-open]')) { var front1490=afb.closest('.wk-al-fi')?.querySelector('.wk-al-ff .character-grid-card[data-wk-pin]'); if(front1490)window.__wkDeckZoom(front1490,{back:true});else backZoom(afb.getAttribute('data-bkr'), afb.getAttribute('data-bkv'), afb.getAttribute('data-bkc'), afb.offsetWidth); return; }
-        var bw = e.target.closest && e.target.closest('.wk-dk-sbwrap'); if (bw) { if (e.target.closest('.wk-dk-bkacts')) return; if (e.target.closest('[data-wk-open-char]')) return; backZoom(bw.getAttribute('data-bkr'), bw.getAttribute('data-bkv'), bw.getAttribute('data-bkc'), bw.offsetWidth); return; }
+        var afb = e.target.closest && e.target.closest('.wk-al-fb'); if (afb && !e.target.closest('button,[data-bk],[data-dk-open]')) { var front1490=afb.closest('.wk-al-fi')?.querySelector('.wk-al-ff .character-grid-card[data-wk-pin]'); if(front1490)window.__wkDeckZoom(front1490,{back:true});else backZoom(afb.getAttribute('data-bkr'), afb.getAttribute('data-bkv'), afb.getAttribute('data-bkc'), afb.offsetWidth, undefined, hdOf141(afb)); return; }
+        var bw = e.target.closest && e.target.closest('.wk-dk-sbwrap'); if (bw) { if (e.target.closest('.wk-dk-bkacts')) return; if (e.target.closest('[data-wk-open-char]')) return; backZoom(bw.getAttribute('data-bkr'), bw.getAttribute('data-bkv'), bw.getAttribute('data-bkc'), bw.offsetWidth, undefined, hdOf141(bw)); return; }
         var t = e.target.closest && e.target.closest('[data-act],[data-f],[data-r],[data-v],[data-kind],[data-fr],[data-pg],[data-saga],[data-alcust],.wk-pk'); if (!t) return;
         var C = allCards(), S = load();
         if (t.classList.contains('wk-pk')) {
@@ -61211,7 +61289,7 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     const timer=$('wkHubTimer1236'), status=$('wkHubPackState1239');
     const view=api.packView1333(data,s.login),btn=root.querySelector('[data-hub-route=pack]');
     timer.hidden=view.state!=='waiting'||view.timer==='--:--';/* v1813: no placeholder timer */text(timer,view.timer);status.hidden=view.state==='waiting';status.dataset.state=view.state;status.setAttribute('aria-hidden','true');text(status,'');btn.setAttribute('aria-label','Набор карт · '+view.detail);btn.title=view.detail;
-    rewardIndicators(s,data);if(scene==='bases')refreshBases1384();
+    rewardIndicators(s,data);w.__wkHome138?.();if(scene==='bases')refreshBases1384();
   }
   function show(){progressPage1249=false;progressChild1249=false;if(!usable()){hide();return;}routeToken++;if(!active){legacyInert(true);summaryOpen1430=false;summary1430.textContent='Состояние';summary1430.setAttribute('aria-expanded','false');port.hidden=true;bases.hidden=true;root.scrollTop=0;}active=true;root.hidden=false;controller.setGestureActive(true);back.hidden=true;d.body.classList.add('wk-hub-open1236');switchScene(controller.getState().scene);w.__wkHubBootDone1258?.();if(!active)return;refresh();if(!active)return;if(scene==='home')w.__wkPerf1270?.boot?.('homeReady');if(typeof shellSync1248==='function')shellSync1248();}
   function notice(s){if(typeof w.__wkToast==='function')w.__wkToast(s);else console.warn(s);}
@@ -61224,7 +61302,7 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     w.__wkGameRouteChosen1259=true;
     if(route!=='settings'&&route!=='journal')w.__wkMobileDeckNav1259?.closeFleet?.(false);
     closeAccount1248();
-    if(route==='settings'){try{if(appearance.open()!==false)return;}catch(e){console.warn('mobile appearance',e);}controller.dispatch({type:'back'});go('legacySettings');return;}
+    if(route==='settings'){try{if(appearance.open()!==false){w.__wkHome138Bg?.();return;}}catch(e){console.warn('mobile appearance',e);}controller.dispatch({type:'back'});go('legacySettings');return;}
     if(route==='journal'){controller.dispatch({type:'back'});openJournal1332(root.querySelector('[data-hub-route=journal]'));return;}
     returnScene=scene;const label1384={harbor:'Гавань',bases:'Базы',home:'Главная'}[returnScene];back.textContent='← '+label1384;back.setAttribute('aria-label','Вернуться: '+label1384);
     const ss=session();const editShowcase1334=route==='showcase';if(editShowcase1334){if(ss?.role==='guest'){notice('Войди в аккаунт, чтобы изменить витрину.');return;}route='deck';}let autoPack=false;const restore1415=w.__wkLinks1415?.replaying();
@@ -61262,7 +61340,7 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     try{const u=new URL(w.location.href);for(const k of ['tab','cab','article','id','wkLaunch'])u.searchParams.delete(k);u.hash='';u.searchParams.set('v',String(Date.now()));w.location.replace(u.href);}catch(e){w.location.reload();}
   }
   root.querySelector('.hub-refresh1267').addEventListener('click',reloadHome1267);
-  const controller=api.mount(root,{media,gesturesActive:false,onRefresh:reloadHome1267,canGesture:()=>active&&!appearance.opened()&&!visible1248(menu1248)&&!d.querySelector('dialog[open],#wkArOv')&&!packModal,render(s){if(!active)return;const route=s.modal||s.screen;if(route)go(route);else switchScene(s.scene);},onInactive(){routeToken++;hide();back.hidden=true;}});
+  const controller=api.mount(root,{media,gesturesActive:false,onRefresh:reloadHome1267,canGesture:()=>active&&!appearance.opened()&&!visible1248(menu1248)&&!d.querySelector('dialog[open],#wkArOv')&&!packModal,render(s){if(!active)return;const route=s.modal||s.screen;if(route)go(route);else if(s.scene!=='home')controller.dispatch({type:'reset'});else switchScene(s.scene);},onInactive(){routeToken++;hide();back.hidden=true;}});
   port.addEventListener('click',e=>{const b=e.target.closest('[data-hp-tab]');if(!b||!active||scene!=='harbor')return;go('harborLegacy',b.dataset.hpTab,b.hasAttribute('data-hp-ship')?Number(b.dataset.hpShip):undefined);});
   function home(){if(!usable())return;routeToken++;w.__wkMobileDeckNav1259?.closeFleet?.(false);w.__wkGameRouteChosen1259=true;closeAccount1248();pending1248=null;clearPackModal();if(!usable())return;const next=w.WKMobileLite1512?.active()?'home':harborBack1464();w.__wkPerf1270?.begin?.(next);controller.dispatch({type:'reset'});if(next!=='home')controller.dispatch({type:'open',route:next});wantHome=true;show();if(active)root.querySelector(next!=='home'?'.hub-port-nav1264':'.hub-player').focus({preventScroll:true});}
   back.addEventListener('click',home);
@@ -63574,7 +63652,7 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
     var c = null; try { c = w.__wkLinks1415 && w.__wkLinks1415.current(); } catch (e) {} var v = (c && c.view) || '', home = d.body.classList.contains('wk-hub-open1236'), k = home ? 'home' : /^(voyages|currentVoyages)$/.test(v) ? 'sea' : v === 'deck' ? 'deck' : /^(articles|story|fruits|rewards|useful)$/.test(v) ? 'articles' : '';
     bar.querySelectorAll('[data-b118]').forEach(function (b) { var on = b.dataset.b118 === k ? 'page' : 'false'; if (b.getAttribute('aria-current') !== on) b.setAttribute('aria-current', on); });
     if (!shown()) return; var p = look(), n = lite() || G ? 0 : count(p), em = bar.querySelector('em'); if (em.hidden !== !n) em.hidden = !n; if (em.textContent !== String(n || '')) em.textContent = n || '';
-    paintStrip(home, p); if (dlg && dlg.open && mode === 'do' && !busy) paint();
+    paint138(); paintStrip(home, p); if (dlg && dlg.open && mode === 'do' && !busy) paint();
   }
   var lt = 0, l2 = 0; function later() { clearTimeout(lt); clearTimeout(l2); lt = setTimeout(sync, 250); l2 = setTimeout(sync, 1200); }
   /* ---- строка на главном экране ---- */
@@ -63586,6 +63664,59 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
       html = g.length ? '<button type="button" class="tx" data-h118="more"><b>Можно забрать</b><span>' + g.slice(0, 3).map(function (x) { return x.s; }).join(', ') + (g.length > 3 ? ' и ещё ' + (g.length - 3) : '') + '</span></button><button type="button" class="go" data-h118="all">Собрать всё</button>' : '<button type="button" class="tx" data-h118="more"><b>Всё собрано</b><span>' + (z ? z[1] + ' через ' + left(z[0] - p.now) : 'открой список дел') + '</span></button>' + (freeN(p) ? '<button type="button" class="go" data-h118="go">Всё в работу</button>' : ''); }
     if (strip.hidden !== !on) strip.hidden = !on; if (strip.__h !== html) { strip.__h = html; strip.innerHTML = html; }
   }
+  /* ---- v2138: главный экран телефона: один экран, 16 мест, кнопки на них выбирает сам игрок ---- */
+  var N138 = { a1: '[data-hub-route=articles]', pack: '[data-hub-route=pack]', ach: '[data-hub-route=achievements]', prog: '[data-hub-route=progress]', deck: '[data-hub-route=deck]', polls: '[data-hub-route=polls]', feed: '[data-hub-route=friends]', f1: '[data-hub-fish80]' };
+  var T138 = { a1: 'Статьи', pack: 'Набор карт', deck: 'Колода', feed: 'Друзья', bm: 'Базы' }, B138 = { voy: 'voyages', tasks: 'harborTasks', bp: 'baseProduction', be: 'baseExplore', bm: 'sceneBases1421' };
+  var D138 = ['a1', '', '', 'deck', 'pack', '', '', 'polls', 'ach', '', '', 'feed', 'prog', 'bm', 'be', 'f1'], O138 = [0, 3, 4, 7, 8, 11, 12, 15, 13, 14, 9, 10, 5, 6, 1, 2];
+  var hs = -1, hm = '', sig138 = '';
+  function key138() { try { return 'wkHome138:' + ((w.__wikiCloud && w.__wikiCloud.session() || {}).login || ''); } catch (e) { return 'wkHome138:'; } }
+  function get138() {
+    var a = null; if (!guest()) try { a = JSON.parse(localStorage.getItem(key138()) || 'null'); } catch (e) {}
+    if (!Array.isArray(a) || a.length !== 16) return D138.slice(); var u = {};
+    return a.map(function (k) { if (typeof k !== 'string' || !Object.prototype.hasOwnProperty.call(ITEM, k) || u[k]) return ''; u[k] = 1; return k; });
+  }
+  function put138(a) { try { if (a) localStorage.setItem(key138(), JSON.stringify(a)); else localStorage.removeItem(key138()); } catch (e) { hm = 'Браузер не дал сохранить набор кнопок.'; } sig138 = ''; paint138(); }
+  function name138(k) { return T138[k] || String(ITEM[k][1]).replace(/\u00ad/g, ''); }
+  function ok138(k) { if (!k) return false; if (N138[k]) return true; return !guest() && list().some(function (g) { return g[1].indexOf(ITEM[k]) >= 0; }); }
+  function num138(h, k) { var e = h.querySelector('[data-hub-count="' + k + '"]'); return e && !e.hidden ? parseInt(e.textContent, 10) || 0 : 0; }
+  function bad138(h, k, S) { if (!B138[k]) return mark(k); var n = num138(h, B138[k]); if (k === 'bm') ['be', 'bp'].forEach(function (z) { if (S.indexOf(z) >= 0) n -= num138(h, B138[z]); }); return Math.max(0, n); }
+  function paint138() {
+    var h = hub(), sc = h && h.querySelector('.hub-scene'); if (!sc || !media.matches) return; var S = get138().map(function (k) { return ok138(k) ? k : ''; }), G = guest(), sg = key138() + '|' + S.join() + '|' + G;
+    if (sg !== sig138) {
+      sig138 = sg; var box = sc.querySelector('.hm138'), nat = {}; Object.keys(N138).forEach(function (k) { nat[k] = sc.querySelector('.hub-entry' + N138[k]); });
+      if (!box) { box = d.createElement('div'); box.className = 'hub-col hm138'; sc.prepend(box); box.addEventListener('click', function (e) { var b = e.target.closest('[data-hm138]'); if (!b) return; e.preventDefault(); if (b.dataset.hm138 === 'tune') show('home'); else tap138(b.dataset.hm138); }); }
+      box.querySelectorAll('[data-hm138]').forEach(function (b) { b.remove(); });
+      Object.keys(nat).forEach(function (k) { var b = nat[k]; if (!b) return; var on = S.indexOf(k) >= 0; b.classList.toggle('off138', !on); if (!on) box.append(b); });
+      S.forEach(function (k, i) {
+        if (!k) return; var b = nat[k]; if (!b) { b = d.createElement('button'); b.type = 'button'; b.className = 'hub-entry i138-' + k; b.dataset.hm138 = k; b.innerHTML = '<img src="' + P + ITEM[k][2] + '.webp" alt="" draggable="false" decoding="async"><span class="hub-label">' + esc(name138(k)) + '</span><span class="hub-badge" hidden></span>'; }
+        b.classList.toggle('lg138', name138(k).length > 10); b.style.gridArea = (Math.floor(i / 4) + 1) + '/' + (i % 4 + 1); box.append(b);
+      });
+      if (!G) { var t = d.createElement('button'); t.type = 'button'; t.className = 'tune138'; t.dataset.hm138 = 'tune'; t.textContent = 'Настроить кнопки'; box.append(t); }
+    }
+    h.querySelectorAll('.hub-entry[data-hm138]').forEach(function (b) { var n = bad138(h, b.dataset.hm138, S), e = b.lastElementChild, t = n > 99 ? '99+' : String(n || ''); if (e.hidden !== !n) e.hidden = !n; if (e.textContent !== t) { e.textContent = t; if (n) b.setAttribute('aria-label', name138(b.dataset.hm138) + ' · ' + n); else b.removeAttribute('aria-label'); } });
+  }
+  /* нажали раньше, чем загрузились корабли и колода: раздел откроется сам, как только они готовы */
+  var tm138 = 0;
+  function tap138(k) {
+    clearTimeout(tm138); var n = 0, off = 0, x = ITEM[k]; (function f() { var r = PLAIN[x[3]] || guest(); try { r = r || !!w.__wkDeckApi && w.__wkDeckApi.ready(); } catch (e) {} var on = d.body.classList.contains('wk-hub-open1236'); if (r && on) { open(k); return; } off = on ? 0 : off + 1; if (n++ < 90 && off < 8) tm138 = setTimeout(f, 200); })();
+  }
+  function list138() {
+    var b = dlg.querySelector('.bd'), y = b.scrollTop, S = get138(), cur = hs >= 0 ? S[hs] : '', L = list(), n = S.filter(ok138).length;
+    var tl = function (x) { var i = S.indexOf(x[0]); return '<button type="button" class="tl' + (i >= 0 ? ' on' : '') + '" data-p138="' + x[0] + '" aria-pressed="' + (i >= 0) + '"><img src="' + P + x[2] + '.webp" alt="" width="40" height="40" loading="lazy"><span>' + (T138[x[0]] || x[1]) + '</span></button>'; };
+    b.__h = null; b.innerHTML = '<div class="top138"><p role="status">' + (hm || (hs < 0 ? 'Нажми на кнопку, чтобы передвинуть её или убрать, или на пустое место, чтобы добавить.' : ok138(cur) ? '«' + esc(name138(cur)) + '»: нажми место, куда её поставить, или выбери замену в списке.' : 'Выбери в списке раздел для этого места.')) + '</p><div class="g138">' + S.map(function (k, i) { var o = ok138(k); return '<button type="button" data-s138="' + i + '" class="' + (o ? '' : 'no') + (i === hs ? ' cur' : '') + '" aria-label="Ряд ' + (Math.floor(i / 4) + 1) + ', место ' + (i % 4 + 1) + ': ' + (o ? esc(name138(k)) : 'пусто') + '">' + (o ? '<img src="' + P + ITEM[k][2] + '.webp" alt="" width="34" height="34"><span>' + (T138[k] || ITEM[k][1]) + '</span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>') + '</button>'; }).join('') + '</div><div class="a138"><button type="button" class="a118" data-a118="hmdel"' + (ok138(cur) ? '' : ' disabled') + '>Убрать</button><button type="button" class="a118" data-a118="hmdef">Вернуть обычный набор</button></div></div>' + L.map(function (g) { return '<h3>' + g[0] + '</h3><div class="gr">' + g[1].map(tl).join('') + '</div>'; }).join('');
+    b.scrollTop = y; hm = '';
+  }
+  function slot138(i) { var S = get138(); if (hs === i) hs = -1; else if (hs >= 0 && ok138(S[hs])) { var t = S[i]; S[i] = S[hs]; S[hs] = t; hs = -1; put138(S); } else { hs = i; } list138(); var f = dlg.querySelector('[data-s138="' + i + '"]'); if (f) f.focus({ preventScroll: true }); var tp = dlg.querySelector('.top138'), b = dlg.querySelector('.bd'); if (hs >= 0 && !ok138(S[hs]) && getComputedStyle(tp).position !== 'sticky') b.scrollTop = tp.offsetHeight; }
+  function pick138(k) {
+    var S = get138(), i = S.indexOf(k), was = hs;
+    if (hs >= 0) { if (i !== hs) { if (i >= 0) S[i] = S[hs]; S[hs] = k; put138(S); hm = hm || '«' + esc(name138(k)) + '» на экране.'; } hs = -1; }
+    else if (i >= 0) hs = i;
+    else { i = O138.filter(function (z) { return !ok138(S[z]); })[0]; if (i === undefined) hm = 'Свободных мест нет. Нажми на кнопку, которую заменить.'; else { S[i] = k; put138(S); hm = hm || '«' + esc(name138(k)) + '» на экране.'; } }
+    list138(); if (getComputedStyle(dlg.querySelector('.top138')).position !== 'sticky' && (was >= 0 || hs >= 0)) dlg.querySelector('.bd').scrollTop = 0; var f = dlg.querySelector('[data-p138="' + k + '"]'); if (f) f.focus({ preventScroll: true });
+  }
+  /* предпросмотр фона показывает те же кнопки */
+  function bg138() { var x = d.getElementById('wkHubAppearance1240'); if (!x || !media.matches) return; var p = x.querySelector(':scope>p'), o = x.querySelector('[data-scene-icon1433]'); if (p) p.textContent = 'Выбери картинку для главного экрана.'; if (!o) return; var v = o.parentNode; v.querySelectorAll('[data-scene-icon1433]').forEach(function (i) { i.remove(); }); get138().forEach(function (k, i) { if (!ok138(k)) return; var m = d.createElement('img'); m.alt = ''; m.dataset.sceneIcon1433 = '1'; m.src = P + ITEM[k][2] + '.webp'; m.style.left = [5, 28, 50, 73][i % 4] + '%'; m.style.top = 22 + Math.floor(i / 4) * 16 + '%'; v.append(m); }); }
+  w.__wkHome138 = paint138; w.__wkHome138Bg = bg138;
   /* ---- листы ---- */
   function ensure() {
     if (dlg) return; dlg = d.createElement('dialog'); dlg.id = 'wkDo2118'; dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'wkDoT2118'); dlg.innerHTML = '<div class="hd"><h2 id="wkDoT2118" tabindex="-1" autofocus></h2><button type="button" class="x" data-x118 aria-label="Закрыть">' + svg('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></div><div class="bd"></div>'; veil = d.createElement('div'); veil.id = 'wkDoVeil2118'; veil.hidden = true; veil.addEventListener('click', close); d.body.append(veil, dlg);
@@ -63596,7 +63727,7 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
   }
   function show(m) { ensure(); mode = m; res = m === 'do' ? res : null; paint(true); /* show, а не showModal: иначе телефон пересчитывает всю страницу */ if (!dlg.open) { veil.hidden = false; dlg.show(); } dlg.querySelector('.bd').scrollTop = 0; }
   function close() { if (dlg && dlg.open) dlg.close(); }
-  function paint(force) { var h = mode === 'menu' ? 'Все разделы' : mode === 'up' ? 'Что открылось' : mode === 'eco' ? 'Что выгоднее' : mode === 'go' ? 'Всё в работу' : 'Дела'; var t = dlg.querySelector('h2'); if (t.textContent !== h) t.textContent = h; dlg.dataset.m = mode; if (mode === 'menu') { if (force) { look(true); menu(); } return; } if (mode === 'eco') { if (force) ecCalc(); return; } if (mode === 'go') { if (force && !busy) { goEc = null; goPaint(true); } return; } if (mode === 'up') { if (force) { var u0 = dlg.querySelector('.bd'); u0.__h = null; u0.innerHTML = upBody(); } return; } var b = dlg.querySelector('.bd'), x = body(look(force)); if (b.__h !== x) { var y0 = b.scrollTop; b.__h = x; b.innerHTML = x; if (y0) b.scrollTop = y0; } }
+  function paint(force) { var h = mode === 'menu' ? 'Все разделы' : mode === 'up' ? 'Что открылось' : mode === 'eco' ? 'Что выгоднее' : mode === 'go' ? 'Всё в работу' : mode === 'home' ? 'Кнопки на главном' : 'Дела'; var t = dlg.querySelector('h2'); if (t.textContent !== h) t.textContent = h; dlg.dataset.m = mode; if (mode === 'menu') { if (force) { look(true); menu(); } return; } if (mode === 'home') { if (force) { look(true); hs = -1; hm = ''; list138(); } return; } if (mode === 'eco') { if (force) ecCalc(); return; } if (mode === 'go') { if (force && !busy) { goEc = null; goPaint(true); } return; } if (mode === 'up') { if (force) { var u0 = dlg.querySelector('.bd'); u0.__h = null; u0.innerHTML = upBody(); } return; } var b = dlg.querySelector('.bd'), x = body(look(force)); if (b.__h !== x) { var y0 = b.scrollTop; b.__h = x; b.innerHTML = x; if (y0) b.scrollTop = y0; } }
   function row(i, t, dsc, btn, cls) { return '<li class="r118 ' + (cls || '') + '"><img src="' + P + i + '.webp" alt="" width="40" height="40" loading="lazy"><div class="t"><b>' + t + '</b><span>' + dsc + '</span></div>' + (btn || '') + '</li>'; }
   function shipRow(s, p) {
     var b = function (a, t, c) { return '<button type="button" class="a118 ' + (c || '') + '" data-a118="' + a + '"' + (busy ? ' disabled' : '') + '>' + t + '</button>'; }, st = '', bt = '';
@@ -63649,7 +63780,7 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
   function menuList() {
     var b = dlg.querySelector('.ml'), z = q.trim().toLowerCase().replace(/ё/g, 'е'), L = list(), h = '';
     if (z) { var f = []; L.forEach(function (g) { g[1].forEach(function (x) { if ((x[1] + ' ' + x[6] + ' ' + g[0]).replace(/\u00ad/g, '').toLowerCase().replace(/ё/g, 'е').indexOf(z) >= 0) f.push(x); }); }); h = f.length ? '<div class="gr">' + f.map(tile).join('') + '</div>' : '<p class="em">Такого раздела нет. Статьи и персонажей ищи через лупу вверху страницы.</p>'; }
-    else { var u = uses(), top = Object.keys(u).filter(function (k) { return ITEM[k] && L.some(function (g) { return g[1].indexOf(ITEM[k]) >= 0; }); }).sort(function (a, c) { return u[c] - u[a]; }).slice(0, 4); if (top.length > 3) h += '<h3>Часто открываешь</h3><div class="gr">' + top.map(function (k) { return tile(ITEM[k]); }).join('') + '</div>'; L.forEach(function (g) { h += '<h3>' + g[0] + '</h3><div class="gr">' + g[1].map(tile).join('') + '</div>'; }); }
+    else { var u = uses(), top = Object.keys(u).filter(function (k) { return ITEM[k] && L.some(function (g) { return g[1].indexOf(ITEM[k]) >= 0; }); }).sort(function (a, c) { return u[c] - u[a]; }).slice(0, 4); if (top.length > 3) h += '<h3>Часто открываешь</h3><div class="gr">' + top.map(function (k) { return tile(ITEM[k]); }).join('') + '</div>'; L.forEach(function (g) { h += '<h3>' + g[0] + '</h3><div class="gr">' + g[1].map(tile).join('') + '</div>'; }); if (media.matches && !guest()) h += '<button type="button" class="big sc mt138" data-a118="tune">Настроить кнопки главного экрана</button>'; }
     b.innerHTML = h;
   }
   /* ---- действия ---- */
@@ -63662,7 +63793,9 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
   function click(e) {
     if (e.target.closest('[data-x118]')) { close(); return; }
     var o = e.target.closest('[data-o118]'); if (o) { open(o.dataset.o118); return; }
+    var s8 = e.target.closest('[data-s138],[data-p138]'); if (s8) { if (s8.dataset.s138) slot138(+s8.dataset.s138); else pick138(s8.dataset.p138); return; }
     var b = e.target.closest('[data-a118]'); if (!b || b.disabled) return; var a = b.dataset.a118, i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), p = look(true);
+    if (k === 'tune') { show('home'); return; } if (k === 'hmdel') { var S8 = get138(); if (hs >= 0) S8[hs] = ''; hs = -1; put138(S8); list138(); return; } if (k === 'hmdef') { hs = -1; put138(null); hm = 'Обычный набор на месте.'; list138(); return; }
     if (k === 'go2') goOpen(); else if (k === 'gorun') goRun(); else if (k === 'back') show('do'); else if (k === 'gomode') { try { localStorage.setItem('wkGoMode2123', v); } catch (x) {} goVal = {}; goPaint(true); }
     else if (k === 'eco') ecOpen(); else if (k === 'every') { try { localStorage.setItem('wkEcoEvery2122', v); } catch (x) {} ecPaint(); } else if (k === 'mats') { try { localStorage.setItem('wkEcoMats2122', mats122() ? '0' : '1'); } catch (x) {} ecPaint(); } else if (k === 'eship') { ecSel = +v; ecPaint(); }
     else if (k === 'esend') { var vs0 = v.split(':'), rr = w.__wkDoSend2118([+vs0[0]], vs0[1]); at = 0; if (rr.err || !rr.ok.length) { res = { err: rr.err || 'Корабль не отплыл: проверь его состояние в «Плаваниях»' }; } else res = { belli: 0, mats: [], packs: 0, fish: 0, spec: [], ships: 1, exp: 0, sent: [], left: [], msg: 'В путь: ' + esc(rr.ok[0].n) + ' (' + esc(rr.ok[0].last.n) + ')' }; mode = 'do'; paint(true); var zb = dlg.querySelector('.z118:not(.bad)>b'); if (zb) zb.textContent = 'Отплыл'; dlg.querySelector('.bd').scrollTop = 0; }
@@ -63680,6 +63813,7 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
   d.addEventListener('visibilitychange', later);
   setInterval(function () { if (!d.hidden) sync(); }, 5000);
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', sync, { once: true }); else sync();
+  paint138();
   w.__wkMenu2118 = { open: open, show: show, items: ITEM, sync: sync };
 })(window, document);
 </script>
