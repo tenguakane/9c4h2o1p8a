@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:25.12.2026 · 2147-->
+<!--wk-ver:25.12.2026 · 2148-->
+<!-- v2148: «Мой флот»: второй порядок кораблей «Кто раньше вернётся» — готовые к разгрузке сверху, потом свободные, дальше по оставшемуся времени; выбор запоминается на устройстве. -->
 <!-- v2147: память браузера: когда места нет, копии статей и снимки колоды сжимаются, и любая запись проходит; предупреждение о локальной копии один раз и только если облако не подтвердило колоду за 8 секунд; неизменённая колода больше не пересохраняется. -->
 <!-- v2146: компьютер: один низ страницы: нет двойной пустоты над нижней панелью, «Статьи обновлены» в строке под ней. -->
 <!-- v2145: своё фото на фон: работает на iPhone, не прячется под заставкой с кораблём, окно не закрывается при отмене; настройка кнопок после первого раза в окне за шестерёнкой. -->
@@ -4784,6 +4785,13 @@ html body #wkDo2118 .b144 button{font-size:clamp(9px,2.8vw,11.5px)}html body #wk
 <style id="wk-foot146">.upd2146{display:none}
 @media(min-width:761px){html body.wk-pano-articles1304 .upd2146:not(:empty){display:block}html body.wk-pano-articles1304 .upd2146:not(:empty)::before{content:"· ";margin-left:-2px}
 @layer wk-gate1990{html body.wk-pano-articles1304 #wkPanoPersistent1388 .upd2146{color:#d1d8da!important;font:400 11px/1.3 system-ui,sans-serif!important;letter-spacing:normal!important}html body.wk-pano-articles1304 #wikiSiteFooter{display:none!important}html body.wk-pano-articles1304>.container{padding-bottom:10px!important}}}</style>
+<style id="wk-fleetsort2148">@layer wk-gate1990{
+html body .fs2148{display:inline-flex!important;gap:2px!important;margin-left:6px!important;align-self:center!important;padding:3px!important;border-radius:12px!important;background:#0a1624!important;border:1px solid rgba(160,190,215,.22)!important}
+html body .fs2148 button[data-fs2148]{min-height:34px!important;width:auto!important;margin:0!important;padding:0 13px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:#b9c8d8!important;font-size:14px!important;font-weight:500!important;line-height:1.2!important;white-space:nowrap!important;cursor:pointer}
+html body .fs2148 button[data-fs2148][aria-pressed=true]{background:#e2c275!important;color:#1a1408!important;font-weight:650!important}
+html body .fs2148 button[data-fs2148]:focus-visible{outline:2px solid #8fd0ff!important;outline-offset:1px!important}
+@media(max-width:760px){html body .fs2148{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)!important;width:100%!important;margin:4px 0 0!important}html body .fs2148 button[data-fs2148]{min-height:44px!important;padding:0 6px!important;white-space:normal!important}}
+}</style>
 <style id="wk-gate-pano1990">@layer wk-gate1990{@media (min-width:761px){html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) > header{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-pane:where([data-h96~="2"])[data-h96] > .wk-pane-head{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;box-sizing:border-box;width:min(460px,92vw);margin:28vh auto 0!important;padding:28px 24px!important;border:1px solid rgba(227,189,117,.35);border-radius:18px;background:rgba(19,29,48,.94);text-align:center}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate > p{flex:0 0 100%;margin:0 0 6px;color:#f7ecd6;font-size:16px}}}</style>
 <style id="wk-pick-busy1991-css">@layer wk-gate1990{
   .wk-shp-pick-h .wk-pick-busy1991{flex:0 0 auto;white-space:nowrap}
@@ -47830,6 +47838,23 @@ function shpEncHTML(st, sh) {
         '<div class="hb100-f"><div class="hb100-to"><b>' + esc(where) + '</b><small>' + esc(what) + '</small></div>' + right + '</div>' + (on && more ? '<div class="hb100-more">' + more + '</div>' : '') + '</article>';
     }).join('') + '</div>';
   }
+  /* v2148: порядок кораблей: обычный или «кто раньше вернётся» (готовые, свободные, дальше по оставшемуся времени) */
+  function fleetSort2148() { try { return localStorage.getItem('wkFleetSort2148') === 'time'; } catch (e) { return false; } }
+  function fleetRows2148(rows, now) {
+    if (!fleetSort2148()) return rows;
+    var rank = function (x) { return harborDue1283(x.state) || (x.state === 'waiting' && x.end <= now) ? 0 : x.state === 'idle' ? 1 : 2; };
+    return rows.slice().sort(function (a, b) { var p = rank(a), q = rank(b); return p - q || (p === 1 ? 0 : a.end - b.end) || a.id - b.id; });
+  }
+  function fleetSortHTML2148(rows) {
+    if (rows.length < 2) return ''; var on = fleetSort2148();
+    return '<div class="fs2148" role="group" aria-label="Порядок кораблей">' + [['', 'По умолчанию'], ['time', 'Кто раньше вернётся']].map(function (x) { return '<button type="button" data-fs2148="' + x[0] + '" aria-pressed="' + (on === !!x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fs2148]'); if (!b) return; var v = b.getAttribute('data-fs2148');
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    try { if (v) localStorage.setItem('wkFleetSort2148', v); else localStorage.removeItem('wkFleetSort2148'); } catch (x) {}
+    shpRepaint(); var n = document.querySelector('[data-fs2148="' + v + '"]'); if (n) n.focus({ preventScroll: true });
+  });
   function hb100Sum(rows) {
     var n = { sea: 0, due: 0, dock: 0, free: 0 }; rows.forEach(function (x) { if (harborDue1283(x.state)) n.due++; else if (x.state === 'idle' || x.state === 'waiting') n.free += x.state === 'idle' ? 1 : 0; else if (x.state === 'repair') n.dock++; else n.sea++; });
     return '<p class="hb100-sum">' + [[n.due, 'ждёт разгрузки', 'ждут разгрузки', 'due'], [n.free, 'свободен', 'свободны', 'free'], [n.sea, 'в море', 'в море', 'sea'], [n.dock, 'на верфи', 'на верфи', 'dock']].filter(function (x) { return x[0]; }).map(function (x) { return '<span class="' + x[3] + '"><b>' + x[0] + '</b> ' + (x[0] === 1 ? x[1] : x[0] > 4 && x[3] === 'free' ? 'свободно' : x[2]) + '</span>'; }).join('') + '</p>';
@@ -47873,7 +47898,7 @@ function shpEncHTML(st, sh) {
     }).join('') + '</div>' : '';
 
     var auto=!gl&&(shpAuOn(sh)||shpArU(sh))?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="vqauto"'+(shpStash(sh).n||SHP_FOLDO.vqauto?' open':'')+'><summary>Автоматика и автотрюм</summary>'+shpAutoPanel(st,sh,v)+'</details>':'';
-    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="hb100-top"><h2>Мой флот</h2>'+hb100Sum(rows)+'</div><div class="wk-vq-cols1817"><div class="wk-vq-main1817">'+shpAuFleet2137(sh)+hb100List(sh,v,rows,t,vs,pq,now,selected.state==='idle'?repairBox:status)+'</div><div class="wk-vq-side1817">'+(selected.state==='idle'?status:'')+(pir1817||'')+shpEncHTML(st,sh)+'<div class="wk-vq-more1816" role="group" aria-label="Справочник плаваний">'+shpUnifiedMap1478(st,sh,v)+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Счёт охот</button></div>'+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'</div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+'<p class="wk-vq-foot1816">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div></div></div>';
+    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="hb100-top"><h2>Мой флот</h2>'+hb100Sum(rows)+fleetSortHTML2148(rows)+'</div><div class="wk-vq-cols1817"><div class="wk-vq-main1817">'+shpAuFleet2137(sh)+hb100List(sh,v,fleetRows2148(rows,now),t,vs,pq,now,selected.state==='idle'?repairBox:status)+'</div><div class="wk-vq-side1817">'+(selected.state==='idle'?status:'')+(pir1817||'')+shpEncHTML(st,sh)+'<div class="wk-vq-more1816" role="group" aria-label="Справочник плаваний">'+shpUnifiedMap1478(st,sh,v)+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Счёт охот</button></div>'+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'</div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+'<p class="wk-vq-foot1816">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div></div></div>';
   }
   (function(){
     var css=document.createElement('style');
