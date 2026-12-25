@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:25.12.2026 · 2145-->
+<!--wk-ver:25.12.2026 · 2146-->
+<!-- v2146: компьютер: один низ страницы: нет двойной пустоты над нижней панелью, «Статьи обновлены» в строке под ней. -->
 <!-- v2145: своё фото на фон: работает на iPhone, не прячется под заставкой с кораблём, окно не закрывается при отмене; настройка кнопок после первого раза в окне за шестерёнкой. -->
 <!-- v2144: телефон: два места на нижней панели игрок выбирает сам. -->
 <!-- v2143: чужая карта в крупном просмотре переворачивается на рубашку владельца: из витрины профиля, витрины колоды и альбома участника; снова открывается профиль участника с кораблём (сбой на кнопке салюта). -->
@@ -4756,6 +4757,9 @@ html body #wkDo2118 .t144 button[aria-pressed=true]{background:#24405a;color:#ff
 html body #wkDo2118 .b144 button{font-size:clamp(9px,2.8vw,11.5px)}html body #wkDo2118 .b144 button.lg144{font-size:clamp(8.5px,2.45vw,11px);letter-spacing:-.3px}
 }</style>
 <style id="wk-tune145">html body #wkHubAppearance1240 .bt145{display:block;width:100%;min-height:46px;margin:12px 0 10px;font-size:15px;font-weight:500}</style>
+<style id="wk-foot146">.upd2146{display:none}
+@media(min-width:761px){html body.wk-pano-articles1304 .upd2146:not(:empty){display:block}html body.wk-pano-articles1304 .upd2146:not(:empty)::before{content:"· ";margin-left:-2px}
+@layer wk-gate1990{html body.wk-pano-articles1304 #wkPanoPersistent1388 .upd2146{color:#d1d8da!important;font:400 11px/1.3 system-ui,sans-serif!important;letter-spacing:normal!important}html body.wk-pano-articles1304 #wikiSiteFooter{display:none!important}html body.wk-pano-articles1304>.container{padding-bottom:10px!important}}}</style>
 <style id="wk-gate-pano1990">@layer wk-gate1990{@media (min-width:761px){html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) > header{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-pane:where([data-h96~="2"])[data-h96] > .wk-pane-head{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;box-sizing:border-box;width:min(460px,92vw);margin:28vh auto 0!important;padding:28px 24px!important;border:1px solid rgba(227,189,117,.35);border-radius:18px;background:rgba(19,29,48,.94);text-align:center}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate > p{flex:0 0 100%;margin:0 0 6px;color:#f7ecd6;font-size:16px}}}</style>
 <style id="wk-pick-busy1991-css">@layer wk-gate1990{
   .wk-shp-pick-h .wk-pick-busy1991{flex:0 0 auto;white-space:nowrap}
@@ -19687,7 +19691,8 @@ function createAccentQueue1202(run, env) {
     if (covered) {
       var below = hasContentBelow(dockTop + 1);
       if (!gp && below) { gp = document.createElement('div'); gp.id = 'wkDockGap2031'; gp.setAttribute('aria-hidden', 'true'); gp.style.cssText = 'width:1px;flex:none;pointer-events:none'; document.body.appendChild(gp); }
-      if (gp) gp.style.height = below ? Math.ceil(viewportBottom - dockTop + 12) + 'px' : '0px';
+      /* v2146: место под панель уже есть в отступе страницы, добавляем только недостающее */
+      if (gp) gp.style.height = below ? Math.max(0, Math.ceil(viewportBottom - dockTop + 12 - (parseFloat(getComputedStyle(document.body).paddingBottom) || 0))) + 'px' : '0px';
       root.classList.toggle('wiki-content-fits-viewport', !below);
       return;
     }
@@ -22335,19 +22340,27 @@ setInterval(function(){if(overlayOpen())exportInfo();},60000);
       var when = cloud && fmtDate(cloud.updatedAt);
       var who = '';
       try { var acc = ((window.WIKI_CLOUD_CONFIG || {}).accounts || []).find(function (a) { return a.login === (cloud && cloud.updatedBy); }); who = acc ? acc.name : ''; } catch (e) {}
+      upd2146 = when ? 'Статьи обновлены ' + when + (who ? ' · ' + who : '') : '';
       if (when) inner.appendChild(item('Статьи обновлены', when + (who ? ' · ' + who : ''), 'Последнее сохранение статей в облаке'));
     } else {
       var dataText = fmtDate(document.documentElement.getAttribute('data-wiki-portable-id'));
       if (dataText) inner.appendChild(item('Данные', dataText, 'Когда был выгружен этот HTML со встроенными данными'));
     }
-    footer.appendChild(inner);
+    footer.appendChild(inner); dock2146();
+  }
+  /* v2146: на компьютере эта подпись стоит в строке под нижней панелью, а не отдельным вторым низом */
+  var upd2146;
+  function dock2146() {
+    var f = document.querySelector('#wkPanoPersistent1388 .pano-footer1313'); if (!f) return; var e = f.querySelector('.upd2146');
+    if (!e) { e = document.createElement('small'); e.className = 'upd2146'; e.title = 'Последнее сохранение статей в облаке'; var b = f.querySelector('.pano-build'); if (b) b.after(e); else f.prepend(e); }
+    var t = upd2146 || ''; if (e.textContent !== t) e.textContent = t;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build, { once: true });
   else build();
   // После входа в облако и после каждого сохранения — обновить строку.
   window.addEventListener('wiki:cloud-ready', function () { setTimeout(build, 300); });
   var last = '';
-  setInterval(function () { var v = ''; try { v = localStorage.getItem('wkCloudContentV1') || ''; v = v.length + v.slice(0, 80); } catch (e) {} if (v !== last) { last = v; build(); } }, 4000);
+  setInterval(function () { var v = ''; try { v = localStorage.getItem('wkCloudContentV1') || ''; v = v.length + v.slice(0, 80); } catch (e) {} if (v !== last) { last = v; build(); } else dock2146(); }, 4000);
 })();
 </script>
 
