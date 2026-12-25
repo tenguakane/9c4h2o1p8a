@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:26.12.2026 · 2152-->
+<!--wk-ver:26.12.2026 · 2153-->
+<!-- v2153: исследования: автосбор без ожидания +50% времени: добыча забирается сразу после возвращения, и новый запуск идёт следом; плата за запуск прежняя. -->
 <!-- v2152: каталог плодов: названия на карточках берут выбранный шрифт и жирность заголовков, как остальные разделы; свой шрифт статьи плода тоже виден на карточке. -->
 <!-- v2151: плоды из плаваний: «Продать» и цена стоят по центру кнопки и не вылезают за край; если тесно, цена уходит на вторую строку. -->
 <!-- v2150: редактор: «Шрифт заголовков» открывается отдельной широкой панелью поверх редактора, а не внутри узкого списка «Инструменты»; закрывается крестиком и Esc. -->
@@ -53239,7 +53240,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     var pick1849='<div class="wk-exp-pick1849"><span>Локация</span><select id="wkExpSel1849-'+id+'" data-exp-sel1849="'+id+'" aria-label="Выбор локации">'+routes.map(function(r){var n=Math.min(shpExpCount1409(b,r.k),SHP_EXP_GOAL1409),st=lv<r.lv?'откроется на ур. '+r.lv:'изучено '+n+'/'+SHP_EXP_GOAL1409;if(j&&j.k===r.k)st+=' · экспедиция';if(dj&&dj.k===r.k)st+=' · раскопки';return '<option value="'+r.k+'"'+(r.k===sel1849?' selected':'')+'>'+esc(r.n)+' · ур. '+r.lv+' · '+st+'</option>';}).join('')+'</select></div>';
     var map1849=shpExpMap1405(id,routes,lv,j,now,dj).replace(new RegExp('(data-exp-pin1405="'+sel1849+'"[^>]*?aria-pressed=")false'),'$1true');
     h+='<h4 class="wk-exp-h1835">Остров и локации</h4><div class="wk-exp-explore1835"><div class="wk-exp-mapcol1835">'+map1849+shpExpProgressHTML1409(b,id)+'</div><div class="wk-exp-sidecol1849">'+pick1849+'<div class="wk-exp-grid1402 wk-exp-places1835">'+places+'</div></div></div>';
-    return h+'<details class="wk-exp-help1835"><summary>Как работают исследования</summary><p>Разведчик или археолог и время фиксируются при отправлении. После получения результата специалист остаётся на должности.</p><p>На базе можно одновременно вести одну экспедицию и одни раскопки разными специалистами, в том числе в одной локации.</p><p>Изученность и разовые награды начисляются только при получении добычи. Раскопки в локации открываются после трёх её исследований.</p><p>Во время новых экспедиций может возникнуть событие. Выбор сохраняется, добыча начисляется при возвращении.</p><p>На базе 5 уровня у каждой локации есть кнопка «⟳ Авто»: экспедиции или раскопки повторяются сами. Цикл на 50% дольше обычного (отряд возвращается, затем ещё столько же ждёт автосбор), и за каждый запуск списывается плата. Работает, пока сайт открыт. В событиях автосбор выбирает безопасный вариант.</p></details></section>';
+    return h+'<details class="wk-exp-help1835"><summary>Как работают исследования</summary><p>Разведчик или археолог и время фиксируются при отправлении. После получения результата специалист остаётся на должности.</p><p>На базе можно одновременно вести одну экспедицию и одни раскопки разными специалистами, в том числе в одной локации.</p><p>Изученность и разовые награды начисляются только при получении добычи. Раскопки в локации открываются после трёх её исследований.</p><p>Во время новых экспедиций может возникнуть событие. Выбор сохраняется, добыча начисляется при возвращении.</p><p>На базе 5 уровня у каждой локации есть кнопка «⟳ Авто»: экспедиции или раскопки повторяются сами. Добыча забирается сразу после возвращения, и отряд уходит снова. За каждый запуск списывается плата. Работает, пока сайт открыт. В событиях автосбор выбирает безопасный вариант.</p></details></section>';
   }
   function shpResearchReceipt1746(r){
     var rows=[],colors={common:'#c5d1dc',rare:'#77bbff',epic:'#c69aff',legendary:'#ffcc73',special:'#ffdf96'},dig=r.type==='dig',a=r.artifact;
@@ -53251,24 +53252,24 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     if(!dig&&r.museum)notes+=(notes?' · ':'')+'Бонус музея: +2 основных материала.';
     return {rows:rows,route:r.route,notes:notes,kind:dig&&a&&['legendary','special'].includes(a[3])?'special':'grand',mode:{type:dig?'dig':'exp',title:dig?'Результат раскопок':'Добыча экспедиции',island:SHP_MUSEUM_NAMES1447[r.id],status:dig?(a?(r.repeat?'Повторный артефакт добавлен в коллекцию. Лишний экземпляр можно продать в Музее артефактов.':'Новый артефакт добавлен в музей.'):'Артефактов не найдено.'):'Добыча начислена.'}};
   }
-  /* v2032: авто-экспедиции и авто-раскопки на базе 5 уровня. Сами работы и их время не меняются (их проверяет облако), но автосбор срабатывает только через +50% времени работы после возвращения, а каждый запуск стоит белли. За один проход делается одно действие, как при ручной работе. */
-  var SHP_EXAU2032 = { dly: .5, fee: .3, min: 500 };
+  /* v2032: авто-экспедиции и авто-раскопки на базе 5 уровня. Сами работы и их время не меняются (их проверяет облако), а каждый запуск стоит белли. За один проход делается одно действие, как при ручной работе. v2153: ожидания +50% после возвращения больше нет. */
+  var SHP_EXAU2032 = { fee: .3, min: 500 };
   function shpExpAutoFee2032(id, r, dig, b) { if (FREE()) return 0; return Math.max(SHP_EXAU2032.min, Math.round(shpBaseRate(id, 5, b) * r.h * (dig ? 2 : 1) * SHP_EXAU2032.fee / 100) * 100); }
   function shpExpAutoCfg2032(b) { var a = b && b.exa2032; return a && typeof a === 'object' ? a : null; }
   function shpExpAutoBtn2032(b, id, kind, r) {
     var a = shpExpAutoCfg2032(b), on = !!a && a[kind] === r.k, fee = shpExpAutoFee2032(id, r, kind === 'd', b);
-    return '<button type="button" class="wk-tx-btn wk-exa2032' + (on ? ' pri' : '') + '" data-tx="shipexpauto2032" data-i="' + id + '" data-k="' + kind + '" data-exp-key1402="' + r.k + '" title="Повторять автоматически. Цикл на 50% дольше, за запуск ' + fmtB(fee) + '">' + (on ? '⟳ Авто включено · выключить' : '⟳ Авто · ' + fmtB(fee) + ' за запуск') + '</button>';
+    return '<button type="button" class="wk-tx-btn wk-exa2032' + (on ? ' pri' : '') + '" data-tx="shipexpauto2032" data-i="' + id + '" data-k="' + kind + '" data-exp-key1402="' + r.k + '" title="Повторять автоматически: добыча забирается сразу после возвращения. За запуск ' + fmtB(fee) + '">' + (on ? '⟳ Авто включено · выключить' : '⟳ Авто · ' + fmtB(fee) + ' за запуск') + '</button>';
   }
   function shpExpAutoStat2032(sh, id, now) {
     var b = shpBases(sh)[id], a = shpExpAutoCfg2032(b); if (!a || (!a.e && !a.d)) return '';
     var rows = ['e', 'd'].map(function (k) {
       var key = a[k]; if (!key) return ''; var dig = k === 'd', r = shpExpRoute1402(id, key); if (!r) return '';
       var j = shpExpJob1402(sh, id, dig), st;
-      if (j) { var dl = Math.round((j.t1 - j.t0) * SHP_EXAU2032.dly); st = now < j.t1 ? 'в пути, осталось ' + shpDur(j.t1 - now) : now < j.t1 + dl ? 'вернулись, автосбор через ' + shpDur(j.t1 + dl - now) : 'идёт автосбор'; }
+      if (j) st = now < j.t1 ? (dig ? 'копают, осталось ' : 'в пути, осталось ') + shpDur(j.t1 - now) : a['w' + k] || 'готово, забираем добычу';
       else st = a['w' + k] || 'ждёт запуска';
       return '<li><b>' + (dig ? 'Авто-раскопки' : 'Авто-исследование') + '</b> · ' + esc(r.n) + '<small>' + esc(st) + ' · запуск ' + fmtB(shpExpAutoFee2032(id, r, dig, b)) + '</small></li>';
     }).join('');
-    return rows ? '<article class="wk-prod-card1396 wk-exa-stat2032"><div class="wk-base-line1396"><b>⟳ Автоматизация</b></div><ul style="margin:6px 0 0;padding-left:18px">' + rows + '</ul><small>Автосбор — через 50% времени работы после возвращения. Если не хватает белли или нет специалиста, работа ждёт.</small></article>' : '';
+    return rows ? '<article class="wk-prod-card1396 wk-exa-stat2032"><div class="wk-base-line1396"><b>⟳ Автоматизация</b></div><ul style="margin:6px 0 0;padding-left:18px">' + rows + '</ul><small>Добыча забирается сразу после возвращения, и отряд уходит снова. Если не хватает белли или нет специалиста, работа ждёт.</small></article>' : '';
   }
   function shpExpAutoOk2032(st) { return !(SHP_ADM || !st || st.__fake || !CLOUD.ready || CLOUD.lock || window.__wkStale || !myLogin() || CLOUD.login !== myLogin() || !shpClockOK1413()); }
   function shpExpAuto2032(st, sh, now) {
@@ -53283,7 +53284,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
         var raw = shpExpRaw1564(b, dig), j = shpExpJob1402(sh, id, dig);
         if (raw && !j) continue;
         if (j) {
-          if (now < j.t1 + Math.round((j.t1 - j.t0) * SHP_EXAU2032.dly)) continue;
+          if (now < j.t1) continue;
           var pend = !dig && shpExpEventPending1410(j), res = pend ? shpExpChange1402(sh, id, 'choice', j.k, j.t0, now, st, [], 'safe') : shpExpChange1402(sh, id, dig ? 'digcollect' : 'collect', j.k, j.t0, now, st, []);
           if (res.error) { if (a[wk] !== res.error) { a[wk] = res.error; return { msg: '' }; } continue; }
           a[wk] = ''; return { msg: title + ': ' + res.message, collected: !pend };
@@ -53307,17 +53308,29 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     var x = shpExpAutoCfg2032(bs) || (bs.exa2032 = {}), title = kind === 'd' ? 'Авто-раскопки' : 'Авто-исследование';
     if (x[kind] === key) { x[kind] = ''; x['w' + kind] = ''; save(st); repaint(); txToast(title + ' выключено'); return; }
     x[kind] = key; x['w' + kind] = ''; save(st); repaint();
-    txToast(title + ': ' + r.n + '. Запуск ' + fmtB(shpExpAutoFee2032(id, r, kind === 'd', bs)) + ', цикл на 50% дольше');
+    txToast(title + ': ' + r.n + '. Запуск ' + fmtB(shpExpAutoFee2032(id, r, kind === 'd', bs))); exaSoon2153(1500);
   }
-  if (!marineLite1512) setInterval(function () {
+  /* v2153: сбор и новый запуск идут подряд, как только облако подтвердило предыдущий шаг; к моменту возвращения отряда проверка ставится заранее */
+  var exaT2153 = 0, exaAt2153 = 0, exaTry2153 = 0;
+  function exaSoon2153(ms) {
+    if (marineLite1512) return; var at = Date.now() + ms; if (exaT2153 && exaAt2153 <= at) return;
+    clearTimeout(exaT2153); exaAt2153 = at; exaT2153 = setTimeout(function () { exaT2153 = 0; exaTick2153(); }, ms);
+  }
+  function exaNext2153(sh, now) {
+    var t = 0; SHP_BASEORD.forEach(function (id) { var a = shpExpAutoCfg2032(shpBases(sh)[id]); if (!a) return; ['e', 'd'].forEach(function (k) { var j = a[k] && shpExpJob1402(sh, id, k === 'd'); if (j && j.t1 > now && (!t || j.t1 < t)) t = j.t1; }); });
+    if (t && t - now < 20000) exaSoon2153(t - now + 1000);
+  }
+  if (!marineLite1512) { setInterval(exaTick2153, 20000); exaSoon2153(8000); document.addEventListener('visibilitychange', function () { if (!document.hidden) exaSoon2153(1500); }); }
+  function exaTick2153() {
     if (document.hidden) return;
     try {
       var st = load(); if (!st || st.__fake || !st.ship || typeof st.ship !== 'object') return;
       var any = SHP_BASEORD.some(function (k) { var a = shpExpAutoCfg2032(shpBases(st.ship)[k]); return a && (a.e || a.d); }); if (!any) return;
       var res = shpExpAuto2032(st, st.ship, Date.now());
+      if (res) exaTry2153 = 5; if (exaTry2153 > 0) { exaTry2153--; exaSoon2153(2500); } exaNext2153(st.ship, Date.now());
       if (res) { save(st); if (res.collected) { try { shpAchCheck(st); } catch (e) {} } try { shpRepaint(); } catch (e) {} if (res.msg) txToast(res.msg); }
     } catch (e) { console.warn('exp auto v2032', e); }
-  }, 20000);
+  }
   function shpExpClick1402(a,b,st,sh,v,repaint){
     if(SHP_ADM||st.__fake||!CLOUD.ready||CLOUD.lock||window.__wkStale||CLOUD.login!==myLogin()||!myLogin()||v.lv<5)return;
     var id=b.getAttribute('data-i');if(id!==SHP_VB||SHP_BTAB!=='baseExplore'||!shpResearchAllowed1566(sh,id))return;
