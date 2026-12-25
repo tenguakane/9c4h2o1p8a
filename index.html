@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:25.12.2026 · 2146-->
+<!--wk-ver:25.12.2026 · 2147-->
+<!-- v2147: память браузера: когда места нет, копии статей и снимки колоды сжимаются, и любая запись проходит; предупреждение о локальной копии один раз и только если облако не подтвердило колоду за 8 секунд; неизменённая колода больше не пересохраняется. -->
 <!-- v2146: компьютер: один низ страницы: нет двойной пустоты над нижней панелью, «Статьи обновлены» в строке под ней. -->
 <!-- v2145: своё фото на фон: работает на iPhone, не прячется под заставкой с кораблём, окно не закрывается при отмене; настройка кнопок после первого раза в окне за шестерёнкой. -->
 <!-- v2144: телефон: два места на нижней панели игрок выбирает сам. -->
@@ -923,12 +924,34 @@ window.__wkLazy=function(id,fn){
     function quota1819(e) { return !!e && /quota|exceed/i.test(String(e.name) + ' ' + String(e.message) + ' ' + String(e.code)); }
     Storage.prototype.getItem = function (k) {
       var v = origGet1819.call(this, k);
-      if (typeof v !== 'string' || v.charCodeAt(0) !== 1 || this !== window.localStorage || !KEYS[k] || v.lastIndexOf(MARK1819, 0) !== 0) return v;
+      if (typeof v !== 'string' || v.charCodeAt(0) !== 1 || this !== window.localStorage || !(KEYS[k] || deck2147(k)) || v.lastIndexOf(MARK1819, 0) !== 0) return v;
       var m = memo1819[k]; if (m && m.raw === v) return m.val;
       var d = null; try { d = LZ1819.decompressFromUTF16(v.slice(MARK1819.length)); } catch (e) {}
       if (typeof d !== 'string' || !d) return null;
-      memo1819[k] = { raw: v, val: d }; return d;
+      if (KEYS[k]) memo1819[k] = { raw: v, val: d }; return d;
     };
+    /* v2147: место кончалось и у маленьких записей (страховка колоды, настройки): две копии статей занимали почти всё.
+       Теперь, если записи не хватило места, сжимаются копии статей, потом снимки колоды, и запись повторяется. Ничего не удаляется. */
+    function deck2147(k) { return /^wkDeck(?:Conflict|Pend)1199:/.test(k); }
+    function pack2147(st, k) {
+      var r = origGet1819.call(st, k); if (typeof r !== 'string' || r.length < 4000 || r.charCodeAt(0) === 1) return false;
+      var c = MARK1819 + LZ1819.compressToUTF16(r); if (c.length >= r.length) return false;
+      orig.call(st, k, c); if (KEYS[k]) memo1819[k] = { raw: c, val: r }; return true;
+    }
+    function room2147(st, k, v) {
+      function put() { try { orig.call(st, k, v); return true; } catch (e) { return false; } }
+      try {
+        var i, n, l = ['wkCloudContentV1', 'onePieceWikiLocalContentV1'];
+        for (i = 0; i < st.length; i++) { n = st.key(i); if (n && deck2147(n)) l.push(n); }
+        for (i = 0; i < l.length; i++) if (l[i] !== k && pack2147(st, l[i]) && put()) return true;
+        if (deck2147(k)) { v = MARK1819 + LZ1819.compressToUTF16(String(v)); if (put()) return true; }
+      } catch (e) {}
+      return false;
+    }
+    /* Если хранилище почти полное, сжимаем облачную копию статей заранее, в паузе после входа, а не посреди игры. */
+    window.addEventListener('load', function () { setTimeout(function () { (window.__wkIdle99 || function (t, f) { setTimeout(f, t); })(9000, function () {
+      try { var st = window.localStorage, n = 0, i, k; for (i = 0; i < st.length; i++) { k = st.key(i); n += k.length + (origGet1819.call(st, k) || '').length; } if (n > 4600000) pack2147(st, 'wkCloudContentV1'); } catch (e) {}
+    }); }, 0); });
     Storage.prototype.setItem = function (k, v) {
       var big = this === window.localStorage && KEYS[k];
       if (big) v = slim(v);
@@ -939,13 +962,14 @@ window.__wkLazy=function(id,fn){
           var c = null; try { c = MARK1819 + LZ1819.compressToUTF16(String(v)); } catch (ec) {}
           if (c) {
             try { orig.call(this, k, c); memo1819[k] = { raw: c, val: String(v) }; return; } catch (e1) {}
+            if (room2147(this, k, c)) { memo1819[k] = { raw: c, val: String(v) }; return; }
             try { this.removeItem('wkSharedAvatarsV1'); orig.call(this, k, c); memo1819[k] = { raw: c, val: String(v) }; return; } catch (e2) {}
           }
           // Совсем не хватило места: облачная копия восстанавливается из облака — освобождаем её и пробуем ещё раз.
           if (k !== 'wkCloudContentV1' && origGet1819.call(this, 'wkCloudContentV1') !== null) {
             try { this.removeItem('wkCloudContentV1'); orig.call(this, k, c || v); if (c) memo1819[k] = { raw: c, val: String(v) }; return; } catch (e3) {}
           }
-        }
+        } else if (this === window.localStorage && quota1819(e) && room2147(this, k, v)) return;
         throw e;
       }
     };
@@ -29963,6 +29987,17 @@ window.__wkFxSelfTest = function () {
     try { window.dispatchEvent(new Event('wk-deck-changed')); } catch (e) {} try { nSched(); } catch (e) {}
   }
   function cloudRepaint() { if(DK.ship&&document.querySelector('.wk-sht-p[data-shp="ship"]')&&!SHP_ADM){shpRepaint();return;} var p = document.querySelector('#wkDkCta, #wkDkPack, .wk-dk-gate'); p = p && p.closest('.wk-pane'); if (p && p.isConnected && !DK.pack) renderDeck(p); }
+  /* v2147: облако обычно подтверждает запись за секунду, тогда предупреждать не о чем. Говорим один раз за вход
+     и только если через 8 секунд колода всё ещё не в облаке и копии на устройстве нет. */
+  var warnT2147 = 0, warned2147 = false;
+  function localWarn2147() {
+    if (warned2147 || warnT2147) return;
+    warnT2147 = setTimeout(function () { warnT2147 = 0;
+      if (warned2147 || !CLOUD.localWarn1083 || !deckPending1214()) return;
+      if (pendSave()) { CLOUD.localWarn1083 = false; return; }
+      warned2147 = true; try { txToast('Память браузера заполнена, а колода ещё не сохранилась в облако. Не закрывай вкладку, пока она не сохранится.'); } catch (e) {}
+    }, 8000);
+  }
   function save(s) {
     if (isViewer1841()) return;
     if (!s||s.__fake||!CLOUD.ready||CLOUD.login!==myLogin()||window.__wkStale||CLOUD.lock)return;
@@ -29972,12 +30007,12 @@ window.__wkFxSelfTest = function () {
       if(s.__owner1199===myLogin())saveArchive1199(myLogin(),s,CLOUD.rev,'stale-local-action');try{txToast('Данные уже изменились. Действие не повторено. Проверь колоду и «Облако».');}catch(e){}return;
     }
     cleanSH(s);delete s.__keepRev;try{shpVcal1847(s);}catch(e){}
-    if(cloudSig(s)===cloudSig(previous1199)&&!CLOUD.force&&!CLOUD.localWarn1083)return;
+    if(cloudSig(s)===cloudSig(previous1199)&&!CLOUD.force){if(CLOUD.localWarn1083&&deckPending1214()&&pendSave())CLOUD.localWarn1083=false;return;}
     try{hb106Log(s);}catch(e){console.warn('hb106',e&&e.message);}
     s.rev=Math.max(Date.now(),saveRev1199(previous1199)+1,CLOUD.rev+1);s.sv1199=saveToken1199();
     var next1110=JSON.stringify(s);
     var njPrev1187 = deckParse();
-    CLOUD.json = next1110; if(document.querySelector('[data-legend-tier1655]'))try{shpLegendRefreshDOM1655();}catch(e){} var localOK1083=pendSave();if(!localOK1083&&!CLOUD.localWarn1083){CLOUD.localWarn1083=true;try{txToast('Локальная страховка недоступна. Не закрывай вкладку до подтверждения облачного сохранения.');}catch(e){}}else if(localOK1083)CLOUD.localWarn1083=false;cloudPing();
+    CLOUD.json = next1110; if(document.querySelector('[data-legend-tier1655]'))try{shpLegendRefreshDOM1655();}catch(e){} var localOK1083=pendSave();if(!localOK1083){CLOUD.localWarn1083=true;localWarn2147();}else CLOUD.localWarn1083=false;cloudPing();
     try { if(NJ1187)njRefresh1187(s,njPrev1187); } catch(e) {}
     try { setOrn(ornSelected(s.orn || '')); } catch(e) {}
     try { window.dispatchEvent(new Event('wk-deck-changed')); } catch (e) {} try { nSched(); } catch (e) {}
