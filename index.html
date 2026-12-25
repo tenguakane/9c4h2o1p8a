@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:25.12.2026 · 2150-->
+<!--wk-ver:26.12.2026 · 2152-->
+<!-- v2152: каталог плодов: названия на карточках берут выбранный шрифт и жирность заголовков, как остальные разделы; свой шрифт статьи плода тоже виден на карточке. -->
+<!-- v2151: плоды из плаваний: «Продать» и цена стоят по центру кнопки и не вылезают за край; если тесно, цена уходит на вторую строку. -->
 <!-- v2150: редактор: «Шрифт заголовков» открывается отдельной широкой панелью поверх редактора, а не внутри узкого списка «Инструменты»; закрывается крестиком и Esc. -->
 <!-- v2149: «+1 серия» и «+1 глава»: если ничего нового не открылось, окошко уходит через 4 секунды вместо 15. -->
 <!-- v2148: «Мой флот»: второй порядок кораблей «Кто раньше вернётся» — готовые к разгрузке сверху, потом свободные, дальше по оставшемуся времени; выбор запоминается на устройстве. -->
@@ -4805,6 +4807,13 @@ html body .wk-tf-pop .wk-tf-item .n{font-size:13px!important;white-space:nowrap}
 html body .wk-tf-pop .wk-tf-list,html body .wk-tf-pop .wk-tf-found{grid-template-columns:minmax(0,1fr)!important}
 @media(max-width:760px){html body .wk-tf-pop{left:8px!important;right:8px!important;top:56px!important;width:auto!important;max-height:calc(100dvh - 72px)!important;padding:14px 12px!important}html body .wk-tf-pop h3{top:-14px!important;margin:-14px -12px 0!important;padding:14px 66px 10px 12px!important}html body .wk-tf-pop .x150{width:44px!important;height:44px!important}html body .wk-tf-pop .wk-tf-item{flex-direction:column!important;align-items:flex-start!important;gap:3px!important}html body .wk-tf-pop .wk-tf-item .s{max-width:100%!important}}
 }</style>
+<style id="wk-fruitsell2151">@layer wk-gate1990{
+html body .wk-fr-g{grid-template-columns:repeat(auto-fill,minmax(min(160px,calc(50% - 5px)),1fr))!important}
+html body .wk-fr-g .wk-fr-c{min-width:0!important}
+html body .wk-fr-g .wk-fr-c>button.wk-tx-btn{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;align-content:center!important;gap:0 7px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:auto 0 0!important;padding:7px 6px!important;text-align:center!important;line-height:1.25!important}
+html body .wk-fr-g .wk-fr-c>button.wk-tx-btn>span{display:inline-flex!important;align-items:center!important;white-space:nowrap!important}
+}</style>
+<style id="wk-fruittitle2152">@layer wk-gate1990{html body #fruitsSection #fruitsList .fruit-grid-title>.fruit-grid-title-text{font-family:inherit!important;font-weight:inherit!important;font-size-adjust:inherit!important}}</style>
 <style id="wk-gate-pano1990">@layer wk-gate1990{@media (min-width:761px){html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) > header{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-pane:where([data-h96~="2"])[data-h96] > .wk-pane-head{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;box-sizing:border-box;width:min(460px,92vw);margin:28vh auto 0!important;padding:28px 24px!important;border:1px solid rgba(227,189,117,.35);border-radius:18px;background:rgba(19,29,48,.94);text-align:center}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate > p{flex:0 0 100%;margin:0 0 6px;color:#f7ecd6;font-size:16px}}}</style>
 <style id="wk-pick-busy1991-css">@layer wk-gate1990{
   .wk-shp-pick-h .wk-pick-busy1991{flex:0 0 auto;white-space:nowrap}
@@ -46761,7 +46770,7 @@ function shpEncHTML(st, sh) {
     return '<h3 class="wk-dk-h">Дьявольские плоды в трюме <small class="wk-shp-achc">' + l.length + '</small></h3><p class="wk-sh-hint">Плод можно только продать: цена зависит от редкости его карточки в вики.</p><div class="wk-fr-g">' + l.map(function (x, i) {
       var inf = typeof window.__wkFruitInfo === 'function' ? window.__wkFruitInfo(x.id) : null, col = SHP_FRC[x.r] || SHP_FRC.common, z = inf && +inf.z > 0 ? +inf.z : 100;
       var img = inf && inf.u ? '<img src="' + esc(inf.u) + '" alt="" loading="lazy" style="object-position:' + (inf.x != null && inf.x !== '' ? +inf.x : 50) + '% ' + (inf.y != null && inf.y !== '' ? +inf.y : 50) + '%;transform:scale(' + (z / 100).toFixed(2) + ')">' : '<span class="wk-fr-q">?</span>';
-      return '<article class="wk-fr-c" style="--fc:' + col + '"><div class="wk-fr-i">' + img + '</div><b>' + esc(inf ? inf.name : 'Неизвестный плод') + '</b><small>' + (SHP_FRN[x.r] || 'Обычная') + (inf && inf.ty ? ' · ' + esc(inf.ty) : '') + '</small><button type="button" class="wk-tx-btn pri" data-tx="shipfrsell" data-i="' + i + '">Продать · ' + fmtB(x.p) + '</button></article>';
+      return '<article class="wk-fr-c" style="--fc:' + col + '"><div class="wk-fr-i">' + img + '</div><b>' + esc(inf ? inf.name : 'Неизвестный плод') + '</b><small>' + (SHP_FRN[x.r] || 'Обычная') + (inf && inf.ty ? ' · ' + esc(inf.ty) : '') + '</small><button type="button" class="wk-tx-btn pri" data-tx="shipfrsell" data-i="' + i + '"><span>Продать</span> <span>' + fmtB(x.p) + '</span></button></article>';
     }).join('') + '</div>' + (l.length > 1 ? '<div class="wk-shp-job-a"><button type="button" class="wk-tx-btn" data-tx="shipfrsell" data-i="all">Продать все · ' + fmtB(tot) + '</button></div>' : '');
   }
   (function () {
