@@ -17,7 +17,10 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:26.12.2026 · 2153-->
+<!--wk-ver:26.12.2026 · 2156-->
+<!-- v2156: «Прогресс»: вместо картинки в шапке два курса, манга и аниме: дорожки по сагам с корабликом на твоём месте, ровный тёмный фон. На телефоне «Прогресс» и «Достижения» открываются после обновления страницы. -->
+<!-- v2155: «Плавания»: полоса материалов над маршрутами (сколько есть и сколько не хватает на все цели), нехватка в добыче каждого рейса, нажатие на материал подсвечивает рейсы, которые его привозят. -->
+<!-- v2154: Гавань: восьмой пункт нижней панели — «Магазин» (склад, купцы, рынок участников, повторки, заказы порта), клавиша 8. -->
 <!-- v2153: исследования: автосбор без ожидания +50% времени: добыча забирается сразу после возвращения, и новый запуск идёт следом; плата за запуск прежняя. -->
 <!-- v2152: каталог плодов: названия на карточках берут выбранный шрифт и жирность заголовков, как остальные разделы; свой шрифт статьи плода тоже виден на карточке. -->
 <!-- v2151: плоды из плаваний: «Продать» и цена стоят по центру кнопки и не вылезают за край; если тесно, цена уходит на вторую строку. -->
@@ -859,7 +862,7 @@ window.__wkHasFlags1807={run:run,list:F};})(document);</script>
  w.__wkPushLiteReady1515=persistPushMode1515(active);
  w.__wkPushLiteReady1515.then(function(){try{if(!navigator.serviceWorker)return;navigator.serviceWorker.getRegistration(new URL('./wk-push/',location.href).href).then(function(reg){if(!reg||!reg.scope.endsWith('/wk-push/'))return;if(active&&reg.getNotifications)reg.getNotifications().then(function(list){list.forEach(function(n){if(n.data?.route==='shipyard'||/^wk-(voyage|build|repair|boss|base|expedition|duel|marine|ship|market)(-|$)/i.test(n.tag||''))n.close();});}).catch(function(){});if(navigator.onLine!==false)reg.update().catch(function(){});}).catch(function(){});}catch(e){}});
 
- var marine=['harbor','bases','voyages','fleet','harborTasks','crew','duel','baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','harborLegacy','harborShip','harborVisitors','shipyard','currentVoyages','ship'];
+ var marine=['harbor','bases','voyages','fleet','harborTasks','crew','duel','baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','harborLegacy','harborShip','harborShop','harborVisitors','shipyard','currentVoyages','ship'];
  w.WKMobileLite1512=Object.freeze({phone:phone,active:function(){return active;},marine:function(v){return marine.indexOf(v)>=0;},set:function(on){if(!phone())return false;try{localStorage.setItem(key,on?'on':'off');return localStorage.getItem(key)===(on?'on':'off');}catch(e){return false;}}});
  // A bookmarked marine section must not open behind the mobile shell.
  function sanitize(){if(!active)return;try{var u=new URL(w.location.href),p=u.searchParams,changed=false;var v=p.get('view'),s=p.get('scene');if(marine.indexOf(v)>=0||marine.indexOf(p.get('pano'))>=0||marine.indexOf(p.get('tab'))>=0||marine.indexOf(p.get('cab'))>=0){['view','scene','pano','tab','cab','panel','island','ship','detail','social'].forEach(function(k){p.delete(k);});p.set('view','home');changed=true;}else if(marine.indexOf(s)>=0){p.set('scene','home');changed=true;}if(p.get('social')==='ships'||p.get('social')==='bases'){p.delete('social');changed=true;}if(changed)history.replaceState(history.state,'',u.href);}catch(e){}}
@@ -1571,10 +1574,10 @@ window.__wkLazy=function(id,fn){
 <script id="wk-fish-link1886">window.__wkFishLink1886=(function(){try{var v=new URLSearchParams(location.search).get('fish');return ['fish','album','cook','market','friends'].indexOf(v)>=0?v:'';}catch(e){return '';}})();</script>
 <script id="wk-links1415">
 (function(w){'use strict';
- const scenes=['home','harbor','bases'], marine=['voyages','fleet','harborTasks','crew','duel','baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','harborLegacy','harborShip','harborVisitors','shipyard','currentVoyages'], decks=['deck','pack','friends'], articles=['articles','story','fruits','rewards','useful'], cabin={profile:'overview',polls:'quiz',achievements:'arcs',progress:'storyline',progressScale:'storyline',progressPeople:'overview'};
+ const scenes=['home','harbor','bases'], marine=['voyages','fleet','harborTasks','crew','duel','baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','harborLegacy','harborShip','harborShop','harborVisitors','shipyard','currentVoyages'], decks=['deck','pack','friends'], articles=['articles','story','fruits','rewards','useful'], cabin={profile:'overview',polls:'quiz',achievements:'arcs',progress:'storyline',progressScale:'storyline',progressPeople:'overview'};
  const views=[...scenes,...marine,...decks,...articles,...Object.keys(cabin)], fields=['panel','island','ship','detail','social'];
  const valid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(x),phone2138=()=>w.matchMedia('(max-width:760px)').matches; // v2138: на телефоне один главный экран, ссылки на «Базы» ведут в раздел
- const one2138=r=>r&&phone2138()?{...r,scene:'home',view:r.view==='bases'?'baseManage':r.view==='harbor'?'voyages':r.view}:r?{...r}:null;
+ const one2138=r=>r&&phone2138()?{...r,scene:'home',view:r.view==='bases'?'baseManage':r.view==='harbor'?'voyages':r.view==='harborShop'?'baseMaterials':r.view}:r?{...r}:null;
  function parse(search){const p=new URLSearchParams(search),raw=(w.matchMedia('(max-width:760px)').matches&&p.get('wkLaunch')==='push'&&p.get('tab')==='favorites'&&p.get('cab')==='deck'?'pack':p.get('view'))|| (scenes.includes(p.get('pano'))&&!p.has('article')&&!p.has('tab')?p.get('pano'):null),view=raw==='harbor'?'voyages':raw,context=raw==='harbor'?'harbor':p.get('scene');if(!views.includes(view))return null;const r={view,scene:scenes.includes(context)?context:scenes.includes(view)?view:view.startsWith('base')?'bases':marine.includes(view)?'harbor':'home'};for(const k of fields){const v=p.get(k);if(valid(v))r[k]=v;}if(raw==='harbor'){for(const k of fields)delete r[k];r.panel='voy';}if(articles.includes(view)){const t=p.get('tab');if(['characters','story','fruits','rewards','useful'].includes(t))r.articleTab=t;}if(Object.hasOwn(cabin,view)&&['overview','quiz','arcs','storyline','favorites','history','progress'].includes(p.get('cab')))r.cabinTab=p.get('cab');return r;}
  let current=parse(location.search),pending=current&&!new URLSearchParams(location.search).has('article')?{...current}:null,replay=null;
  const api={parse,marine:v=>marine.includes(v),deck:v=>decks.includes(v),scene:v=>scenes.includes(v),current:()=>one2138(current),pending:()=>one2138(pending),replaying:()=>replay?{...replay}:null,
@@ -4815,6 +4818,63 @@ html body .wk-fr-g .wk-fr-c>button.wk-tx-btn{display:flex!important;flex-wrap:wr
 html body .wk-fr-g .wk-fr-c>button.wk-tx-btn>span{display:inline-flex!important;align-items:center!important;white-space:nowrap!important}
 }</style>
 <style id="wk-fruittitle2152">@layer wk-gate1990{html body #fruitsSection #fruitsList .fruit-grid-title>.fruit-grid-title-text{font-family:inherit!important;font-weight:inherit!important;font-size-adjust:inherit!important}}</style>
+<style id="wk-voystock2155">@layer wk-gate1990{
+html body .mt2155{margin:0 0 4px!important;padding:0!important;border:0!important;background:none!important}
+html body .mtg2155{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:6px!important}
+html body .mtg2155 button[data-mt2155]{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-width:0!important;min-height:62px!important;width:auto!important;margin:0!important;padding:6px 8px!important;box-sizing:border-box!important;border:1px solid rgba(160,190,215,.16)!important;border-radius:11px!important;background:#0f1f33!important;box-shadow:none!important;color:#fff!important;text-align:left!important;cursor:pointer}
+html body .mtg2155 button[data-mt2155]{position:relative!important;overflow:hidden!important;padding-bottom:10px!important}
+html body .mtg2155 button u{position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:4px!important;background:#ffffff14!important;text-decoration:none!important}
+html body .mtg2155 button u s{display:block!important;height:100%!important;background:#7fdca0!important;text-decoration:none!important}
+html body .mtg2155 button.low u s{background:#ff8570!important}html body .mtg2155 button.mid u s{background:#e8bd62!important}
+html body .mtg2155 button.mid em{color:#f0ca7c!important;font-weight:650!important}
+html body .mtg2155 button[data-mt2155].low{border-color:rgba(240,130,115,.42)!important}
+html body .mtg2155 button[data-mt2155].on{border-color:#e2c275!important;background:#24303a!important}
+html body .mtg2155 button[data-mt2155]:focus-visible{outline:2px solid #f6dc9a!important;outline-offset:2px!important}
+html body .mtg2155 button[data-mt2155]>span{display:grid!important;min-width:0!important;line-height:1.2!important}
+html body .mtg2155 button b{font-size:17px!important;font-weight:700!important;color:#fff!important;font-variant-numeric:tabular-nums}
+html body .mtg2155 button small{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12.5px!important;color:#b9c8d8!important;opacity:1!important}
+html body .mtg2155 button em{font-style:normal!important;font-size:12.5px!important;color:#93a6b8!important;white-space:nowrap!important;font-variant-numeric:tabular-nums}
+html body .mtg2155 button.low em{color:#ff9d8c!important;font-weight:650!important}
+html body .mtg2155 button.ok em{color:#7fdca0!important}
+html body .mth2155,html body .mtd2155{margin:8px 2px 0!important;font-size:13.5px!important;line-height:1.45!important;color:#a9bacb!important}
+html body .mtd2155{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 14px!important;font-size:14.5px!important;color:#dbe5ee!important}
+html body .mtd2155 .wk-tx-btn{min-height:34px!important;padding:4px 12px!important;margin:0!important;width:auto!important;font-size:13.5px!important}
+html body i.lk2155{font-style:normal!important;color:#ff9d8c!important}
+html body .wk-vq-mat1775 i.lk2155{margin-left:3px!important;font-size:12px!important;white-space:nowrap!important}
+html body strong i.lk2155{margin-left:6px!important;font-size:13px!important;font-weight:500!important}
+html body .wk-vq1358 button.wk-shp-rtb.g2155-0,html body .wk-vq1358 button.wk-shp-rtb.g2155-4{opacity:.45!important}
+html body .wk-vq1358 button.wk-shp-rtb:is(.g2155-1,.g2155-2,.g2155-3){box-shadow:inset 4px 0 0 #7fdca0!important}
+@media(max-width:1180px){html body .mtg2155{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:760px){html body .mt2155{margin-bottom:12px!important}html body .mtg2155{gap:5px!important}html body .mtg2155 button[data-mt2155]{flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:6px 2px 9px!important;text-align:center!important}html body .mtg2155 button[data-mt2155]>span{justify-items:center!important;max-width:100%!important}html body .mtg2155 button small{display:none!important}html body .mtg2155 button b{font-size:15px!important}html body .mtg2155 button em{font-size:12px!important}html body .mtd2155 .wk-tx-btn{min-height:44px!important}}
+}</style>
+<style id="wk-course2156">@layer wk-gate1990{
+html body .c129.c129.c129{display:block!important;min-height:0!important;padding:16px 22px 12px!important;background:#0f2436!important;border-radius:18px 18px 0 0!important}
+html body #pg129 #pg129Scene#pg129Scene{display:grid!important;gap:14px!important}
+html body .rw156{--k:var(--m);display:grid;grid-template-columns:112px 64px minmax(0,1fr) minmax(200px,290px);align-items:start;column-gap:18px}
+html body .rw156.a{--k:var(--a)}
+html body .rw156 p{display:grid;gap:1px;margin:0!important;padding:0!important;background:none!important}
+html body .rw156 p b{color:#fff;font:650 18px/1.25 system-ui,sans-serif}
+html body .rw156 p span{color:#b9cbda;font:400 14.5px/1.3 system-ui,sans-serif}
+html body .rw156>strong{color:var(--k);font:750 25px/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+html body .ln156{position:relative;display:block;height:50px;margin-top:7px}
+html body .ln156>i{position:absolute;top:0;box-sizing:border-box;padding-right:3px;font-style:normal}
+html body .ln156 u{display:block;height:14px;border-radius:4px;background:#ffffff1c;overflow:hidden;text-decoration:none}
+html body .ln156 s{display:block;height:100%;background:var(--k);text-decoration:none}
+html body .ln156 small{display:block;overflow:hidden;margin-top:9px;color:#8fa5b8;font:400 13px/1.35 system-ui,sans-serif;white-space:nowrap;text-overflow:ellipsis}
+html body .ln156 small.ok{color:#c6d5e2}html body .ln156 small.on{overflow:visible;color:#fff;font-weight:600}html body .ln156 small.on.re{direction:rtl}
+html body .ln156.fog>i:last-of-type u{-webkit-mask:linear-gradient(90deg,#000 70%,#0003);mask:linear-gradient(90deg,#000 70%,#0003)}
+html body .ln156>img{position:absolute;top:-14px;width:36px;height:36px;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 2px 3px #000b);pointer-events:none}
+html body #pg129 .rw156>button{all:unset;box-sizing:border-box;display:grid;gap:1px;min-width:0;padding-left:16px;border-left:1px solid #ffffff24;cursor:pointer}
+html body #pg129 .rw156>button b{overflow:hidden;color:#fff;font:600 18px/1.25 system-ui,sans-serif;white-space:nowrap;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:#ffffff55;text-underline-offset:4px}
+html body #pg129 .rw156>button span,html body .rw156>em{color:#dbe6ee;font:400 14.5px/1.3 system-ui,sans-serif}
+html body #pg129 .rw156>button:hover b{text-decoration-color:#fff}
+html body #pg129 .rw156>button:focus-visible{outline:3px solid #ffe7b0;outline-offset:3px;border-radius:4px}
+@media(max-width:1100px){html body .rw156{grid-template-columns:96px 58px minmax(0,1fr) 180px;column-gap:14px}}
+@media(max-width:760px){html body .c129.c129.c129{padding:14px 12px 12px!important;background:#0f2436!important;border-radius:0!important}html body #pg129 #pg129Scene#pg129Scene{gap:16px!important}
+html body .rw156{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}html body .rw156 p{display:flex;align-items:baseline;gap:9px}html body .rw156>strong{font-size:21px}
+html body .ln156{grid-column:1/-1;height:20px;margin:12px 0 5px}html body .ln156 small{display:none}html body .ln156>img{width:32px;height:32px;top:-11px}
+html body #pg129 .rw156>button,html body .rw156>em{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;min-height:44px;align-content:center;padding:0;border:0}html body #pg129 .rw156>button b{font-size:16.5px;max-width:100%}html body.wk-game-mobile1248 #pg129Form{margin-top:12px!important}}
+}</style>
 <style id="wk-gate-pano1990">@layer wk-gate1990{@media (min-width:761px){html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) > header{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-pane:where([data-h96~="2"])[data-h96] > .wk-pane-head{display:none!important}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;box-sizing:border-box;width:min(460px,92vw);margin:28vh auto 0!important;padding:28px 24px!important;border:1px solid rgba(227,189,117,.35);border-radius:18px;background:rgba(19,29,48,.94);text-align:center}html:root:root[data-wk-interface-mode="desktop-game"] body:where([data-h96~="1"]):not(#h96x)[data-h96][data-h96][data-h96][data-h96]:not(.wiki-editor-open) .wk-dk-gate > p{flex:0 0 100%;margin:0 0 6px;color:#f7ecd6;font-size:16px}}}</style>
 <style id="wk-pick-busy1991-css">@layer wk-gate1990{
   .wk-shp-pick-h .wk-pick-busy1991{flex:0 0 auto;white-space:nowrap}
@@ -21873,9 +21933,17 @@ setInterval(function(){if(overlayOpen())exportInfo();},60000);
     return `<p class="fh129"><b>Просмотрено ${n} из ${l.length}</b><span class="b129"><i class="fm"><i style="width:${(n/l.length*100).toFixed(1)}%"></i></i></span></p><div class="f129">${l.map(r=>{const id=String(value(r,'id')||''),on=seen.has(id),u=pic129(r);return `<article class="${on?'on':''}"><button type="button" class="po129" data-storyline-open="${esc(id)}" aria-label="Открыть статью: ${esc(nm129(r))}">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</button><b>${esc(nm129(r).replace(/\s*\(\d{4}\)\s*$/,''))}</b><small>${yr(r)<9999?yr(r):''}</small>${g?(on?'<em>Просмотрен</em>':''):`<button type="button" class="ck129" data-film129="${esc(id)}" aria-pressed="${on}">${on?'Просмотрен':'Отметить'}</button>`}</article>`;}).join('')}</div>`;
   }
   function scene129(D){
-    const mo=overallPercent(D.src,'manga',D.mn),ao=overallPercent(D.src,'anime',D.an),ring=(k,p,t,s)=>`<span class="o129 ${k}" style="--p:${p}"><b>${p}%</b><small>${t}</small><em>${s}</em></span>`;
+    const mo=overallPercent(D.src,'manga',D.mn),ao=overallPercent(D.src,'anime',D.an);
     const M=at129(D,'m'),A=at129(D,'a'),left=(x,k,w)=>x&&!x[k].complete?`, до конца ${num129(x[k].total-x[k].passed)} ${words129(x[k].total-x[k].passed,...w)}`:'';
-    const h=`<div class="r129">${ring('m',mo.percent,'Манга',D.mn?'глава '+D.mn:'не указана')}${ring('a',ao.percent,'Аниме',D.an?'серия '+D.an:'не указана')}</div><p>${M?`<button type="button" data-j129="${esc(M.id)}"><small>В манге сейчас</small><b>${esc(M.name)}</b><i>${M.m.complete?'арка дочитана':'идёт чтение'+left(M,'m',['глава','главы','глав'])}</i></button>`:''}${A?`<button type="button" data-j129="${esc(A.id)}"><small>В аниме сейчас</small><b>${esc(A.name)}</b><i>${A.a.complete?'арка досмотрена':'идёт просмотр'+left(A,'a',['серия','серии','серий'])}</i></button>`:''}${!M&&!A?'<span><b>Укажи, докуда ты дошёл</b><i>На карте появятся пройденные арки</i></span>':''}</p>`;
+    /* v2156: вместо картинки — два курса, манга и аниме: дорожка поделена на открытые саги по длине, кораблик стоит там, где ты сейчас */
+    const lane=k=>{const S=[];D.arcs.forEach(x=>{const t=x[k];if(!t.known||t.skipped)return;let s=S.find(q=>q.n===x.saga);if(!s)S.push(s={n:x.saga,p:0,t:0});s.p+=t.passed;s.t+=t.total;});
+      const all=S.reduce((n,s)=>n+s.t,0)||1,wd=k==='m'?['глава','главы','глав']:['серия','серии','серий'];let at=0,ship=0,cut=0;
+      /* подпись саги видна, если помещается под своим отрезком; у текущей саги — всегда */
+      const lab=(s,l,w)=>{const on=s.p&&s.p<s.t,need=s.n.length*.95+1.5;if(on){cut=l+need;return `<small class="on${l>80?' re':''}">${esc(s.n)}</small>`;}return w>=need&&l>=cut?`<small class="${s.p?'ok':''}">${esc(s.n)}</small>`:'';};
+      const seg=S.map(s=>{const l=at/all*100,w=s.t/all*100;if(s.p)ship=(at+s.p)/all*100;at+=s.t;return `<i style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%" title="${esc(s.n)}: ${num129(s.p)} из ${num129(s.t)}"><u><s style="width:${(s.p/s.t*100).toFixed(1)}%"></s></u>${lab(s,l,w)}</i>`;}).join('');
+      return `<span class="ln156${D.fog?' fog':''}" role="img" aria-label="${S.map(s=>`${esc(s.n)}: ${num129(s.p)} ${words129(s.p,...wd)} из ${num129(s.t)}`).join('; ')}">${seg||'<i style="left:0;width:100%"><u></u></i>'}${ship?`<img src="assets/webp/mobile-hub/voyages.webp" alt="" decoding="async" style="left:${ship.toFixed(2)}%">`:''}</span>`;};
+    const row=(k,t,n,u,p,x,st)=>`<div class="rw156 ${k}"><p><b>${t}</b><span>${n?u+' '+n:'не указана'}</span></p><strong>${p}%</strong>${lane(k)}${x?`<button type="button" data-j129="${esc(x.id)}"><b>${esc(x.name)}</b><span>${st}</span></button>`:`<em>${n?'Этой арки пока нет в вики':'Укажи, докуда ты дошёл'}</em>`}</div>`;
+    const h=row('m','Манга',D.mn,'глава',mo.percent,M,M?M.m.complete?'арка дочитана':'идёт чтение'+left(M,'m',['глава','главы','глав']):'')+row('a','Аниме',D.an,'серия',ao.percent,A,A?A.a.complete?'арка досмотрена':'идёт просмотр'+left(A,'a',['серия','серии','серий']):'');
     const e=document.getElementById('pg129Scene');if(e&&e.__h!==h){e.__h=h;e.innerHTML=h;}
   }
   function shell129(){
@@ -40995,7 +41063,8 @@ document.addEventListener('change',function(e) {
   }
   /* v1838: «Материалы», открытые из Баз, показываются как раздел Баз: без вкладок и заголовка Флота. */
   var SHP_MATB1838 = false;
-  function shpMatHead1838() { return '<section class="wk-base-preview1395 wk-mat1838" data-base-mode1395="baseMaterials"><div data-workspace1352="bases" hidden></div><div class="wk-base-preview-head1395"><img src="assets/webp/mobile-hub/shop.webp" alt="" width="104" height="104"><div><h3>Материалы</h3><small>Склад, купцы, рынок участников и продажа повторок</small></div></div></section>'; }
+  /* v2154: тот же склад и купцы, открытые из Гавани, — отдельный раздел «Магазин» без вкладок Флота (SHP_MATB1838 === 2) */
+  function shpMatHead1838() { if (SHP_MATB1838 === 2) return '<div data-workspace1352="shop" hidden></div>'; return '<section class="wk-base-preview1395 wk-mat1838" data-base-mode1395="baseMaterials"><div data-workspace1352="bases" hidden></div><div class="wk-base-preview-head1395"><img src="assets/webp/mobile-hub/shop.webp" alt="" width="104" height="104"><div><h3>Материалы</h3><small>Склад, купцы, рынок участников и продажа повторок</small></div></div></section>'; }
   function shpSubTabs(st, sh, v) {
     var due = shpTabDue(sh);
     var T2 = [['build', 'Постройка', v.job ? '<small class="wk-shp-tm" data-shp-end="' + v.job.t1 + '" data-shp-c="1">' + shpDurC(v.job.t1 - Date.now()) + '</small>' : (v.fin || v.up) ? '<i class="wk-shp-tdot"></i>' : ''], ['voy', shpCompactVoy1351()?'Рейсы и боссы':'Ближние рейсы', shpBdg(due.voy+(shpCompactVoy1351()?due.gl:0), 'Ждут разгрузки')], ['gl', 'Гранд Лайн', v.lv >= 5 ? shpBdg(due.gl, 'Ждут разгрузки') : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['nw', 'Новый Свет', shpNwOpen(sh) ? shpBdg(due.nw, 'Экспедиции вернулись') : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['duel', 'Дуэли', v.lv > SHP_DUEL_MIN_T ? '' : '<small title="Пока закрыто">' + shpMi('🔒') + '</small>'], ['bh', 'Боссы', ''], ['crew', 'Экипаж', ''], ['gaz', 'Газета', ''], ['shop', 'Магазин', ''], ['bty', 'Награда', ''], ['nt', 'Записки', !SHP_ADM && SHP_ST !== 'nt' ? shpBdg(shpNtUnread(sh), 'Непрочитанные записки') : ''], ['dz', 'Оформление', ''], ['port', 'Гавань', ''], ['aw', 'Награды', shpAchNew(st)]];
@@ -44094,7 +44163,7 @@ function shpPirateFmtDelta1742(n){return (n>0?'+':n<0?'−':'')+Math.round(Math.
   function shpRareMatRoute1776(m){return SHP_ROUTES.find(function(r){return SHP_RMAT[r.id]===m;})||null;}
   function shpRareMatLine1776(r){
     var m=r&&SHP_RMAT[r.id];if(!m||!SHP_MAT[m])return '';
-    return '<span class="wk-rare-line1776">'+shpIco(m,22)+'<span class="wk-rare-copy1776"><span class="wk-rare-label1776">Уникальный материал</span><strong>'+esc(SHP_MAT[m].n)+'</strong></span><span class="wk-rare-chance1776">85%<small>за рейс</small></span></span>';
+    return '<span class="wk-rare-line1776">'+shpIco(m,22)+'<span class="wk-rare-copy1776"><span class="wk-rare-label1776">Уникальный материал</span><strong>'+esc(SHP_MAT[m].n)+(LK2155[m]?' <i class="lk2155">не хватает '+fmtBN(LK2155[m])+'</i>':'')+'</strong></span><span class="wk-rare-chance1776">85%<small>за рейс</small></span></span>';
   }
   function shpRareMatGuide1776(t){
     var mats=SHP_MAT_ORDER.filter(function(m){return SHP_MAT_BASE.indexOf(m)<0;});
@@ -44108,10 +44177,30 @@ function shpPirateFmtDelta1742(n){return (n>0?'+':n<0?'−':'')+Math.round(Math.
     }).join('')+'</div></section>';
   }
 
+  /* v2155: «Плавания»: запас материалов над маршрутами. Нехватка считается так же, как на складе: на все текущие цели сразу. LK2155 — нехватка для подписей в маршрутах, MT2155 — выбранный материал */
+  var LK2155={},MT2155='';
+  function seen2155(){try{return localStorage.getItem('wkMt2155')==='1';}catch(e){return true;}}
+  function gives2155(q,t,m){var p=shpRouteMatProfile1775(q,Math.max(q.min,t));return p.main===m?1:SHP_RMAT[q.id]===m?2:p.secondary===m?3:p.pool.indexOf(m)>=0?4:0;}
+  function stock2155(st,sh,v){
+    var inv=shpInv(sh),need=hb106Sum(hb106Goals(st,sh,v,inv)),m=SHP_MAT[MT2155]?MT2155:'',any=false;
+    var h=SHP_MAT_ORDER.map(function(k){var d=LK2155[k]||0,n=SHP_MAT[k].n;if(d)any=true;return '<button type="button" data-mt2155="'+k+'" class="'+(d?inv[k]*2<need[k]?'low':'mid':need[k]?'ok':'')+(k===m?' on':'')+'" aria-pressed="'+(k===m)+'" aria-label="'+n+': '+inv[k]+(d?', не хватает '+d:need[k]?', хватает':'')+'" title="'+n+(need[k]?' · на все цели нужно '+Math.ceil(need[k]):' · пока не нужно')+'">'+shpIco(k,32)+'<span><b>'+fmtBN(inv[k])+'</b><small>'+n+'</small><em>'+(d?'−'+fmtBN(d):need[k]?'хватает':'не нужно')+'</em></span>'+(need[k]?'<u aria-hidden="true"><s style="width:'+Math.min(100,inv[k]/need[k]*100).toFixed(1)+'%"></s></u>':'')+'</button>';}).join('');
+    var det='';if(m){
+      var g=[[],[],[],[],[]];SHP_ROUTES.forEach(function(q){if(!q.dr)g[gives2155(q,0,m)].push(q.n);});
+      var rt=[['всегда',g[1]],['шанс 85%',g[2]],['часто',g[3]]].filter(function(x){return x[1].length;}).map(function(x){return '<b>'+esc(x[1].join(', '))+'</b> ('+x[0]+')';}).join(', ');
+      det='<p class="mtd2155"><span><b>'+SHP_MAT[m].n+'</b>: на складе '+fmtBN(inv[m])+(need[m]?', на все цели нужно '+fmtBN(Math.ceil(need[m])):', пока не нужно')+'.</span> <span>Рейсы: '+(rt||'этот материал с рейсов только изредка')+'.</span> <button type="button" class="wk-tx-btn" data-mtgo2155="'+m+'">Подробнее на складе</button></p>';
+    }
+    return '<section class="mt2155" aria-label="Материалы на складе"><div class="mtg2155">'+h+'</div>'+(det||(any&&!seen2155()?'<p class="mth2155">Число с минусом: сколько не хватает на все стройки, ремонт и улучшения сразу. Нажми на материал, чтобы увидеть, какие рейсы его привозят.</p>':''))+'</section>';
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-mt2155],[data-mtgo2155]');if(!b)return;var m=b.getAttribute('data-mt2155'),go=b.getAttribute('data-mtgo2155');
+    if(go){HB106.m=go;HB106.day='';SHP_SHOPT='st';MT2155='';if(window.__wkRoute2155&&window.__wkRoute2155('harborShop'))return;SHP_VB='';SHP_ST='shop';SHP_SECL[shpSecOf('shop')]='shop';shpRepaint();window.scrollTo(0,0);return;}
+    try{localStorage.setItem('wkMt2155','1');}catch(x){}
+    MT2155=MT2155===m?'':m;shpRepaint();var n=document.querySelector('[data-mt2155="'+m+'"]');if(n)n.focus({preventScroll:true});
+  });
   function shpRouteMatMeta1775(r,t){
     var p=shpRouteMatProfile1775(r,t),rare=SHP_RMAT[r.id];
-    function chip(m,cls,label){return '<span class="wk-vq-mat1775 '+cls+'">'+shpIco(m,17)+'<span>'+esc(SHP_MAT[m].n)+'</span>'+(label?'<b>'+label+'</b>':'')+'</span>';}
-    return '<span class="wk-vq-mats1775" aria-label="Специализация добычи"><span class="wk-vq-matlead1775">Добыча:</span>'+chip(p.main,'primary','гарант.')+chip(p.secondary,'secondary','чаще')+'<span class="wk-vq-matlow1775">Реже: '+p.pool.filter(function(m){return m!==p.main&&m!==p.secondary;}).map(function(m){return esc(SHP_MAT[m].n.toLowerCase());}).join(', ')+'</span></span>'+shpRareMatLine1776(r);
+    function chip(m,cls,label){return '<span class="wk-vq-mat1775 '+cls+'">'+shpIco(m,17)+'<span>'+esc(SHP_MAT[m].n)+'</span>'+(label?'<b>'+label+'</b>':'')+(LK2155[m]?'<i class="lk2155">не хватает '+fmtBN(LK2155[m])+'</i>':'')+'</span>';}
+    return '<span class="wk-vq-mats1775" aria-label="Специализация добычи"><span class="wk-vq-matlead1775">Добыча:</span>'+chip(p.main,'primary','гарант.')+chip(p.secondary,'secondary','чаще')+'<span class="wk-vq-matlow1775">Реже: '+p.pool.filter(function(m){return m!==p.main&&m!==p.secondary;}).map(function(m){return LK2155[m]?'<i class="lk2155">'+esc(SHP_MAT[m].n.toLowerCase())+'</i>':esc(SHP_MAT[m].n.toLowerCase());}).join(', ')+'</span></span>'+shpRareMatLine1776(r);
   }
 
   function shpVoyRes(sh, t, vy, pirateOnly1448) {
@@ -47669,7 +47758,7 @@ function shpEncHTML(st, sh) {
       var body = ok
         ? shpVoyRouteMeta1357(q,t,st)+(hp>=SHP_HPMIN ? shpVoyHints1351(sh,v,q.id,null,tasks) : '')
         : '<small class="wk-vq-routeDesc1357">Нужен корабль побольше: '+esc(SHP_T[q.min].n.toLowerCase())+'</small>'+shpRouteMatMeta1775(q,q.min);
-      return '<button type="button" class="wk-shp-rtb'+(on ? ' on' : '')+(q.dr ? ' is-daily1357':'')+'" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="wk-vq-routeWrap1356">'+shpVoyRouteArtHTML1356(q)+'<span class="wk-vq-routeBody1356"><span class="wk-vq-routeHead1357"><b>' + esc(q.n) + '</b>' + (q.dr ? '<em class="wk-shp-dr">Сегодня</em>' : '') + '</span>' + body + '</span></span></button>' + (on && ok && SHP_VQACT1823 && !SHP_VQACTUSED1823 ? (SHP_VQACTUSED1823 = true, SHP_VQACT1823) : '');
+      return '<button type="button" class="wk-shp-rtb'+(on ? ' on' : '')+(q.dr ? ' is-daily1357':'')+(MT2155?' g2155-'+gives2155(q,t,MT2155):'')+'" data-tx="shipvsel" data-gl="' + (gl ? 1 : '') + '" data-t="' + t + '" data-r="' + q.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="wk-vq-routeWrap1356">'+shpVoyRouteArtHTML1356(q)+'<span class="wk-vq-routeBody1356"><span class="wk-vq-routeHead1357"><b>' + esc(q.n) + '</b>' + (q.dr ? '<em class="wk-shp-dr">Сегодня</em>' : '') + '</span>' + body + '</span></span></button>' + (on && ok && SHP_VQACT1823 && !SHP_VQACTUSED1823 ? (SHP_VQACTUSED1823 = true, SHP_VQACT1823) : '');
     }).join('')+'</div>';
   }
   /* v2105: «Боссы» — доска целей, сцена охоты у острова босса, расклад шанса, добыча и одна кнопка. Правила охоты прежние. */
@@ -47896,6 +47985,7 @@ function shpEncHTML(st, sh) {
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-hb100-go]'); if (!b || !window.matchMedia('(max-width:900px)').matches) return; setTimeout(function () { var r = document.querySelector('.wk-vq-choices1351') || document.querySelector('.hb100.on .hb100-more'); if (r) r.scrollIntoView({ block: 'start' }); }, 80); });
   function shpCompactVoyHTML1351(st,sh,v,gl){
     gl=false;
+    LK2155=hb106Lack(st,sh,v,shpInv(sh));
     if(v.lv<1)return '<p class="wk-sh-hint">Сначала построй лодку в Гавани.</p><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="build">К постройке</button>';
     var vs=shpVoys(sh),pq=shpPqS(sh),now=Date.now(),rows=[],tabs=[],tasks=shpVoyTasks1351(sh,v),n=shpFleetN(sh,v);
     for(var i=0;i<n;i++){
@@ -47928,7 +48018,7 @@ function shpEncHTML(st, sh) {
     }).join('') + '</div>' : '';
 
     var auto=!gl&&(shpAuOn(sh)||shpArU(sh))?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="vqauto"'+(shpStash(sh).n||SHP_FOLDO.vqauto?' open':'')+'><summary>Автоматика и автотрюм</summary>'+shpAutoPanel(st,sh,v)+'</details>':'';
-    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="hb100-top"><h2>Мой флот</h2>'+hb100Sum(rows)+fleetSortHTML2148(rows)+'</div><div class="wk-vq-cols1817"><div class="wk-vq-main1817">'+shpAuFleet2137(sh)+hb100List(sh,v,fleetRows2148(rows,now),t,vs,pq,now,selected.state==='idle'?repairBox:status)+'</div><div class="wk-vq-side1817">'+(selected.state==='idle'?status:'')+(pir1817||'')+shpEncHTML(st,sh)+'<div class="wk-vq-more1816" role="group" aria-label="Справочник плаваний">'+shpUnifiedMap1478(st,sh,v)+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Счёт охот</button></div>'+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'</div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+'<p class="wk-vq-foot1816">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div></div></div>';
+    return '<div class="wk-vq1351 wk-vq1358'+(gl?' is-grand1358':'')+'"><div class="hb100-top"><h2>Мой флот</h2>'+hb100Sum(rows)+fleetSortHTML2148(rows)+'</div>'+stock2155(st,sh,v)+'<div class="wk-vq-cols1817"><div class="wk-vq-main1817">'+shpAuFleet2137(sh)+hb100List(sh,v,fleetRows2148(rows,now),t,vs,pq,now,selected.state==='idle'?repairBox:status)+'</div><div class="wk-vq-side1817">'+(selected.state==='idle'?status:'')+(pir1817||'')+shpEncHTML(st,sh)+'<div class="wk-vq-more1816" role="group" aria-label="Справочник плаваний">'+shpUnifiedMap1478(st,sh,v)+auto+shpPirateCollection1451(sh)+'<div class="wk-vq-extra1351"><button type="button" class="wk-tx-btn" data-tx="shipst" data-t="bh">Счёт охот</button></div>'+(logH?'<details class="wk-shp-fold wk-vq-extra1351" data-fk="'+(gl?'vqlogg':'vqlog')+'"'+(SHP_FOLDO[gl?'vqlogg':'vqlog']?' open':'')+'><summary>Судовой журнал</summary>'+logH+'</details>':'')+'</div>'+(v.lv>=5?shpFruitHTML(st,sh):'')+'<p class="wk-vq-foot1816">Задания засчитываются, если рейс завершён и добыча получена до их обновления.</p></div></div></div>';
   }
   (function(){
     var css=document.createElement('style');
@@ -56564,7 +56654,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
     return login&&CLOUD.ready&&CLOUD.login===login&&myLogin()===login?{login:login,fleetLevel:Math.min(5,v.lv),unlocked:unlocked,rows:rows}:null;
   }catch(e){return null;}};
   // Only choose a visible legacy tab/ship. The actual legacy UI opens and performs all operations.
-  window.__wkMobileHarborTab1237=function(tab,ship){ if(marineLite1512)return false; SHP_MATB1838=tab==='baseMaterials';
+  window.__wkMobileHarborTab1237=function(tab,ship){ if(marineLite1512)return false; SHP_MATB1838=tab==='harborShop'?2:tab==='baseMaterials';
     if(!window.matchMedia('(max-width:760px)').matches&&window.WKInterfaceMode1299?.getState().active!=='desktop-game')return false;
     var st=harborData1237();if(!st)return false;
     var sh=shpGet(st),v=shpView(sh), vis2118=shpTabVis(sh,v,st)||{},allowed=['quest','build','port','voy','gl','nw','bh','dz','crew','duel'].concat(['nt','bty','gaz'].filter(function(k){return vis2118[k];})); /* v2118: «Записки», «За голову» и «Газета» открываются и по кнопке «Назад» */
@@ -56581,7 +56671,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
       if(DK.ship&&DK.paneEl&&DK.paneEl.isConnected){try{renderDeck(DK.paneEl);}catch(e){}}
       return true;
     }
-    if(tab==='baseMaterials')tab='shop';
+    if(tab==='baseMaterials'||tab==='harborShop')tab='shop';
     if(tab!=='shop'&&allowed.indexOf(tab)<0)return false;
     if(tab==='voy'||tab==='port'||tab==='bh'||tab==='dz'||tab==='crew'){if(v.lv<1)tab='build';}
     if(tab==='gl'&&v.lv<5)tab=v.lv?'voy':'build';
@@ -56594,7 +56684,7 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
   };
 
   window.__wkRouteDeckDetails1415=function(r){if(!r||!CLOUD.ready)return false;var l=window.__wkLinks1415;
-    if(l.marine(r.view)){SHP_MATB1838=r.view==='baseMaterials';
+    if(l.marine(r.view)){SHP_MATB1838=r.view==='harborShop'?2:r.view==='baseMaterials';
       if(marineLite1512)return false;
       var st=load(),sh=shpGet(st),v=shpView(sh),vis=shpTabVis(sh,v,st),allowed=['quest','build','port','voy','gl','nw','bh','dz','crew','duel','shop','aw','nt','bty','gaz','adm'];
       if(allowed.includes(r.panel)&&(vis?.[r.panel]||r.panel==='duel'||r.panel==='shop')&&(r.panel!=='adm'||isDima())){SHP_ST=r.panel;SHP_SECL[shpSecOf(SHP_ST)]=SHP_ST;}
@@ -60179,7 +60269,9 @@ function key(b){return b&&(b.dataset.cabinTab||b.dataset.wkCabinTab)||''}
 function activeKey(){var a=document.querySelector('#favoritesSection .cabin-subnav .active[data-cabin-tab],#favoritesSection .cabin-subnav .active[data-wk-cabin-tab]');return key(a)}
 var t=0;function push(){clearTimeout(t);t=setTimeout(function(){try{if(typeof syncUrl==='function')syncUrl()}catch(e){}},80)}
 function bind(){var nav=document.querySelector('#favoritesSection .cabin-subnav');if(!nav||nav.__wkUrl)return;nav.__wkUrl=1;new MutationObserver(push).observe(nav,{subtree:true,attributes:true,attributeFilter:['class','aria-selected']});}
-function restore(){if(window.__wkLinks1415?.current()&&(matchMedia('(max-width:760px)').matches||window.WKInterfaceMode1299?.getState()?.requested==='desktop-game'))return;if(window.__wkGameRouteChosen1259===true&&matchMedia('(max-width:760px)').matches)return;var q=new URLSearchParams(location.search);if(q.get('tab')!=='favorites')return;var want=window.__wkCabRoute1101||q.get('cab')||'favorites';
+/* v2156: на телефоне после обновления страницы обзор кабинета открывался поверх «Прогресса» и «Достижений» */
+function phone2156(){var l=window.__wkLinks1415,r=l&&l.current(),k=r&&{progress:'storyline',achievements:'arcs'}[r.view];if(!k||!matchMedia('(max-width:760px)').matches||document.body.classList.contains('wk-hub-open1236')||activeKey()===k)return;var b=document.querySelector('#favoritesSection.active .cabin-subnav [data-cabin-tab="'+k+'"]');if(!b)return;if(typeof window.__wkCabOpen==='function')window.__wkCabOpen(k);if(!b.classList.contains('active')&&b.getAttribute('aria-selected')!=='true')b.click();document.getElementById('favoritesSection').classList.add('ios-cabin-in');}
+function restore(){phone2156();if(window.__wkLinks1415?.current()&&(matchMedia('(max-width:760px)').matches||window.WKInterfaceMode1299?.getState()?.requested==='desktop-game'))return;if(window.__wkGameRouteChosen1259===true&&matchMedia('(max-width:760px)').matches)return;var q=new URLSearchParams(location.search);if(q.get('tab')!=='favorites')return;var want=window.__wkCabRoute1101||q.get('cab')||'favorites';
 if(want==='shipyard'||want==='deck'){if(!window.__wkShipMode||!window.wkOpenShipTab||!document.querySelector('#favoritesSection .cabin-subnav [data-wk-cabin-tab="deck"]'))return;var ship=want==='shipyard';if(activeKey()!=='deck'||!!window.__wkShipOn()!==ship||(document.documentElement.classList.contains('ios-app')&&!document.querySelector('#favoritesSection.ios-cabin-in'))){if(ship)window.wkOpenShipTab();else window.wkOpenDeckTab();}window.__wkCabRoute1101=null;push();return;}
 if(want==='overview'){var ot=document.querySelector('#favoritesSection .cabin-subnav .wk-ov-tab');if(ot&&!ot.classList.contains('active'))ot.click();return}
 var b=document.querySelector('#favoritesSection .cabin-subnav [data-cabin-tab="'+want+'"],#favoritesSection .cabin-subnav [data-wk-cabin-tab="'+want+'"]');if(b&&activeKey()!==want)b.click();}
@@ -60960,7 +61052,9 @@ function paintBases1793(host,dock,session){
     if(status&&status.textContent!==row.lockReason1793)status.textContent=row.lockReason1793;
   });
 }
-w.WKMobileHub1233=Object.freeze({...hub,shipAppearance1425,productionFull1792,paintBases1384:paintBases1793});
+/* v2154: восьмой пункт Гавани — «Магазин» */
+const dock2154=Object.freeze([...hub.dockFor1378('harbor'),Object.freeze(['harborShop','Магазин','▣'])]);
+w.WKMobileHub1233=Object.freeze({...hub,shipAppearance1425,productionFull1792,paintBases1384:paintBases1793,dockFor1378:scene=>scene==='harbor'?dock2154:hub.dockFor1378(scene),iconPath:k=>hub.iconPath(k==='harborShop'?'baseMaterials':k)});
 })(window);
 </script>
 
@@ -61560,9 +61654,9 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     if(route==='pack'&&ss&&ss.role!=='guest'&&!restore1415){let view;try{view=api.packView1333(w.__wkMobileHomeSnapshot1236?.(),ss.login);}catch(e){}if(view?.state==='reward'){controller.dispatch({type:'back'});if(!w.__wkRewardResume1322?.())notice('Наградной набор пока недоступен. Проверь Облако.');return;}autoPack=!!view?.ready||!view||view.detail==='Данные загружаются';}
     d.body.classList.toggle('wk-pack-entry1268',route==='pack');
     // Do not enter a stale native tab if the account's fleet snapshot is not ready.
-    const marine1386=['baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','voyages','fleet','harborTasks','crew','duel','currentVoyages','harborLegacy','harborShip','harborVisitors','shipyard'].includes(route);
+    const marine1386=['baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','voyages','fleet','harborTasks','crew','duel','currentVoyages','harborLegacy','harborShip','harborShop','harborVisitors','shipyard'].includes(route);
     if(marine1386){
-      const target=tab||({baseManage:'baseManage',baseStaff:'baseStaff',baseProduction:'baseProduction',baseExplore:'baseExplore',baseMaterials:'baseMaterials',harborTasks:'quest',voyages:'voy',fleet:'build',crew:'crew',duel:'duel',currentVoyages:'voy',harborVisitors:'port',shipyard:'build'}[route]);
+      const target=tab||({baseManage:'baseManage',baseStaff:'baseStaff',baseProduction:'baseProduction',baseExplore:'baseExplore',baseMaterials:'baseMaterials',harborTasks:'quest',voyages:'voy',fleet:'build',crew:'crew',duel:'duel',currentVoyages:'voy',harborShop:'harborShop',harborVisitors:'port',shipyard:'build'}[route]);
       if(typeof w.wkOpenShipTab!=='function'||!target||(ss?.role!=='guest'&&!w.__wkMobileHarborTab1237?.(target,ship))){
         notice('Данные флота ещё загружаются или раздел недоступен. Попробуй снова.');
         if(controller.getState().screen||controller.getState().modal)controller.dispatch({type:'back'});
@@ -62689,8 +62783,8 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
    }
    function syncShip1321(){
      updateBack();layoutShip1321();const workspace=d.querySelector('#wkCabinPaneDeck [data-workspace1352]')?.dataset.workspace1352;const baseMode1395=d.querySelector('#wkCabinPaneDeck [data-base-mode1395]')?.dataset.baseMode1395;
-     const labels1382={bases:'Базы',duels:'Дуэли',voyages:'Плавания',fleet:'Флот',crew:'Экипаж',tasks:'Задания Гавани',visitors:'Флоты участников'};
-     const arts1382={bases:'baseManage',duels:'duel',voyages:'voyages',fleet:'fleet',crew:'crew',tasks:'harborTasks',visitors:'friends'};
+     const labels1382={bases:'Базы',shop:'Магазин',duels:'Дуэли',voyages:'Плавания',fleet:'Флот',crew:'Экипаж',tasks:'Задания Гавани',visitors:'Флоты участников'};
+     const arts1382={bases:'baseManage',shop:'harborShop',duels:'duel',voyages:'voyages',fleet:'fleet',crew:'crew',tasks:'harborTasks',visitors:'friends'};
      set(shipNav.querySelector('.ps-brand strong'),hub.routes[baseMode1395]?.title||labels1382[workspace]||'Верфь и плавания');set(shipNav.querySelector('.ps-brand small'),workspace==='bases'?'ПАНОРАМА · БАЗЫ':'ПАНОРАМА · ФЛОТ');
      const art1382=shipNav.querySelector('.ps-brand img'),path1382=hub.iconPath(baseMode1395||arts1382[workspace]||'currentVoyages');
      if(art1382&&path1382&&art1382.getAttribute('src')!==path1382){art1382.hidden=false;art1382.setAttribute('src',path1382);}
@@ -63024,13 +63118,14 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
      const ok=route('voyages',{dataset:{panoTab:tab,panoShip:String(id)}});
      if(ok===false){scene=old;paintScene();}return ok;
    }
+   w.__wkRoute2155=k=>{scene='harbor';return visible(shipNav)&&route(k)===true;};
    function route(k,button){if(k==='crewShortcut1422')return crewShortcut1422(button);if(k==='keys'){showKeys1313();return;}if(k==='background'){background?.open();return;}if(k==='settings'){if(w.__wikiOpenSettings)w.__wikiOpenSettings();else toast('Настройки ещё загружаются.');return;}if(k==='account'){const me=d.getElementById('wkMe'),menu=d.getElementById('wkMeMenu');if(!me||!menu){toast('Меню аккаунта ещё загружается.');return;}for(const ms of [0,150])w.setTimeout(()=>{const sw=menu.querySelector('[data-me=switch]');if(sw&&/учётку/.test(sw.textContent))sw.textContent=sw.textContent.replace('учётку','аккаунт');},ms);const home=menu.parentNode;if(home!==d.body){d.body.append(menu);const back=()=>setTimeout(()=>{if(!menu.hidden)return;d.removeEventListener('click',back,true);if(home?.isConnected&&menu.parentNode===d.body)home.append(menu);},0);d.addEventListener('click',back,true);}setTimeout(()=>me.click(),0);return;}if(k==='journal'){if(busy())return;const b=d.getElementById('wkNoticeButton1187'),s=session();if(b&&!b.hidden&&s?.role!=='guest'&&s?.login&&b.dataset.njOwner1312===String(s.login)){button?.focus({preventScroll:true});b.click();}else toast('Журнал доступен после загрузки колоды.');return;}if(['home','harbor','bases'].includes(k)){if(!busy())chooseScene(k);return;}
      if(busy())return;
-     if(['voyages','fleet','shipyard','harborTasks','crew','duel','harborShip','harborVisitors','harborLegacy','currentVoyages'].includes(k)){
-       const tab=(['harborShip','harborLegacy'].includes(k)||k==='voyages'&&button?.dataset.panoTab)?button?.dataset.panoTab:k==='harborTasks'?'quest':k==='crew'?'crew':k==='duel'?'duel':k==='harborVisitors'?'port':(k==='shipyard'||k==='fleet')?'build':'voy';
+     if(['voyages','fleet','shipyard','harborTasks','crew','duel','harborShop','harborShip','harborVisitors','harborLegacy','currentVoyages'].includes(k)){
+       const tab=(['harborShip','harborLegacy'].includes(k)||k==='voyages'&&button?.dataset.panoTab)?button?.dataset.panoTab:k==='harborTasks'?'quest':k==='harborShop'?'harborShop':k==='crew'?'crew':k==='duel'?'duel':k==='harborVisitors'?'port':(k==='shipyard'||k==='fleet')?'build':'voy';
        const ship=['harborShip','harborLegacy','voyages'].includes(k)&&button?.dataset.panoShip!=null?Number(button.dataset.panoShip):undefined;
        if(typeof w.wkOpenShipTab!=='function'||!tab||(session()?.role!=='guest'&&!w.__wkMobileHarborTab1237?.(tab,ship))){toast('Данные флота ещё загружаются. Попробуй снова.');return false;}
-       w.__wkLinks1415?.open(k,scene,{panel:tab,...(Number.isInteger(ship)?{ship:String(ship)}:{})});const r=w.__wkLinks1415?.replaying();if(r)w.__wkRouteDeckDetails1415?.(r);leave();w.wkOpenShipTab();queueSync();return true;
+       w.__wkLinks1415?.open(k,scene,{panel:tab==='harborShop'?'shop':tab,...(Number.isInteger(ship)?{ship:String(ship)}:{})});const r=w.__wkLinks1415?.replaying();if(r)w.__wkRouteDeckDetails1415?.(r);leave();w.wkOpenShipTab();queueSync();return true;
      }
      if(['baseManage','baseStaff','baseProduction','baseExplore','baseMaterials'].includes(k)){
        // v1474: HUD rows carry stable island IDs rather than display names. No reward/collection actions here.
