@@ -17,7 +17,12 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:28.12.2026 · 2167-->
+<!--wk-ver:28.12.2026 · 2172-->
+<!-- v2172: телефон, статьи: после обновления страницы разделы «Плоды», «Полезное», «Награды» и «Сюжет» снова открываются, а не пишут «Раздел не загрузился» -->
+<!-- v2171: плашки статуса, типа плода и раздела на карточках и в статьях пишутся шрифтом заголовков с его жирностью и интервалом -->
+<!-- v2170: заголовки на карточках персонажей и плодов занимают всю ширину карточки и не обрезаются; размер пересчитывается, когда загрузился выбранный шрифт -->
+<!-- v2169: поиск в альбоме находит и особые версии карточек (голографические, пламенные, негативные), их можно искать и по названию версии; полученные стоят первыми; длинный список результатов раскрывается по 60 -->
+<!-- v2168: «Правки из файла» умеет создавать статьи «Полезного» (черновиками); старая разовая правка базы больше не дописывает имена в составы команд второй раз -->
 <!-- v2167: «Правки из файла» умеет создавать персонажей и плоды (черновиками) и связывать имена в составах команд со статьями -->
 <!-- v2166: раскопки в локациях 5 уровня: «без находки» 2% вместо 13%, шансы всех четырёх артефактов выше -->
 <!-- v2165: кнопка «Базы» сразу открывает «Мои базы», как «Гавань» открывает «Плавания» -->
@@ -16408,6 +16413,17 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
                 const a=ch?c.chapter:c.appearance;r.to=[Number(a)?'глава '+Number(a):'',Number(c.episode)?'серия '+Number(c.episode):''].filter(Boolean).join(', ')||(c.movie_id?'фильм':'');r.to=(r.to?r.to+' · ':'')+'черновик';
                 r.op={type,id,create:rec,changes:{}};work.set(w,r.op);r.ok=true;return r;
             }
+            /* v2168: новая статья «Полезного» (команда, организация и т. п.), тоже черновиком. */
+            if(it.create!==undefined&&type==='useful'){
+                const c=it.create,nm=String(c?.name||'').trim(),low=v=>String(v||'').trim().toLowerCase().replace(/ё/g,'е'),num=v=>/^\d{0,4}$/.test(String(v??''));r.name=nm||id;r.label='Новая статья';r.from='—';
+                if(!c||typeof c!=='object'||Array.isArray(c)||!nm||nm.length>80||!/^article_[a-z0-9_]{1,60}$/.test(id)||!num(c.appearance_chapter)||!num(c.appearance_episode)||(c.connect!==undefined&&!Array.isArray(c.connect))||Object.keys(c).some(q=>q==='id'||!(q in schemas.useful||q==='excel_order')||q!=='connect'&&!['string','number','boolean'].includes(typeof c[q])||String(c[q]).length>20000)||c.reveal_rules&&window.__wkValidateReveal1555&&!window.__wkValidateReveal1555(c.reveal_rules)){r.why='ошибка в файле';return r;}
+                if(x||allRecords('useful').some(z=>low(rawValue(z,'name'))===low(nm))){r.why='уже есть';return r;}
+                const w='new|'+id;if(work.has(w)){r.why='ошибка в файле';return r;}
+                const known=v=>items.some(z=>z?.create!==undefined&&String(z.id)===String(v))||['character','fruit','useful','story'].some(t=>allRecords(t).some(z=>String(rawValue(z,'id'))===String(v))),rec=JSON.parse(JSON.stringify(c));
+                rec.connect=(rec.connect||[]).map(String).filter(known);rec.__wikiDraft=true;
+                r.to=[Number(c.appearance_chapter)?'глава '+Number(c.appearance_chapter):'',Number(c.appearance_episode)?'серия '+Number(c.appearance_episode):''].filter(Boolean).join(', ');r.to=(r.to?r.to+' · ':'')+'черновик';
+                r.op={type,id,create:rec,changes:{}};work.set(w,r.op);r.ok=true;return r;
+            }
             if(it.create!==undefined){
                 const c=it.create,own=type==='reward'&&c&&typeof c==='object'&&!Array.isArray(c)?allRecords('character').find(z=>String(rawValue(z,'id'))===String(c.character_id||'')):null,sum=Number(c?.reward);
                 r.label='Новая награда';r.from='—';
@@ -30189,7 +30205,7 @@ function islandChangesValid1413(oldDeck,nextDeck){
 })();
 
 </script>
-<datalist id="wkTfNames2"><option value="Bebas Neue"></option><option value="Alice"></option><option value="Arsenal"></option><option value="Bad Script"></option><option value="Forum"></option><option value="Lora"></option><option value="Merriweather"></option><option value="Neucha"></option><option value="Old Standard TT"></option><option value="Oranienbaum"></option><option value="Pattaya"></option><option value="Poiret One"></option><option value="Prosto One"></option><option value="PT Serif"></option><option value="Rubik Glitch"></option><option value="Rubik Wet Paint"></option><option value="Rubik Burned"></option><option value="Rubik Beastly"></option><option value="Kelly Slab"></option><option value="Kurale"></option></datalist><script id="wk-v3-js" src="./assets/js/v1122/wk-v3-js.js" data-wk-static-js="1122"></script><script id="wk-v4-js" src="./assets/js/v1115/wk-v4-js.js" data-wk-static-js="1115"></script><script id="wk-v5-js" src="./assets/js/v1115/wk-v5-js.js" data-wk-static-js="1115"></script><script id="wk-v6-js" src="./assets/js/v1115/wk-v6-js.js" data-wk-static-js="1115"></script><script id="wk-v7-js" src="./assets/js/v1925/wk-v7-js.js" data-wk-static-js="1925"></script><script id="wk-v8-js" src="./assets/js/v1115/wk-v8-js.js" data-wk-static-js="1115"></script><script id="wk-v9-js">
+<datalist id="wkTfNames2"><option value="Bebas Neue"></option><option value="Alice"></option><option value="Arsenal"></option><option value="Bad Script"></option><option value="Forum"></option><option value="Lora"></option><option value="Merriweather"></option><option value="Neucha"></option><option value="Old Standard TT"></option><option value="Oranienbaum"></option><option value="Pattaya"></option><option value="Poiret One"></option><option value="Prosto One"></option><option value="PT Serif"></option><option value="Rubik Glitch"></option><option value="Rubik Wet Paint"></option><option value="Rubik Burned"></option><option value="Rubik Beastly"></option><option value="Kelly Slab"></option><option value="Kurale"></option></datalist><script id="wk-v3-js" src="./assets/js/v1122/wk-v3-js.js" data-wk-static-js="1122"></script><script id="wkOldPatch2168">/* v2168: старые разовые правки базы (31.10.2026) больше не запускаются в новых браузерах: они дописывали в составы имена второй раз */try{var o2168=JSON.parse(localStorage.getItem('wkDataPatchV1')||'{}')||{};if(!o2168['v58-2026-10-31']){o2168['v58-2026-10-31']='v2168';localStorage.setItem('wkDataPatchV1',JSON.stringify(o2168));}if(!localStorage.getItem('wkCapsFixV223'))localStorage.setItem('wkCapsFixV223','v2168');}catch(e){}</script><script id="wk-v4-js" src="./assets/js/v1115/wk-v4-js.js" data-wk-static-js="1115"></script><script id="wk-v5-js" src="./assets/js/v1115/wk-v5-js.js" data-wk-static-js="1115"></script><script id="wk-v6-js" src="./assets/js/v1115/wk-v6-js.js" data-wk-static-js="1115"></script><script id="wk-v7-js" src="./assets/js/v1925/wk-v7-js.js" data-wk-static-js="1925"></script><script id="wk-v8-js" src="./assets/js/v1115/wk-v8-js.js" data-wk-static-js="1115"></script><script id="wk-v9-js">
 (function () {
   // Описание на обороте занимает всё свободное место и обрезается по словам только там, где карточка заканчивается.
   function fits(box) { return box.scrollHeight <= box.clientHeight + 1; }
@@ -32302,7 +32318,7 @@ window.__wkFxSelfTest = function () {
     return {st:st,back:back,art:fullBackId(back),rar:fullBackHasRarities(back),want:wantKeys(st.want,st.owned),login:!DK.inF&&!st.__fake&&myLogin(),res:null};
   }
   function alLimit1280(P,st,aq,mode){
-    if(!alMobileBatch1280(P,st))return P.all?(DK.alLim||60):1e9;
+    if(!alMobileBatch1280(P,st))return P.all||P.search?(DK.alLim||60):1e9;
     var key=JSON.stringify([P.id,aq,mode,DK.k,DK.v,DK.sort]);
     if(DK.alPageKey1280!==key){DK.alPageKey1280=key;DK.alLim=60;}
     return DK.alLim||60;
@@ -32431,7 +32447,10 @@ window.__wkFxSelfTest = function () {
   function albumHTML(base, st, pre) {
     var n115 = dk115On();
     var pages = alAll(base, st), navPages1279 = pages, aq = String(DK.alQ || '').trim().toLowerCase();
-    if (aq) { var seen = {}, hit = []; pages.forEach(function (pp) { if (pp.all) return; pp.cards.forEach(function (k) { if (seen[k.key]) return; var hay = albumHay1279(k); if (hay.indexOf(aq) >= 0) { seen[k.key] = 1; hit.push(k); } }); });
+    if (aq) { var seen = {}, hit = [], aw = aq.split(/\s+/); pages.forEach(function (pp) { if (pp.all) return; pp.cards.forEach(function (k) { var hay = albumHay1279(k), ok = hay.indexOf(aq) >= 0; if (ok && !seen[k.key]) { seen[k.key] = 1; hit.push(k); }
+        /* v2169: рядом с карточкой её особые версии; их можно найти и по названию версии */
+        if (!DK.v && !k.v && !k.sp && canVar(k)) VKEYS.forEach(function (v) { var vk = k.key + '#' + v, hv, vn; if (seen[vk]) return; if (!ok) { vn = VAR[v].n.toLowerCase(); hv = 0; if (!aw.every(function (w) { if (w.length > 2 && vn.indexOf(w) === 0) return ++hv; return hay.indexOf(w) >= 0; }) || !hv) return; } seen[vk] = 1; hit.push(mkVar(k, v)); }); }); });
+      hit = hit.filter(function (k) { return st.owned[k.key]; }).concat(hit.filter(function (k) { return !st.owned[k.key]; }));
       pages = [{ id: '__q', name: 'Поиск: «' + DK.alQ.trim() + '»', saga: 'Результаты поиска', start: -2, cards: hit, search: true }]; DK.apId = '__q'; }
     if (!pages.length) pages = [{id:'__empty1230',name:'Нет карточек',saga:'',cards:[]}];
     var pi = -1; pages.forEach(function (p, i) { if (p.id === DK.apId) pi = i; }); if (pi < 0) pi = pages.length > 1 && pages[0].all ? 1 : 0; DK.apId = pages[pi].id;
@@ -32488,7 +32507,7 @@ window.__wkFxSelfTest = function () {
       '<div class="wk-al-shell"><aside class="wk-al-sidebar" aria-label="Навигация по аркам"><div class="wk-al-sidecap">НАВИГАЦИЯ</div><nav class="wk-al-sidelist">' + navRows + '</nav><div class="wk-al-sidefoot">Выбирай арку или подборку. Прогресс обновляется по твоим карточкам.</div></aside>' +
       '<main class="wk-al-main">' + alControls1230(pre, st, isC) +
       '<section class="wk-al-page' + (done ? ' full' : '') + (DK.alDir ? ' turn' + (DK.alDir > 0 ? 'r' : 'l') : '') + '"><header class="wk-al-h">' + (P.saga ? '<small>' + esc(P.saga) + '</small>' : '') + (ed ? '<input class="wk-al-name" type="text" maxlength="24" value="' + esc(P.cname) + '" aria-label="Название вкладки">' : '<h4>' + esc(P.name) + '</h4>') + '<div class="wk-al-prog' + (isC ? ' pc' : '') + '">' + (isC ? '<b>' + cardsWord(P.cards.length) + '</b>' + (mineC ? '<div class="wk-al-ctl">' + (ed ? '<button type="button" class="wk-tx-btn" data-aladd>＋ Добавить карты</button><button type="button" class="wk-tx-btn" data-aldel>Удалить вкладку</button><button type="button" class="wk-tx-btn pri" data-aled>Готово</button>' : '<button type="button" class="wk-tx-btn" data-aled>✎ Изменить</button>') + '</div>' : '') : '<span><em style="width:' + Math.round(have / Math.max(1, tot) * 100) + '%"></em></span><b>' + have + ' из ' + tot + '</b>' + (done ? '<i class="wk-al-done">Страница собрана</i>' : '')) + ((flipKeys1280?flipKeys1280.length:ownedP.length) && !ed ? '<button type="button" class="wk-al-flall" data-alflipall>⟲ ' + (allBack ? 'Лицом' : 'Перевернуть все') + '</button>' : '') + '</div></header>' +
-      (ed ? '<p class="wk-sh-hint wk-al-edh">Перетаскивай карточки мышью. На телефоне зажми карточку и двигай. Можно и кнопками ‹ ›.</p>' : '') + '<div class="wk-al-grid' + (P.all ? ' al-arcs' : '') + (ed ? ' edit' : '') + '"' + alColsStyle() + '>' + (slots || (isC ? '<p class="wk-dk-fnote">' + (mineC ? 'Здесь пока пусто. Нажми «Изменить», потом «Добавить карты».' : 'В этой вкладке пока нет карточек.') + '</p>' : '<p class="wk-dk-fnote">'+(mode1215==='miss'?'На этой странице нет недостающих карточек.':mode1215==='have'?'На этой странице нет полученных карточек.':'Ничего не найдено.')+'</p>')) + '</div>' + ((P.all || mobileBatch1280) && visible1215.length > lim ? '<div class="wk-al-moreb"><button type="button" class="wk-tx-btn" data-almore>Показать ещё (' + (visible1215.length - lim) + ')</button></div>' : '') + '<footer class="wk-al-f">' + (pi + 1) + '</footer></section></main></div></div>';
+      (ed ? '<p class="wk-sh-hint wk-al-edh">Перетаскивай карточки мышью. На телефоне зажми карточку и двигай. Можно и кнопками ‹ ›.</p>' : '') + '<div class="wk-al-grid' + (P.all ? ' al-arcs' : '') + (ed ? ' edit' : '') + '"' + alColsStyle() + '>' + (slots || (isC ? '<p class="wk-dk-fnote">' + (mineC ? 'Здесь пока пусто. Нажми «Изменить», потом «Добавить карты».' : 'В этой вкладке пока нет карточек.') + '</p>' : '<p class="wk-dk-fnote">'+(mode1215==='miss'?'На этой странице нет недостающих карточек.':mode1215==='have'?'На этой странице нет полученных карточек.':'Ничего не найдено.')+'</p>')) + '</div>' + ((P.all || P.search || mobileBatch1280) && visible1215.length > lim ? '<div class="wk-al-moreb"><button type="button" class="wk-tx-btn" data-almore>Показать ещё (' + (visible1215.length - lim) + ')</button></div>' : '') + '<footer class="wk-al-f">' + (pi + 1) + '</footer></section></main></div></div>';
   }
   /* v563: размерность сетки альбома — карточек в ряду (ползунок) */
   function alColsGet() { try { var v = parseInt(localStorage.getItem('wkAlCols'), 10); return v >= 1 && v <= 10 ? v : 0; } catch (e) { return 0; } }
@@ -62990,7 +63009,7 @@ html body.wk-hub-pack1239 #wkCabinPaneDeck:has(#wkFreeHistory1260){justify-conte
     }
     w.__wkLinks1415?.open(route,scene,tab?{panel:tab,...(Number.isInteger(ship)?{ship:String(ship)}:{})}:{});
     if(restore1415&&marine1386)w.__wkRouteDeckDetails1415?.(restore1415);
-    const token=++routeToken;wantHome=false;pending1248={route,until:Date.now()+3200,token};hide();
+    const token=++routeToken;wantHome=false;/* v2172: по ссылке или после обновления страницы ждём раздел, который открываем, а не всегда «Персонажей» */pending1248={route,until:Date.now()+3200,token,art:route==='articles'?String(restore1415?.articleTab||''):''};hide();
     if(marine1386){w.wkOpenShipTab();return true;}
     const legacyTab={articles:'characters',story:'story',fruits:'fruits',rewards:'rewards',useful:'useful'}[route];
     if(legacyTab){retry(token,()=>{if(typeof w.switchTab!=='function')return false;w.switchTab(restore1415?.articleTab||legacyTab);return true;});return;}
@@ -63538,7 +63557,7 @@ html[data-wk-mobile-shell1259] body.wk-shell-auth1259 #wkShellAuth1259:not([hidd
     const expect=pending1248?.route;
     const waitDeck=expect==='deck'||expect==='pack'||expect==='friends',waitShip=['baseManage','baseStaff','baseProduction','baseExplore','baseMaterials','voyages','fleet','harborTasks','crew','duel','currentVoyages','harborLegacy'].includes(expect);
     const wantedCab={profile:'overview',achievements:'arcs',progress:'storyline',progressScale:'storyline',progressPeople:'overview',polls:'quiz'}[expect];
-    const expectedArticle={articles:'characters',story:'story',fruits:'fruits',rewards:'rewards',useful:'useful'}[expect];
+    const expectedArticle={articles:'characters',story:'story',fruits:'fruits',rewards:'rewards',useful:'useful'}[pending1248?.art||expect];
     const cabTarget=wantedCab==='overview'?[$('wkCabOverview'),$('wkProf')]:[wantedCab==='arcs'?$('cabinPaneArcStats'):wantedCab==='storyline'?$('cabinPaneStoryline'):wantedCab==='quiz'?$('wkCabinPaneQuiz'):null];
     // getClientRects is unaffected by the loading veil's visibility:hidden.
     const cabReady=key==='favorites'&&cabTarget.some(el=>el&&!el.hidden&&el.getClientRects().length&&w.getComputedStyle(el).display!=='none');
@@ -65549,5 +65568,29 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
   }
 })(window,document);</script>
 
+<style id="wk-ctitle2170">@layer wk-gate1990{
+/* v2170: место справа держим только у нижней строки, где кнопка «перевернуть»; заголовок над ней занимает всю ширину и не обрезается */
+html body .catalog-item-shell:has(>.wk-flip-btn,>.wk-flip2):not(.wk-flipped) .character-item:not([data-wk-pin]) :is(.character-grid-content,.fruit-grid-content){padding-right:12px!important}
+html body .catalog-item-shell:has(>.wk-flip-btn,>.wk-flip2):not(.wk-flipped) .character-item:not([data-wk-pin]) :is(.character-grid-content,.fruit-grid-content)>:not(.card-title){max-width:calc(100% - 34px)!important}
+html body .catalog-item-shell .character-item:not([data-wk-pin]) :is(.character-grid-content,.fruit-grid-content)>.card-title{display:block!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:none!important;line-clamp:none!important;text-overflow:clip!important}
+}</style>
+<script id="wk-ctitle2170-js">/* v2170: шрифт с Google приходит позже карточек: когда загрузился, просим пересчитать размер заголовков */
+(function(){if(!document.fonts||!document.fonts.addEventListener)return;var t=0,n=0;document.fonts.addEventListener('loadingdone',function(){if(n>5)return;clearTimeout(t);t=setTimeout(function(){n++;[].forEach.call(document.querySelectorAll('.character-item:not([data-wk-pin]) .card-title'),function(e){e.__v20k='';});var c=document.createComment('');document.head.appendChild(c);setTimeout(function(){c.remove();},0);},300);});})();</script>
+<style id="wk-badge2171">@layer wk-gate1990{
+/* v2171: плашки статуса, типа плода и раздела «Полезного» пишем шрифтом заголовков */
+html[data-wk-title-font] :is(.character-item:not([data-wk-pin]),.catalog-item-shell,[id$="ArticleContent"]) :is(.character-status-badge,.fruit-type-badge,.useful-type-badge){font-family:var(--wk-title-font),"Samsung Sans","SamsungOne",Arial,sans-serif!important;font-weight:var(--wk-bf,var(--wk-title-fw,700))!important;letter-spacing:var(--wk-bl,normal)!important;font-size:var(--wk-bz,12px)!important}
+}</style>
+<script id="wk-badge2171-js">/* v2171: жирность и интервал плашек берём из настроек заголовков, а размер подбираем так, чтобы узкий шрифт не мельчил, а широкий не вылезал */
+(function(){var R=document.documentElement,t=0,sig='',cv=document.createElement('canvas').getContext('2d'),T='Тэнрюбито Антагонист Революционер';
+function num(v,a,b,d){v=v==null||v===''?NaN:Number(v);return isFinite(v)?Math.max(a,Math.min(b,v)):d;}
+function go(){if(!R.hasAttribute('data-wk-title-font'))return;var m={},f=R.style.getPropertyValue('--wk-title-font')||'';try{m=JSON.parse(localStorage.getItem('onePieceWikiMedalArtV1')||'{}')||{};}catch(e){}
+var w=num(m['font:titles:fw'],300,900,num(R.style.getPropertyValue('--wk-title-fw'),300,900,700)),l=num(m['font:titles:ls'],-5,30,0),k=1;
+try{cv.font='700 100px "Samsung Sans",system-ui,"Segoe UI",Arial,sans-serif';var a=cv.measureText(T).width;cv.font=w+' 100px '+f+',"Samsung Sans",system-ui,"Segoe UI",Arial,sans-serif';k=a/(cv.measureText(T).width+l*T.length);}catch(e){}
+var z=(12*Math.max(.88,Math.min(1.25,k))).toFixed(1)+'px',s=[w,l,z].join();if(s===sig)return;sig=s;R.style.setProperty('--wk-bf',String(w));R.style.setProperty('--wk-bl',(l/100)+'em');R.style.setProperty('--wk-bz',z);}
+function later(){clearTimeout(t);t=setTimeout(go,120);}
+new MutationObserver(later).observe(R,{attributes:true,attributeFilter:['data-wk-title-font']});
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',later);
+['input','change','click'].forEach(function(n){document.addEventListener(n,function(e){if(e.target&&e.target.closest&&e.target.closest('.wk-tf-pop'))setTimeout(go,250);},true);});
+window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1')later();});go();setTimeout(go,2500);})();</script>
 </body></html>
 
