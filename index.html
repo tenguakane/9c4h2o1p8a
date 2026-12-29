@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:28.12.2026 · 2172-->
+<!--wk-ver:29.12.2026 · 2174-->
+<!-- v2174: редактор статей: если сайт открыт в двух вкладках, сохранение больше не останавливается с «Резервная копия правок не подтверждена» -->
+<!-- v2173: достижения: свои картинки из редактора показываются и у медалей «Развития» (корабли, экипаж, персонал, археология, пираты), и в списке достижений Гавани и Флота -->
 <!-- v2172: телефон, статьи: после обновления страницы разделы «Плоды», «Полезное», «Награды» и «Сюжет» снова открываются, а не пишут «Раздел не загрузился» -->
 <!-- v2171: плашки статуса, типа плода и раздела на карточках и в статьях пишутся шрифтом заголовков с его жирностью и интервалом -->
 <!-- v2170: заголовки на карточках персонажей и плодов занимают всю ширину карточки и не обрезаются; размер пересчитывается, когда загрузился выбранный шрифт -->
@@ -21011,7 +21013,7 @@ function createAccentQueue1202(run, env) {
     return id=>(map&&Number(map[id])>0?Number(map[id]):claim(id));
   }
   const pct128=x=>x.total>0?Math.max(0,Math.min(100,x.progress/x.total*100)):0;
-  const art128=item=>{const id=String(item.id||'');let k='';try{if(id.startsWith('ship:dev1459_')&&typeof window.__wkShipAchArt1459==='function'){const u=window.__wkShipAchArt1459(id.slice(5));if(u){k='dev1459_'+u.split('/').pop().replace('.webp','');let c={};try{c=JSON.parse(localStorage.getItem('onePieceWikiMedalArtV1')||'{}')||{};}catch(_){}MEDAL_ART[k]=c[k]||u;}}}catch(_){}
+  const art128=item=>{const id=String(item.id||'');let k='';try{if(id.startsWith('ship:dev1459_')&&!MEDAL_ART['ach:'+id]&&typeof window.__wkShipAchArt1459==='function'){const u=window.__wkShipAchArt1459(id.slice(5));if(u){k='dev1459_'+u.split('/').pop().replace('.webp','');let c={};try{c=JSON.parse(localStorage.getItem('onePieceWikiMedalArtV1')||'{}')||{};}catch(_){}MEDAL_ART[k]=c[k]||u;}}}catch(_){}
     k=k||artKey(item);return [k,MEDAL_ART[k]||''];};
   const nm128=x=>{const m=/^(?:Завершить сагу|Закрыть коллекцию) «(.+)»$/.exec(x.title);return m?m[1]:x.title;};
   const med128=(x,w)=>{const a=art128(x),wait=w&&w.r[x.id]===0,p=pct128(x);
@@ -21136,7 +21138,7 @@ function createAccentQueue1202(run, env) {
       const romanN=n=>['I','II','III','IV','V','VI','VII','VIII'][n]||String(n+1);
       fill(byId('wikiMangaPresetList'),[[1,'first'],[100,'100'],[250,'250'],[500,'500'],[750,'750'],[1000,'1000'],[1180,'1180']].map(([t,a],i)=>({art:'manga_'+a,title:'Летописец Гранд-Лайна '+romanN(i),detail:t===1?'первая глава':'глава '+t})));
       const dot=(list,items)=>{if(!list)return;list.innerHTML=items.map(it=>`<div class="wiki-editor-wanted-item"><span class="wk-ach-dot" style="--c:${escape(it.color)}" aria-hidden="true"></span><div class="wiki-editor-wanted-copy"><strong>${escape(it.title)}</strong><small>${escape(it.detail)}</small></div></div>`).join('');};
-      const fillAch=(list,items)=>{if(!list)return;list.innerHTML=items.map(it=>{const key='ach:'+it.id,def=MEDAL_ART['custom_'+it.material]||'';(window.__wikiMedalArtDefaults||(window.__wikiMedalArtDefaults={}))[key]=def;return `<div class="wiki-editor-wanted-item" data-medal-art-key="${escape(key)}"><img class="wiki-editor-wanted-image" alt="" src="${escape(MEDAL_ART[key]||def)}"><div class="wiki-editor-wanted-copy"><strong>${escape(it.title)}</strong><small>${escape(it.detail)}</small></div><button type="button" class="wk-medal-change" data-medal-change="${escape(key)}" title="Сменить картинку">🖼</button></div>`;}).join('');};
+      const fillAch=(list,items)=>{if(!list)return;list.innerHTML=items.map(it=>{const key='ach:'+it.id,def=(window.__wkShipAchDef2173&&window.__wkShipAchDef2173(String(it.id).replace(/^ship:/,'')))||MEDAL_ART['custom_'+it.material]||'';(window.__wikiMedalArtDefaults||(window.__wikiMedalArtDefaults={}))[key]=def;return `<div class="wiki-editor-wanted-item" data-medal-art-key="${escape(key)}"><img class="wiki-editor-wanted-image" alt="" src="${escape(MEDAL_ART[key]||def)}"><div class="wiki-editor-wanted-copy"><strong>${escape(it.title)}</strong><small>${escape(it.detail)}</small></div><button type="button" class="wk-medal-change" data-medal-change="${escape(key)}" title="Сменить картинку">🖼</button></div>`;}).join('');};
       fillAch(byId('wikiDeckPresetList'),[['base','Основная','Закрыть всю основную коллекцию','wood'],['holo','Голографическая','Закрыть всю голографическую коллекцию','iron'],['gold','Пламенная','Закрыть всю пламенную коллекцию','gold'],['neg','Негативная','Закрыть всю негативную коллекцию','iron']].map(([k,n,d,m])=>({id:'deck:'+k,title:`Закрыть коллекцию «${n}»`,detail:d,material:m})).concat([{id:'deck:all',title:'Хозяин колоды',detail:'закрыть все четыре коллекции',material:'gold'}]));
       try{fillAch(byId('wikiEconomyPresetList'),economyAchievements(true).concat(shipAchievements(true)).map(a=>({id:a.id,title:a.title,detail:`${a.typeLabel} · ${a.subtitle}`,material:a.material})));}catch(e){}
       fill(byId('wikiAnimePresetList'),[[1,'first'],[100,'100'],[250,'250'],[500,'500'],[750,'750'],[1000,'1000'],[1180,'1180']].map(([t,a],i)=>({art:'anime_'+a,title:'Покоритель Гранд-Лайна '+romanN(i),detail:t===1?'первая серия':'серия '+t})));
@@ -24397,6 +24399,25 @@ goal:3});
     (function(){var a="if (lsGet(k) !== v) { quietSet(k, v); changed = true;",b="var reload = r[0] || r[1];",once=function(x){var i=code.indexOf(x);return i>=0&&code.indexOf(x,i+1)<0;};
       if(!once(a)||!once(b))return;
       code=code.replace(a,function(){return a+" (window.__wkPers99 = window.__wkPers99 || {})[k] = 1;";}).replace(b,function(){return "var soft99 = !switched && r[1] && !r[0] && window.__wkSoft99 && window.__wkSoft99(); var reload = r[0] || (r[1] && !soft99);";});
+    })();
+    /* v2174: журнал правок у всех вкладок общий. Открыли сайт второй раз — его отметка менялась, и первая вкладка
+       больше не могла сохранять («Резервная копия правок не подтверждена»). Если в журнале нет чужих неотправленных правок,
+       вкладка подхватывает новую отметку и пишет дальше; если есть — по-прежнему останавливается и объясняет почему. */
+    (function(){
+      var P=[["await draftWrite1245(st.uid,old&&old.revision||null,next);st.entry=next;return next;",
+        "try{await draftWrite1245(st.uid,old&&old.revision||null,next);}catch(e74){\n"+
+        "        if(e74&&e74.name==='InvalidStateError'){draftDB1245=null;await draftWrite1245(st.uid,old&&old.revision||null,next);}\n"+
+        "        else{\n"+
+        "          if(!e74||e74.code!=='article-draft-other-tab'||!base||(old&&(old.local||old.receipt)))throw e74;\n"+
+        "          var now74=await draftRead1245(st.uid);if(!now74||now74.local||now74.receipt)throw e74;\n"+
+        "          delta=typeof patch==='function'?patch(now74):patch;if(delta===null){st.entry=now74;return now74;}\n"+
+        "          next=Object.assign({},now74,delta,{uid:st.uid,revision:draftToken1245(),at:new Date().toISOString()});\n"+
+        "          await draftWrite1245(st.uid,now74.revision,next);\n"+
+        "        }\n      }\n      st.entry=next;return next;"],
+       ["req.onsuccess=function(){var d=req.result;d.onversionchange=","req.onsuccess=function(){var d=req.result;d.onclose=function(){draftDB1245=null;};d.onversionchange="],
+       ["toast('Резервная копия правок не подтверждена. Не закрывай страницу; скачай JSON.',","toast(e&&e.code==='article-draft-other-tab'?'Сайт открыт в двух вкладках, и правки есть в обеих. Эта пока не отправлена: скачай копию, закрой другую вкладку и обнови страницу.':'Правка не сохранилась в резервную копию. Скачай копию и обнови страницу: правка должна отправиться сама.',"]];
+      if(!P.every(function(p){var i=code.indexOf(p[0]);return i>=0&&code.indexOf(p[0],i+1)<0;}))return;
+      P.forEach(function(p){code=code.replace(p[0],function(){return p[1];});});
     })();
     var node=d.createElement('script');node.id='wk-cloud-runtime1759';node.textContent=code+'\n;window.__wkCloudRuntime1759=1;';
     script.parentNode.insertBefore(node,script.nextSibling);
@@ -56007,7 +56028,9 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     ['staff5','Мастер островного дела','Достичь 5 ранга любым работником базы','РАЗВИТИЕ ПЕРСОНАЛА','iron','staffRank',5,'staff'],
     ['staff5m','Совет мастеров','Подготовить 5 разных персонажей 5 ранга персонала','РАЗВИТИЕ ПЕРСОНАЛА','gold','staffMasters',5,'staff']
   ];
-  function shpAchArt1459(key){var q=SHP_ACH1459.find(function(x){return 'dev1459_'+x[0]===key;});return q?'./assets/webp/achievements/development/'+q[7]+'.webp':'';}
+  function shpAchDef2173(key){var q=SHP_ACH1459.find(function(x){return 'dev1459_'+x[0]===key;});return q?'./assets/webp/achievements/development/'+q[7]+'.webp':'';}
+  /* v2173: сначала своя картинка из редактора (ключ ach:ship:…), потом общий рисунок темы */
+  function shpAchArt1459(key){var m=window.__wikiAchievementMedalArt||{},o=m['ach:ship:'+key];return typeof o==='string'&&o?o.replace(/"/g,'%22'):shpAchDef2173(key);}
   var SHP_ACH = [
     ['boat', 'Спустил лодку на воду', 'Достроить первую лодку', 'ВЕРФЬ · ПОСТРОЙКА', '#c08550', 'wood', function (s) { return [Math.min(s.v.lv, 1), 1]; }],
     ['galleon', 'Спустил галеон', 'Достроить корабль до галеона', 'ВЕРФЬ · ПОСТРОЙКА', '#e0a93b', 'gold', function (s) { return [s.v.lv >= 5 ? 1 : 0, 1]; }],
@@ -56130,7 +56153,7 @@ function shpAlaPhaseArt1470(ph,mini){var o='<image data-ala-phase1470="1" href="
     sh.ach = seen; save(st);
     fresh.forEach(function (a, i) { setTimeout(function () { txToast('Достижение верфи: «' + esc(a.title) + '»'); }, 600 + i * 1500); });
   }
-  window.__wkShipAchArt1459 = shpAchArt1459;
+  window.__wkShipAchArt1459 = shpAchArt1459; window.__wkShipAchDef2173 = shpAchDef2173;
   window.__wkShipAch = function (all) { try { var st = load(); if (st.__fake && !all) return []; return shpAchList(st, all); } catch (e) { return []; } };
   /* ----- вкладка «Награды»: чертежи и достижения ----- */
   function shpAwHTML(st, sh) {
