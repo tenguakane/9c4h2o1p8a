@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:30.12.2026 · 2190-->
+<!--wk-ver:30.12.2026 · 2191-->
+<!-- v2191: альбом рыбы: рыба крупнее, цвет воды показывает редкость, под рекордом мерная планка с трофейной длиной, звёздочка охоты не закрывает силуэт -->
 <!-- v2190: рыбалка: поплавок на большой сцене меньше примерно на треть, на прежнем месте -->
 <!-- v2189: рыбалка: пойманная рыба прыгает из воды в садок и остаётся видна сквозь сетку; счётчик садка подпрыгивает -->
 <!-- v2188: рыбалка: пока ждём поклёвку, у крючка медленно плавают 2–3 рыбы, и до последнего момента не видно, какая клюнет; рыба плавает спокойнее, ожидание на 0,7 с дольше -->
@@ -52162,8 +52163,10 @@ function shpEncHTML(st, sh) {
   function fs87Card(o) {
     var a = o.a, x = o.x, ty = o.ty, t = ty.t, junk = x[2] === 'j' || x[2] === 'k';
     var star = !a && !junk ? '<button type="button" class="wk-fs97-star' + (o.h ? ' on' : '') + '" data-hunt97="' + x[0] + '" aria-label="' + (o.h ? 'Убрать из охоты' : 'Охотиться на эту рыбу') + '" title="' + (o.h ? 'В списке охоты' : 'Охотиться: сообщу, когда подойдёт время') + '">' + (o.h ? '🎯' : '☆') + '</button>' : '';
-    return '<div class="wk-al7-c' + (a ? (a.g ? ' gold' : '') : ' off') + '" data-tx="shipfish62" data-f="finfo" data-i="' + x[0] + '" role="button" tabindex="0" style="--tc:' + t.c + '" title="' + (a ? esc(x[1]) + ', ' + t.n : 'Не поймано, ' + t.n) + '">' +
-      '<div class="pic"><i aria-hidden="true">' + fs2093S(x, FS2093.alb) + '</i>' + (a ? '<em>×' + a.n + '</em>' : '') + (a && a.g ? '<u title="Золотой экземпляр">✨</u>' : '') + star + '</div><b>' + (a ? esc(x[1]) : '???') + '</b><small>' + (a ? a.b + ' см<br>' + fs62FmtW(a.w || fs62Weight(a.b, 1)) : t.n) + '</small></div>';
+    /* v2191: окно в воду: чем реже рыба, тем глубже и темнее. Под ней мерная планка — та же шкала, что в карточке рыбы: от обычного минимума до предела, светлый конец — трофейная длина */
+    var g191 = o.sp.id === 'eb' && !junk ? 3 : 1, lo = ty.lo * g191, hi = ty.hi * g191, mx = Math.round(ty.len * 2.1) * g191, ps = function (v) { return Math.round(Math.max(0, Math.min(1, (v - lo) / Math.max(1, mx - lo))) * 100); }, tro = a && a.b >= hi && x[2] !== 'j';
+    return '<div class="wk-al7-c t-' + x[2] + (a ? (a.g ? ' gold' : '') : ' off') + (tro ? ' tro' : '') + '" data-tx="shipfish62" data-f="finfo" data-i="' + x[0] + '" role="button" tabindex="0" style="--tc:' + t.c + '" title="' + (a ? esc(x[1]) + ', ' + t.n + '. Рекорд ' + a.b + ' см' + (x[2] !== 'j' ? ', обычно ' + lo + '–' + hi + ' см' + (tro ? ': трофейная длина' : '') : '') : 'Не поймано, ' + t.n) + '">' +
+      '<div class="pic"><i aria-hidden="true">' + fs2093S(x, FS2093.alb) + '</i>' + (a ? '<em>×' + a.n + '</em>' : '') + (a && a.g ? '<u title="Золотой экземпляр">✨</u>' : '') + '</div><div class="lb"><b>' + (a ? esc(x[1]) : t.n) + '</b>' + star + (a ? '<small><span>' + a.b + ' см</span><span>' + fs62FmtW(a.w || fs62Weight(a.b, 1)) + '</span></small>' + (x[2] !== 'j' ? '<s style="--h:' + ps(hi) + '%;--m:' + ps(a.b) + '%" aria-hidden="true"></s>' : '') : '') + '</div></div>';
   }
   /* v2183: заголовки таблицы сортируют список: первое нажатие — удобный порядок, второе — обратный, третье — снова по островам */
   var FS183_H = [['name', 'Рыба', 1], ['n', 'Раз', -1], ['rl', 'Длина', -1], ['rw', 'Вес', -1], ['rp', 'Цена', -1]];
@@ -52183,7 +52186,7 @@ function shpEncHTML(st, sh) {
   function fs87List(F, S) {
     var all = S.sp === '*', it = fs87Items(F, S), tot = 0; fs62Seen(F.rod).forEach(function (sp) { if (all || sp.id === S.sp) tot += sp.f.length; });
     var cur = all ? null : FS62_SPOT.filter(function (q) { return q.id === S.sp; })[0], head = cur ? fs87IsHead(cur, F) : '';
-    var cnt = '<p class="wk-al7-cnt">Показано ' + it.length + ' из ' + tot + '</p>', put = function (r) { return S.v === 't' ? fs87Rows(r) : '<div class="wk-al7-g">' + r.map(fs87Card).join('') + '</div>'; };
+    var cnt = '<p class="wk-al7-cnt"><span>Показано ' + it.length + ' из ' + tot + '</span>' + (S.v === 't' ? '' : '<span class="lg" title="Цвет воды на карточке показывает редкость">' + FS87_TO.filter(function (k) { return it.some(function (o) { return o.x[2] === k; }); }).map(function (k) { return '<span><i class="t-' + k + '"></i>' + FS62_T[k].n + '</span>'; }).join('') + '</span>') + '</p>', put = function (r) { return S.v === 't' ? fs87Rows(r) : '<div class="wk-al7-g">' + r.map(fs87Card).join('') + '</div>'; };
     if (!it.length) return head + cnt + '<p class="wk-fs62-note">' + (S.hg && S.hn ? 'Обе группы скрыты: включи «Пойманные» или «Не пойманные».' : 'Ничего не найдено. Измени фильтры или нажми «Сбросить».') + '</p>';
     if (S.so === 'isl') { var ord = fs62Seen(F.rod); if (S.d < 0) ord.reverse(); it = it.slice().sort(function (a, b) { return ord.indexOf(a.sp) - ord.indexOf(b.sp) || a.i - b.i; }); }
     if (!all || S.so !== 'isl') return head + cnt + put(it);
@@ -59608,7 +59611,7 @@ wk-pic{display:block;box-sizing:border-box;background:center/cover no-repeat}
   }
   window.__wkFishArt2087 = function (id, n, t, e, off) { try { var L = look(String(id || ''), n, t, e); return L ? window.__wkPic2093('f:' + (off ? L.s + L.v.join() + ':' + off : id + n), function () { return svg(L, off); }, 'wk-fa' + (off ? ' off' : '') + (L.gh && !off ? ' gh' : '')) : off ? '<span class="wk-fa-e">' + e + '</span>' : e; } catch (x) { return e; } };
   /* альбом: рыбы одного острова собираются в общий растровый лист, карточка показывает свою клетку */
-  var SH = {}, LAST = {}, IO = null, QU = [], busy = 0, sheet = null, CW = 180, CH = 120, COLS = 6;
+  var SH = {}, LAST = {}, IO = null, QU = [], busy = 0, sheet = null, BG = !(window.matchMedia && window.matchMedia('(max-width:820px)').matches), CW = BG ? 240 : 216, CH = BG ? 160 : 144, COLS = 6; /* v2191: рыба на карточке крупнее, поэтому и рисунок чётче */
   function rule(k, u) { if (!sheet) { sheet = document.createElement('style'); sheet.id = 'wkSheet2093'; document.head.appendChild(sheet); } sheet.sheet.insertRule('wk-pic.' + k + '{background-image:url(' + u + ')}', sheet.sheet.cssRules.length); }
   function build(k) {
     var S = SH[k], rows = Math.ceil(S.list.length / COLS), h = '<svg xmlns="http://www.w3.org/2000/svg" width="' + CW * COLS + '" height="' + CH * rows + '" viewBox="0 0 ' + 120 * COLS + ' ' + 80 * rows + '"><style>' + Q.css + OFFR.map(function (r) { return r.replace(/(^|,)\./g, '$1.o .'); }).join('') + '</style>';
@@ -66232,6 +66235,57 @@ window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1
 <style id="wk-float2190">
 /* v2190: в низком окне надпись под поплавком не прячется за нижней панелью */
 @media (max-height:780px){#wkFish80 .wk-b86>.act>.wk-fs62-float.f178{margin:-64px auto -8px!important}}
+</style>
+<style id="wk-album2191">
+/* v2191: альбом рыбы */
+.wk-al7 .t-j{--w1:#7f8a80;--w2:#4d574f}
+.wk-al7 .t-c{--w1:#7cc3d2;--w2:#3a88a8}
+.wk-al7 .t-u{--w1:#3f9f9f;--w2:#1a6277}
+.wk-al7 .t-r{--w1:#2f74b5;--w2:#143f78}
+.wk-al7 .t-e{--w1:#4a46a0;--w2:#211c5a}
+.wk-al7 .t-l{--w1:#27345f;--w2:#0b1230}
+.wk-al7 .t-k{--w1:#5a1a2e;--w2:#1c0711}
+.wk-al7 .wk-al7-g{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.wk-al7 .wk-al7-g>.wk-al7-c{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;border:0;border-radius:12px;background:#13203a;box-shadow:inset 0 0 0 1px rgba(160,185,220,.16)}
+.wk-al7 .wk-al7-g>.wk-al7-c .pic{height:auto;flex:none;aspect-ratio:4/3;display:grid;place-items:center;border-radius:0;border-bottom:3px solid var(--tc);background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.1) 5%,transparent 24%),linear-gradient(180deg,var(--w1),var(--w2))}
+.wk-al7 .wk-al7-c .pic>i{display:grid;place-items:center;width:88%;margin-top:5px;font-size:44px;line-height:1}
+.wk-al7 .wk-al7-c .pic .wk-fa{display:block;width:100%;height:auto;aspect-ratio:3/2;vertical-align:0}
+.wk-al7 .wk-al7-c .pic>em{right:6px;top:6px;padding:2px 7px;font-size:12px;line-height:16px;font-weight:600;color:#fff;background:rgba(6,14,30,.66)}
+.wk-al7 .wk-al7-c .pic>u{left:6px;top:5px;font-size:15px;line-height:20px}
+.wk-al7 .wk-al7-c .lb{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 9px 10px}
+.wk-al7 .wk-al7-c .lb>b{font-size:13px;line-height:17px;font-weight:600;color:#f2f6fc;overflow-wrap:break-word;hyphens:auto}
+.wk-al7 .wk-al7-c .lb>small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin-top:auto;font-size:12px;line-height:16px;opacity:1;color:#b9c6da;white-space:nowrap}
+.wk-al7 .wk-al7-c .lb>small>span:first-child{color:#f2f6fc}
+.wk-al7 .wk-al7-c.tro .lb>small>span:first-child{color:#ffd76a;font-weight:600}
+/* мерная планка */
+.wk-al7 .wk-al7-c .lb>s{position:relative;display:block;height:8px;margin:3px 0 1px;text-decoration:none;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(45,24,8,.62) 0 1px,transparent 1px 10%) 0 100%/100% 4px no-repeat,linear-gradient(90deg,#a9793f var(--h),#f0c65c var(--h))}
+.wk-al7 .wk-al7-c .lb>s::after{content:"";position:absolute;left:clamp(2px,var(--m),calc(100% - 2px));top:-4px;bottom:-2px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px #13203a}
+/* не пойманные: та же вода, но темно; силуэт занимает всю высоту */
+.wk-al7 .wk-al7-g>.wk-al7-c.off{background:#0f1a30}
+.wk-al7 .wk-al7-g>.wk-al7-c.off .pic{flex:1 0 auto;border-bottom-color:color-mix(in srgb,var(--tc) 45%,#0f1a30);background:linear-gradient(180deg,color-mix(in srgb,var(--w1) 30%,#0d1729),color-mix(in srgb,var(--w2) 34%,#0a1222))}
+.wk-al7 .wk-al7-c.off .lb{flex:none;flex-direction:row;align-items:center;justify-content:space-between;min-height:44px;box-sizing:border-box;padding:4px 4px 4px 9px}
+.wk-al7 .wk-al7-c.off .lb>b{opacity:1;color:#a9b7cd;font-weight:500}
+.wk-al7 .wk-al7-c .wk-fs97-star{position:static;flex:none;display:grid;place-items:center;width:36px;height:36px;min-width:36px;min-height:36px;font-size:17px;line-height:1;border-radius:9px;background:rgba(160,185,220,.12);color:#dfe8f6}
+.wk-al7 .wk-al7-c .wk-fs97-star.on{background:rgba(255,215,106,.2)}
+.wk-al7 .wk-al7-g>.wk-al7-c.gold{border:0;box-shadow:inset 0 0 0 2px #ffd76a,0 0 14px rgba(255,205,80,.28)}
+.wk-al7 .wk-al7-g>.wk-al7-c.gold .pic{margin:2px 2px 0;border-radius:10px 10px 0 0}
+.wk-al7 .wk-al7-c:focus-visible{outline:2px solid #ffd76a;outline-offset:2px}
+/* цвет воды — редкость */
+.wk-al7 .wk-al7-cnt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;opacity:1;color:#a9b7cd}
+.wk-al7 .wk-al7-cnt .lg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-al7 .wk-al7-cnt .lg>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.wk-al7 .wk-al7-cnt .lg i{width:14px;height:14px;border-radius:4px;background:linear-gradient(180deg,var(--w1),var(--w2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+@media (min-width:821px){
+.wk-al7 .wk-al7-g{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.wk-al7 .wk-al7-g>.wk-al7-c .pic{aspect-ratio:3/2}
+.wk-al7 .wk-al7-c .pic>i{width:86%;font-size:62px}
+.wk-al7 .wk-al7-c .lb{padding:9px 12px 12px}
+.wk-al7 .wk-al7-c.off .lb{padding:4px 5px 4px 12px}
+.wk-al7 .wk-al7-c .lb>b{font-size:14.5px;line-height:19px}
+.wk-al7 .wk-al7-c .lb>small{font-size:13px;line-height:18px}}
+@media (min-width:821px) and (hover:hover){.wk-al7 .wk-al7-c .pic>i{transition:transform .25s ease-out}.wk-al7 .wk-al7-c:hover .pic>i{transform:translateX(-4px) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.wk-al7 .wk-al7-c .pic>i{transition:none}}
+@media (max-width:820px){.wk-al7 .wk-al7-c.off .lb{padding:4px 4px 4px 7px;gap:2px}.wk-al7 .wk-al7-c.off .lb>b{font-size:11px;letter-spacing:-.01em}.wk-al7 .wk-al7-c .wk-fs97-star{width:33px;min-width:33px}.wk-al7 .wk-al7-c .lb>small{font-size:11.5px;gap:0 3px;letter-spacing:-.01em}}
 </style>
 </body></html>
 
