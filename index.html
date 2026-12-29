@@ -17,7 +17,8 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:29.12.2026 · 2174-->
+<!--wk-ver:29.12.2026 · 2175-->
+<!-- v2175: по журналу ошибок: статистика прогресса (отставание аниме, отметки «не читал», длина саг), поиск по версии с фильтром в альбоме, имена закрытых карт, фильтр «Ищут в море», отмена возврата флота, импорт правок, состав команд; разовые чистки колоды убраны -->
 <!-- v2174: редактор статей: если сайт открыт в двух вкладках, сохранение больше не останавливается с «Резервная копия правок не подтверждена» -->
 <!-- v2173: достижения: свои картинки из редактора показываются и у медалей «Развития» (корабли, экипаж, персонал, археология, пираты), и в списке достижений Гавани и Флота -->
 <!-- v2172: телефон, статьи: после обновления страницы разделы «Плоды», «Полезное», «Награды» и «Сюжет» снова открываются, а не пишут «Раздел не загрузился» -->
@@ -15497,7 +15498,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             const c=wkCrewIdentity1558(l);
             if(l.id&&!c)return '';
             /* v2167: у черновика в составе видно имя без ссылки, если до персонажа читатель уже дошёл */
-            if(c&&(c.__wikiDraft===true||String(c.__wikiDraft)==='true')){const t=recordReleaseTargets('character',c),nm=String(rawValue(c,'name')||'').trim();if(!nm||characterMovieId(c,'character')||(t.chapter||t.episode)&&!recordThresholdReached(c,'character'))return '';return nm+(view.role?' — '+view.role:'');}
+            if(c&&(c.__wikiDraft===true||String(c.__wikiDraft)==='true')){const t=recordReleaseTargets('character',c),nm=String(rawValue(c,'name')||'').trim();if(!nm||!wkLinkOpen1555(raw,c)||characterMovieId(c,'character')||(t.chapter||t.episode)&&!recordThresholdReached(c,'character'))return '';return nm+(view.role?' — '+view.role:'');}
             if(c&&(c.__wikiDraft||isRecordSpoilerActiveRaw(c,'character')||!wkLinkOpen1555(raw,c)))return '';
             const label=c?String(c.id):l.name;
             return label?(label+(view.role?' — '+view.role:'')):'';
@@ -16388,7 +16389,8 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             }));
             return out.length?out:[{it,ok:false,why:'уже исправлено',name:'Все статьи',label:'',from:'',to:''}];
         };
-        return items.flatMap(it=>{
+        /* v2175: сначала новые статьи, потом всё остальное: порядок строк в файле не важен. Показываем в исходном порядке. */
+        const one175=it=>{
             if(Array.isArray(it?.replace))return swap(it);
             const type=String(it?.type||''),id=String(it?.id||''),k=String(it?.field||''),r={it,ok:false,why:'',name:id,label:k,from:'',to:''};
             if(!schemas[type]||type==='card'){r.why='ошибка в файле';return r;}
@@ -16408,23 +16410,25 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
                 if(!c||typeof c!=='object'||Array.isArray(c)||!nm||nm.length>80||!(ch?/^char_[a-z0-9_]{1,60}$/:/^fruit_[a-z0-9_]{1,60}$/).test(id)||!num(ch?c.chapter:c.appearance)||!num(c.episode)||(c.connect!==undefined&&!Array.isArray(c.connect))||Object.keys(c).some(q=>q==='id'||q==='reveal_rules'||!(q in schemas[type]||q==='excel_order')||q!=='connect'&&!['string','number','boolean'].includes(typeof c[q])||String(c[q]).length>20000)){r.why='ошибка в файле';return r;}
                 const low=v=>String(v||'').trim().toLowerCase().replace(/ё/g,'е');
                 if(x||allRecords(type).some(z=>low(rawValue(z,'name'))===low(nm))){r.why='уже есть';return r;}
+                const nk175='имя|'+type+'|'+low(nm).replace(/\s+/g,' ');if(work.has(nk175)){r.why='такое название уже есть в этом файле';return r;}
                 const w='new|'+id;if(work.has(w)){r.why='ошибка в файле';return r;}
                 const known=v=>!v||items.some(z=>z?.create!==undefined&&String(z.id)===String(v))||['character','fruit','useful','story'].some(t=>allRecords(t).some(z=>String(rawValue(z,'id'))===String(v))),rec=JSON.parse(JSON.stringify(c));
                 ['fruit_article_id','team_article_id','ship_article_id','movie_id','owner'].forEach(q=>{if(q in rec&&!known(rec[q]))rec[q]='';});
                 rec.connect=(rec.connect||[]).map(String).filter(known);rec.__wikiDraft=true;
                 const a=ch?c.chapter:c.appearance;r.to=[Number(a)?'глава '+Number(a):'',Number(c.episode)?'серия '+Number(c.episode):''].filter(Boolean).join(', ')||(c.movie_id?'фильм':'');r.to=(r.to?r.to+' · ':'')+'черновик';
-                r.op={type,id,create:rec,changes:{}};work.set(w,r.op);r.ok=true;return r;
+                r.op={type,id,create:rec,changes:{}};work.set(w,r.op);work.set(nk175,{type,id,changes:{}});r.ok=true;return r;
             }
             /* v2168: новая статья «Полезного» (команда, организация и т. п.), тоже черновиком. */
             if(it.create!==undefined&&type==='useful'){
                 const c=it.create,nm=String(c?.name||'').trim(),low=v=>String(v||'').trim().toLowerCase().replace(/ё/g,'е'),num=v=>/^\d{0,4}$/.test(String(v??''));r.name=nm||id;r.label='Новая статья';r.from='—';
                 if(!c||typeof c!=='object'||Array.isArray(c)||!nm||nm.length>80||!/^article_[a-z0-9_]{1,60}$/.test(id)||!num(c.appearance_chapter)||!num(c.appearance_episode)||(c.connect!==undefined&&!Array.isArray(c.connect))||Object.keys(c).some(q=>q==='id'||!(q in schemas.useful||q==='excel_order')||q!=='connect'&&!['string','number','boolean'].includes(typeof c[q])||String(c[q]).length>20000)||c.reveal_rules&&window.__wkValidateReveal1555&&!window.__wkValidateReveal1555(c.reveal_rules)){r.why='ошибка в файле';return r;}
                 if(x||allRecords('useful').some(z=>low(rawValue(z,'name'))===low(nm))){r.why='уже есть';return r;}
+                const nk175='имя|'+type+'|'+low(nm).replace(/\s+/g,' ');if(work.has(nk175)){r.why='такое название уже есть в этом файле';return r;}
                 const w='new|'+id;if(work.has(w)){r.why='ошибка в файле';return r;}
                 const known=v=>items.some(z=>z?.create!==undefined&&String(z.id)===String(v))||['character','fruit','useful','story'].some(t=>allRecords(t).some(z=>String(rawValue(z,'id'))===String(v))),rec=JSON.parse(JSON.stringify(c));
                 rec.connect=(rec.connect||[]).map(String).filter(known);rec.__wikiDraft=true;
                 r.to=[Number(c.appearance_chapter)?'глава '+Number(c.appearance_chapter):'',Number(c.appearance_episode)?'серия '+Number(c.appearance_episode):''].filter(Boolean).join(', ');r.to=(r.to?r.to+' · ':'')+'черновик';
-                r.op={type,id,create:rec,changes:{}};work.set(w,r.op);r.ok=true;return r;
+                r.op={type,id,create:rec,changes:{}};work.set(w,r.op);work.set(nk175,{type,id,changes:{}});r.ok=true;return r;
             }
             if(it.create!==undefined){
                 const c=it.create,own=type==='reward'&&c&&typeof c==='object'&&!Array.isArray(c)?allRecords('character').find(z=>String(rawValue(z,'id'))===String(c.character_id||'')):null,sum=Number(c?.reward);
@@ -16444,7 +16448,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
                 const cur0=String((work.get(w0)?.changes||{}).crew??rawValue(x,'crew')??''),lines=cur0.split('\n');
                 if(lines.some(l=>l.trim().split(/\s/)[0]===to)){r.why='уже исправлено';return r;}
                 if(!work.has('new|'+to)&&!allRecords('character').some(z=>String(rawValue(z,'id'))===to)){r.why='нет связанной статьи';return r;}
-                const at=lines.findIndex(l=>l.trim()===nm||new RegExp('^\\s*'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s+[—–-]\\s').test(l));
+                const at=lines.findIndex(l=>l.trim()===nm||new RegExp('^\\s*'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:\\s+[—–-]\\s|\\s*@\\s*\\d)').test(l));
                 if(at<0){r.why='значение изменилось';return r;}
                 lines[at]=lines[at].replace(nm,to);if(!work.has(w0))work.set(w0,{type,id,changes:{}});const op=work.get(w0);op.changes.crew=lines.join('\n');r.ok=true;r.op=op;return r;
             }
@@ -16471,7 +16475,9 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
                 op.changes[k]=it.new;
             }
             r.ok=true;r.op=op;return r;
-        });
+        };
+        const out175=new Array(items.length),run175=first=>items.forEach((it,i)=>{if((it?.create!==undefined)===first)out175[i]=one175(it);});
+        run175(true);run175(false);return out175.flat();
     }
     function showArticleFixes2068(d){
         document.getElementById('wkBioNum2066')?.remove();
@@ -16487,7 +16493,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             b.disabled=true;
             const now=planArticleFixes2068(d.items),key=p=>JSON.stringify(p.map(r=>[r.ok,r.ok&&r.op.changes,r.ok&&r.op.create]));
             if(key(now)!==key(plan)){close();showArticleFixes2068(d);alert('Статьи успели измениться. Проверь список ещё раз.');return;}
-            writeBioNumbers2067([...new Set(now.filter(r=>r.ok).map(r=>r.op))],good.length,dlg,close,true);
+            writeBioNumbers2067([...new Set(now.filter(r=>r.ok).map(r=>r.op))].sort((a,b)=>!!b.create-!!a.create),good.length,dlg,close,true);
         });
         document.body.append(dlg);dlg.showModal();
     }
@@ -17982,8 +17988,8 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
     /* v2163: своя картинка коллекции в альбоме. Хранится в записи коллекции: i = {u: ссылка или маленькая картинка, x, y: место в %, z: увеличение} */
     function deckColPic163(box,panel,col){
         const S=192,cur=(deckCollections[col.id]&&deckCollections[col.id].i)||{},num=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)?v:d;};
-        const st={u:String(cur.u||''),x:num(cur.x,50),y:num(cur.y,50),z:num(cur.z,1),blob:null,w:0,h:0,ok:false};
-        const cards=deckColCards1837(col.id).map(r=>({u:String(rawValue(r,'image')||''),n:String(rawValue(r,'name')||''),x:num(rawValue(r,'image_position_x'),50),y:num(rawValue(r,'image_position'),50)})).filter(c=>/^https?:\/\//i.test(c.u)).slice(0,40);
+        const st={c:String(cur.c||''),u:String(cur.u||''),x:num(cur.x,50),y:num(cur.y,50),z:num(cur.z,1),blob:null,w:0,h:0,ok:false};
+        const cards=deckColCards1837(col.id).map(r=>({id:String(rawValue(r,'id')||''),u:String(rawValue(r,'image')||''),n:String(rawValue(r,'name')||''),x:num(rawValue(r,'image_position_x'),50),y:num(rawValue(r,'image_position'),50)})).filter(c=>/^https?:\/\//i.test(c.u)).slice(0,40);
         panel.innerHTML='<div class="cp163"><div class="v"><div class="pv" data-cp-pv tabindex="0" role="img" aria-label="Картинка коллекции. Двигай мышью, пальцем или стрелками"><img alt="" draggable="false" referrerpolicy="no-referrer"><span>Нет картинки</span></div><label>Увеличение<input type="range" min="1" max="3" step="0.05" data-cp-z></label></div>'
             +'<div class="f"><b>Картинка для «'+deckColEsc1837(col.n)+'»</b><p>Появится в списке альбома вместо компаса. Её увидят все.</p><div class="r"><button type="button" class="wiki-editor-btn" data-cp-file>Выбрать файл</button><input type="file" accept="image/*" hidden><input type="url" data-cp-url placeholder="или вставь ссылку на картинку" autocomplete="off" value="'+(/^https?:/i.test(st.u)?deckColEsc1837(st.u):'')+'"></div>'
             +(cards.length?'<span class="t">Или возьми с карты этой коллекции</span><div class="c">'+cards.map((c,i)=>'<button type="button" data-cp-card="'+i+'" title="'+deckColEsc1837(c.n)+'" aria-label="Взять с карты «'+deckColEsc1837(c.n)+'»"><img src="'+deckColEsc1837(c.u.replace(/(i\.pinimg\.com)\/(?:736x|1200x|474x|originals)\//,'$1/236x/').replace(/(\/image\/upload\/f_auto,q_auto)\//,'$1,c_limit,w_160/'))+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>').join('')+'</div>':'')
@@ -17991,7 +17997,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         const $=q=>panel.querySelector(q),pv=$('[data-cp-pv]'),im=pv.querySelector('img'),zr=$('[data-cp-z]'),url=$('[data-cp-url]'),file=panel.querySelector('input[type=file]'),save=$('[data-cp-save]');
         const err=t=>{const e=$('[data-colerr1837]');e.textContent=t||'';e.hidden=!t;};
         const draw=()=>{im.style.objectPosition=st.x+'% '+st.y+'%';im.style.transformOrigin=st.x+'% '+st.y+'%';im.style.transform='scale('+st.z+')';zr.value=st.z;pv.classList.toggle('has',st.ok);save.disabled=!st.ok;};
-        const load=(u,blob)=>{err('');st.ok=false;st.blob=blob||null;st.u=blob?'':u;draw();if(!u)return;im.onload=()=>{st.ok=true;st.w=im.naturalWidth;st.h=im.naturalHeight;draw();};im.onerror=()=>{st.ok=false;draw();err(blob?'Этот файл не открывается как картинка.':'Картинка по ссылке не открывается. Проверь ссылку или выбери файл.');};im.src=u;};
+        const load=(u,blob)=>{err('');if(u!==st.u||blob)st.c='';st.ok=false;st.blob=blob||null;st.u=blob?'':u;draw();if(!u)return;im.onload=()=>{st.ok=true;st.w=im.naturalWidth;st.h=im.naturalHeight;draw();};im.onerror=()=>{st.ok=false;draw();err(blob?'Этот файл не открывается как картинка.':'Картинка по ссылке не открывается. Проверь ссылку или выбери файл.');};im.src=u;};
         const take=f=>{if(!f)return;if(!/^image\//.test(f.type))return err('Нужен файл с картинкой.');if(f.size>25e6)return err('Файл слишком большой, нужен до 25 МБ.');st.x=st.y=50;st.z=1;url.value='';load(URL.createObjectURL(f),f);};
         const move=(dx,dy)=>{const k=pv.clientWidth||132,c=Math.max(k/(st.w||k),k/(st.h||k)),ox=(st.w||k)*c*st.z-k,oy=(st.h||k)*c*st.z-k,cl=v=>Math.round(Math.max(0,Math.min(100,v))*10)/10;if(ox>1)st.x=cl(st.x-dx/ox*100);if(oy>1)st.y=cl(st.y-dy/oy*100);draw();};
         $('[data-cp-file]').addEventListener('click',()=>file.click());file.addEventListener('change',()=>{take(file.files[0]);file.value='';});
@@ -18002,7 +18008,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
         zr.addEventListener('input',()=>{st.z=num(zr.value,1);draw();});
         pv.addEventListener('pointerdown',e=>{if(!st.ok)return;e.preventDefault();pv.focus({preventScroll:true});try{pv.setPointerCapture(e.pointerId);}catch(x){}let px=e.clientX,py=e.clientY;const mv=q=>{move(q.clientX-px,q.clientY-py);px=q.clientX;py=q.clientY;},up=()=>{pv.removeEventListener('pointermove',mv);pv.removeEventListener('pointerup',up);pv.removeEventListener('pointercancel',up);};pv.addEventListener('pointermove',mv);pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up);});
         pv.addEventListener('keydown',e=>{const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];if(d&&st.ok){e.preventDefault();e.stopPropagation();move(d[0],d[1]);}});
-        panel.querySelectorAll('[data-cp-card]').forEach(b=>b.addEventListener('click',()=>{const c=cards[+b.dataset.cpCard];st.x=c.x;st.y=c.y;st.z=1;url.value=c.u;load(c.u);}));
+        panel.querySelectorAll('[data-cp-card]').forEach(b=>b.addEventListener('click',()=>{const c=cards[+b.dataset.cpCard];st.x=c.x;st.y=c.y;st.z=1;url.value=c.u;load(c.u);st.c=c.id;}));
         /* файл превращаем в маленький квадрат 192×192: в облако уходит несколько килобайт */
         const pack=()=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=S;const k=Math.max(S/st.w,S/st.h),w=st.w*k,h=st.h*k,ox=S*st.x/100,oy=S*st.y/100,dx=ox+((S-w)*st.x/100-ox)*st.z,dy=oy+((S-h)*st.y/100-oy)*st.z;g.imageSmoothingQuality='high';g.drawImage(im,dx,dy,w*st.z,h*st.z);let d=c.toDataURL('image/webp',.86);if(!/^data:image\/webp/.test(d)){g.globalCompositeOperation='destination-over';g.fillStyle='#17304f';g.fillRect(0,0,S,S);d=c.toDataURL('image/jpeg',.86);}return d;};
         const commit=i=>{
@@ -18012,7 +18018,7 @@ setTimeout(positionGlobalSearchNextToTabs, 0);
             if(!deckColCommit1837(next))return;panel.hidden=true;panel.innerHTML='';panel.dataset.mode='';deckColRefresh1837(box);
             try{window.__wkToast?.(i?'Картинка коллекции «'+col.n+'» сохранена':'Картинка коллекции убрана')}catch(e){}
         };
-        save.addEventListener('click',()=>{if(!st.ok)return;let i;try{i=st.blob?{u:pack()}:{u:st.u,x:st.x,y:st.y,z:st.z};}catch(e){return err('Не получилось подготовить картинку. Попробуй другой файл.');}if(i.u.length>9e4)return err('Картинка получилась слишком большой, выбери другую.');commit(i);});
+        save.addEventListener('click',()=>{if(!st.ok)return;let i;try{i=st.blob?{u:pack()}:Object.assign({u:st.u,x:st.x,y:st.y,z:st.z},st.c?{c:st.c}:{});}catch(e){return err('Не получилось подготовить картинку. Попробуй другой файл.');}if(i.u.length>9e4)return err('Картинка получилась слишком большой, выбери другую.');commit(i);});
         const dl=$('[data-cp-del]');if(dl)dl.addEventListener('click',()=>commit(null));
         draw();if(st.u)load(st.u);
     }
@@ -22016,7 +22022,10 @@ setInterval(function(){if(overlayOpen())exportInfo();},60000);
   }
   const at129=(D,k)=>{const n=k==='m'?D.mn:D.an;let hit=null;D.arcs.forEach(x=>{const t=x[k];if(t.known&&t.parts[0].start<=n&&(!hit||t.parts[0].start>=hit[k].parts[0].start)&&(k==='m'||!x.fl||t.inside))hit=x;});return hit;};
   /* на какую главу приходится серия: по доле внутри арки */
-  const eq129=D=>{const x=[...D.arcs].reverse().find(q=>!q.fl&&q.a.known&&q.m.known&&q.a.parts[0].start<=D.an);if(!x)return 0;const f=x.a.total?Math.min(1,Math.max(0,x.a.parts.reduce((s,p)=>s+Math.max(0,Math.min(D.an,p.end)-p.start+1),0)/x.a.total)):0;return Math.round(x.m.parts[0].start-1+f*x.m.total);};
+  const eq129=D=>{const x=[...D.arcs].reverse().find(q=>!q.fl&&q.a.known&&q.m.known&&q.a.parts[0].start<=D.an);if(!x)return 0;
+    /* v2175: у последней арки экранизирована только часть глав, её нельзя делить поровну */
+    const end=x.m.parts[x.m.parts.length-1].end;if(!records().some(r=>!isMovie(r)&&!isFiller(r)&&!isCover(r)&&(trackRange(r,'manga')[0]?.start||0)>end))return window.__wkEpChapter175?Math.min(end,window.__wkEpChapter175(D.an,x.a.parts[0].start)):0;
+    const f=x.a.total?Math.min(1,Math.max(0,x.a.parts.reduce((s,p)=>s+Math.max(0,Math.min(D.an,p.end)-p.start+1),0)/x.a.total)):0;return Math.round(x.m.parts[0].start-1+f*x.m.total);};
   const bars129=(x,big)=>['m','a'].map(k=>{const t=x[k];if(!t.known)return '';const w=t.skipped?0:t.percent;return `<i class="${k}"><i style="width:${w.toFixed(1)}%"></i></i>`;}).join('');
   function map129(D){
     const list=D.arcs.filter(x=>fill129()||!x.fl),host=document.getElementById('pg129Body'),W=host.clientWidth-(innerWidth>900?(innerWidth>1180?356:306):0);
@@ -22041,14 +22050,15 @@ setInterval(function(){if(overlayOpen())exportInfo();},60000);
   }
   function stat129(D){
     const end=k=>Math.max(0,...D.arcs.filter(x=>x[k].known).map(x=>x[k].parts[x[k].parts.length-1].end)),em=end('m'),ea=end('a'),rest=(e,n)=>e>n?'до конца открытых арок '+num129(e-n):'открытые арки пройдены',can=D.arcs.filter(x=>!x.fl),fl=D.arcs.filter(x=>x.fl),sum=(l,k,f)=>l.reduce((s,x)=>s+(x[k].known?x[k][f]:0),0);
-    const skip=sum(D.arcs.filter(x=>x.a.skipped),'a','total'),seen=Math.max(0,D.an-skip),fd=sum(fl,'a','passed'),e=eq129(D),lag=e?D.mn-e:0;
+    const U175=k=>window.__wkSagaUnits175?window.__wkSagaUnits175(k):null,um=U175('chapter'),ua=U175('episode'),skip=ua?0:sum(D.arcs.filter(x=>x.a.skipped),'a','total'),seen=ua?ua.seen:Math.max(0,D.an-skip),readM=um?um.seen:D.mn,fd=sum(fl,'a','passed'),e=eq129(D),lag=e?D.mn-e:0;
     const tile=(b,t,s)=>`<div><small>${t}</small><b>${b}</b><span>${s}</span></div>`;
     const sg=[];D.arcs.forEach(x=>{let s=sg.find(q=>q.n===x.saga);if(!s)sg.push(s={n:x.saga,m:[0,0],a:[0,0]});['m','a'].forEach(k=>{if(x[k].known){s[k][0]+=x[k].passed;s[k][1]+=x[k].total;}});});
+    if(um&&ua){sg.length=0;[['m',um],['a',ua]].forEach(([k,u])=>u.sagas.forEach(q=>{let s=sg.find(z=>z.n===q.n);if(!s)sg.push(s={n:q.n,m:[0,0],a:[0,0]});s[k]=[q.passed,q.total];}));}
     const mx=Math.max(1,...sg.map(s=>Math.max(s.m[1],s.a[1]))),one=(k,s,w)=>s[k][1]?`<div class="h129 ${k}" title="${esc(s.n)}: ${num129(s[k][0])} из ${num129(s[k][1])} ${w}"><span style="width:${(s[k][1]/mx*100).toFixed(1)}%"><i style="width:${(s[k][0]/s[k][1]*100).toFixed(1)}%"></i></span><em>${s[k][0]<s[k][1]?num129(s[k][0])+' из ':''}${num129(s[k][1])}</em></div>`:'';
     const top=can.filter(x=>x.a.known||x.m.known).sort((x,y)=>((y.a.total||0)+(y.m.total||0))-((x.a.total||0)+(x.m.total||0))).slice(0,8),tx=Math.max(1,...top.map(x=>Math.max(x.a.total||0,x.m.total||0)));
     const two=x=>['m','a'].map(k=>x[k].known?`<div class="h129 ${k}" title="${esc(x.name)}: ${num129(x[k].total)} ${k==='m'?'глав':'серий'}"><span style="width:${(x[k].total/tx*100).toFixed(1)}%"><i style="width:${x[k].percent.toFixed(1)}%"></i></span><em>${num129(x[k].total)}</em></div>`:'').join('');
     const key='<p class="l129"><span class="m">Главы манги</span><span class="a">Серии аниме</span><span class="z">Ещё впереди</span></p>';
-    return `<div class="st129">${tile(num129(D.mn),'Прочитано глав',rest(em,D.mn))}${tile(num129(seen),'Просмотрено серий',rest(ea,D.an))}${tile('≈ '+num129(Math.round(seen*24/60))+' ч','Время у экрана','по 24 минуты на серию')}${tile(num129(can.filter(x=>x.done).length)+' из '+num129(can.length),'Арок пройдено','среди открытых, без филлеров')}${e?tile(lag>0?num129(lag)+' '+words129(lag,'глава','главы','глав'):'Вровень','Аниме позади манги',`серия ${D.an} — это примерно глава ${e}`):''}${tile(num129(fd),'Серий-филлеров',D.an?Math.round(fd/Math.max(1,D.an)*100)+'% просмотренного':'')}</div>
+    return `<div class="st129">${tile(num129(readM),'Прочитано глав',rest(em,D.mn))}${tile(num129(seen),'Просмотрено серий',rest(ea,D.an))}${tile('≈ '+num129(Math.round(seen*24/60))+' ч','Время у экрана','по 24 минуты на серию')}${tile(num129(can.filter(x=>x.done).length)+' из '+num129(can.length),'Арок пройдено','среди открытых, без филлеров')}${e?tile(lag>0?num129(lag)+' '+words129(lag,'глава','главы','глав'):'Вровень','Аниме позади манги',`серия ${D.an} — это примерно глава ${e}`):''}${tile(num129(fd),'Серий-филлеров',D.an?Math.round(fd/Math.max(1,D.an)*100)+'% просмотренного':'')}</div>
       <section class="ch129"><h3>Длина саг</h3>${key}${sg.map(s=>`<div class="y129"><b>${esc(s.n)}</b><div>${one('m',s,'глав')}${one('a',s,'серий')}</div></div>`).join('')}</section>
       <section class="ch129"><h3>Самые длинные арки</h3>${key}${top.map(x=>`<div class="y129"><button type="button" data-storyline-open="${esc(x.id)}">${esc(x.name)}</button><div>${two(x)}</div></div>`).join('')}</section>`;
   }
@@ -22062,6 +22072,7 @@ setInterval(function(){if(overlayOpen())exportInfo();},60000);
     const M=at129(D,'m'),A=at129(D,'a'),left=(x,k,w)=>x&&!x[k].complete?`, до конца ${num129(x[k].total-x[k].passed)} ${words129(x[k].total-x[k].passed,...w)}`:'';
     /* v2156: вместо картинки — два курса, манга и аниме: дорожка поделена на открытые саги по длине, кораблик стоит там, где ты сейчас */
     const lane=k=>{const S=[];D.arcs.forEach(x=>{const t=x[k];if(!t.known||t.skipped)return;let s=S.find(q=>q.n===x.saga);if(!s)S.push(s={n:x.saga,p:0,t:0});s.p+=t.passed;s.t+=t.total;});
+      const u175=window.__wkSagaUnits175&&window.__wkSagaUnits175(k==='m'?'chapter':'episode');if(u175){S.length=0;u175.sagas.forEach(q=>{if(q.total>q.skipped)S.push({n:q.n,p:q.passed,t:q.total-q.skipped});});}
       const all=S.reduce((n,s)=>n+s.t,0)||1,wd=k==='m'?['глава','главы','глав']:['серия','серии','серий'];let at=0,ship=0,cut=0;
       /* подпись саги видна, если помещается под своим отрезком; у текущей саги — всегда */
       const lab=(s,l,w)=>{const on=s.p&&s.p<s.t,need=s.n.length*.95+1.5;if(on){cut=l+need;return `<small class="on${l>80?' re':''}">${esc(s.n)}</small>`;}return w>=need&&l>=cut?`<small class="${s.p?'ok':''}">${esc(s.n)}</small>`:'';};
@@ -23992,6 +24003,28 @@ setInterval(function(){if(overlayOpen())exportInfo();},60000);
      2. ТОПЫ ДИМЫ И ЖЕНИ
      ========================================================= */
   window.__wkRenderWatchGrid = renderWatchGrid;
+  /* v2175: один счёт для «Квадратов», «Статистики» и дорожки сверху: каждая глава и серия учтена один раз */
+  window.__wkSagaUnits175 = function (kind) {
+    var U = buildUnits(kind), now = Math.min(progress(kind), U.max), by = {}, out = [], cur = '', seen = 0, sk = {};
+    (window.__wikiSkippedArcs ? window.__wikiSkippedArcs() : { anime: [], manga: [] })[kind === 'chapter' ? 'manga' : 'anime'].forEach(function (id) { sk[id] = 1; });
+    for (var n = 1; n <= U.max; n++) {
+      var a = U.owner[n], keep = cur && a && (U.covers(a) || (isFiller(a) && String(a.saga || '') !== cur));
+      cur = a && !keep ? String(a.saga || 'Без саги') : (cur || (a ? String(a.saga || '') : '—'));
+      var s = by[cur]; if (!s) { s = by[cur] = { n: cur, passed: 0, total: 0, skipped: 0 }; out.push(s); }
+      var no = a && sk[a.id]; s.total++; if (no) s.skipped++; if (n <= now && !no) { s.passed++; seen++; }
+    }
+    return { sagas: out, seen: seen, max: U.max };
+  };
+  /* v2175: примерная глава для серии внутри незаконченной арки — по дебютам персонажей и плодов рядом с этой серией */
+  window.__wkEpChapter175 = function (ep, from) {
+    var P = [], num = function (v) { v = parseInt(v, 10); return v > 0 ? v : 0; };
+    [['characters', 'character', 'chapter'], ['fruits', 'fruit', 'appearance']].forEach(function (q) {
+      list(q[0]).forEach(function (x) { var w = x && (x.__wikiRaw || x); if (!w || String(w.__wikiDraft) === 'true' || hidden(x, q[1])) return; var e = num(w.episode), c = num(w[q[2]]); if (c && e >= from && e <= ep) P.push([e, c]); });
+    });
+    if (P.length < 3) return 0;
+    var v = P.sort(function (a, b) { return b[0] - a[0]; }).slice(0, 9).map(function (p) { return p[1] + (ep - p[0]) * .9; }).sort(function (a, b) { return a - b; });
+    return Math.round(v[v.length >> 1]);
+  };
   var TOPS_KEY = 'onePieceWikiTopListsV1', TOPS_CAT_KEY = 'onePieceWikiTopCategoryV1', TOPS_ARC_KEY = 'onePieceWikiTopArcV1';
   var CREW_IDS = ['char_luffy', 'char_zoro', 'char_nami', 'char_usopp', 'char_sogeking', 'char_sanji', 'char_chopper', 'char_robin', 'char_franky', 'char_brook', 'char_jinbe', 'char_jinbei'];
   var CREW_NAMES = ['Луффи', 'Зоро', 'Нами', 'Усопп', 'Согекинг', 'Санджи', 'Чоппер', 'Робин', 'Фрэнки', 'Брук', 'Джимбэй', 'Джимбей', 'Дзимбэй'];
@@ -24416,6 +24449,8 @@ goal:3});
         "        }\n      }\n      st.entry=next;return next;"],
        ["req.onsuccess=function(){var d=req.result;d.onversionchange=","req.onsuccess=function(){var d=req.result;d.onclose=function(){draftDB1245=null;};d.onversionchange="],
        ["toast('Резервная копия правок не подтверждена. Не закрывай страницу; скачай JSON.',","toast(e&&e.code==='article-draft-other-tab'?'Сайт открыт в двух вкладках, и правки есть в обеих. Эта пока не отправлена: скачай копию, закрой другую вкладку и обнови страницу.':'Правка не сохранилась в резервную копию. Скачай копию и обнови страницу: правка должна отправиться сама.',"]];
+      /* v2175: у гостя прогресс свой, надпись «до 0 главы и 0 серии» была неверной */
+      P.push(["'Гость: только просмотр, прогресс до ' + GUEST.progress.chapter + ' главы и ' + GUEST.progress.episode + ' серии'","'Гость: только просмотр'"]);
       if(!P.every(function(p){var i=code.indexOf(p[0]);return i>=0&&code.indexOf(p[0],i+1)<0;}))return;
       P.forEach(function(p){code=code.replace(p[0],function(){return p[1];});});
     })();
@@ -31843,9 +31878,10 @@ window.__wkFxSelfTest = function () {
     try {
       if (typeof window.__wikiIsSpoilerActive === 'function' && typeof window.__wikiRawRecord === 'function' && !fillAllOn()) {
         var bl2038 = 0; out.forEach(function (k) { if (k.dropBlocked1790 === true) bl2038++; });
-        if (bl2038 && bl2038 <= out.length * .2) {
+        if (bl2038 && bl2038 < out.length) { /* v2175: названия закрытых карт не видны при любой их доле; если закрыто всё сразу, прогресс ещё не загружен */
+          var few175 = bl2038 <= out.length * .2;
           var ow2038 = {}; try { var s2038 = load(); ow2038 = (s2038 && s2038.owned) || {}; } catch (e) {}
-          out = out.filter(function (k) { return k.dropBlocked1790 !== true || ow2038[k.key] > 0; });
+          out = out.filter(function (k) { return k.dropBlocked1790 !== true || ow2038[k.key] > 0 || (!few175 && k.sp); });
         }
       }
     } catch (e) { console.warn('spoiler filter v2038', e); }
@@ -31871,27 +31907,7 @@ window.__wkFxSelfTest = function () {
     var changed = false, first = {};
     cards.forEach(function (k) { if (k.first) first[k.c.id] = k.key; });
     Object.keys(st.owned).forEach(function (id) { if (id.indexOf('@') < 0 && id.indexOf(':') < 0) { var t = first[id]; if (t) st.owned[t] = (st.owned[t] || 0) + st.owned[id]; delete st.owned[id]; changed = true; } });
-    /* v2037: по просьбе владельца колоды убираем конкретную карточку «Магеллан: Гидра» (custom:card_magellan_gidra), без догадок о спойлерах. */
-    try {
-      if (!st.__fake && !st.spc2037 && !(typeof DK !== 'undefined' && DK && DK.inF)) {
-        ['custom:card_magellan_gidra'].forEach(function (key) { if (st.owned[key] > 0) { delete st.owned[key]; if (st.hold) delete st.hold[key]; if (st.got) delete st.got[key]; changed = true; try { txToast('Убрана карточка «Магеллан: Гидра»'); } catch (e) {} } });
-        st.spc2037 = 1; changed = true;
-      }
-    } catch (e) { console.warn('hydra clean v2037', e); }
-    /* v2035: разовая чистка. Спойлерные карточки (закрытые правилами паков), попавшие в колоду через переработку, убираются. Защита: только если правила спойлеров загружены и закрыта небольшая часть карточек. */
-    try {
-      if (!st.__fake && !st.spc2036 && cards.length > 20 && typeof window.__wikiIsSpoilerActive === 'function' && typeof window.__wikiRawRecord === 'function' && !(typeof DK !== 'undefined' && DK && DK.inF)) {
-        var okN = 0, bad = {}, badN = 0;
-        cards.forEach(function (k) { if (!k || !k.key) return; if (k.dropBlocked1790 === false) okN++; else if ((k.dropBlocked1790 === true || k.sp) && !k.v && st.owned[k.key] > 0) { bad[k.key] = k; badN++; } });
-        if (okN >= cards.length * .5 && badN <= 12) {
-          try { console.info('spoiler clean v2036', Object.keys(bad)); } catch (e) {}
-          var names = [];
-          Object.keys(bad).forEach(function (key) { names.push(cName(bad[key])); delete st.owned[key]; if (st.hold) delete st.hold[key]; if (st.got) delete st.got[key]; });
-          st.spc2036 = 1; changed = true;
-          if (names.length) { try { txToast('Убрано спойлерных карточек: ' + names.length + ' (' + names.join(', ') + ')'); } catch (e) {} }
-        }
-      }
-    } catch (e) { console.warn('spoiler clean v2035', e); }
+    /* v2175: разовые чистки v2035–v2037 отработали и убраны: открытие колоды больше не удаляет карточки */
     if (changed) save(st);
   }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -32357,6 +32373,17 @@ window.__wkFxSelfTest = function () {
     var c = DK115.blob || (DK115.blob = {}), m = c[id]; if (m && m.n === u.length) return m.u;
     try { var q = /^data:([^;,]+);base64,/.exec(u), b = atob(u.slice(q[0].length)), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); if (m) URL.revokeObjectURL(m.u); c[id] = { n: u.length, u: URL.createObjectURL(new Blob([a], { type: q[1] })) }; return c[id].u; } catch (e) { return ''; }
   }
+  /* v2175: картинка взята с карты, которую читатель ещё не открыл, — вместо неё компас */
+  function dk175Shut(cid, ci) {
+    try {
+      var nu = function (u) { return String(u || '').trim().replace(/(i\.pinimg\.com)\/(?:236x|474x|736x|1200x|originals)\//, '$1/').replace(/\/image\/upload\/(?:[^\/]*[,_][^\/]*\/)?/, '/image/upload/'); }, u = nu(ci.u);
+      var from = listOf('deckCards').filter(function (f) { var q = f && (f.__wikiRaw || f); return q && (ci.c ? String(f.id) === String(ci.c) : String(q.collection || '') === cid && nu(q.image) === u); });
+      if (!from.length) return false;
+      var f = function () { return !from.some(function (c) { return !hiddenRec(c, 'card') && packEligible1790({ kind: 'custom', c: { id: c.id }, arc: dk175Arc(c) }); }); };
+      return typeof window.__wkWithRealDeckProgress1790 === 'function' ? window.__wkWithRealDeckProgress1790(f) : f();
+    } catch (e) { return false; }
+  }
+  function dk175Arc(c) { var n = String((c.__wikiRaw || c).arc || '').trim().toLowerCase(), a = ((typeof storyArcs !== 'undefined' && storyArcs) || []).filter(function (x) { return x && String((x.__wikiRaw || x).name || '').trim().toLowerCase() === n; })[0]; return n && a ? { id: a.id } : null; }
   function dk115Pic(p) {
     var own = function (n) { return '<img class="ic" src="assets/webp/' + n + '.webp" alt="" decoding="async" loading="lazy">'; };
     if (p.all) return own('mobile-hub/deck'); if (p.custom) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></svg>';
@@ -32364,6 +32391,7 @@ window.__wkFxSelfTest = function () {
     if (p.saga === 'КОЛЛЕКЦИИ') {
       var cid = p.id === colPage1837('manga_cover') ? 'manga_cover' : String(p.id).replace(/^__col1837:/, ''), ci = ((window.__wikiDeckCollections || {})[cid] || {}).i, cu = ci && String(ci.u || '');
       if (/^data:image\/(webp|png|jpeg);base64,/.test(cu)) cu = dk115Blob('col:' + cid + cu.slice(-24), cu); else if (!/^https:\/\//i.test(cu)) cu = '';
+      if (cu && dk175Shut(cid, ci)) cu = '';
       if (cu) { var pc = function (v, d) { v = parseFloat(v); return isFinite(v) ? Math.max(0, Math.min(100, v)) : d; }, px = pc(ci.x, 50) + '% ' + pc(ci.y, 50) + '%', pz = Math.max(1, Math.min(3, parseFloat(ci.z) || 1)); cu = cu.replace(/(i\.pinimg\.com)\/(?:736x|1200x|474x|originals)\//, pz > 1.6 ? '$1/474x/' : '$1/236x/').replace(/(\/image\/upload\/f_auto,q_auto)\//, '$1,c_limit,w_' + (pz > 1.6 ? 400 : 200) + '/'); return '<span class="ci163"><img src="' + esc(cu) + '" alt="" decoding="async" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'assets/webp/maps/compass.webp\'" style="object-position:' + px + ';transform-origin:' + px + ';transform:scale(' + pz + ')"></span>'; }
     }
     var a = dk115Arc(p.id), u = a ? String(a.image || '') : '';
@@ -32468,7 +32496,10 @@ window.__wkFxSelfTest = function () {
   function albumHTML(base, st, pre) {
     var n115 = dk115On();
     var pages = alAll(base, st), navPages1279 = pages, aq = String(DK.alQ || '').trim().toLowerCase();
-    if (aq) { var seen = {}, hit = [], aw = aq.split(/\s+/); pages.forEach(function (pp) { if (pp.all) return; pp.cards.forEach(function (k) { var hay = albumHay1279(k), ok = hay.indexOf(aq) >= 0; if (ok && !seen[k.key]) { seen[k.key] = 1; hit.push(k); }
+    if (aq) { var seen = {}, hit = [], aw = aq.split(/\s+/); pages.forEach(function (pp) { if (pp.all) return; pp.cards.forEach(function (k) { var hay = albumHay1279(k), ok = hay.indexOf(aq) >= 0;
+        /* v2175: с выбранным фильтром версии её название тоже ищется */
+        if (!ok && k.v && VAR[k.v]) { var vn5 = VAR[k.v].n.toLowerCase(); ok = aw.every(function (w) { return w.length > 2 && vn5.indexOf(w) === 0 || hay.indexOf(w) >= 0; }); }
+        if (ok && !seen[k.key]) { seen[k.key] = 1; hit.push(k); }
         /* v2169: рядом с карточкой её особые версии; их можно найти и по названию версии */
         if (!DK.v && !k.v && !k.sp && canVar(k)) VKEYS.forEach(function (v) { var vk = k.key + '#' + v, hv, vn; if (seen[vk]) return; if (!ok) { vn = VAR[v].n.toLowerCase(); hv = 0; if (!aw.every(function (w) { if (w.length > 2 && vn.indexOf(w) === 0) return ++hv; return hay.indexOf(w) >= 0; }) || !hv) return; } seen[vk] = 1; hit.push(mkVar(k, v)); }); }); });
       hit = hit.filter(function (k) { return st.owned[k.key]; }).concat(hit.filter(function (k) { return !st.owned[k.key]; }));
@@ -44419,7 +44450,7 @@ document.addEventListener('change',function(e) {
       var pcr = '', body = o.body.replace(/<p class="wk-sh-hint wk-shp-pcr">[\s\S]*?<\/p>/g, function (m) { pcr += m; return ''; }), F = '';
       if (['orn', 'fig', 'flag', 'bg'].indexOf(cur) >= 0) {
         var c0 = hb109Cnt(sh, tid, HB109_K[cur]), f = HB109.f; F = '<div class="hb109-f" role="group" aria-label="Что показывать">' + [['all', 'Все', c0.all], ['own', 'Есть', c0.own], ['buy', 'Продаётся', c0.buy], ['find', 'Ищут в море', c0.find]].map(function (q) { return '<button type="button" data-hb109-f="' + q[0] + '" aria-pressed="' + (q[0] === f) + '"' + (q[2] ? '' : ' disabled') + '>' + q[1] + ' <small>' + q[2] + '</small></button>'; }).join('') + '</div>';
-        if (f !== 'all') body = body.replace(/<button type="button" class="(wk-shp-it[^"]*)"[\s\S]*?<\/button>/g, function (m, cl) { var own = / own\b/.test(cl), lock = / lock\b/.test(cl); return (f === 'own' ? own : f === 'buy' ? !own && !lock : lock) ? m : ''; }).replace(/<div class="wk-shp-its"><\/div>/g, '<p class="hb109-no">В этой группе таких нет.</p>');
+        if (f !== 'all') body = body.replace(/<button type="button" class="(wk-shp-it[^"]*)"[\s\S]*?<\/button>/g, function (m, cl) { var own = / own\b/.test(cl), lock = / lock\b/.test(cl) && !/ need175\b/.test(cl); return (f === 'own' ? own : f === 'buy' ? !own && !lock : lock) ? m : ''; }).replace(/<div class="wk-shp-its"><\/div>/g, '<p class="hb109-no">В этой группе таких нет.</p>');
       }
       panel = '<div class="hb109-sp"><button type="button" class="all" data-tx="shipdzt" data-t="" aria-label="Все разделы">Все</button>' + TB.map(function (q) { return '<button type="button" data-tx="shipdzt" data-t="' + q[0] + '" aria-pressed="' + (q[0] === cur) + '" aria-label="' + q[1] + '" title="' + q[1] + '">' + hb109Ic(q[0]) + '</button>'; }).join('') + '</div><h3 class="hb109-h">' + TB.filter(function (q) { return q[0] === cur; })[0][1] + '</h3>' + F + body + pcr;
       setTimeout(function () { var s = document.querySelector('.hb109-sp'), b = s && s.querySelector('[aria-pressed=true]'); if (b && s.scrollWidth > s.clientWidth) s.scrollLeft = b.offsetLeft - s.clientWidth / 2 + 22; }, 0);
@@ -44593,7 +44624,7 @@ document.addEventListener('change',function(e) {
       if (ltl) return '<button type="button" class="wk-shp-it lock lt" disabled aria-disabled="true">' + mini1081(kind,it.id).replace('class="wk-shp-mini"', 'class="wk-shp-mini wk-shp-bpm"') + '<b>' + it.n + '</b><small>трофей из плаваний</small><em class="wk-shp-set lt-' + it.lt + '">' + SHP_LOOTR[it.lt].n + '</em></button>';
       if (bsl) return '<button type="button" class="wk-shp-it lock lt" disabled aria-disabled="true">' + mini1081(kind,it.id).replace('class="wk-shp-mini"', 'class="wk-shp-mini wk-shp-bpm"') + '<b>' + it.n + '</b><small>награда за босса «' + SHP_BOSS[it.bs].n + '»</small><em class="wk-shp-set lt-' + it.r + '">' + SHP_LOOTR[it.r].n + '</em></button>';
       if (bpl) return '<button type="button" class="wk-shp-it lock bp" disabled aria-disabled="true">' + mini1081(kind,it.id).replace('class="wk-shp-mini"', 'class="wk-shp-mini wk-shp-bpm"') + '<b>' + it.n + '</b><small>чертёж ищут в плаваниях</small><em class="wk-shp-set ' + (it.lg ? 'lg' : 'bp') + '">' + (it.lg ? 'Легендарный чертёж' : 'Редкий чертёж') + '</em></button>';
-      return '<button type="button" class="wk-shp-it' + (own ? ' own' : '') + (sel ? ' on' : '') + (lock ? ' lock' : '') + (it.lg ? ' lg' : '') + '" data-tx="shipdz" data-k="' + kind + '" data-v="' + it.id + '"' + (lock ? ' disabled' : '') + ' aria-pressed="' + sel + '">' + mini1081(kind,it.id) + '<b>' + it.n + '</b>' + state1081(kind,it,sel) + '<small>' + ((it.tiers && it.tiers.length) ? ('для ' + (SHP_TIERN[it.tiers[0]] || it.tiers[0]) + ' · ') : '') + (lock ? 'нужн' + ({ sail: 'ы паруса' }[req || it.req] ? 'ы паруса' : 'а ' + ({ hull: 'обшивка', mast: 'мачта', deck: 'палуба', cabin: 'каюта', bowsprit: 'бушприт' }[req || it.req] || '')) : price) + '</small>' + (it.set ? '<em class="wk-shp-set ' + it.set + '">' + (it.set === 'hw' ? 'Хэллоуин' : 'Новый год') + '</em>' : it.lg ? '<em class="wk-shp-set lg">Легендарная</em>' : it.bp ? '<em class="wk-shp-set bp">Чертёж</em>' : it.lt ? '<em class="wk-shp-set lt-' + it.lt + '">' + SHP_LOOTR[it.lt].n + (shpDup(sh, it.id) ? ' ×' + (shpDup(sh, it.id) + 1) : '') + '</em>' : (it.r ? '<em class="wk-shp-set lt-' + it.r + '">' + SHP_LOOTR[it.r].n + '</em>' : ((it.tiers && it.tiers.length) ? '<em class="wk-shp-set bp">Уникальное</em>' : ''))) + '</button>';
+      return '<button type="button" class="wk-shp-it' + (own ? ' own' : '') + (sel ? ' on' : '') + (lock ? ' lock need175' : '') + (it.lg ? ' lg' : '') + '" data-tx="shipdz" data-k="' + kind + '" data-v="' + it.id + '"' + (lock ? ' disabled' : '') + ' aria-pressed="' + sel + '">' + mini1081(kind,it.id) + '<b>' + it.n + '</b>' + state1081(kind,it,sel) + '<small>' + ((it.tiers && it.tiers.length) ? ('для ' + (SHP_TIERN[it.tiers[0]] || it.tiers[0]) + ' · ') : '') + (lock ? 'нужн' + ({ sail: 'ы паруса' }[req || it.req] ? 'ы паруса' : 'а ' + ({ hull: 'обшивка', mast: 'мачта', deck: 'палуба', cabin: 'каюта', bowsprit: 'бушприт' }[req || it.req] || '')) : price) + '</small>' + (it.set ? '<em class="wk-shp-set ' + it.set + '">' + (it.set === 'hw' ? 'Хэллоуин' : 'Новый год') + '</em>' : it.lg ? '<em class="wk-shp-set lg">Легендарная</em>' : it.bp ? '<em class="wk-shp-set bp">Чертёж</em>' : it.lt ? '<em class="wk-shp-set lt-' + it.lt + '">' + SHP_LOOTR[it.lt].n + (shpDup(sh, it.id) ? ' ×' + (shpDup(sh, it.id) + 1) : '') + '</em>' : (it.r ? '<em class="wk-shp-set lt-' + it.r + '">' + SHP_LOOTR[it.r].n + '</em>' : ((it.tiers && it.tiers.length) ? '<em class="wk-shp-set bp">Уникальное</em>' : ''))) + '</button>';
     };
     var urlBox = function (k, lbl, tip) { return '<div class="wk-shp-url"><label for="wkShipUrl-' + k + '">' + lbl + '</label><span><input id="wkShipUrl-' + k + '" type="url" inputmode="url" maxlength="500" placeholder="https://…/picture.png" value="' + esc(e[k + 'Url'] || '') + '" autocomplete="off"><button type="button" class="wk-tx-btn" data-tx="shipurl" data-k="' + k + '">Примерить</button></span><small>Подойдёт прямая ссылка на картинку (PNG, JPG, WEBP, GIF), ' + tip + '. Картинку увидят все, кто откроет твой профиль, так что без оскорбительных изображений.</small></div>'; };
     var sl = function (key, lbl, lo, hi, val, unit, step) {
@@ -48074,7 +48105,9 @@ function shpEncHTML(st, sh) {
   function shpAuFleet2137(sh) {
     if (!shpAuOn(sh)) return '';
     var now = Date.now(), vs = shpVoys(sh), L = Object.keys(sh.au || {}).filter(function (t) { return sh.au[t]; }), sea = L.filter(function (t) { return vs[t] && vs[t].au && +vs[t].t1 > now; }), back = sea.filter(function (t) { return shpAuLast2136(sh, t); });
-    if (L.length < 2 && back.length < 2 || !sea.length && L.length < 2) return '';
+    /* v2175: пока общая команда возврата не закончена и есть что вернуть, отмена остаётся даже при одном корабле */
+    var z175 = back.length && sh.auz && typeof sh.auz === 'object' && Object.keys(sh.auz).length;
+    if (!z175 && (L.length < 2 && back.length < 2 || !sea.length && L.length < 2)) return '';
     var end = sea.reduce(function (m, t) { return Math.max(m, +vs[t].t1); }, 0), all = back.length === L.length, tm = end ? '<i data-shp-end="' + end + '">' + shpDur(end - now) + '</i>' : '', nw = function (n) { return n + ' ' + plural(n, 'корабль', 'корабля', 'кораблей'); };
     return '<div class="wk-auf2137' + (all ? ' back' : '') + '"><p><b>' + (all ? 'Флот возвращается в гавань' : 'На автоплавании ' + nw(L.length)) + '</b><span>' + (all ? nw(back.length) + ', последний придёт через ' + tm : (back.length ? 'Уже возвращаются: ' + back.length + '. ' : '') + (sea.length ? (sea.length < L.length ? 'В море ' + sea.length + ', последний' : 'Последний') + ' может прийти через ' + tm : 'В море сейчас никого нет')) + '</span></p><button type="button" class="wk-tx-btn" data-tx="' + (all ? 'shipaugoall' : 'shipaulastall') + '">' + (all ? 'Плавать дальше' : sea.length ? 'Весь флот в гавань' : 'Выключить у всех') + '</button></div>';
   }
