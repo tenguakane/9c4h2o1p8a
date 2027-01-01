@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:31.12.2026 · 2211-->
+<!--wk-ver:01.01.2027 · 2213-->
+<!-- v2213: рыбалка: силуэт рыбы под водой всегда тёмный и без свечения, в любое время суток и погоду; на прилавке кнопка «Продать все» у каждого вида -->
+<!-- v2212: главный экран: «Склады баз», «Производство», «Исследования» и «Рыбалка» объединены в панель «Можно забрать», оттуда же ставятся задачи -->
 <!-- v2211: баланс: острова Нового Света стали выгоднее баз, склад на 48 часов, при потере острова укрепления теряют один уровень, а не половину -->
 <!-- v2210: аквариум: кормление раз в день с находкой, стайки, испуг от стука, любопытство к курсору, сон ночью; на телефоне рыбы снова стоят по всему аквариуму -->
 <!-- v2209: живые рыбы в аквариуме на компьютере: гнутся всем телом, плавно разворачиваются, плавают свободно и на разной глубине -->
@@ -51645,30 +51647,36 @@ function shpEncHTML(st, sh) {
     if (F.rsv[rid]) { delete F.rsv[rid]; txToast('Бронь снята: ' + r.n); } else { F.rsv[rid] = 1; txToast('📌 Рыба для блюда «' + r.n + '» забронирована'); }
     save(st); repaint();
   }
+  function fs213Key(x) { return x.i + (x.fr ? 'f' : ''); }
   function fs97SellSel(F, o) {
     var keep = [], pool = F.bag.slice();
     if (o.ord) F.ord.forEach(function (od) { fs62OrdHave({ bag: pool }, od).slice(0, od.n).forEach(function (x) { keep.push(x); pool.splice(pool.indexOf(x), 1); }); });
     if (o.dsh !== 0) fs2046Rsv({ bag: pool, rsv: F.rsv, rcp: F.rcp }).forEach(function (x) { keep.push(x); pool.splice(pool.indexOf(x), 1); });
     if (o.rare) pool = pool.filter(function (x) { if (fs97Rare(x)) { keep.push(x); return false; } return true; });
+    /* v2213: o.only — продаётся один вид, o.best — золотые и трофеи остаются */
+    if (o.best) pool = pool.filter(function (x) { if ((x.gd || x.tr) && keep.indexOf(x) < 0) { keep.push(x); return false; } return true; });
+    if (o.only) { var own = function (x) { return fs213Key(x) === o.only; }; pool = pool.filter(own); keep = keep.filter(own); }
     return { sell: pool, keep: keep };
   }
   function fs62Sell(repaint, o) {
     var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh), sum = 0, sel = fs97SellSel(F, o || {});
     sel.sell.forEach(function (x) { sum += +x.v || 0; }); sum = Math.round(sum * fs98Pm(F)); if (!sel.sell.length) return;
     st.belli = (+st.belli || 0) + sum; try { income(st, 'fish', sum); } catch (e) {} F.er += sum; F.bag = F.bag.filter(function (x) { return sel.sell.indexOf(x) < 0; }); save(st);
-    txToast('Улов продан: +' + fmtB(sum) + (sel.keep.length ? ' · оставлено в садке: ' + sel.keep.length : '')); repaint();
+    txToast((o && o.only ? fs62Fish(sel.sell[0].i).n + ' ×' + sel.sell.length + ': продано, +' : 'Улов продан: +') + fmtB(sum) + (sel.keep.length ? ' · оставлено в садке: ' + sel.keep.length : '')); repaint();
   }
-  function fs62SellAsk(repaint) {
-    var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh); if (!F.bag.length) return;
+  function fs62SellAsk(repaint, only) {
+    var st = load(), sh = st.ship; if (!sh || typeof sh !== 'object' || SHP_ADM || st.__fake) return; var F = fs62Get(sh), all = only ? F.bag.filter(function (x) { return fs213Key(x) === only; }) : F.bag; if (!all.length || (only && FS62G.ph !== 'idle' && FS62G.ph !== 'res')) return;
     var old = document.getElementById('wkFsSell97'); if (old) old.remove();
-    var nOrd = fs97SellSel(F, { ord: 1, dsh: 0 }).keep.length, nDsh = fs97SellSel(F, { dsh: 1 }).keep.length, nRare = F.bag.filter(fs97Rare).length, o = { ord: nOrd ? 1 : 0, rare: 0, dsh: nDsh ? 1 : 0 };
+    var nOrd = fs97SellSel(F, { ord: 1, dsh: 0, only: only }).keep.length, nDsh = fs97SellSel(F, { dsh: 1, only: only }).keep.length, nRare = only ? 0 : F.bag.filter(fs97Rare).length, nBest = only ? all.filter(function (x) { return x.gd || x.tr; }).length : 0, o = { ord: nOrd ? 1 : 0, rare: 0, dsh: nDsh ? 1 : 0, only: only || '', best: 0 }, q1 = only ? fs62Fish(all[0].i) : null;
+    /* обычная рыба без отметок продаётся сразу, как и поштучно */
+    if (only && !nOrd && !nDsh && !nBest && !fs97Rare(all[0])) { fs62Sell(repaint, o); return; }
     var ov = document.createElement('div'); ov.id = 'wkFsSell97'; ov.className = 'wk-fsv66 wk-fsi79'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     function body() {
       var sel = fs97SellSel(F, o), sum = 0, by = {}; sel.sell.forEach(function (x) { sum += +x.v || 0; var q = fs62Fish(x.i), t = q ? q.t : 'c'; by[t] = (by[t] || 0) + 1; }); sum = Math.round(sum * fs98Pm(F));
       var chips = FS87_TO.filter(function (t) { return by[t]; }).map(function (t) { return '<span class="wk-fsl97-c" style="--tc:' + FS62_T[t].c + '">' + FS62_T[t].n + ' ×' + by[t] + '</span>'; }).join('');
-      var opts = (nDsh ? '<label class="wk-fsl97-o"><input type="checkbox" data-sl="dsh"' + (o.dsh ? ' checked' : '') + '><span>Оставить рыбу для забронированных блюд <small>' + nDsh + ' шт.: ' + esc(fs2046Names(F).join(', ')) + '</small></span></label>' : '') + (nOrd ? '<label class="wk-fsl97-o"><input type="checkbox" data-sl="ord"' + (o.ord ? ' checked' : '') + '><span>Оставить рыбу для заказов <small>' + nOrd + ' шт. из садка нужны активным заказам</small></span></label>' : '') +
+      var opts = (nBest ? '<label class="wk-fsl97-o"><input type="checkbox" data-sl="best"' + (o.best ? ' checked' : '') + '><span>Оставить золотые и трофеи <small>' + nBest + ' шт.</small></span></label>' : '') + (nDsh ? '<label class="wk-fsl97-o"><input type="checkbox" data-sl="dsh"' + (o.dsh ? ' checked' : '') + '><span>Оставить рыбу для забронированных блюд <small>' + nDsh + ' шт.: ' + esc(fs2046Names(F).join(', ')) + '</small></span></label>' : '') + (nOrd ? '<label class="wk-fsl97-o"><input type="checkbox" data-sl="ord"' + (o.ord ? ' checked' : '') + '><span>Оставить рыбу для заказов <small>' + nOrd + ' шт. из садка нужны активным заказам</small></span></label>' : '') +
         (nRare ? '<label class="wk-fsl97-o"><input type="checkbox" data-sl="rare"' + (o.rare ? ' checked' : '') + '><span>Не продавать редкую и ценнее <small>' + nRare + ' шт.: редкая, эпическая, легендарная, морской король</small></span></label>' : '');
-      return '<h3>Продать улов?</h3><p class="wk-fsl97-s">' + (sel.sell.length ? 'Будет продано <b>' + sel.sell.length + ' из ' + F.bag.length + '</b> шт. за <b>' + fmtB(sum) + '</b>' : 'Продавать нечего: всё оставлено в садке') + '</p>' + (chips ? '<div class="wk-fsl97-cs">' + chips + '</div>' : '') + opts +
+      return '<h3>' + (q1 ? esc(q1.n) + (all[0].fr ? ', жареная' : '') + ': продать все?' : 'Продать улов?') + '</h3><p class="wk-fsl97-s">' + (sel.sell.length ? 'Будет продано <b>' + sel.sell.length + ' из ' + all.length + '</b> шт. за <b>' + fmtB(sum) + '</b>' : 'Продавать нечего: всё оставлено в садке') + '</p>' + (chips ? '<div class="wk-fsl97-cs">' + chips + '</div>' : '') + opts +
         (sel.keep.length ? '<p class="wk-fs62-note left">Останется в садке: ' + sel.keep.length + ' шт.</p>' : '') +
         '<div class="wk-fsl97-b"><button type="button" class="wk-tx-btn pri" data-sl="go"' + (sel.sell.length ? '' : ' disabled') + '>Продать · +' + fmtB(sum) + '</button><button type="button" class="wk-tx-btn" data-sl="no">Отмена</button></div>';
     }
@@ -51729,6 +51737,7 @@ function shpEncHTML(st, sh) {
     if (f === 'ordgo') { fs62OrdGo(repaint, b.getAttribute('data-v'), false); return; }
     if (f === 'ordskip') { fs62OrdGo(repaint, b.getAttribute('data-v'), true); return; }
     if (f === 'sell') { fs62SellAsk(repaint); return; }
+    if (f === 'bagkind') { fs62SellAsk(repaint, b.getAttribute('data-v')); return; }
     if (f === 'bagone') { fs57SellOne(repaint, b.getAttribute('data-v')); return; }
     if (f === 'bagopen') { var ok = b.getAttribute('data-v'); FS57_OPEN = FS57_OPEN === ok ? '' : ok; repaint(); return; }
     if (f === 'rcpage') { var pg = String(b.getAttribute('data-v')).split(':'); FS98_PG[pg[0]] = +pg[1] || 0; repaint(); return; }
@@ -52165,7 +52174,7 @@ function shpEncHTML(st, sh) {
   function fs181(ph, f, h) {
     if (!f) return ''; try {
       var q = fs62Fish(f[0]), sp = q && fs62Spot(q.spot), len = fs87Typ(sp || fs62Spot(FS62G.spot), f).len * (q && q.spot === 'eb' && f[2] !== 'j' && f[2] !== 'k' ? 3 : 1) * Math.pow(h || 1, 2), now = Date.now();
-      var w = Math.round(84 + 190 * Math.max(0, Math.min(1, (Math.log(len) / Math.LN10 - 1.3) / 2))), cd = fs62Cond(FS62G.spot), dk = cd.ph === 'night' || cd.wx === 'storm' || cd.wx === 'rain', pic = fs2087A(f, ph === 'leap' ? 0 : dk ? 1 : 2), jk = f[2] === 'j';
+      var w = Math.round(84 + 190 * Math.max(0, Math.min(1, (Math.log(len) / Math.LN10 - 1.3) / 2))), cd = fs62Cond(FS62G.spot), dk = cd.ph === 'night' || cd.wx === 'storm' || cd.wx === 'rain', pic = fs2087A(f, ph === 'leap' ? 0 : dk ? 3 : 2), jk = f[2] === 'j';
       var T = 1200, el = 0; if (ph === 'wait') { T = Math.max(600, FS62G.bite - FS62G.ct); el = now - FS62G.ct; } else if (ph === 'leap' || ph === 'flee') el = now - FS62G.res.at181;
       return '<div class="t181 ' + ph + ' r-' + f[2] + (jk ? ' jk' : '') + (dk ? ' dk' : '') + ((ph === 'reel' || ph === 'king') && fs181Short() ? ' fl' : '') + (ph === 'wait' && FS62G.nb ? ' nb' : '') + '" style="--w:' + (jk ? Math.min(w, 110) : w) + ';--t:' + Math.round(T) + 'ms' + (ph === 'leap' ? ';--k:' + Math.min(1, Math.round(9200 / (jk ? Math.min(w, 110) : w)) / 100) : '') + ';--o:-' + Math.max(0, Math.round(el)) + 'ms" aria-hidden="true">' + (ph === 'leap' ? '<s class="a"></s><s class="z"></s><em class="cr">' + FS189[0] + fs189Old() + '</em>' : '') + '<b>' + (ph === 'reel' || ph === 'king' ? '<u></u>' : '') + '<i>' + pic + '</i></b>' + (ph === 'leap' ? '<em class="cr f">' + FS189[1] + '</em>' : '') + '</div>';
     } catch (e) { return ''; }
@@ -52453,7 +52462,7 @@ function shpEncHTML(st, sh) {
       var t = T(z.q), op = z.n > 1 && FS57_OPEN === z.k, tw = z.w ? fs62FmtW(z.w) : '';
       var body = '<small>' + t.n + (tw ? ' · ' + tw : '') + (z.fr ? ' · жареная' : '') + '</small>' + (need[z.q.id] && !z.fr ? '<small class="od">Нужна для заказа</small>' : '');
       if (z.n === 1) body += tg(z.list[0], z.q.n);
-      else body += (op ? '<div class="ls">' + z.list.slice().sort(function (a, b) { return (+b.v || 0) - (+a.v || 0); }).map(function (x) { return '<div><span>' + (x.s ? x.s + ' см' : esc(z.q.n)) + (x.tr ? ' ★' : '') + (x.gd ? ' ✨' : '') + '<small>' + (x.w ? fs62FmtW(x.w) : '') + '</small></span>' + tg(x, z.q.n) + '</div>'; }).join('') + '</div>' : '') + '<button type="button" class="tg" data-tx="shipfish62" data-f="bagopen" data-v="' + z.k + '" aria-expanded="' + op + '" aria-label="Продать по одной: ' + esc(z.q.n) + '">' + (op ? 'Свернуть' : '<span>По одной</span>' + fmtB(Math.round(z.v * pm))) + '</button>';
+      else body += (op ? '<div class="ls">' + z.list.slice().sort(function (a, b) { return (+b.v || 0) - (+a.v || 0); }).map(function (x) { return '<div><span>' + (x.s ? x.s + ' см' : esc(z.q.n)) + (x.tr ? ' ★' : '') + (x.gd ? ' ✨' : '') + '<small>' + (x.w ? fs62FmtW(x.w) : '') + '</small></span>' + tg(x, z.q.n) + '</div>'; }).join('') + '</div>' : '') + '<button type="button" class="tg all213" data-tx="shipfish62" data-f="bagkind" data-v="' + esc(z.k) + '"' + (idle ? '' : ' disabled') + ' aria-label="Продать все: ' + esc(z.q.n) + ', ' + z.n + ' шт."><span>Продать все</span>' + fmtB(Math.round(z.v * pm)) + '</button><button type="button" class="one213" data-tx="shipfish62" data-f="bagopen" data-v="' + esc(z.k) + '" aria-expanded="' + op + '" aria-label="Продать по одной: ' + esc(z.q.n) + '">' + (op ? 'Свернуть' : 'По одной') + '</button>';
       return fs2090Card(z.q, t, { op: op, n: z.n, gd: z.gd, fl: [z.gd ? '✨' + (z.gd > 1 ? ' ' + z.gd : ' золотая') : '', z.tr ? '★' + (z.tr > 1 ? ' ' + z.tr : ' трофей') : ''].filter(Boolean).join(' '), body: body });
     }).join('');
     return '<div class="mk90"><div class="sg"><div class="all"><span><small>Скупщик даст за всё</small><b>' + fmtB(Math.round(sum * pm)) + '</b></span><button type="button" class="wk-tx-btn pri" data-tx="shipfish62" data-f="sell"' + (idle ? '' : ' disabled') + '>Продать улов</button></div>' + share + '</div>' +
@@ -52569,7 +52578,7 @@ function shpEncHTML(st, sh) {
     var big = !!sea.closest('.wk-b86'), W = sea.clientWidth, H = sea.clientHeight, hz = sky.offsetHeight, dock = 0; if (big) { var dk = sea.closest('.big86').querySelector('.dock86'); dock = dk ? Math.max(0, sea.getBoundingClientRect().bottom - dk.getBoundingClientRect().top) : 0; }
     var room = Math.max(20, H - hz - dock - 24), z = big ? .22 + Math.random() * .7 : .05, m = FS186_M[L.s] || 'lp', cd = fs62Cond(sp.id), nt = cd.ph === 'night', dark = nt || cd.wx === 'storm' || cd.wx === 'rain';
     var len = fs87Typ(sp, f).len * (sp.id === 'eb' ? 3 : 1), w = (84 + 190 * Math.max(0, Math.min(1, (Math.log(len) / Math.LN10 - 1.3) / 2))) * (big ? .34 + .62 * z : .3); w = Math.round(Math.max(26, w)); if (big && m !== 'dp') z = Math.max(z, .1);
-    var F = fs62Get(load().ship || {}), got = !!F.alb[f[0]], pic = fs2087A(f, m === 'dp' || !got ? dark ? 1 : 2 : 0); if (pic.indexOf('<wk-pic') !== 0) return '';
+    var F = fs62Get(load().ship || {}), got = !!F.alb[f[0]], pic = fs2087A(f, m === 'dp' || !got ? dark ? 3 : 2 : 0); if (pic.indexOf('<wk-pic') !== 0) return '';
     var v = FS186_V[L.s] || [.5, 0], dir = Math.random() < .5 ? 1 : -1, tall = L.s === 'marlin' || L.s === 'sail' || L.s === 'tuna' ? .85 : L.s === 'goby' || L.s === 'herring' ? .4 : m === 'hop' ? .45 : .58, x = big ? 8 + Math.random() * 54 : 14 + Math.random() * 68, T = { lp: 1250, hop: 1150, fly: 2300, br: 2700, fin: 6200, sw: 7600, pk: 4600, dp: 8200 }[m] * (v[2] || 1) * (.92 + Math.random() * .2);
     var add = function (dx, dl) {
       var e = document.createElement('div'); e.className = 'am186 ' + m + (nt ? ' nt' : '') + (got ? '' : ' un'); e.setAttribute('aria-hidden', 'true');
@@ -59213,7 +59222,14 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
       var qs = []; [[sh.dq, shpDay(), 0], [sh.wq, shpWeekKey(), 1]].forEach(function (z) { var S = z[0]; if (!n || !S || S.d !== z[1] || !Array.isArray(S.q)) return; S.q.forEach(function (x, i) { if (!(S.c && S.c[i]) && shpQCnt1932(sh, x.k) - (+((S.b || {})[x.k]) || 0) >= Math.max(1, +x.n || 1)) qs.push({ w: z[2], i: i, r: +x.r || 0 }); }); });
       var pig = []; try { for (var pi = 0; pi < pigSlots(st); pi++) { var pg = pigGet(st, pi); if (pg && pg.amt && pigDays(pg) >= PIG_CAP) pig.push(pi); } } catch (e) {}
       var day = false; try { day = !dailyInfo(st).claimed; } catch (e) {}
-      return { login: login, now: now, idle: qkIdle118(), busy: QKB118, vis: shpTabVis(sh, v, st) || {}, lv5: lv5, bev: bases.filter(function (id) { return !!shpBaseEv(sh, id, now); }).map(function (id) { return shpBaseNm(sh, id); }), ships: ships, bases: bases.length, inc: Math.floor(inc), rate: rate, mats: Object.keys(mats).map(function (m) { return { m: m, n: SHP_MAT[m].n, c: mats[m], i: shpIco(m, 22) }; }), mn: mn, slots: slots, full: full, exps: qkExps118(sh, now), nw: Math.max(0, Math.floor(nw)), auto: au.n ? { n: au.n, cap: shpAuCap2135(sh), b: au.b, pk: au.pk } : null, nets: nets, bagFull: !!bagFull, gear: F ? Object.keys(FS62_SET).filter(function (id) { return F.gear && F.gear[id] && !F.nets[id]; }).length : 0, line: qkLine121(st, sh, now, ships, qkExps118(sh, now), nets, bases), quests: qs, pig: pig, day: day, packs: voyPackCount1216(st) };
+      /* v2212: подробности для пульта: каждая база, ячейка, снасть и остров */
+      var x212 = { bl: [], pr: [], gl: [], bag: null, nl: null };
+      try {
+        bases.forEach(function (id) { var b = shpBases(sh)[id], lv = shpBaseLv(sh, id), sl = []; x212.bl.push({ id: id, n: shpBaseNm(sh, id), a: Math.floor(shpBaseAcc(sh, id, now)), c: Math.floor(shpBaseRate(id, lv, b) * shpBaseCap1754(lv)), f: shpBFest(sh, id, now) > 0 }); for (var i = 0, k = shpProdSlots1396(sh, id); i < k; i++) { var q = shpProdState1396(sh, id, i, now); sl.push(q ? { m: q.m, n: SHP_MAT[q.m].n, i: shpIco(q.m, 17), c: q.count, cap: q.cap } : null); } if (sl.length) x212.pr.push({ id: id, n: shpBaseNm(sh, id), sl: sl }); });
+        if (F) { x212.gl = Object.keys(FS62_SET).filter(function (id) { return F.gear && F.gear[id] && !F.nets[id]; }).map(function (id) { return { id: id, n: FS62_SET[id].n }; }); x212.bag = [F.bag.length, fs62Cap(F)]; nets.forEach(function (q) { q.a = +(F.nets[q.id] || {}).a || 0; }); }
+        if (lv5 && shpNwOpen(sh)) { x212.nl = { open: true, r: 0, l: [] }; SHP_NW.forEach(function (I) { var o = shpNwO(sh, I.id), al = shpNxAl(sh, I.id), rt = o ? shpNwRate(I, o, sh) : al ? shpNxAlRate(I) : 0; if (!rt) return; x212.nl.r += rt; x212.nl.l.push({ n: shpNwMask(I.n), a: o ? shpNwAcc(sh, I, o, now) : shpNxAlAcc(sh, I, al, now), r: rt, h: SHP_NWCAP, al: !o }); }); }
+      } catch (e) { console.warn('pult v2212', e); }
+      return { bl: x212.bl, pr: x212.pr, gl: x212.gl, bag: x212.bag, nl: x212.nl, login: login, now: now, idle: qkIdle118(), busy: QKB118, vis: shpTabVis(sh, v, st) || {}, lv5: lv5, bev: bases.filter(function (id) { return !!shpBaseEv(sh, id, now); }).map(function (id) { return shpBaseNm(sh, id); }), ships: ships, bases: bases.length, inc: Math.floor(inc), rate: rate, mats: Object.keys(mats).map(function (m) { return { m: m, n: SHP_MAT[m].n, c: mats[m], i: shpIco(m, 22) }; }), mn: mn, slots: slots, full: full, exps: qkExps118(sh, now), nw: Math.max(0, Math.floor(nw)), auto: au.n ? { n: au.n, cap: shpAuCap2135(sh), b: au.b, pk: au.pk } : null, nets: nets, bagFull: !!bagFull, gear: F ? Object.keys(FS62_SET).filter(function (id) { return F.gear && F.gear[id] && !F.nets[id]; }).length : 0, line: qkLine121(st, sh, now, ships, qkExps118(sh, now), nets, bases), quests: qs, pig: pig, day: day, packs: voyPackCount1216(st) };
     } catch (e) { console.warn('do peek v2118', e); return null; }
   };
   /* what: массив из 'auto','ships','inc','mats','nw','nets','quests','exp' или 'ship:3' */
@@ -59230,9 +59246,10 @@ else if (a === 'adm-fill') { if (!isDima()) return; DK.fillAll = !DK.fillAll; re
     if (has('inc') && p.inc > 0) safe(function () { qkCall118('shipbcol', { i: '*' }); });
     if (has('mats') && p.mn) safe(function () { window.__wkProdCollect(); });
     if (has('nw') && p.nw > 0) safe(function () { qkCall118('shipnwcol'); });
-    if (has('nets')) { if (p.bagFull && p.nets.some(function (q) { return q.ready; })) left.push('садок полон: сначала продай улов'); else p.nets.forEach(function (q) { if (q.ready) safe(function () { fs62SetTake(function () {}, q.id); }); }); }
+    var some = function (s) { return what.some(function (k) { return k.indexOf(s) === 0; }); };
+    if (has('nets') || some('net:')) { if (p.bagFull && p.nets.some(function (q) { return q.ready; })) left.push('садок полон: сначала продай улов'); else p.nets.forEach(function (q) { if (q.ready && (has('nets') || has('net:' + q.id))) safe(function () { fs62SetTake(function () {}, q.id); }); }); }
     if (has('quests')) safe(function () { var w = window.__wkDoPeek2118(); (w ? w.quests : []).forEach(function (q) { qkCall118('shipqc', { w: q.w, i: q.i }); done.quests++; }); });
-    var jobs = has('exp') ? p.exps.filter(function (e) { return e.ready && !e.need; }) : []; if (has('exp')) p.exps.forEach(function (e) { if (e.need) left.push(e.n + ': событие в экспедиции ждёт решения'); });
+    var jobs = has('exp') || some('exp:') ? p.exps.filter(function (e) { return e.ready && !e.need && (has('exp') || has('exp:' + e.id + ':' + (e.dig ? 1 : 0))); }) : []; if (has('exp')) p.exps.forEach(function (e) { if (e.need) left.push(e.n + ': событие в экспедиции ждёт решения'); });
     function part(dig) {
       var l = jobs.filter(function (e) { return e.dig === dig; }); if (!l.length) return Promise.resolve();
       say(dig ? 'Забираю раскопки…' : 'Забираю экспедиции…');
@@ -60638,7 +60655,7 @@ wk-pic{display:block;box-sizing:border-box;background:center/cover no-repeat}
     if (L.j) return junk(JK[L.j], off, lite);
     var K = L.s + L.v[2], P = Q.sh[K], T = Q.ti[K], kt = Q.k[K], ky = 1 + L.v[1] * .085, H = L.h, a = L.a, f = L.f, p = L.p, e = L.e, pad = 0, top = L.t === 'l' || L.t === 'k', D, F, w, bk, ink;
     if (off) {
-      a = off === 2 ? '#0a1d3c' : '#43567b'; f = p = e = w = bk = off === 2 ? '#0d2447' : '#34466b'; ink = off === 2 ? '#050f24' : '#24345a';
+      a = off === 3 ? '#02060e' : off === 2 ? '#0a1d3c' : '#43567b'; f = p = e = w = bk = off === 3 ? '#040a16' : off === 2 ? '#0d2447' : '#34466b'; ink = off === 3 ? '#010308' : off === 2 ? '#050f24' : '#24345a';
       D = grad('zB', 0, 1, [[0, a]]); F = [[0, f]];
     } else {
       /* v2193: природные тона: насыщенность ниже, у легендарных и королей чуть ярче; спина тёмная, бок светлеет, брюхо серебристое, снизу тень */
@@ -60683,7 +60700,7 @@ wk-pic{display:block;box-sizing:border-box;background:center/cover no-repeat}
      Фактуры: r ржавчина, w дерево, c ткань, k камень, m металл, g стекло */
   var JG = { d: [[0, .13], [.45, 0], [1, -.2]], c: [[0, -.2], [.2, .01], [.36, .17], [.6, 0], [1, -.26]], m: [[0, -.22], [.16, .05], [.28, .3], [.42, .03], [.7, -.12], [.86, .1], [1, -.24]], s: [[0, .24], [.42, 0], [1, -.3]], n: [[0, -.16], [1, .02]] };
   function junk(J, off, lite, vb) {
-    var D = '', g = '', n = 0, C = '', op = 1, use = {}, oc = off === 2 ? '#0a1d3c' : '#43567b', R = '', bl = function (k) { use[k] = 1; return ' filter="url(#zj' + k + ')"'; };
+    var D = '', g = '', n = 0, C = '', op = 1, use = {}, oc = off === 3 ? '#02060e' : off === 2 ? '#0a1d3c' : '#43567b', R = '', bl = function (k) { use[k] = 1; return ' filter="url(#zj' + k + ')"'; };
     J.forEach(function (p) {
       var t = p[0], d = p[1], c = p[2];
       if (t === 'g') { g += '<g transform="' + d + '">'; return; } if (t === '/') { g += '</g>'; return; }
@@ -65434,18 +65451,18 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
  // v1473: read-only desktop HUD. Positions/collapse are local UI preferences, never game saves.
  function mountStatusPanels1473(root,signal){
    const doc=root.ownerDocument,win=doc.defaultView,layer=doc.createElement('div');layer.className='pano-widgets1473';layer.hidden=true;root.append(layer);
-   const defaults={ships:{x:1,y:0,collapsed:false},bases:{x:0,y:0,collapsed:false},exp:{x:.5,y:0,collapsed:false},fish:{x:.78,y:1,collapsed:false},prod:{x:0,y:.7,collapsed:false},do:{x:.42,y:1,collapsed:false}};
+   const defaults={ships:{x:1,y:0,collapsed:false},do:{x:0,y:1,collapsed:false}};
    const clamp=(n)=>Math.max(0,Math.min(1,n)), listen=(el,k,fn)=>el.addEventListener(k,fn,{signal});
    const make=(tag,cls,txt)=>{const el=doc.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
    const button=(cls,txt,label)=>{const b=make('button',cls,txt);b.type='button';b.title=label;b.setAttribute('aria-label',label);return b;};
    let state={},key=null,drag=null,serial=0,rows=[],lastSig='',data=null,obst1820=[];
    const panels={};
    function save(){if(!key)return;try{win.localStorage.setItem(key,JSON.stringify(state));}catch(e){}}
-   function load(next){if(next===key)return;finish();key=next;let raw={};try{raw=JSON.parse(win.localStorage.getItem(key)||'{}')||{};}catch(e){}state={};for(const id of Object.keys(defaults)){const p=raw[id]||{},f=defaults[id];state[id]={x:Number.isFinite(p.x)?clamp(p.x):f.x,y:Number.isFinite(p.y)?clamp(p.y):f.y,collapsed:p.collapsed===true};state[id].m=typeof p.m==='boolean'?p.m:state[id].x!==f.x||state[id].y!==f.y;if(id==='exp'||id==='prod')state[id].sel=typeof p.sel==='string'?p.sel:'';applyCollapsed(id);}fishSig='';fishAt=0;prodSig='';prodAt=0;lastSig='';data=null;rows=[];}
+   function load(next){if(next===key)return;finish();key=next;let raw={};try{raw=JSON.parse(win.localStorage.getItem(key)||'{}')||{};}catch(e){}state={};for(const id of Object.keys(defaults)){const p=raw[id]||{},f=defaults[id];state[id]={x:Number.isFinite(p.x)?clamp(p.x):f.x,y:Number.isFinite(p.y)?clamp(p.y):f.y,collapsed:p.collapsed===true};state[id].m=typeof p.m==='boolean'?p.m:state[id].x!==f.x||state[id].y!==f.y;applyCollapsed(id);}}
    function applyCollapsed(id){const p=panels[id],c=state[id].collapsed;p.body.hidden=c;p.panel.dataset.collapsed=String(c);p.toggle.textContent=c?'+':'−';p.toggle.setAttribute('aria-expanded',String(!c));p.toggle.title=(c?'Развернуть: ':'Свернуть: ')+p.title;p.toggle.setAttribute('aria-label',p.toggle.title);}
    function limits(p){return [Math.max(0,layer.clientWidth-p.offsetWidth),Math.max(0,layer.clientHeight-p.offsetHeight)];}
    /* v2120: панель, которую двигали руками (state.m), стоит где поставили. Остальные встают на своё место, а если оно занято, на ближайшее свободное */
-   const ORDER2120=['bases','prod','ships','exp','fish','do'],GAP2120=10;
+   const ORDER2120=['ships','do'],GAP2120=10;
    function put2120(p,x,y){const l=x+'px',t=y+'px';if(p.style.left!==l)p.style.left=l;if(p.style.top!==t)p.style.top=t;}
    function own2120(id,w,h,W,H){const mx=Math.max(0,W-w),my=Math.max(0,H-h),x=Math.round(mx*state[id].x);let t=Math.round(my*state[id].y);for(const o of obst1820)if(x<o.r&&x+w>o.l&&t<o.b)t=Math.ceil(o.b);return {x,y:Math.min(t,my),mx,my};}
    function placeOne2120(id){if(layer.hidden||root.hidden||!state[id])return;const p=panels[id].panel,q=own2120(id,p.offsetWidth,p.offsetHeight,layer.clientWidth,layer.clientHeight);put2120(p,q.x,q.y);}
@@ -65477,37 +65494,14 @@ html:root:root body.wk-game-mobile1248.wk-game-page1248:not(.wk-hub-pack1239):no
      for(const type of ['pointerup','pointercancel','lostpointercapture'])listen(grip,type,e=>{if(drag?.pointer===e.pointerId)finish();});
      listen(grip,'keydown',e=>{const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta)return;e.preventDefault();e.stopPropagation();raise(panel);const [mx,my]=limits(panel),step=e.shiftKey?40:12;if(!state[id].m){state[id].x=mx?clamp(panel.offsetLeft/mx):0;state[id].y=my?clamp(panel.offsetTop/my):0;}state[id].x=mx?clamp(state[id].x+delta[0]*step/mx):0;state[id].y=my?clamp(state[id].y+delta[1]*step/my):0;state[id].m=true;place(id);save();});
    }
-   install('ships','Состояние кораблей',root.querySelector('.pano-side'));install('bases','Склады баз');install('exp','Исследования');
-   function summary(p){const info=make('p','pano-widget-summary1473','Загрузка игровых данных…'),list=make('div','pano-widget-list1473'),open=button('pano-widget-open1473','Открыть','Открыть раздел');open.dataset.pano=p==='bases'?'baseManage':'baseExplore';open.textContent=p==='bases'?'К базам':'К исследованиям';panels[p].body.append(info,list,open);return {info,list,open};}
-   const base=summary('bases'),exp=summary('exp');
-   /* v1974: переключатель баз в «Исследованиях» и панель «Рыбалка» */
-   const chips=make('div','pano-exp-tabs1974');exp.list.before(chips);
-   base.list.classList.add('pano-baselist1976');
-   const takeAll=button('pano-take1976 all','💰 Всё','Забрать доход со всех баз');takeAll.hidden=true;base.open.before(takeAll);
-   function collect(id){if(typeof win.__wkBaseCollect!=='function'||!win.__wkBaseCollect(id))return;rows.forEach(r=>{if((id==='*'||r.x.id===id)&&r.x.storage1473){r.x.storage1473.stored=0;r.x.storage1473.festival=0;}});tick();}
-   listen(takeAll,'click',()=>collect('*'));
-   install('fish','Рыбалка');
-   const fish={info:make('p','pano-widget-summary1473','Загрузка…'),list:make('div','pano-widget-list1473'),open:button('pano-widget-open1473','К рыбалке','Открыть рыбалку')};fish.open.dataset.pano80='fish';panels.fish.body.append(fish.info,fish.list,fish.open);
-   let fishSig='',fishAt=0,fishData=null,fishRows=[];
-   install('prod','Производство');panels.prod.panel.hidden=true;
-   const prod={list:make('div','pano-widget-list1473 pano-baselist1976')};panels.prod.body.append(prod.list);const prodAll=button('pano-take1976 all','📦 Всё','Забрать материалы со всех баз');prodAll.hidden=true;panels.prod.body.append(prodAll);listen(prodAll,'click',()=>{if(typeof win.__wkProdCollect==='function'&&win.__wkProdCollect()){prodAt=0;tick();}});
-   let prodSig='',prodAt=0,prodData=[],prodRows=[];
-   function prodTick(now){if(!prodData.length||now-prodAt>2000){prodAt=now;prodData=typeof win.__wkProdPeek==='function'?win.__wkProdPeek():[];}const list=prodData;panels.prod.panel.hidden=!list.length;if(!list.length){prodSig='';return;}const sig=JSON.stringify(list.map(b=>[b.id,b.slots.map(x=>x.m)]));if(sig!==prodSig){prodSig=sig;prod.list.replaceChildren();prodRows=list.map((b,i)=>{const title='База '+(i+1),u=row(prod.list,title,b.id,'baseProduction');u.desc.hidden=true;u.take=button('pano-take1976','📦','Забрать материалы: база '+(i+1));u.el.after(u.take);listen(u.take,'click',()=>{if(typeof win.__wkProdCollect==='function'&&win.__wkProdCollect(b.id)){prodAt=0;tick();}});return u;});layout();}list.forEach((b,i)=>{const u=prodRows[i];if(!u)return;const busy=b.slots.filter(x=>x.m),count=busy.reduce((a,x)=>a+x.count,0),cap=busy.reduce((a,x)=>a+x.cap,0);setText(u.v,cap?nf.format(count)+' · '+percent(count/cap)+'%':'не запущено');u.progress.hidden=!cap;setProgress(u.progress,cap?percent(count/cap):0);u.el.dataset.ready=String(!!cap&&count>=cap);u.take.disabled=!count;const tip='Открыть производство · '+b.name+(busy.length?': '+busy.map(x=>x.n+' '+x.count+'/'+x.cap).join(', '):'');if(u.el.title!==tip)u.el.title=tip;});prodAll.hidden=list.length<2;prodAll.disabled=!list.some(b=>b.slots.some(x=>x.m&&x.count>0));}
+   install('ships','Состояние кораблей',root.querySelector('.pano-side'));
+   /* v2212: «Склады баз», «Производство», «Исследования» и «Рыбалка» переехали в «Можно забрать» */
+   function tick(){}
+   function render(s){load(s?.login?'wk-pano-status1473:'+JSON.stringify([s.login,s.uid||'']):'wk-pano-status1473:guest');layout();}
    if(!doc.getElementById('wkPanoCss1974')){const css=make('style');css.id='wkPanoCss1974';css.textContent='#wkPanorama1300 .pano-widgets1473 .pano-widget1473.pano-widget1473{width:232px!important;max-width:232px!important;min-width:0!important;border-radius:14px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-head1473{min-height:30px!important;height:30px!important;padding:0 6px 0 10px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-head1473 h2{font-size:13px!important;line-height:1.2!important;margin:0!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-head1473 button{min-width:24px!important;width:24px!important;min-height:24px!important;height:24px!important;padding:0!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-body1473:not([hidden]){padding:6px!important;gap:4px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget-body1473 > .pano-widget-summary1473{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget-body1473 > .pano-widget-open1473{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-list1473{gap:4px!important;margin:0!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-row1473:not([hidden]){padding:4px 8px!important;min-height:0!important;gap:3px!important;border-radius:9px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-line1473{gap:6px!important;font-size:12px!important;line-height:1.25!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-line1473 *{font-size:12px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-widget-row1473 progress{height:3px!important;min-height:3px!important;margin:0!important}#wkPanorama1300 .pano-widgets1473 .pano-baselist1976 small{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 button.pano-take1976:not([hidden]){width:32px!important;min-height:0!important;font-size:15px!important;border-radius:9px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 button.pano-take1976.all:not([hidden]){width:100%!important;height:26px!important;margin:0!important;font-size:12px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-exp-tabs1974:not([hidden]){margin:0!important;gap:4px!important}#wkPanorama1300 .pano-widgets1473 .pano-widget1473 .pano-exp-tabs1974 button{min-width:28px!important;min-height:22px!important;height:22px!important;padding:0 8px!important}button.pano-take1976{flex:none;width:44px;min-height:44px;padding:0;border-radius:12px;border:1px solid #e3bd75;background:rgba(227,189,117,.18);color:inherit;font-size:20px;cursor:pointer}button.pano-take1976:hover:not(:disabled){background:rgba(227,189,117,.34)}button.pano-take1976:disabled{opacity:.4;cursor:default}button.pano-take1976.all{width:auto;min-height:32px;padding:0 12px;margin-right:8px;font:600 13px/1.2 inherit}button.pano-take1976[hidden]{display:none}#wkPanorama1300 .pano-baselist1976{grid-template-columns:minmax(0,1fr) auto!important;column-gap:6px;align-items:stretch}#wkPanorama1300 .pano-baselist1976>.pano-widget-row1473{min-width:0}.pano-widget1473[hidden]{display:none!important}#wkPanorama1300 .pano-widgets1473 .pano-widget-line1473 b{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;min-width:0}#wkPanorama1300 .pano-widgets1473 .pano-widget-line1473 b>*{display:inline-block!important;width:16px!important;height:16px!important;flex:none;margin:0!important}.pano-exp-tabs1974{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pano-exp-tabs1974[hidden]{display:none}.pano-exp-tabs1974 button{min-width:34px;min-height:30px;padding:3px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:transparent;color:inherit;font:600 12px/1.2 inherit;cursor:pointer}.pano-exp-tabs1974 button[aria-pressed="true"]{background:#e3bd75;border-color:#e3bd75;color:#141c2c}.pano-exp-tabs1974 button[data-ready="true"]::after{content:" ●";color:#6fd08c}';doc.head.append(css);}
-   function fishRow(title){const el=button('pano-widget-row1473 pano-widget-link1474','',title),line=make('span','pano-widget-line1473'),label=make('b','',title),v=make('strong',''),progress=make('progress','');progress.max=100;progress.value=0;progress.setAttribute('aria-label',title);el.removeAttribute('aria-label');el.dataset.pano80='fish';line.append(label,v);el.append(line,progress);fish.list.append(el);return {el,v,progress};}
-   function fishTick(now){if(!fishData||now-fishAt>3000){fishAt=now;fishData=typeof win.__wkFishPeek==='function'?win.__wkFishPeek():null;}const f=fishData;if(!f){setText(fish.info,'Данные рыбалки загружаются…');return;}const sig=f.nets.map(n=>n.id).join();if(sig!==fishSig||!fishRows.length){fishSig=sig;fish.list.replaceChildren();fishRows=f.nets.map(n=>fishRow(n.e+' '+n.n));fishRows.push(fishRow('🧺 Садок'));layout();}let wait=0,ready=0;f.nets.forEach((n,i)=>{const ui=fishRows[i],done=n.end>0&&n.end<=now;if(done)ready++;else if(n.end)wait++;ui.el.dataset.ready=String(done);setText(ui.v,done?'Готово':n.end?time(n.end-now):'Не поставлена');ui.progress.hidden=!n.end;setProgress(ui.progress,n.end>n.a?percent((now-n.a)/(n.end-n.a)):0);});const bag=fishRows[f.nets.length];setText(bag.v,f.bag+' / '+f.cap);setProgress(bag.progress,f.cap?percent(f.bag/f.cap):0);bag.el.dataset.ready=String(f.cap>0&&f.bag>=f.cap);setText(fish.info,f.nets.length?'В воде: '+wait+' · готово: '+ready:'Снасти на время продаются на рынке рыбалки');}
-   function pickBase(){const multi=rows.length>1;chips.hidden=!multi;if(multi&&!rows.some(r=>r.x.id===state.exp.sel))state.exp.sel=rows[0].x.id;rows.forEach(r=>{const on=!multi||r.x.id===state.exp.sel;r.exp.el.hidden=!on;r.dig.el.hidden=!on;if(r.chip)r.chip.setAttribute('aria-pressed',String(on));});}
-   const nf=new Intl.NumberFormat('ru-RU');
-   const num=n=>Math.max(0,Number(n)||0), percent=n=>Math.floor(clamp(n)*100), time=ms=>{let s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');};
-   function row(host,title,id,route){const el=button('pano-widget-row1473 pano-widget-link1474','',(route==='baseManage'?'Открыть базу: ':'Открыть исследования: ')+title),line=make('span','pano-widget-line1473'),label=make('b','',title),v=make('strong',''),desc=make('small',''),progress=make('progress','');progress.max=100;progress.value=0;progress.setAttribute('aria-label',title);el.dataset.pano=route;el.dataset.panoIsland=id;el.removeAttribute('aria-label');line.append(label,v);el.append(line,progress,desc);host.append(el);return {el,v,desc,progress};}
-   function setText(el,t){if(el.textContent!==t)el.textContent=t;}
-   function setProgress(el,n){if(el.value!==n)el.value=n;}
-   function tick(){if(root.hidden||layer.hidden)return;const now=Date.now();let active=0,done=0,full=0;for(const {base:b,exp:e,dig:g,x} of rows){const store=x.storage1473||{},cap=num(store.capacity),stored=Math.min(cap,num(store.stored)),pct=cap?percent(stored/cap):0;if(cap&&stored>=cap)full++;b.el.dataset.ready=String(!!cap&&stored>=cap);setText(b.v,nf.format(stored)+' · '+pct+'%');setProgress(b.progress,pct);setText(b.desc,nf.format(stored)+' / '+nf.format(cap)+' белли'+(store.festival>0?' · ярмарка +'+nf.format(store.festival):''));for(const [job,ui,free] of [[x.exploration1414,e,'Разведчик свободен'],[x.excavation1564,g,'Археолог свободен']]){const j=job||{},end=num(j.end),start=num(j.start1473),event=!!j.event,ready=end>0&&end<=now,p=end>start&&start>0?percent((now-start)/(end-start)):0; if(!j.invalid&&end&&!ready)active++;if(!j.invalid&&ready)done++;ui.el.dataset.ready=String(!j.invalid&&(ready||event));setText(ui.v,j.invalid?'Ошибка':event?'Событие':ready?'Готово':end?time(end-now):'Свободен');ui.progress.hidden=!end||j.invalid;setProgress(ui.progress,p);setText(ui.desc,j.invalid?'Проверь данные в исследованиях':end?(j.name||'Исследование')+' · '+p+'%'+(event?' · ждёт решения':''):free);}}let money=0;rows.forEach(r=>{const st=r.x.storage1473||{},sum=num(st.stored)+num(st.festival);money+=sum;if(r.take)r.take.disabled=sum<1;});takeAll.hidden=rows.length<2;takeAll.disabled=money<1;rows.forEach(r=>{if(r.chip)r.chip.dataset.ready=String(r.exp.el.dataset.ready==='true'||r.dig.el.dataset.ready==='true');});fishTick(now);prodTick(now);setText(base.info,rows.length?'Баз: '+rows.length+' · полных складов: '+full:emptyLabel());setText(exp.info,rows.length?'В работе: '+active+' · готово: '+done:emptyLabel());}
-   let emptyLabel=()=>data?.unlocked?'Нет построенных баз':data?'Базы пока закрыты':'Данные загружаются…';
-   function render(s,snapshot){load(s?.login?'wk-pano-status1473:'+JSON.stringify([s.login,s.uid||'']):'wk-pano-status1473:guest');data=snapshot||null;emptyLabel=()=>s?.role==='guest'?'Гостевой режим':data?.unlocked?'Нет построенных баз':data?'Базы пока закрыты':'Данные загружаются…';const built=(data?.rows||[]).filter(x=>x.level>0),sig=JSON.stringify(built.map(x=>[x.id,x.name]));if(sig!==lastSig){lastSig=sig;base.list.replaceChildren();exp.list.replaceChildren();rows=built.map((x,i)=>({x,base:row(base.list,'База '+(i+1),x.id,'baseManage'),exp:row(exp.list,'Экспедиция',x.id,'baseExplore'),dig:row(exp.list,'Раскопки',x.id,'baseExplore')}));rows.forEach(r=>{for(const u of [r.base,r.exp,r.dig])u.el.title+=' · '+r.x.name;});rows.forEach((r,i)=>{r.take=button('pano-take1976','💰','Забрать доход: база '+(i+1));r.base.el.after(r.take);listen(r.take,'click',()=>collect(r.x.id));});chips.replaceChildren();rows.forEach((r,i)=>{r.exp.desc.hidden=true;r.dig.desc.hidden=true;r.chip=button('',String(i+1),'База '+(i+1)+': '+r.x.name);r.chip.removeAttribute('aria-label');listen(r.chip,'click',()=>{state.exp.sel=r.x.id;pickBase();place('exp');save();});chips.append(r.chip);});pickBase();}else rows.forEach((r,i)=>r.x=built[i]);base.open.disabled=!data?.unlocked;exp.open.disabled=!data?.unlocked;tick();layout();}
    function show(on){layer.hidden=!on;if(!on)finish();else layout();}
    /* v2119: «Можно забрать» — содержимое рисует wk-do2118 */
-   install('do','Можно забрать');panels.do.panel.hidden=true;panels.do.body.classList.add('do119-box');win.__wkPanoLayout2119=layout;
+   install('do','Можно забрать');panels.do.panel.hidden=true;panels.do.panel.classList.add('u212');panels.do.body.classList.add('do119-box');win.__wkPanoLayout2119=layout;
    if(ro2120){for(const el of root.querySelectorAll('.pano-top>*,.pano-progress1323'))ro2120.observe(el);for(const id of Object.keys(panels))ro2120.observe(panels[id].panel);}
    listen(win,'resize',layout);signal.addEventListener('abort',()=>{finish();ro2120?.disconnect();layer.remove();},{once:true});
    return {render,tick,show,layout};
@@ -66915,15 +66909,114 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
   function freeN(p) { return p ? p.ships.filter(function (s) { return s.s === 'idle' && !s.need && !s.auto; }).length + (p.gear || 0) : 0; }
   /* ---- компьютер ---- */
   var pc = function () { return !media.matches && d.documentElement.dataset.wkInterfaceMode === 'desktop-game'; }, NAV = ['pa', 'pd', 'pq', 'ph', 'ps', 'pfnav', 'pj'].map(function (k) { return 'button[data-' + k + '=journal]'; }).join() + ',#wkPanorama1300 .pano-tools [data-pano=journal]';
+  /* ===== v2212: «Можно забрать» — единый пульт главного экрана. Сюда переехали «Склады баз», «Производство», «Исследования» и «Рыбалка».
+     Золотая кнопка забирает, синяя с треугольником ставит задачу, строка раскрывает подробности. Данные и действия те же, что в «Делах» и «Всё в работу». */
+  var U = { o: '', pn: null, sg: '', pt: 0, v: {}, mg: '', wm: 0 }; try { U.o = localStorage.getItem('wkPult2212') || ''; } catch (e) {}
+  var G212 = { ships: ['Ремонт', 'Рейсы'], fish: ['Снасти'], prod: ['Производство'], exp: ['Исследования'] };
+  function box212() { return d.querySelector('#wkPanorama1300 .do119-box'); }
+  function seen212() { var b = box212(); return !!(b && b.getClientRects().length); }
+  function tm212(e) { return '<time data-e212="' + e + '"></time>'; }
+  function t212(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (x) { return ('0' + x).slice(-2); }).join(':'); }
+  function bar212(a, b, full) { return '<i class="br' + (full ? ' fl' : '') + '"><s style="width:' + Math.round(Math.max(0, Math.min(1, b ? a / b : 0)) * 100) + '%"></s></i>'; }
+  /* план запуска: пересчитываем, только когда освободилось что-то новое */
+  function plan212(p, force) {
+    var s = JSON.stringify([p.ships.map(function (x) { return x.s + (x.low ? 1 : 0) + x.need + (x.auto ? 1 : 0); }), (p.gl || []).map(function (x) { return x.id; }), (p.pr || []).map(function (b) { return b.sl.map(function (z) { return z ? 1 : 0; }); }), p.exps.map(function (x) { return x.id + x.dig; }), goMode()]);
+    if (!force && U.pn && s === U.sg && Date.now() - U.pt < 12e4) return; if (mode === 'go' && dlg && dlg.open) return;
+    if (s !== U.sg) goEc = null; U.sg = s; U.pt = Date.now(); var keep = goVal; goVal = {};
+    if (goMode() === 'best') { if (!goEc) { try { goEc = w.__wkEco2122(); } catch (e) {} } var E = goEc, i = 0, run = ++U.wm; if (E && !E.warm) { goVal = keep; (function n() { if (run !== U.wm || goEc !== E) return; if (i >= E.ships.length) { E.warm = 1; U.sg = s; take(); pcPaint(peek); return; } if (E.ships[i].idle) { try { E.ship(i); } catch (e) {} } i++; setTimeout(n, 8); })(); if (!U.pn) U.pn = { L: [], skip: [], belli: 0, wood: 0, tar: 0, iron: 0, wait: 1 }; return; } }
+    take(); goVal = keep;
+    function take() { var was = GO, k0 = goVal; goVal = {}; goPlan(); U.pn = GO; GO = was; goVal = k0; if (U.pn) U.pn.L.forEach(function (x) { if (U.v[x.k] && x.o && x.o.some(function (o) { return o.v === U.v[x.k]; })) x.v = U.v[x.k]; }); }
+  }
+  /* на что хватает белли и материалов */
+  function can212(L) { var P0 = U.pn || {}, B = P0.belli || 0, W = P0.wood || 0, T = P0.tar || 0, I = P0.iron || 0, r = { l: [], b: 0, w: 0, t: 0, i: 0 }; L.forEach(function (x) { var c = goCost(x); x.no = (x.wood || 0) > W ? 'мало досок' : (x.tar || 0) > T ? 'мало смолы' : (x.iron || 0) > I ? 'мало железа' : c > B ? 'мало белли' : ''; if (x.no) return; B -= c; W -= x.wood || 0; T -= x.tar || 0; I -= x.iron || 0; r.b += c; r.w += x.wood || 0; r.t += x.tar || 0; r.i += x.iron || 0; r.l.push(x); }); return r; }
+  function of212(k) { return ((U.pn && U.pn.L) || []).filter(function (x) { return G212[k].indexOf(x.g) >= 0; }); }
+  function price212(r) { return [r.b ? coin(r.b) : '', r.w ? 'доски ×' + r.w : '', r.t ? 'смола ×' + r.t : '', r.i ? 'железо ×' + r.i : ''].filter(Boolean).join(', '); }
+  function strip212(h) { return h.replace(/<img[^>]*>/g, '').replace(/<[^>]+>/g, ''); }
+  /* переход к базе идёт теми же ссылками, что были у прежних панелей */
+  function at212(a) { var m = /^(man|prd|isl):(.+)$/.exec(a); return m ? 'data-pano="' + { man: 'baseManage', prd: 'baseProduction', isl: 'baseExplore' }[m[1]] + '" data-pano-island="' + esc(m[2]) + '"' : 'data-u212="' + esc(a) + '"'; }
+  function b212(a, t, c, tip, off) { return '<button type="button" class="' + (c || '') + '" ' + at212(a) + (tip ? ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '"' : '') + (off || busy ? ' disabled' : '') + '>' + t + '</button>'; }
+  var PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 1.300v9.400L10.500 6z"/></svg>';
+  /* одна свободная работа: выбор и запуск */
+  function job212(x, name) {
+    var c = goCost(x), z = { b: c, w: x.wood || 0, t: x.tar || 0, i: x.iron || 0 }, pr = price212(z);
+    return '<div class="jb"><div class="l"><b>' + esc(name || x.n) + '</b>' + (x.s && !/^свободная/.test(x.s) ? '<small>' + esc(x.s) + '</small>' : '') + (pr ? '<small>' + pr + '</small>' : '') + (x.no ? '<small class="wr">' + x.no + '</small>' : '') + '</div>' + (x.o ? '<select data-v212="' + esc(x.k) + '" aria-label="' + esc((name || x.n) + ': что поставить') + '">' + x.o.map(function (o) { return '<option value="' + esc(o.v) + '"' + (o.v === x.v ? ' selected' : '') + '>' + esc(o.n) + (o.b ? ' · ' + num(o.b) : '') + '</option>'; }).join('') + '</select>' : '') + b212('one:' + x.k, PLAY, 'go sq', (x.g === 'Ремонт' ? 'Починить: ' : 'Запустить: ') + (name || x.n), !!x.no) + '</div>';
+  }
+  function ln212(a, n, v, w0, bt) { return '<div class="ln">' + (a ? '<button type="button" class="nm" ' + at212(a) + ' title="Открыть: ' + esc(n) + '">' : '<div class="nm">') + '<span><b>' + esc(n) + '</b><em>' + v + '</em></span>' + (w0 || '') + (a ? '</button>' : '</div>') + (bt || '') + '</div>'; }
+  function sec212(s) {
+    var on = U.o === s.k && s.det, r = s.go && s.go.length ? can212(s.go) : null, p0 = r ? strip212(price212(r)) : '', next = !s.take && !r && s.end ? tm212(s.end) : '';
+    return '<section class="sc' + (on ? ' on' : '') + (s.hot ? ' hot' : '') + '"><div class="hd"><button type="button" class="tg" data-u212="' + (s.det ? 'sec:' + s.k : s.nav) + '"' + (s.det ? ' aria-expanded="' + !!on + '"' : '') + '><img src="' + P + s.i + '.webp" alt="" width="30" height="30" decoding="async"><span><b>' + s.t + '</b><small' + (s.wr ? ' class="wr"' : '') + '>' + s.s + '</small></span></button>' + next + (s.take ? b212(s.take[0], s.take[1], s.hot ? 'tk' : 'tk lo') : '') + (r ? b212('launch:' + s.k, PLAY + s.go.length, 'go', 'Поставить: ' + s.go.length + (p0 ? '. Потратится ' + p0 : '') + (r.l.length < s.go.length ? '. Хватает на ' + r.l.length : ''), !r.l.length) : '') + '</div>' + (on ? '<div class="dt">' + s.det() + '</div>' : '') + '</section>';
+  }
+  function secs212(p) {
+    var S = [], now = p.now, min = function (l) { l = l.filter(function (x) { return x > now; }); return l.length ? Math.min.apply(null, l) : 0; }, skip = (U.pn && U.pn.skip) || [], sk = function (n) { return skip.filter(function (x) { return x.indexOf(n) >= 0; }).map(function (x) { return '<p class="nt">' + esc(x) + '</p>'; }).join(''); };
+    if (p.bl && p.bl.length) { var fl = p.bl.filter(function (b) { return b.a >= b.c; }).length; S.push({ k: 'inc', i: 'bases', t: 'Доход баз', s: fl ? 'Полных складов: ' + fl : coin(p.inc) + ' · ' + num(p.rate) + ' в час', wr: fl, hot: p.inc >= p.rate || fl, take: p.inc >= 1 ? ['run:inc', 'Забрать'] : null,
+      det: function () { return p.bl.map(function (b) { return ln212('man:' + b.id, b.n, num(b.a) + ' из ' + num(b.c) + (b.f ? ' · ярмарка' : ''), bar212(b.a, b.c, b.a >= b.c), b212('base:' + b.id, '<img src="assets/webp/currency/coin.webp?v=1184" alt="" width="18" height="18">', 'tk sq', 'Забрать доход: ' + b.n, b.a < 1)); }).join(''); } }); }
+    if (p.pr && p.pr.length) { var fr = p.pr.reduce(function (a, b) { return a + b.sl.filter(function (z) { return !z; }).length; }, 0); S.push({ k: 'prod', i: 'production', t: 'Производство', s: p.full ? 'Полных ячеек: ' + p.full : p.mn ? p.mats.slice(0, 3).map(function (m) { return '<span class="m118">' + m.i + '×' + m.c + '</span>'; }).join(' ') : p.slots ? 'В работе ячеек: ' + p.slots : 'Ничего не запущено', wr: p.full, hot: p.mn > 0, take: p.mn ? ['run:mats', 'Забрать'] : null, go: of212('prod'),
+      det: function () { return p.pr.map(function (b) { var n = b.sl.reduce(function (a, z) { return a + (z ? z.c : 0); }, 0), J = of212('prod').filter(function (x) { return x.k.split(':')[1] === b.id; }), h = '<div class="gt"><button type="button" class="nm" ' + at212('prd:' + b.id) + ' title="Открыть производство: ' + esc(b.n) + '"><b>' + esc(b.n) + '</b></button>' + b212('prod:' + b.id, 'Забрать' + (n ? ' ×' + n : ''), 'tk', 'Забрать материалы: ' + b.n, !n) + '</div>'; b.sl.forEach(function (z, i) { if (z) h += '<div class="ln"><div class="nm"><span><b>' + z.i + esc(z.n) + '</b><em>' + z.c + ' из ' + z.cap + '</em></span>' + bar212(z.c, z.cap, z.c >= z.cap) + '</div></div>'; else { var x = J.filter(function (q) { return q.k === 'p:' + b.id + ':' + i; })[0]; h += x ? job212(x, 'Свободно') : '<p class="nt">Свободная ячейка</p>'; } }); return h; }).join(''); } }); }
+    if (p.bl && p.bl.length) { var rd = p.exps.filter(function (e) { return e.ready && !e.need; }), nd = p.exps.filter(function (e) { return e.need; }), wk = p.exps.filter(function (e) { return !e.ready; }), EL = of212('exp'); S.push({ k: 'exp', i: 'exploration', t: 'Исследования', s: nd.length ? 'Ждут решения: ' + nd.length : rd.length ? 'Готово: ' + rd.length + (wk.length ? ', в работе: ' + wk.length : '') : wk.length ? 'В работе: ' + wk.length : EL.length ? 'Команды свободны' : 'Никто не отправлен', wr: nd.length, hot: rd.length, take: rd.length ? ['run:exp', 'Забрать'] : null, go: EL, end: min(wk.map(function (e) { return e.end; })),
+      det: function () { return p.bl.map(function (b) { var h = ''; [false, true].forEach(function (dig) { var t = dig ? 'Раскопки' : 'Экспедиция', e = p.exps.filter(function (x) { return x.id === b.id && x.dig === dig; })[0], j = EL.filter(function (x) { return x.k === (dig ? 'd:' : 'e:') + b.id; })[0]; if (e) h += ln212('isl:' + b.id, t, e.need ? '<u>ждёт решения</u>' : e.ready ? '<u>готово</u>' : tm212(e.end), e.ready ? '' : bar212(now - e.t0, e.end - e.t0), e.need ? b212('isl:' + b.id, 'Решить', 'tk') : e.ready ? b212('run:exp:' + b.id + ':' + (dig ? 1 : 0), 'Забрать', 'tk') : ''); else if (j) h += job212(j, t); }); return '<div class="gt"><button type="button" class="nm" ' + at212('isl:' + b.id) + ' title="Открыть исследования: ' + esc(b.n) + '"><b>' + esc(b.n) + '</b></button></div>' + (h || sk(b.n) || '<p class="nt">Отправлять пока некого</p>'); }).join(''); } }); }
+    if (p.bag) { var nr = p.nets.filter(function (x) { return x.ready; }), nw0 = p.nets.filter(function (x) { return !x.ready; }), NL = of212('fish'); S.push({ k: 'fish', i: 'fishing-1903', t: 'Рыбалка', s: p.bagFull ? 'Садок полон: продай улов' : 'Садок: ' + p.bag[0] + ' из ' + p.bag[1] + (nw0.length ? ', в воде: ' + nw0.length : ''), wr: p.bagFull, hot: nr.length || p.bagFull, take: p.bagFull ? ['nav:f3', 'На рынок'] : nr.length ? ['run:nets', 'Вытащить'] : null, go: NL, end: min(nw0.map(function (x) { return x.end; })),
+      det: function () { return p.nets.map(function (x) { return ln212('', x.n, x.ready ? '<u>улов: ' + x.k + '</u>' : tm212(x.end), x.ready ? '' : bar212(now - x.a, x.end - x.a), x.ready ? b212('run:net:' + x.id, 'Вытащить', 'tk', '', p.bagFull) : ''); }).join('') + NL.map(function (x) { return job212(x); }).join('') + (!p.nets.length && !NL.length ? '<p class="nt">Снасти, которые ловят сами, продаются на рынке рыбалки.</p>' : '') + ln212('nav:f3', 'Садок', p.bag[0] + ' из ' + p.bag[1], bar212(p.bag[0], p.bag[1], p.bagFull), b212('nav:f3', 'Продать', 'tk lo', '', !p.bag[0])) + '<div class="lk">' + b212('nav:f1', 'Взять удочку') + b212('nav:f7', 'Аквариум') + '</div>'; } }); }
+    if (p.nl && p.nl.open) S.push({ k: 'nw', i: 'harbor', t: 'Новый Свет', s: p.nl.l.length ? coin(p.nw) + ' · ' + num(p.nl.r) + ' в час' : p.nw >= 1 ? coin(p.nw) : 'Своих островов нет', hot: p.nw >= 100, take: p.nw >= 1 ? ['run:nw', 'Забрать'] : null,
+      det: function () { return p.nl.l.map(function (x) { return ln212('', x.n + (x.al ? ' (договор)' : ''), num(x.a) + ' · ' + num(x.r) + ' в час', bar212(x.a, x.r * x.h, x.a >= x.r * x.h)); }).join('') + '<div class="lk">' + b212('nav:nw', p.nl.l.length ? 'Карта и укрепления' : 'Найти и захватить остров') + '</div>'; } });
+    var R = p.ships.filter(function (s) { return s.s === 'returned' && s.need !== 'tactic'; }), D = p.ships.filter(function (s) { return s.need || /^(huntReady|expeditionReady)$/.test(s.s); }), A = p.ships.filter(function (s) { return s.end > now; }), SL = of212('ships');
+    S.push({ k: 'ships', i: 'voyages', t: 'Корабли', s: D.length ? 'Ждут решения: ' + D.length + (R.length ? ', вернулись: ' + R.length : '') : R.length ? 'Вернулись: ' + R.length + (A.length ? ', заняты: ' + A.length : '') : SL.length ? 'Свободны: ' + SL.length + (A.length ? ', заняты: ' + A.length : '') : 'Все заняты: ' + A.length, wr: D.length, hot: R.length, take: R.length ? ['run:ships', 'Разгрузить'] : D.length ? ['nav:voy', 'Решить'] : null, go: SL, end: min(A.map(function (s) { return s.end; })),
+      det: function () { var h = D.map(function (s) { return ln212('', s.n, s.need === 'tactic' ? 'выбери тактику' : s.need ? 'встреча в море' : s.s === 'huntReady' ? 'бой окончен' : 'экспедиция вернулась', '', s.s === 'huntReady' ? b212('bat:' + s.t, 'Итог боя', 'tk') : b212(s.s === 'expeditionReady' ? 'nav:nw' : 'nav:voy', s.need ? 'Решить' : 'Открыть', 'tk')); }).join('') + R.map(function (s) { return ln212('', s.n, esc(s.r), '', b212('run:ship:' + s.t, 'Разгрузить', 'tk')); }).join('') + SL.map(function (x) { return job212(x); }).join('') + sk('«'); var z = soonShip(A); return h + (z ? '<p class="nt">' + z + '</p>' : '') + '<div class="lk">' + b212('nav:voy', 'Плавания') + b212('eco', 'Что выгоднее') + '</div>'; } });
+    if (p.auto) S.push({ k: 'auto', i: 'current-voyages', t: 'Автотрюм', s: p.auto.n + ' из ' + p.auto.cap + ' рейсов · ' + coin(p.auto.b), hot: 1, take: ['run:auto', 'Забрать'], nav: 'nav:voy' });
+    if (p.quests.length) S.push({ k: 'quests', i: 'harbor-tasks', t: 'Награды за задания', s: coin(p.quests.reduce(function (a, x) { return a + x.r; }, 0)), hot: 1, take: ['run:quests', 'Забрать'], nav: 'nav:tasks' });
+    return S;
+  }
+  function soonShip(A) { return A.length ? 'Таймеры кораблей в панели «Состояние кораблей».' : ''; }
+  function wait212(p) {
+    var h = '', hw = null; try { var api = w.WKMobileHub1233, s0 = w.__wkMobileHomeSnapshot1236 && w.__wkMobileHomeSnapshot1236(); hw = api && s0 ? api.packView1333(s0, s0.login) : null; } catch (e) {}
+    if (hw && hw.state !== 'waiting') h += b212('nav:pack', hw.state === 'pending' ? 'Доткрыть набор' : 'Открыть набор'); if (p.day) h += b212('day', 'Награда за вход'); if (p.bev.length) h += b212('nav:be', 'События на базах: ' + p.bev.length); if (p.pig.length) h += b212('nav:save', 'Сундук: бонус на максимуме'); return h ? '<div class="wt">' + h + '</div>' : '';
+  }
+  function html212(p) {
+    var S = secs212(p), L = (U.pn && U.pn.L) || [], r = can212(L), pr = price212(r), ready = S.filter(function (x) { return x.hot && x.take && /^run:/.test(x.take[0]); }), sum = (p.inc || 0) + (p.nw || 0) + (p.auto ? p.auto.b : 0) + p.quests.reduce(function (a, x) { return a + x.r; }, 0);
+    U.n = ready.length;
+    return '<div class="tp">' + b212('all', '<b>Собрать всё</b><small>' + (sum >= 1 ? coin(sum) : ready.length ? 'мест: ' + ready.length : 'пока пусто') + '</small>', 'tk', '', !ready.length && sum < 1) + b212('goall', '<b>' + PLAY + 'Всё в работу</b><small>' + (L.length ? r.l.length + ' из ' + L.length + (pr ? ' · ' + pr : ' · бесплатно') : U.pn && U.pn.wait ? 'подбираю рейсы…' : 'все заняты') + '</small>', 'go', '', !r.l.length) + '</div>' +
+      (busy ? '<div class="mg" role="status"><p>' + esc(busy) + '</p></div>' : U.mg ? '<div class="mg" role="status">' + U.mg + b212('x', '×', 'cx', 'Убрать сообщение') + '</div>' : '') + wait212(p) + '<div class="ls">' + S.map(sec212).join('') + '</div>' +
+      '<div class="ft"><div role="group" aria-label="Что ставить в работу">' + [['last', 'Как в прошлый раз'], ['best', 'Самое выгодное']].map(function (z) { return '<button type="button" data-u212="mode:' + z[0] + '" aria-pressed="' + (goMode() === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div>' + b212('more', 'Все дела', 'mr', 'Открыть «Дела»: корабли, лента времени (Shift+C)') + '</div>';
+  }
+  /* высота списка постоянная: раскрытая строка прокручивается внутри, панель под рукой не прыгает */
+  function size212(box, wd) {
+    var l = box.querySelector('.ls'), ly = wd && wd.parentElement; if (!l || !ly || !wd.offsetHeight) return; var m = box.querySelector('.mg'), mh = m ? m.offsetHeight + 7 : 0, rest = wd.offsetHeight - l.offsetHeight - mh, h = Math.max(190, Math.min(Math.max(300, l.children.length * 48 - 4), ly.clientHeight - 64 - rest) - mh) + 'px'; if (wd.style.getPropertyValue('--h212') !== h) wd.style.setProperty('--h212', h);
+  }
+  function tick212() { var b = box212(); if (!b || !b.getClientRects().length) return; var now = Date.now(), due = 0; b.querySelectorAll('time[data-e212]').forEach(function (e) { var m = +e.dataset.e212 - now, t = m > 0 ? t212(m) : 'готово'; if (m <= 0 && !e.__d) { e.__d = 1; due = 1; } if (e.textContent !== t) e.textContent = t; }); if (due) { at = 0; later(); } }
+  function paint212(p, force) {
+    if (U.mg && U.mg !== U.m0) { U.m0 = U.mg; U.mt = Date.now(); } else if (U.mg && !busy && Date.now() - U.mt > 3e4) U.mg = ''; if (!U.mg) U.m0 = '';
+    var box = box212(); if (!box) return; var on = !!(p && p.ships.length && !guest()), wd = box.closest('.pano-widget1473'); if (wd) { wd.classList.add('u212'); if (wd.hidden !== !on) { wd.hidden = !on; if (w.__wkPanoLayout2119) w.__wkPanoLayout2119(); } }
+    if (!box.__on) { box.__on = 1; box.addEventListener('click', click212); box.addEventListener('change', function (e) { var s = e.target.closest('[data-v212]'); if (!s || !U.pn) return; var x = U.pn.L.filter(function (q) { return q.k === s.dataset.v212; })[0]; if (x) { U.v[x.k] = x.v = s.value; s.blur(); pcPaint(peek); } }); }
+    if (!on) { if (box.__h) { box.__h = ''; box.innerHTML = ''; } return; } if (!box.getClientRects().length && !force && box.__h) return;
+    var a = d.activeElement; if (a && a.tagName === 'SELECT' && box.contains(a) && !force) return; plan212(p); var h = html212(p), hd = wd && wd.querySelector('h2'); if (hd) { if (U.n) hd.dataset.n = U.n; else delete hd.dataset.n; }
+    if (box.__h !== h) { var f = a && box.contains(a) && a.dataset.u212, l = box.querySelector('.ls'), y = l ? l.scrollTop : 0; box.__h = h; box.innerHTML = h; l = box.querySelector('.ls'); if (y && l) l.scrollTop = y; if (f) { var g = [].filter.call(box.querySelectorAll('[data-u212]'), function (z) { return z.dataset.u212 === f && !z.disabled; })[0]; if (g) g.focus({ preventScroll: true }); } size212(box, wd); if (w.__wkPanoLayout2119) w.__wkPanoLayout2119(); } else size212(box, wd); tick212();
+  }
+  function fresh212() { at = 0; U.sg = ''; peek = null; paint212(look(true), true); later(); }
+  function told212(r) {
+    res = r; if (r.err) { U.mg = '<p class="wr">' + esc(r.err) + '</p>'; return; } var t = []; if (r.belli) t.push(coin(r.belli)); r.mats.forEach(function (m) { t.push('<span class="m118">' + m.i + '×' + m.c + '</span>'); }); if (r.packs > 0) t.push('наборы ×' + r.packs); if (r.fish > 0) t.push('рыба ×' + r.fish); if (r.spec.length) t.push('находки ×' + r.spec.reduce(function (a, x) { return a + x.c; }, 0));
+    U.mg = '<p><b>' + (t.length ? 'Собрано:' : r.ships || r.exp ? 'Готово' : 'Забирать нечего') + '</b> ' + t.join(' ') + (r.left.length ? '<small class="wr">' + esc(r.left[0]) + (r.left.length > 1 ? ' и ещё ' + (r.left.length - 1) : '') + '</small>' : '') + '</p>' + (r.spec.length || r.left.length > 1 ? b212('more', 'Подробнее', 'mr') : '');
+  }
+  function run212(what) { if (busy || !w.__wkDoRun2118) return; busy = 'Собираю…'; U.mg = ''; res = null; paint212(peek, true); setTimeout(function () { w.__wkDoRun2118(what, function (s) { busy = s; paint212(peek, true); }).then(function (r) { busy = ''; told212(r); fresh212(); }); }, 30); }
+  function launch212(L) {
+    L = can212(L).l; if (busy || !L.length || !w.__wkGoRun2123) return; var nm = {}; L.forEach(function (x) { nm[x.k] = x; }); busy = 'Запускаю…'; U.mg = ''; res = null; paint212(peek, true);
+    setTimeout(function () { w.__wkGoRun2123(L.map(function (x) { return { k: x.k, v: x.v }; }), function (s) { busy = s; paint212(peek, true); }).then(function (r) {
+      busy = ''; goEc = null; if (r.err) U.mg = '<p class="wr">' + esc(r.err) + '</p>'; else { var one = r.ok.length === 1 && nm[r.ok[0]], o = one && one.o && one.o.filter(function (q) { return q.v === one.v; })[0]; U.mg = '<p><b>' + (r.ok.length ? 'Запущено: ' + (one ? esc(one.n + (o ? ', ' + o.n.split(' · ')[0] : '')) : r.ok.length) : 'Запустить не удалось') + '</b>' + (r.spent ? ' Потрачено ' + coin(r.spent) : '') + (r.bad.length ? '<small class="wr">' + esc(nm[r.bad[0].k].n + ': ' + r.bad[0].m) + (r.bad.length > 1 ? ' и ещё ' + (r.bad.length - 1) : '') + '</small>' : '') + '</p>'; } fresh212();
+    }); }, 30);
+  }
+  function click212(e) {
+    var b = e.target.closest('[data-u212]'); if (!b || b.disabled) return; var a = b.dataset.u212, i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+    if (k === 'sec') { U.o = U.o === v ? '' : v; try { localStorage.setItem('wkPult2212', U.o); } catch (x) {} paint212(look(), true); var s = box212().querySelector('.sc.on'), l = s && s.parentElement; if (s && s.offsetHeight > 48) l.scrollTop += s.getBoundingClientRect().top - l.getBoundingClientRect().top; }
+    else if (k === 'all') run212(['auto', 'ships', 'inc', 'mats', 'nw', 'nets', 'quests', 'exp']); else if (k === 'run') run212([v]);
+    else if (k === 'goall') launch212((U.pn && U.pn.L) || []); else if (k === 'launch') launch212(of212(v)); else if (k === 'one') launch212(((U.pn && U.pn.L) || []).filter(function (x) { return x.k === v; }));
+    else if (k === 'base') { if (w.__wkBaseCollect && w.__wkBaseCollect(v)) fresh212(); } else if (k === 'prod') { if (w.__wkProdCollect && w.__wkProdCollect(v)) fresh212(); }
+    else if (k === 'nav') open(v, true);
+    else if (k === 'mode') { if (goMode() === v) return; try { localStorage.setItem('wkGoMode2123', v); } catch (x) {} U.v = {}; U.pn = null; U.sg = ''; paint212(look(), true); }
+    else if (k === 'eco') ecOpen(); else if (k === 'more') show('do'); else if (k === 'x') { U.mg = ''; paint212(peek, true); }
+    else if (k === 'bat') { w.__wkDoBattle2118(+v); at = 0; later(); } else if (k === 'day') { var x = d.querySelector('.wk-daily-home-button1760'); if (x) x.click(); else show('do'); }
+  }
+  setInterval(tick212, 1000);
   function pcPaint(p) {
     var on = !!(p && p.ships.length && !guest()), ready = on ? groups(p).filter(function (x) { return x.k && !x.small; }) : [], n = ready.length, h = '', z;
-    var box = d.querySelector('#wkPanorama1300 .do119-box');
-    if (box) {
-      if (on && n) h = '<button type="button" class="do119-tx" data-h119="more" title="Открыть «Дела» · Shift+C">' + ready.map(function (x) { return '<span>' + x.t + '<b>' + x.v + '</b></span>'; }).join('') + '</button><button type="button" class="do119-go" data-h119="all">Собрать всё</button>';
-      else if (on) { z = soon(p); h = '<button type="button" class="do119-tx" data-h119="more" title="Открыть «Дела» · Shift+C">' + (z ? 'Дальше: ' + esc(z[1]) + ' через ' + left(z[0] - p.now) : 'Всё собрано') + '</button>' + (freeN(p) ? '<button type="button" class="do119-go" data-h119="go">Всё в работу</button>' : '<button type="button" class="do119-go all2" data-h119="more">Дела и корабли</button>'); }
-      if (box.__h !== h) { box.__h = h; box.innerHTML = h; var w0 = box.closest('.pano-widget1473'); if (w0) w0.hidden = !on; if (w.__wkPanoLayout2119) w.__wkPanoLayout2119(); }
-      if (!box.__on) { box.__on = 1; box.addEventListener('click', function (e) { var b = e.target.closest('[data-h119]'); if (!b) return; if (b.dataset.h119 === 'go') { goOpen(); return; } show('do'); if (b.dataset.h119 === 'all') run(['all']); }); }
-    }
+    paint212(p);
     d.querySelectorAll(NAV).forEach(function (j) {
       var b = j.parentElement.querySelector('.do119-nav');
       if (!b) { if (!on) return; b = d.createElement('button'); b.type = 'button'; b.className = 'do119-nav'; b.title = 'Дела: доход, трюмы, материалы · Shift+C'; b.innerHTML = '<span></span><em></em>'; b.addEventListener('click', function (e) { e.stopPropagation(); show('do'); }); j.before(b); }
@@ -67295,34 +67388,31 @@ window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1
 #wkFish80 .t181 i{inset:0;display:grid;place-items:center;font-style:normal;font-size:calc(var(--w)*.62px*var(--z));line-height:1}
 #wkFish80 .t181 i>*{display:block;width:100%;height:100%;filter:none;opacity:1}
 #wkFish80 .t181 i>.wk-fa-e{width:auto;height:auto;display:block;filter:brightness(0) invert(.12);opacity:.9}
-#wkFish80 .t181.wait i{opacity:.44;filter:blur(3px)}
-#wkFish80 .t181.bite i{opacity:.62;filter:blur(1px)}
-#wkFish80 .t181.reel i,#wkFish80 .t181.king i{opacity:.8}
-#wkFish80 .t181.dk:not(.leap) i{filter:drop-shadow(0 0 5px rgba(130,210,255,.75))}
-#wkFish80 .t181.dk.wait i{filter:blur(2px) drop-shadow(0 0 6px rgba(130,210,255,.6));opacity:.5}
-#wkFish80 .t181.dk i>.wk-fa-e{filter:brightness(0) invert(.35)}
-#wkFish80 .t181.king i{filter:drop-shadow(0 0 7px rgba(255,86,70,.85))!important}
+#wkFish80 .t181.wait i{opacity:.72;filter:blur(1.5px)}
+#wkFish80 .t181.bite i{opacity:.88;filter:none}
+#wkFish80 .t181.reel i,#wkFish80 .t181.king i{opacity:.95}
+#wkFish80 .t181.dk.wait i,#wkFish80 .t181.dk.gone i{opacity:.85!important;filter:blur(1px)}
 /* положение без движения (телефон) */
 #wkFish80 .t181.wait>b{transform:translate(calc(-100% - 30px),2px)}
 #wkFish80 .t181.bite>b{transform:translate(-8%,8px) rotate(10deg)}
 #wkFish80 .f178>.up{z-index:2}#wkFish80 .f178>.dn{z-index:1}
 #wkFish80 .t181:is(.reel,.king){--z:1;top:44%}
 #wkFish80 .t181:is(.reel,.king)>b{transform:translate(-50%,-50%) rotate(9deg)}
-#wkFish80 .t181:is(.reel,.king) i{opacity:.55}
+#wkFish80 .t181:is(.reel,.king) i{opacity:.9}
 #wkFish80 .t181 u{left:5%;top:52%;width:1.5px;height:330px;transform-origin:50% 100%;transform:translateY(-100%) rotate(16deg);background:linear-gradient(0deg,rgba(255,255,255,.75),rgba(255,255,255,.1))}
 #wkFish80 .f178~.wk-fs62-say,#wkFish80 .f178~.wk-fs62-main{position:relative;z-index:1}
 #wkFish80 .wk-fs62-stage:has(>.t181)>:is(.wk-fs62-say,.wk-fs62-bar,.wk-fs62-main,.wk-fs62-cbar,.wk-fs62-ct,.cn,.wk-fs62-res){position:relative;z-index:1}
 #wkFish80 .t181:is(.leap,.flee){display:none}
 /* узкая сцена с короткой подсказкой: тень в своей строке над текстом */
 #wkFish80 .t181.fl{--z:.6;position:relative;order:-1;left:auto;top:auto;width:100%;height:72px;flex:none}
-#wkFish80 .t181.fl>b{left:50%;top:50%}#wkFish80 .t181.fl i{opacity:.8}#wkFish80 .t181.fl u{height:120px}
+#wkFish80 .t181.fl>b{left:50%;top:50%}#wkFish80 .t181.fl i{opacity:.95}#wkFish80 .t181.fl u{height:120px}
 #wkFish80 .t181.fl.king{--z:.5}
 #wkFish80 .t181:is(.reel,.king):not(.fl) u{opacity:.35}
 #wkFish80 .wk-b86>.act>.t181 u{opacity:1!important}
 /* большая сцена: под шкалой свободная вода */
 #wkFish80 .wk-b86>.act>.t181:is(.reel,.king,.leap,.flee){--z:1;top:calc(50% + 142px)}
 #wkFish80 .wk-b86>.act .f178>.t181{--z:1}
-#wkFish80 .wk-b86>.act>.t181:is(.reel,.king) i{opacity:.82}
+#wkFish80 .wk-b86>.act>.t181:is(.reel,.king) i{opacity:.95}
 #wkFish80 .wk-b86>.act>:is(.wk-fs62-say,.wk-fs62-bar,.wk-fs62-cbar,.wk-fs62-ct,.cn,.wk-fs62-res){z-index:1}
 @media (min-width:821px) and (hover:hover){
 #wkFish80 .t181.wait>b{animation:t181a var(--t) linear var(--o) both}
@@ -67341,7 +67431,7 @@ window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1
 #wkFish80 .t181.leap .a{left:110px;top:64px;animation-delay:var(--o)}
 #wkFish80 .t181.leap .z{left:-120px;top:64px;animation-delay:calc(.86s + var(--o))}
 #wkFish80 .t181.flee>b{animation:t181f 1.2s ease-in var(--o) both}
-#wkFish80 .t181.flee i{opacity:.7;animation:t181s .16s ease-in-out infinite alternate}}
+#wkFish80 .t181.flee i{opacity:.85;animation:t181s .16s ease-in-out infinite alternate}}
 @keyframes t181a{0%{transform:translate(330px,90px) scale(.8);opacity:0}12%{opacity:1}42%{transform:translate(-190px,66px) scale(.86)}47%{transform:translate(-205px,60px) scale(-.86,.86)}72%{transform:translate(120px,40px) scale(-.93,.93)}77%{transform:translate(128px,34px) scale(.93)}100%{transform:translate(4px,14px) scale(1);opacity:1}}
 @keyframes t181q{0%{transform:translate(260px,96px) scale(.8);opacity:0}25%{opacity:1}100%{transform:translate(4px,22px) scale(1);opacity:1}}
 @keyframes t181j{0%{transform:translate(70px,120px) rotate(-30deg) scale(.8);opacity:0}25%{opacity:1}100%{transform:translate(-50%,30px) rotate(8deg);opacity:1}}
@@ -67389,7 +67479,6 @@ window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1
 .am186 i>*{display:block;width:100%;height:100%}
 .am186.nt:not(.un):not(.dp) i{filter:brightness(.7) saturate(.9)}
 .am186.un i{opacity:.9}
-.am186.nt.un i{filter:drop-shadow(0 0 4px rgba(150,205,255,.55))}
 .am186 s{width:calc(var(--w)*.95);height:calc(var(--w)*.2);margin:calc(var(--w)*-.1) 0 0 calc(var(--w)*-.475);top:0;border-radius:50%;border:2px solid rgba(240,250,255,.85);opacity:0}
 /* прыжок */
 .am186:is(.lp,.hop)>.c>b{animation:a186x var(--t) linear var(--dl) both}
@@ -67425,7 +67514,7 @@ window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1
 @keyframes a186r{0%{transform:scale(.2);opacity:0}16%{transform:scale(.8);opacity:.8}50%{transform:scale(.9);opacity:.5}80%{transform:scale(.85);opacity:.6}100%{transform:scale(1.25);opacity:0}}
 /* тень под водой */
 .am186.dp>b{bottom:auto;top:0;margin-top:calc(var(--w)*-.1);animation:a186d var(--t) linear both}
-.am186.dp i{transform:scaleX(var(--d)) scaleY(.72);opacity:.42}
+.am186.dp i{transform:scaleX(var(--d)) scaleY(.72);opacity:.6}
 .am186.dp u{width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(235,248,255,.7);top:0;left:0;opacity:0;animation:a186b 1.7s ease-out calc(var(--t)*.4) both}
 .am186.dp u:nth-of-type(2){left:12px;width:5px;height:5px;animation-delay:calc(var(--t)*.4 + .35s)}.am186.dp u:nth-of-type(3){left:-9px;width:5px;height:5px;animation-delay:calc(var(--t)*.4 + .7s)}
 @keyframes a186d{0%{transform:translateX(calc(130%*var(--d)));opacity:0}20%,80%{opacity:1}100%{transform:translateX(calc(-130%*var(--d)));opacity:0}}
@@ -67444,7 +67533,7 @@ window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1
 #wkFish80 .t181.wait.l>b{transform-origin:100% 50%;transform:translate(calc(-100% - 34px),2px)}
 #wkFish80 .t181.wait.k2>b{transform:translate(120px,46px)}#wkFish80 .t181.wait.k2.l>b{transform:translate(calc(-100% - 120px),46px)}
 #wkFish80 .t181.bite.l>b{transform:translate(-92%,8px) rotate(-10deg)}
-#wkFish80 .t181.gone i{opacity:.44;filter:blur(3px)}
+#wkFish80 .t181.gone i{opacity:.72;filter:blur(1.5px)}
 @media (max-width:820px),(hover:none) and (pointer:coarse){#wkFish80 .t181.wait.k2,#wkFish80 .t181.gone{display:none}}
 @media (min-width:821px) and (hover:hover){
 #wkFish80 .t181.wait>b,#wkFish80 .t181.wait.jk>b{animation:t188w var(--t) linear var(--o) both}
@@ -67998,6 +68087,66 @@ html body #wkFish80 .wk-f80-tabs{grid-template-columns:repeat(6,minmax(0,1fr))!i
 /* v2210: кормление */
 .aq-fd{gap:12px}.aq-fd .aq-h{flex:0 1 auto}
 @media (max-width:820px){.aq-fd .wk-tx-btn{width:100%}}
+</style>
+<style id="wk-pult2212-css">
+/* v2212: единый пульт «Можно забрать» */
+html body #wkPanorama1300 .pano-widgets1473 .pano-widget1473.u212.u212{width:372px!important;max-width:372px!important}
+html body #wkPanorama1300 .pano-widgets1473 .u212 .pano-widget-head1473 h2{display:flex!important;align-items:center!important;gap:8px!important}
+html body #wkPanorama1300 .pano-widgets1473 .u212 h2[data-n]::after{content:attr(data-n);min-width:18px;padding:0 5px;border-radius:9px;background:#e3bd75;color:#1d1406;font-size:12px;line-height:18px;text-align:center;-webkit-text-fill-color:#1d1406;text-shadow:none}
+html body #wkPanorama1300 .pano-widgets1473 .u212 .do119-box:not([hidden]){display:flex!important;flex-direction:column!important;gap:7px!important;padding:8px!important;color:#e6edf5;font:400 13px/1.35 system-ui,sans-serif;text-align:left}
+html body #wkPanorama1300 .u212 .do119-box :is(button,select){box-sizing:border-box;margin:0;font-family:inherit;letter-spacing:0;text-shadow:none;-webkit-text-stroke:0;cursor:pointer}
+html body #wkPanorama1300 .u212 .do119-box button:disabled{cursor:default}
+html body #wkPanorama1300 .u212 .do119-box :is(button,select):focus-visible{outline:2px solid #ffe7b0!important;outline-offset:1px!important}
+html body #wkPanorama1300 .u212 .do119-box svg{width:10px;height:10px;fill:currentColor;flex:none}
+html body #wkPanorama1300 .u212 .do119-box :is(.tk,.go){display:inline-flex!important;align-items:center;justify-content:center;gap:5px;flex:none;width:auto;min-width:0!important;height:30px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:8px!important;font-size:13px!important;font-weight:600!important;line-height:1!important;white-space:nowrap}
+html body #wkPanorama1300 .u212 .do119-box .tk{background:linear-gradient(#f3cf78,#d09a36)!important;color:#2b1a07!important;-webkit-text-fill-color:#2b1a07}
+html body #wkPanorama1300 .u212 .do119-box .tk.lo{background:rgba(227,189,117,.16)!important;box-shadow:inset 0 0 0 1px rgba(227,189,117,.55)!important;color:#f6dfae!important;-webkit-text-fill-color:#f6dfae}
+html body #wkPanorama1300 .u212 .do119-box .go{background:linear-gradient(#3f86c4,#28619a)!important;color:#fff!important;-webkit-text-fill-color:#fff}
+html body #wkPanorama1300 .u212 .do119-box .sq{width:32px!important;padding:0!important}
+html body #wkPanorama1300 .u212 .do119-box :is(.tk,.go):disabled{background:rgba(255,255,255,.07)!important;box-shadow:none!important;color:#91a0b3!important;-webkit-text-fill-color:#91a0b3}
+html body #wkPanorama1300 .u212 .do119-box .sq:disabled img{opacity:.4}
+html body #wkPanorama1300 .u212 .do119-box :is(.tk,.go):not(:disabled):hover{filter:brightness(1.1)}
+html body #wkPanorama1300 .u212 .c118{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}html body #wkPanorama1300 .u212 .c118 img{width:14px!important;height:14px!important;margin:0!important}
+html body #wkPanorama1300 .u212 .m118{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;margin-right:5px}html body #wkPanorama1300 .u212 .m118>:first-child{width:16px!important;height:16px!important;margin:0!important;flex:none}
+html body #wkPanorama1300 .u212 .tp{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+html body #wkPanorama1300 .u212 .do119-box .tp>button{flex-direction:column!important;gap:3px!important;height:50px!important;border-radius:10px!important;overflow:hidden}
+.u212 .tp b{display:flex;align-items:center;gap:6px;font-size:15px;line-height:18px;font-weight:600}.u212 .tp small{display:flex;gap:4px;max-width:100%;overflow:hidden;font-size:12px;line-height:16px;font-weight:500}
+.u212 .mg{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(90,170,120,.18);box-shadow:inset 0 0 0 1px rgba(120,205,150,.35)}.u212 .mg p{flex:1;min-width:0;margin:0!important;font-size:13px;line-height:19px;color:#eaf6ee}.u212 .mg small{display:block;font-size:12px;line-height:17px}
+html body #wkPanorama1300 .u212 .do119-box :is(.mr,.cx,.lk button,.wt button){width:auto!important;min-width:0!important;height:26px!important;min-height:0!important;padding:0 9px!important;border:0!important;border-radius:7px!important;background:rgba(255,255,255,.1)!important;color:#e6edf5!important;-webkit-text-fill-color:#e6edf5;font-size:12.5px!important;font-weight:500!important;line-height:1!important;white-space:nowrap}
+html body #wkPanorama1300 .u212 .do119-box .cx{width:26px!important;padding:0!important;font-size:16px!important}
+html body #wkPanorama1300 .u212 .do119-box :is(.mr,.cx,.lk button,.wt button):hover{background:rgba(255,255,255,.19)!important}
+.u212 .wt{display:flex;flex-wrap:wrap;gap:5px}html body #wkPanorama1300 .u212 .do119-box .wt button{background:rgba(227,189,117,.18)!important;color:#f6dfae!important;-webkit-text-fill-color:#f6dfae;box-shadow:inset 0 0 0 1px rgba(227,189,117,.4)!important}
+.u212 .ls{display:flex;flex-direction:column;gap:4px;height:var(--h212,300px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+.u212[data-tight2120] .ls{height:190px}
+.u212 .sc{flex:none;border-radius:10px;background:rgba(255,255,255,.055)}.u212 .sc.on{background:rgba(255,255,255,.085)}
+.u212 .hd{display:flex;align-items:center;gap:6px;padding-right:7px;min-height:44px}
+html body #wkPanorama1300 .u212 .do119-box .tg{display:grid!important;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:9px;flex:1;min-width:0!important;width:auto;height:44px!important;min-height:0!important;padding:0 4px 0 8px!important;border:0!important;border-radius:10px!important;background:none!important;box-shadow:none!important;color:inherit!important;text-align:left!important}
+html body #wkPanorama1300 .u212 .do119-box .tg>img{width:28px!important;height:28px!important;margin:0!important;object-fit:contain}
+html body #wkPanorama1300 .u212 .do119-box .tg>span{display:block;min-width:0}
+html body #wkPanorama1300 .u212 .do119-box .tg b{display:block;font-size:14px;line-height:18px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #wkPanorama1300 .u212 .do119-box .tg[aria-expanded] b::after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 3px 7px;border:solid #9fb0c4;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}html body #wkPanorama1300 .u212 .do119-box .tg[aria-expanded=true] b::after{transform:rotate(225deg);margin-bottom:0}
+html body #wkPanorama1300 .u212 .do119-box .tg small{display:block;font-size:12px;line-height:17px;color:#b9c6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #wkPanorama1300 .u212 .do119-box .wr{color:#ffb59f!important}
+.u212 time{font-variant-numeric:tabular-nums;color:#b9c6d6;font-size:12.5px;white-space:nowrap}
+.u212 .dt{display:grid;gap:5px;padding:2px 8px 9px}
+.u212 .gt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}.u212 .gt:first-child{margin-top:0}html body #wkPanorama1300 .u212 .do119-box .gt .tk{height:26px!important}
+.u212 .ln,.u212 .jb{display:flex;align-items:center;gap:8px;min-width:0}
+html body #wkPanorama1300 .u212 .do119-box .nm{display:block!important;flex:1;min-width:0!important;width:auto;height:auto!important;min-height:0!important;padding:3px 0!important;border:0!important;border-radius:5px!important;background:none!important;box-shadow:none!important;color:#e6edf5!important;text-align:left!important;font-size:13px!important;line-height:18px!important}
+html body #wkPanorama1300 .u212 .do119-box button.nm:hover b{text-decoration:underline;text-underline-offset:3px}
+.u212 .nm>span{display:flex;align-items:center;justify-content:space-between;gap:8px}.u212 .nm b{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:500;color:#e6edf5}.u212 .gt .nm b{font-weight:600;color:#f3d999}html body #wkPanorama1300 .u212 .nm b>*{width:17px!important;height:17px!important;margin:0!important;flex:none}.u212 .nm em{font-style:normal;color:#c9d5e3;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}.u212 .nm u{text-decoration:none;color:#9be3b0}
+.u212 .br{display:block;height:4px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.u212 .br s{display:block;height:100%;border-radius:2px;background:#7db4ef}.u212 .br.fl s{background:#f0a24d}
+.u212 .jb .l{flex:0 1 auto;min-width:72px;max-width:112px}.u212 .jb .l b{display:block;font-size:13px;line-height:17px;font-weight:500;overflow-wrap:anywhere}.u212 .jb .l small{display:block;font-size:11.5px;line-height:15px;color:#b9c6d6}
+html body #wkPanorama1300 .u212 .do119-box select{flex:1;min-width:0!important;width:0;height:30px!important;min-height:0!important;padding:0 6px!important;border:0!important;border-radius:8px!important;background:#1b3047!important;box-shadow:inset 0 0 0 1px rgba(160,190,220,.35)!important;color:#eef4fa!important;-webkit-text-fill-color:#eef4fa;font-size:12.5px!important;text-overflow:ellipsis}
+.u212 .jb:not(:has(select)) .l{flex:1;max-width:none}
+html body #wkPanorama1300 .u212 .do119-box p.nt{margin:0!important;font-size:12.5px;line-height:17px;color:#b9c6d6}
+.u212 .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.u212 .ft{display:flex;align-items:center;justify-content:space-between;gap:6px}.u212 .ft>div{display:flex;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.07)}
+html body #wkPanorama1300 .u212 .do119-box .ft>div button{width:auto!important;min-width:0!important;height:26px!important;min-height:0!important;padding:0 9px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#b9c6d6!important;-webkit-text-fill-color:#b9c6d6;font-size:12px!important;font-weight:500!important;white-space:nowrap}
+html body #wkPanorama1300 .u212 .do119-box .ft>div button[aria-pressed=true]{background:rgba(63,134,196,.6)!important;color:#fff!important;-webkit-text-fill-color:#fff}
+</style>
+<style id="wk-sale2213">
+.mk90 .one213{appearance:none;display:block;box-sizing:border-box;width:100%;min-height:32px;margin:6px 0 0;padding:5px 10px;border:1px solid rgba(200,225,250,.28);border-radius:8px;background:rgba(200,225,250,.08);color:#dbe7f7;font:inherit;font-size:13px;line-height:17px;font-weight:600;text-align:center;cursor:pointer}
+.mk90 .one213:hover{background:rgba(200,225,250,.18)}
+.mk90 .one213:focus-visible{outline:3px solid #ffe7b0;outline-offset:-3px}
+@media (max-width:820px){.mk90 .one213{min-height:38px}}
 </style>
 </body></html>
 
