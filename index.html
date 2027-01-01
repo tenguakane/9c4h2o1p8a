@@ -17,7 +17,9 @@
 <!-- One Piece v1067: large ship source-registered alpha material masks -->
 <!-- One Piece Wiki update v1064: synchronized personal fleet map colors -->
 <!doctype html>
-<!--wk-ver:01.01.2027 · 2213-->
+<!--wk-ver:01.01.2027 · 2215-->
+<!-- v2215: рыбалка: новый художественный остров «Прибрежные воды» на горизонте, отдельный сжатый WebP; сохранены свет, погода, окна и отражение -->
+<!-- v2214: мобильная нижняя панель: рисованные иконки «Главная» и «Меню» в сжатом WebP. -->
 <!-- v2213: рыбалка: силуэт рыбы под водой всегда тёмный и без свечения, в любое время суток и погоду; на прилавке кнопка «Продать все» у каждого вида -->
 <!-- v2212: главный экран: «Склады баз», «Производство», «Исследования» и «Рыбалка» объединены в панель «Можно забрать», оттуда же ставятся задачи -->
 <!-- v2211: баланс: острова Нового Света стали выгоднее баз, склад на 48 часов, при потере острова укрепления теряют один уровень, а не половину -->
@@ -60468,9 +60470,23 @@ html body .kg91 .in select:focus-visible{outline:2px solid #ffe7b0!important;out
   var FARK = { gl: 'peak', drum: 'mesa', alab: 'dune', nw: 'dune', tb: 'spire', ph: 'peak', wc: 'hill', wn: 'peak', eh: 'spire', eb: 'peak', ds: 'mesa', trade: 'mesa', isles: 'hill' };
   var lum = function (h, S, k) { h = h.slice(1); if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; return '#' + [0, 1, 2].map(function (i) { var v = parseInt(h.substr(i * 2, 2), 16) * S.l[i]; v += (S.h[i] - v) * k; return ('0' + Math.round(Math.max(0, Math.min(255, v))).toString(16)).slice(-2); }).join(''); };
   /* S: l — свет [к,з,с], h — цвет дымки, z — её доля, n — ночь 0…1, key */
+  /* v2215: external raster art, with the original lighting model. Other islands keep the existing renderer until migrated. */
+  var seaArt2215 = { coast: 'assets/webp/fishing/horizon/coast-2215.webp' }, seaArtSeq2215 = 0;
+  function seaArt2215HTML(id, S, part) {
+    var u = seaArt2215[id], a = 'wksea2215-' + (++seaArtSeq2215), r = part === 'r', n = Math.max(0, Math.min(1, (S.n - .1) / .9));
+    var defs = '<defs><filter id="' + a + '-light" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer>' + ['R','G','B'].map(function (c, j) { return '<feFunc' + c + ' type="linear" slope="' + (S.l[j] * (1-S.z)).toFixed(4) + '" intercept="' + (S.h[j] / 255 * S.z).toFixed(4) + '"/>'; }).join('') + '</feComponentTransfer></filter>';
+    if (r) defs += '<linearGradient id="' + a + '-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="white" stop-opacity=".62"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient><mask id="' + a + '-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="980" height="266"><rect width="980" height="266" fill="url(#' + a + '-fade)"/></mask>';
+    defs += '</defs>';
+    var glow = n > 0 ? '<g fill="#ffda86" opacity="' + Math.min(.92, n * .92).toFixed(3) + '"><rect x="497" y="32" width="30" height="19" rx="2"/><rect x="516" y="80" width="5" height="7" rx="1"/><rect x="517" y="119" width="4" height="7" rx="1"/><rect x="292" y="130" width="5" height="5" rx="1"/><rect x="308" y="130" width="5" height="5" rx="1"/><rect x="345" y="124" width="5" height="6" rx="1"/><rect x="366" y="131" width="5" height="6" rx="1"/><rect x="614" y="145" width="5" height="6" rx="1"/><rect x="658" y="146" width="5" height="6" rx="1"/></g>' : '';
+    var beam = !r && n > 0 ? '<path d="M497 34L265 6V60L497 46Z" fill="#ffe2a0" opacity="' + (.12*n).toFixed(3) + '"/>' : '';
+    var art = '<svg x="210" y="106" width="750" height="160" viewBox="0 0 1040 185" preserveAspectRatio="none" overflow="visible">' + beam + '<image href="' + u + '" xlink:href="' + u + '" width="1040" height="185" preserveAspectRatio="none" filter="url(#' + a + '-light)"/>' + glow + '</svg>';
+    if (r) art = '<g mask="url(#' + a + '-mask)"><g transform="translate(0 266) scale(1 -1)">' + art + '</g></g>';
+    return '<wk-pic class="is182 ' + part + ' sea-art2215" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 980 266" preserveAspectRatio="none" width="100%" height="100%">' + defs + art + '</svg></wk-pic>';
+  }
   window.__wkIslSea2182 = function (id, S, part) {
     var q = L[id] || L.coast, dp = q.deep ? 1 : 0;
     if (part === 'far') return window.__wkPic2093('sf:' + (FARK[id] || 'hill') + S.key, function () { return '<svg viewBox="0 0 430 60" preserveAspectRatio="none"><path d="' + FAR[FARK[id] || 'hill'] + '" fill="' + lum('#5f7f96', S, Math.min(.86, S.z + .46)) + '"/></svg>'; }, 'fr182', 'left bottom');
+    if (seaArt2215[id]) return seaArt2215HTML(id, S, part);
     return window.__wkPic2093('s' + part + ':' + id + S.key, function () {
       SC = 1; var h; try { h = q.a() + (TAIL[id] ? TAIL[id]() : ''); } finally { SC = 0; }
       if (id === 'coast') h = h.replace(' opacity=".35"', ' opacity="' + (S.n > .1 ? .3 + .25 * S.n : 0) + '"');
@@ -67035,7 +67051,7 @@ let frame=0;function scan(){frame=0;d.querySelectorAll(SEL).forEach(mount);}func
     if (bar || !d.body) return;
     bar = d.createElement('nav'); bar.id = 'wkBar2118'; bar.setAttribute('aria-label', 'Быстрый доступ');
     var it = function (k, t, i) { return '<button type="button" data-b118="' + k + '">' + i + '<span>' + t + '</span></button>'; }, im = function (n) { return '<img src="' + P + n + '.webp" alt="" width="30" height="30" draggable="false">'; };
-    bar.innerHTML = it('home', 'Главная', svg('<path d="M4 11l8-7 8 7v8.500a1.5 1.5 0 0 1-1.5 1.500H15v-6H9v6H5.500A1.5 1.5 0 0 1 4 19.500z"/>')) + it('sea', 'Плавания', im('voyages')) + '<button type="button" class="mid" data-b118="do"><i aria-hidden="true"><img src="assets/webp/chests/near_closed.webp" alt="" width="34" height="34" draggable="false"></i><span>Собрать</span><em hidden></em></button>' + it('deck', 'Колода', im('deck')) + it('menu', 'Меню', svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'));
+    bar.innerHTML = it('home', 'Главная', im('home-2214')) + it('sea', 'Плавания', im('voyages')) + '<button type="button" class="mid" data-b118="do"><i aria-hidden="true"><img src="assets/webp/chests/near_closed.webp" alt="" width="34" height="34" draggable="false"></i><span>Собрать</span><em hidden></em></button>' + it('deck', 'Колода', im('deck')) + it('menu', 'Меню', im('menu-2214'));
     d.body.appendChild(bar); d.documentElement.classList.add('wk-bar2118');
     bar.addEventListener('click', function (e) { var b = e.target.closest('[data-b118]'); if (!b) return; var k = b.dataset.b118; if (k === 'home') nav('home'); else if (b.dataset.k144) tap144(b.dataset.k144); else show(k); later(); });
   }
@@ -67449,6 +67465,7 @@ window.addEventListener('storage',function(e){if(e.key==='onePieceWikiMedalArtV1
 .sea182.i{bottom:0;height:100%}
 .sea182.r{top:0;height:100%;z-index:0}
 .sea182 wk-pic{position:absolute;background-size:contain;background-repeat:no-repeat}
+.sea182 .sea-art2215>svg{display:block;width:100%;height:100%;overflow:visible}
 .sea182 .is182{--w:216px;left:-10px;width:var(--w);height:calc(var(--w)*.2706)}
 .sea182 .is182.i{bottom:-1px}.sea182 .is182.r{top:0;height:calc(var(--w)*.1061)}
 .sea182 .fr182{right:0;bottom:-1px;width:44%;height:16px;background-size:100% 100%!important}
